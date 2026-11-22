@@ -1,0 +1,6 @@
+{
+  "marketplaces": ["anthropics/claude-code"],
+  "permissions": {
+    "deny": ["AskUserQuestion", "EnterPlanMode"]
+  }
+}

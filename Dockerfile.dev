@@ -1,0 +1,45 @@
+# Dockerfile.dev — project-specific dependencies ONLY.
+#
+# You only need this file if your project has system-level dependencies that
+# cannot live in .da/startup.sh (system packages, a language toolchain, vendored
+# source). Most repos do not need it at all — a repo with no Dockerfile.dev
+# ("Plain") runs the da-base image directly and is structurally drift-proof.
+# If this file ends up with nothing but comments, delete it.
+#
+# The agent shell — Python, Node, Claude Code, Playwright, tmux, ttyd, DuckDB,
+# gh, uv, AWS CLI, Docker CLI, the `claude` user, the entrypoint, and the remote
+# (flyio/aws) tail layer — is INHERITED from da-base. Do not restate it here,
+# and do not COPY da2 support files: da2 owns them, and copying them is exactly
+# what caused the fleet-wide drift this design eliminates. To change the agent
+# shell, edit da2's Dockerfile.base once and every container follows.
+#
+# da2 injects DA_BASE_TAG with the content hash of the base it just built. The
+# `latest` default keeps this file buildable by hand.
+#
+# Spec: docs/platform/container-images/README.md
+
+ARG DA_BASE_TAG=latest
+FROM da-base:${DA_BASE_TAG}
+
+# --- Project-specific dependencies ---
+#
+# Layers run as root; switch back to `claude` at the end so the container still
+# starts as the agent user. WORKDIR, ENTRYPOINT and CMD are inherited.
+#
+# Example:
+#
+#   USER root
+#   RUN apt-get update && apt-get install -y --no-install-recommends \
+#           postgresql-client \
+#       && rm -rf /var/lib/apt/lists/*
+#
+#   # Version pins shared with a production Dockerfile belong in versions.env:
+#   COPY versions.env /tmp/versions.env
+#   RUN . /tmp/versions.env && \
+#       curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go.tar.gz && \
+#       echo "${GO_SHA256}  /tmp/go.tar.gz" | sha256sum -c - && \
+#       tar -C /usr/local -xzf /tmp/go.tar.gz && \
+#       ln -sf /usr/local/go/bin/go /usr/local/bin/go && \
+#       rm /tmp/go.tar.gz
+#
+#   USER claude

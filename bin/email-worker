@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Thin wrapper: run the email-worker mechanics CLI via uv from the repo root,
+# regardless of the caller's working directory (per docs/reference/standards.md).
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+exec uv run --quiet python -m email_worker "$@"
