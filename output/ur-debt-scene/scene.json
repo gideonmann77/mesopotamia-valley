@@ -1,0 +1,217 @@
+{
+  "title": "The Pledged Son — The Father Taken",
+  "status": "Reference frame and timed production brief only. No video rendered; a connected video-generation service is still required.",
+  "project": "Back to Ur",
+  "source_repo": ".",
+  "format": {
+    "duration_seconds": 30,
+    "fps": 24,
+    "frames": 720,
+    "aspect_ratio": "16:9",
+    "target_resolution": "1920x1080"
+  },
+  "scope": "Concept footage of the intended future photorealistic open-world game, not a recording of the current canvas game. Adaptation of the specified consequence after the pledged son escapes. Exact dialogue, blocking, weather and player participation are invented for this clip.",
+  "source_priority": "docs is the game specification. reports/Ur 1740 law trade city life.md explicitly supersedes the three earlier reports where they conflict.",
+  "sources": [
+    {
+      "path": "docs/world/jobs.md",
+      "anchor": "job.pledged_son — The pledged son",
+      "use": "Six-shekel debt; hidden sound/void/false variants; if Warad-Amurrum runs, creditor Iddin-Amurrum may distrain his father Sîn-liwwir."
+    },
+    {
+      "path": "docs/world/people.md",
+      "anchor": "person.sin_liwwir; person.iddin_amurrum; person.warad_amurrum",
+      "use": "Father about 45, creditor about 50, pledged son 14. Son is absent from this scene. Sîn-liwwir's attested name/corvée case does not authenticate the invented family or debt."
+    },
+    {
+      "path": "docs/world/protagonist.md",
+      "anchor": "Who he is; What he carries",
+      "use": "Nūr-Sîn, about 32, returning merchant. Practical tunic/shawl, seal and silver pouch. No retinue assumed."
+    },
+    {
+      "path": "docs/world/places.md",
+      "anchor": "place.masons_yard; place.grain_merchant",
+      "use": "Seizure begins at the Mason's Yard. Creditor intends to take Sîn-liwwir to his grain store."
+    },
+    {
+      "path": "reports/Ur 1740 law trade city life.md",
+      "anchor": "The year-8 edict is the trap under every old debt",
+      "use": "Edict dated month III of Si 8, 1742; likely effects are reconstructed, and no Ur document directly shows local application. Claim validity must stay uncertain."
+    },
+    {
+      "path": "reports/Ur 1740 law trade city life.md",
+      "anchor": "Enforcement was creditor self-help backed by a tablet, and UET 5 9 is a school exercise",
+      "use": "Old debt document supports creditor's assertion. Distraint itself was not documented by a new contract. Avoid uniformed bailiffs, official prison and treating the school letter as an actual case."
+    },
+    {
+      "path": "reports/Ur 1740 law trade city life.md",
+      "anchor": "Streets were narrow, unpaved and blind; Houses; People; Seasons",
+      "use": "Narrow irregular muddy lane, baked-brick lower fronts, mudbrick above, mud/reed/pole roofs, practical tunic and shawl. First-rain atmosphere is inference. Exact clothing colors, faces and footwear are reconstruction."
+    }
+  ],
+  "evidence": {
+    "attested_or_period_basis": [
+      "Ur architectural material types and narrow lanes as described in the report.",
+      "Old Babylonian debt documents and creditor self-help.",
+      "Sîn-liwwir's name and separate corvée case."
+    ],
+    "inferred": [
+      "How the royal edict affected this class of local claim.",
+      "Seasonal muddy ground and specific enforcement procedure."
+    ],
+    "invented": [
+      "This debt, family relationship, flight, dialogue, seizure and Nūr-Sîn's participation.",
+      "Iddin-Amurrum, Nūr-Sîn and Warad-Amurrum as game characters.",
+      "Mason's Yard layout, exact appearances, witness, menu and choreography."
+    ],
+    "withhold_from_viewer": "Never label the debt sound, void or false. Do not reveal the hidden variant in subtitles, UI or closing text."
+  },
+  "continuity": {
+    "nur_sin": "32, olive-brown skin, short black curls and trimmed beard, cream fringed wool tunic, brown shawl, small leather pouch.",
+    "sin_liwwir": "45, lean strong carrier, graying dark hair, coarse faded brown tunic and shawl, dust on hands.",
+    "iddin_amurrum": "50, prosperous grain creditor, better woven warm gray wool tunic and shawl, palm-sized OLD dry clay loan tablet.",
+    "witness": "One adult working mason. Remains in yard, does not become an armed guard.",
+    "location": "Mason's Yard threshold onto 2.5–3m irregular lane in inhabited Ur, month VIII of Si 10.",
+    "lighting": "Late afternoon sun across cool shade after light early-season rain. No dramatic orange haze."
+  },
+  "shots": [
+    {
+      "start": 0,
+      "end": 6,
+      "frame_range": [
+        0,
+        143
+      ],
+      "label": "Approach",
+      "camera": "Third-person tracking behind Nūr-Sîn, 35mm equivalent, slight natural gait movement.",
+      "action": "Walk along the narrow lane and stop at the mason's yard. Sîn-liwwir sets down two bricks. Iddin-Amurrum steps into view at the threshold.",
+      "audio": "Sandals, distant voices without intelligible invented Akkadian, a brick scrape. No music or narrator.",
+      "overlay": "Small objective: Speak to Sîn-liwwir."
+    },
+    {
+      "start": 6,
+      "end": 12,
+      "frame_range": [
+        144,
+        287
+      ],
+      "label": "The claim",
+      "camera": "Ease toward shoulder view, keeping creditor and debtor visible.",
+      "action": "Iddin-Amurrum raises his old tablet. Sîn-liwwir steps toward him and gestures once, palm up.",
+      "subtitles": [
+        {
+          "start": 6.3,
+          "end": 8.8,
+          "speaker": "Iddin-Amurrum",
+          "text": "Your son has fled. The debt remains."
+        },
+        {
+          "start": 9,
+          "end": 12,
+          "speaker": "Sîn-liwwir",
+          "text": "The king broke that debt."
+        }
+      ]
+    },
+    {
+      "start": 12,
+      "end": 18,
+      "frame_range": [
+        288,
+        431
+      ],
+      "label": "The choice",
+      "camera": "Brief close look at worn tablet in creditor's hand; return smoothly behind player. Do not reveal a readable date.",
+      "action": "Sîn-liwwir looks directly at Nūr-Sîn. Nearby mason stops work. A short choice menu appears; player selects Take him.",
+      "subtitles": [
+        {
+          "start": 12.2,
+          "end": 14.6,
+          "speaker": "Sîn-liwwir",
+          "text": "Read the date before you touch me."
+        }
+      ],
+      "overlay": {
+        "start": 14.8,
+        "end": 17.8,
+        "options": [
+          "Examine the tablet",
+          "Take him",
+          "Refuse"
+        ],
+        "selected": "Take him"
+      },
+      "note": "Future-game concept UI. These labels are an adaptation, not a claim that this exact menu is implemented."
+    },
+    {
+      "start": 18,
+      "end": 24,
+      "frame_range": [
+        432,
+        575
+      ],
+      "label": "The seizure",
+      "camera": "Continuous shoulder-height view matching the reference image.",
+      "action": "Nūr-Sîn grips Sîn-liwwir's upper arm. Sîn-liwwir resists with a brief shift of weight, then takes an unwilling step. The creditor lowers the tablet. The witness remains watching.",
+      "audio": "Cloth movement, shoes scuffing earth, interrupted breath. No blows, restraints or weapons."
+    },
+    {
+      "start": 24,
+      "end": 30,
+      "frame_range": [
+        576,
+        719
+      ],
+      "label": "Departure",
+      "camera": "Track behind Nūr-Sîn and Sîn-liwwir as they leave the yard; creditor follows. Hold at the same human scale.",
+      "action": "Sîn-liwwir turns once toward the mason who witnessed the seizure. Street life continues. Cut to black at second 29.5.",
+      "subtitles": [
+        {
+          "start": 24.5,
+          "end": 27.6,
+          "speaker": "Sîn-liwwir",
+          "text": "You saw him take me. Remember it."
+        }
+      ],
+      "overlay": {
+        "start": 27.8,
+        "end": 29.5,
+        "text": "Escort Sîn-liwwir to the grain store."
+      },
+      "audio": "Footsteps and quiet street ambience continue through final black. No reward sting or moral score."
+    }
+  ],
+  "video_generation": {
+    "global_prompt": "Photorealistic AAA open-world historical game concept. Generate natural continuous character movement and restrained acting, grounded foot contact, stable faces and costumes, correct hands. Ur 1740 BCE. Maintain reference-frame characters and environment. No camera-pan slideshow substitute. No official police, chains, weapons, new signing ceremony, coins, paper, modern objects, architectural anachronisms, titles, generated subtitles or generated UI.",
+    "method": "Use reference image for identity and setting. Generate shots or continuous 10-second segments according to the connected provider's supported durations. Carry the end frame forward when supported. Assemble to exactly 720 frames at 24fps. Add crisp subtitles and minimal UI in editing, not inside video generation.",
+    "audio": "English-localized dialogue or subtitles with diegetic ambience. Do not label modern/improvised speech as authentic Akkadian.",
+    "quality_gate": [
+      "Actual visible human motion rather than animated still frames.",
+      "Consistent identity and clothing.",
+      "No limb/face/tablet morphing.",
+      "No erroneous newly sealed seizure contract.",
+      "The scene does not assert the debt is valid.",
+      "No claim that all debt bondage is permanent slavery.",
+      "No triumphal narration or morality score.",
+      "30-second playable video verified after export."
+    ]
+  },
+  "validation": {
+    "basis": "Evidence cross-check modeled on docs/world/world.validation.md step 9. This is an adaptation for a concept artifact, not execution of the full game validation workflow.",
+    "checks_performed": [
+      "Reviewed the specific job, character, protagonist, location and superseding report passages above.",
+      "Timeline has contiguous six-second shots spanning 0–30 seconds.",
+      "Keyframe prompt depicts only adult characters and no new-contract ceremony."
+    ],
+    "game_checks": "Not run: no engine, game content or client code changed.",
+    "video_checks": "Pending: no rendered video."
+  },
+  "artifacts": {
+    "clean_still": "reference-frame.png",
+    "hud_still": "reference-frame-hud.png",
+    "hud_prompt": "hud-prompt.txt",
+    "keyframe_prompt": "keyframe-prompt.txt",
+    "source_snapshot": "source-excerpts.json",
+    "initial_draft": "archive/initial-draft/"
+  }
+}

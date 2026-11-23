@@ -1,0 +1,90 @@
+{
+  "title": "The Debt",
+  "status": "Preproduction only. No video rendered. Existing repository research not located; external references below are provisional.",
+  "setting": "Ur, 1740 BCE; fictional household and transaction within an Old Babylonian setting.",
+  "deliverable": {
+    "duration_seconds": 30,
+    "aspect_ratio": "16:9",
+    "target_resolution": "1920x1080",
+    "fps": 24,
+    "type": "Generated gameplay concept cinematic, not captured playable game footage"
+  },
+  "historical_basis": [
+    {
+      "source": "https://ehammurabi.org/index.php/",
+      "application": "Section 117 describes three years of service and release in the fourth year in specified debt cases. Use as a period legal ideal, not proof of uniform enforcement in Ur. Debt service and permanent chattel slavery must not be conflated."
+    },
+    {
+      "source": "https://www.college-de-france.fr/en/agenda/lecture/the-city-of-ur-in-paleo-babylonian-times/the-ah-district-and-ur-economic-life",
+      "application": "Residential walls of mud brick above baked-brick lower courses. Exact roof forms, street layout and room openness in this fictional shot are reconstruction choices."
+    },
+    {
+      "source": "https://www.college-de-france.fr/en/agenda/lecture/the-city-of-ur-in-paleo-babylonian-times/babylonian-domination-and-its-end",
+      "application": "Political instability under Samsu-iluna and the Rim-Sin II rebellion form background context; do not show an invented precisely dated siege or imply the entire city is already abandoned in 1740 BCE."
+    },
+    {
+      "source": "https://www.metmuseum.org/art/collection/search/321701",
+      "application": "Old Babylonian clay writing and cylinder-seal impressions as material references; the museum object is a tax receipt, not evidence for this fictional debt contract."
+    }
+  ],
+  "fictional_elements": "All characters, dialogue, debt circumstances, enforcement choreography, choice menu and exact street location. No assertion that this transaction is an attested historical event.",
+  "visual_direction": "Photorealistic contemporary AAA open-world fidelity. Natural anatomy, subtle facial performance, plausible cloth motion, occupied mud-brick streets, restrained warm sunlight. Camera largely remains behind the merchant at human height. No copied GTA assets, branding or interface.",
+  "continuity": "Merchant: short dark curls and beard, cream wool wrap with faded rust border, small leather pouch. Debtor: adult man, gray-brown wool wrap. Adult wife: muted ochre wrap. Retainer: plain brown wrap. Scribe: older adult with reed stylus and clay tablet. Same people, costumes, time of day, doorway and screen direction throughout.",
+  "timeline": [
+    {
+      "start": 0,
+      "end": 6,
+      "shot": "Approach",
+      "camera": "Third-person follow camera behind the merchant; natural walking bob, 35mm equivalent.",
+      "action": "Merchant walks through a narrow lived-in lane toward the debtor's doorway. A carrier passes, sandals disturb dust, cloth stirs in the breeze.",
+      "sound": "Footsteps on packed earth, distant indistinct market voices, pottery clink. No invented intelligible Akkadian.",
+      "overlay": "Small location caption for first two seconds: UR · 1740 BCE"
+    },
+    {
+      "start": 6,
+      "end": 12,
+      "shot": "The account",
+      "camera": "Continue movement to the reference-frame composition; settle behind merchant's left shoulder.",
+      "action": "Debtor meets the merchant at the threshold. His wife watches behind him. Scribe holds prepared tablet; retainer waits at the side. Debtor glances from tablet to household.",
+      "dialogue_subtitle": "DEBTOR: Give me until the next caravan.",
+      "sound": "Street sound continues quietly; fabric movement and breath."
+    },
+    {
+      "start": 12,
+      "end": 18,
+      "shot": "The decision",
+      "camera": "Stable over-the-shoulder view; slight idle movement and ongoing background motion.",
+      "action": "Scribe looks toward the merchant. Choice menu appears for two seconds: Extend the debt / Require service / Forgive the debt. Player selects Require service.",
+      "dialogue_subtitle": "SCRIBE: Three years of service. Then release.",
+      "sound": "Muted selection tick. No celebratory sound or reward.",
+      "historical_note": "Fictional dialogue based on the period legal formulation; English localization, not an authenticated translation of a particular contract."
+    },
+    {
+      "start": 18,
+      "end": 24,
+      "shot": "The mark",
+      "camera": "Brief close insert on hands and moist clay, then return to third-person view.",
+      "action": "Merchant rolls his small cylinder seal over an uninscribed band on the prepared tablet. Scribe takes it. Retainer lays a firm hand on debtor's upper arm; debtor looks back toward his wife.",
+      "sound": "Soft scrape of seal on damp clay, cloth rustle, breath."
+    },
+    {
+      "start": 24,
+      "end": 30,
+      "shot": "The cost",
+      "camera": "Follow behind merchant as he takes several steps back down the lane; debtor and retainer move into the same direction of travel.",
+      "action": "Debtor follows under the retainer's control, turns once toward his wife who remains at the doorway. Ambient life continues. At second 29, cut to black.",
+      "sound": "Footsteps resume; no victory cue. Last second retains quiet street ambience.",
+      "overlay": "Objective update: Escort him to your household."
+    }
+  ],
+  "render_instructions": "Generate three 10-second segments or six shots as supported by the connected video service, using the same reference frame and continuity descriptions. Reserve exact timing, English subtitles and HUD for editing rather than asking the video model to draw stable text. Assemble exactly 720 frames at 24 fps. Preserve ambient audio across cuts. Use subtle game-style interaction prompts. No narrator, trailer title sequence or music needed.",
+  "quality_checks": [
+    "Exactly 30 seconds, 16:9, playable exported file.",
+    "Visible natural character and environment movement, not a slideshow or camera-pan-only substitute.",
+    "Stable identities, costumes, tablet scale, door position and direction of travel.",
+    "Correct human hands and gait; no disappearing limbs, melting faces or object morphing.",
+    "No modern objects, coins, paper, fantasy armor, domes or medieval architecture.",
+    "Reference frame and dialogue identified as fictional reconstruction, not evidence of a documented event.",
+    "Final clip clearly identified as generated concept footage."
+  ]
+}

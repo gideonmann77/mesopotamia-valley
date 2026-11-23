@@ -1,0 +1,18 @@
+Use case: compositing / ui-mockup.
+EDIT the supplied Back to Ur scene still. Preserve the existing photograph-like scene as closely as possible: identical people, identities, expressions, poses, hand contact, tablet, architecture, street, crop, lighting, color and 16:9 composition. Add only polished, crisp, screen-space video-game interface overlays, as if this were a screenshot during an interactive dialogue in a photorealistic AAA third-person open-world game inspired by GTA VI. This is an original interface concept, not an official GTA screenshot.
+The interface should be understated and readable: modern condensed sans-serif white typography, soft black shadow/stroke, translucent charcoal backing only where needed, tiny warm gold accents. NO ancient parchment panels, ornate fantasy framing, giant floating dialogue balloons, promotional logos, or full-screen menu. Text must be spelled precisely as below, including diacritics, with clean professional typography.
+
+1. TOP LEFT, inside a 4% safe margin: compact mission heading "THE PLEDGED SON" in small uppercase warm ivory, and below in slightly larger white "Confront Sîn-liwwir." Use a thin warm-gold rule as the only decoration. Keep this block narrow and unobtrusive.
+
+2. BOTTOM CENTER, about 9% above the bottom edge: a localized dialogue subtitle. Small speaker label on its own line in warm pale gold: "SÎN-LIWWIR". Directly below, exact spoken dialogue in white: "The king broke that debt. Read the date before you touch me."
+Allow this sentence to wrap naturally onto two balanced lines if needed. Place subtitle in the center 55% of the screen, away from lower-left map and lower-right controls. Use a very subtle dark translucent gradient behind this region; no big opaque box. It must be legible at normal viewing size and not obscure anyone's face.
+
+3. RIGHT LOWER-MIDDLE, over the empty lane on the far right, ABOVE the subtitle vertical band and clear of the creditor's face and raised tablet: a compact stacked contextual dialogue-choice list about 21% of frame width. Three separate readable rows, each with a small circular Xbox-style colored controller button glyph on the LEFT:
+Yellow circle containing "Y" followed by "Examine the tablet"
+Blue circle containing "X" followed by "Take him"
+Red circle containing "B" followed by "Let him go"
+The first row "Examine the tablet" has a subtle pale gold focus line and slightly brighter charcoal background to show keyboard/controller focus, without implying it has been chosen. The remaining rows have nearly transparent dark backgrounds. Small all-caps heading above: "RESPOND". Keep the rows compact and precise, with generous readable spacing, and keep all three rows entirely inside the image safe margin. Do not add dialog text anywhere else.
+
+4. BOTTOM LEFT: a small restrained semitransparent rectangular minimap, roughly 12% of screen width, depicting a few irregular ancient lanes as muted gray-beige strips on charcoal, a white player arrow and one small amber objective dot, with tiny "N" at the upper edge. No modern roads or named geography. A thin muted green health strip directly below the map. This should read as game HUD, not a decorative illustration.
+
+Preserve the photographic scene and realism. UI is flat sharp 2D composited OVER the scene, not physical signs or objects within it. Ensure the subtitle, controls, map and mission label are separated and never overlap. No extra copy, no invented money counter, no wanted stars, no moral score, no watermarks. Output one finished high-resolution widescreen gameplay screenshot.

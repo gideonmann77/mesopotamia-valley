@@ -1,0 +1,52 @@
+[
+  {
+    "path": "README.txt",
+    "bytes": 2348,
+    "sha256": "abaf51f804b0c9a406ecf054a5673137482c37913bfaa293f932faadf5a43ea9"
+  },
+  {
+    "path": "archive/initial-draft/keyframe-prompt.txt",
+    "bytes": 3304,
+    "sha256": "9c9dcbbfb5ca559557795f159e4c6cee3ea42a840cd3c1f553efa52bfb7e35d6"
+  },
+  {
+    "path": "archive/initial-draft/reference-frame.png",
+    "bytes": 3108131,
+    "sha256": "8db841cb7f734e3a15572014d88c4e428d6c9ad039e6a037edf45dd80208ec84"
+  },
+  {
+    "path": "archive/initial-draft/scene.json",
+    "bytes": 6582,
+    "sha256": "45ba704aaadb88c6666447721ca6d3ea4c6771a3edc37354dbb7a1d9ce140a05"
+  },
+  {
+    "path": "hud-prompt.txt",
+    "bytes": 3583,
+    "sha256": "85106eab89fc795e7f5b600a2587d0f9dc6d614f1f721c07bd3d67ca29af8841"
+  },
+  {
+    "path": "keyframe-prompt.txt",
+    "bytes": 3562,
+    "sha256": "4a31977b324a36410b2104ffbaa46a53ff223b0dcea22abc8d564be32635e924"
+  },
+  {
+    "path": "reference-frame-hud.png",
+    "bytes": 2760287,
+    "sha256": "b3f6afd6335b38d788e123e37b8c34ac36e81ab546646869eb36552452bd61b9"
+  },
+  {
+    "path": "reference-frame.png",
+    "bytes": 3218264,
+    "sha256": "a21bd6ffc469f1356cd38e1018863c13a661f1b0a3099558a7050882a9dabf60"
+  },
+  {
+    "path": "scene.json",
+    "bytes": 10416,
+    "sha256": "560ea5e0b0b0887250b62ecfb2752e702fce5cf1e15f4db27f8ad2292792c6eb"
+  },
+  {
+    "path": "source-excerpts.json",
+    "bytes": 29776,
+    "sha256": "2837d8344fa13a19d351d20630db8e624c8ea0961bf8ac69641f62b9be46a162"
+  }
+]
