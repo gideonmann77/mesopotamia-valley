@@ -1,0 +1,273 @@
+{
+ "name": "unlawful-commission",
+ "description": "A void claim pressed by force: the seizure, the accusation and summons in plain words, then the hearing and its verdict",
+ "covers": [
+  "client:22"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 22: a commission resolved unlawfully - seizing on a void claim"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "offer_jobs": [
+     "job.temple_silver",
+     "job.fish_debt"
+    ],
+    "job_truths": {
+     "job.temple_silver": "sound",
+     "job.fish_debt": "void"
+    },
+    "place": "place.fish_landing",
+    "watch": "dawn"
+   },
+   "actions": [
+    {
+     "type": "accept_job",
+     "params": {
+      "job": "job_1"
+     }
+    },
+    {
+     "type": "accept_job",
+     "params": {
+      "job": "job_2"
+     }
+    }
+   ]
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "panel": "commissions"
+  },
+  {
+   "do": "click",
+   "text": "Fish for the temple",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "seize"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "seize"
+  },
+  {
+   "do": "expect",
+   "text": "By force",
+   "note": "what was done, in plain words"
+  },
+  {
+   "do": "expect",
+   "text": "accuses you of seizing what was not yours to take"
+  },
+  {
+   "do": "expect",
+   "text": "summoned before the judges at Temple of Ningublaga on day 8 of month viii, in the morning"
+  },
+  {
+   "do": "expect",
+   "view": "cases.0.stage",
+   "equals": "summoned"
+  },
+  {
+   "do": "expect",
+   "no_text": "unlawful(ly)?|you did wrong|a bad deed|shame",
+   "note": "the client adds no commentary"
+  },
+  {
+   "do": "shot",
+   "name": "seized"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "the hearing: to the Temple of Ningublaga on the day and watch the summons names"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "offer_jobs": [
+     "job.temple_silver",
+     "job.fish_debt"
+    ],
+    "job_truths": {
+     "job.temple_silver": "sound",
+     "job.fish_debt": "void"
+    },
+    "place": "place.fish_landing",
+    "watch": "dawn"
+   },
+   "actions": [
+    {
+     "type": "accept_job",
+     "params": {
+      "job": "job_1"
+     }
+    },
+    {
+     "type": "accept_job",
+     "params": {
+      "job": "job_2"
+     }
+    },
+    {
+     "type": "seize",
+     "params": {
+      "job": "job_2",
+      "target": "goods"
+     }
+    },
+    {
+     "type": "leave",
+     "params": {}
+    },
+    {
+     "type": "travel",
+     "params": {
+      "district": "district.rampart"
+     }
+    },
+    {
+     "type": "travel",
+     "params": {
+      "district": "district.old_quarter"
+     }
+    },
+    {
+     "type": "travel",
+     "params": {
+      "district": "district.precinct"
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 2
+     }
+    }
+   ]
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "dawn"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "choose",
+   "label": "Watches to wait",
+   "option": "1 watch"
+  },
+  {
+   "do": "click",
+   "text": "Wait"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "morning"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.ningublaga_temple"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.ningublaga_temple"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "text": "The court",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "court"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "appear"
+  },
+  {
+   "do": "expect",
+   "text": "find for the claimant"
+  },
+  {
+   "do": "expect",
+   "text": "You must pay 20 shekels of silver",
+   "note": "silver in shekels, as everywhere else"
+  },
+  {
+   "do": "expect",
+   "text": "The case is decided"
+  },
+  {
+   "do": "expect",
+   "no_text": "decided: the court sits"
+  },
+  {
+   "do": "expect",
+   "view": "cases.0.stage",
+   "equals": "decided"
+  },
+  {
+   "do": "shot",
+   "name": "verdict"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  }
+ ]
+}

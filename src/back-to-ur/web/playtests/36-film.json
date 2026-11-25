@@ -1,0 +1,89 @@
+{
+ "name": "film",
+ "description": "The session film (engine §21.7): a short session filmed — the opening, the toll officer's dialogue, the king's tablet, a panel opened and closed, a few steps — has frames for each class of event, raw input, re-renders to PNG and holds nothing hidden",
+ "viewport": [
+  1280,
+  800
+ ],
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "new_game",
+   "name": "Nūr-Sîn"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "wait",
+   "ms": 1200
+  },
+  {
+   "do": "interact",
+   "note": "walk up and talk"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "click",
+   "id": "talk-show_pass"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "el": "[data-id=transcript-tablet]",
+   "note": "the king's tablet is shown inline in the talk (client §5.4)"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "m"
+  },
+  {
+   "do": "expect",
+   "panel": "map"
+  },
+  {
+   "do": "wait",
+   "ms": 600
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk",
+   "dir": [
+    1,
+    0
+   ],
+   "steps": 2
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "film",
+   "classes": [
+    "start",
+    "panel",
+    "dialogue|reply",
+    "notice|lesson|card",
+    "tick",
+    "key|click"
+   ],
+   "inputs": [
+    "keydown",
+    "keyup",
+    "pointerdown"
+   ],
+   "min_frames": 8
+  }
+ ]
+}

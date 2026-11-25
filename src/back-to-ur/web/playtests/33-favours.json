@@ -1,0 +1,164 @@
+{
+ "name": "favours",
+ "description": "A favour earned and called in (client §5.5, §5.7; engine §24.5.2): a request whose card says what he will owe, taken and done; 'Owed to you' in Commissions says how it is used; in the trade panel of his district the favour is said before the purchase, the purchase line follows the favour line, and the favour is gone after",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:42"
+ ],
+ "max_ms": 600000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "a favour earned: Erra-bāni's physician paid for, he owes a better price in the Broken Wall"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.masons_yard",
+    "watch": "midday",
+    "start_day": 28,
+    "grant": {
+     "silver_grains": 2000,
+     "donkey": true
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.erra_bani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "better price"
+  },
+  {
+   "do": "shot",
+   "name": "favour-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "expect",
+   "text": "satisfied"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id^='favour-favour:']",
+   "el_text": "Erra-bāni"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id^='favour-favour:']",
+   "el_text": "next purchase in the Broken Wall"
+  },
+  {
+   "do": "shot",
+   "name": "favour-owed"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "called in: the trade panel says it before the purchase, and the bought line follows the favour line"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.masons_yard"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "text": "Trade",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "trade"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='favour-line']",
+   "el_text": "Erra-bāni's word goes before you here"
+  },
+  {
+   "do": "click",
+   "id": "good.straw_clay"
+  },
+  {
+   "do": "shot",
+   "name": "favour-trade-before"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "expect",
+   "text": "Erra-bāni's word goes before you: a tenth comes off"
+  },
+  {
+   "do": "expect",
+   "text": "You buy straw and clay"
+  },
+  {
+   "do": "shot",
+   "name": "favour-trade-used"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "no_text": "next purchase in the Broken Wall"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

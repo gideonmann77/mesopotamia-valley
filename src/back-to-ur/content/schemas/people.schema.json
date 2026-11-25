@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "people",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/entity"
+  },
+  "$defs": {
+    "mark": {
+      "enum": [
+        "attested",
+        "inferred",
+        "invented"
+      ]
+    },
+    "watch": {
+      "enum": [
+        "dawn",
+        "morning",
+        "midday",
+        "afternoon",
+        "evening",
+        "night"
+      ]
+    },
+    "date": {
+      "type": "object",
+      "properties": {
+        "yearname": {
+          "type": "string",
+          "pattern": "^(yearname)\\.[a-z0-9_]{1,47}$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "yearname",
+        "month",
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "sign_token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unlisted": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "unlisted"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "place_kind": {
+      "enum": [
+        "house",
+        "workshop",
+        "shop",
+        "tavern",
+        "office",
+        "temple",
+        "chapel",
+        "court",
+        "storehouse",
+        "market",
+        "landing",
+        "field",
+        "yard",
+        "ruin",
+        "well"
+      ]
+    },
+    "faction": {
+      "enum": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ]
+    },
+    "good_qty": {
+      "type": "object",
+      "properties": {
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "good",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "where": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(place)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "enum": [
+            "home",
+            "away"
+          ]
+        }
+      ]
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_signs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sign_token"
+          }
+        },
+        "father": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        },
+        "class": {
+          "enum": [
+            "awilum",
+            "mushkenum",
+            "wardum"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,47}$"
+        },
+        "home": {
+          "type": "string",
+          "pattern": "^(place)\\.[a-z0-9_]{1,47}$"
+        },
+        "faction": {
+          "enum": [
+            "ward",
+            "merchants",
+            "temple",
+            "garrison",
+            "none"
+          ]
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "schedule": {
+          "type": "object",
+          "properties": {
+            "dawn": {
+              "$ref": "#/$defs/where"
+            },
+            "morning": {
+              "$ref": "#/$defs/where"
+            },
+            "midday": {
+              "$ref": "#/$defs/where"
+            },
+            "afternoon": {
+              "$ref": "#/$defs/where"
+            },
+            "evening": {
+              "$ref": "#/$defs/where"
+            },
+            "night": {
+              "$ref": "#/$defs/where"
+            }
+          },
+          "required": [
+            "dawn",
+            "morning",
+            "midday",
+            "afternoon",
+            "evening",
+            "night"
+          ],
+          "additionalProperties": false
+        },
+        "schedule_overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "months": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                }
+              },
+              "festival": {
+                "type": "boolean"
+              },
+              "from": {
+                "$ref": "#/$defs/date"
+              },
+              "until": {
+                "$ref": "#/$defs/date"
+              },
+              "watch": {
+                "$ref": "#/$defs/watch"
+              },
+              "place": {
+                "$ref": "#/$defs/where"
+              }
+            },
+            "required": [
+              "watch",
+              "place"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "traits": {
+          "type": "object",
+          "properties": {
+            "honesty": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "piety": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "temper": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "honesty",
+            "piety",
+            "temper"
+          ],
+          "additionalProperties": false
+        },
+        "household": {
+          "type": "object",
+          "properties": {
+            "income_grains": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expenses_grains": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "savings_grains": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "barley_sila": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "harvest_income_grains": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "income_grains",
+            "expenses_grains",
+            "savings_grains",
+            "barley_sila",
+            "harvest_income_grains"
+          ],
+          "additionalProperties": false
+        },
+        "seal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "formula": {
+                  "type": "string"
+                },
+                "signs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/sign_token"
+                  }
+                }
+              },
+              "required": [
+                "formula",
+                "signs"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,47}$"
+              },
+              "text": {
+                "type": "string"
+              },
+              "discover": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "ask_witness",
+                    "visit_debtor",
+                    "rumour",
+                    "talk"
+                  ]
+                }
+              },
+              "mark": {
+                "$ref": "#/$defs/mark"
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "discover",
+              "mark"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "weapon": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+            }
+          ]
+        },
+        "flight": {
+          "enum": [
+            "go_with_player_if_asked",
+            "kin",
+            "stay"
+          ]
+        },
+        "rebel_associate": {
+          "type": "boolean"
+        },
+        "aims": {
+          "type": "string"
+        },
+        "knows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fact",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "public": {
+          "type": "object",
+          "properties": {
+            "appearance": {
+              "type": "string"
+            },
+            "bio": {
+              "type": "string"
+            },
+            "greeting_first": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "appearance",
+            "bio"
+          ],
+          "additionalProperties": false
+        },
+        "mark": {
+          "$ref": "#/$defs/mark"
+        },
+        "source": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "name_signs",
+        "father",
+        "sex",
+        "class",
+        "role",
+        "home",
+        "faction",
+        "leader",
+        "schedule",
+        "schedule_overrides",
+        "traits",
+        "household",
+        "seal",
+        "secrets",
+        "weapon",
+        "flight",
+        "rebel_associate",
+        "aims",
+        "knows",
+        "public",
+        "mark"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,629 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "jobs",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/entity"
+  },
+  "$defs": {
+    "mark": {
+      "enum": [
+        "attested",
+        "inferred",
+        "invented"
+      ]
+    },
+    "watch": {
+      "enum": [
+        "dawn",
+        "morning",
+        "midday",
+        "afternoon",
+        "evening",
+        "night"
+      ]
+    },
+    "date": {
+      "type": "object",
+      "properties": {
+        "yearname": {
+          "type": "string",
+          "pattern": "^(yearname)\\.[a-z0-9_]{1,47}$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "yearname",
+        "month",
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "sign_token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unlisted": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "unlisted"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "place_kind": {
+      "enum": [
+        "house",
+        "workshop",
+        "shop",
+        "tavern",
+        "office",
+        "temple",
+        "chapel",
+        "court",
+        "storehouse",
+        "market",
+        "landing",
+        "field",
+        "yard",
+        "ruin",
+        "well"
+      ]
+    },
+    "faction": {
+      "enum": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ]
+    },
+    "good_qty": {
+      "type": "object",
+      "properties": {
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "good",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "slot_values": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "translit": {
+                "type": "string"
+              },
+              "gloss": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "translit",
+              "gloss"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(job)\\.[a-z0-9_]{1,47}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "claim_text": {
+          "type": "string"
+        },
+        "giver": {
+          "type": "string",
+          "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+        },
+        "mode": {
+          "enum": [
+            "debt",
+            "scripted",
+            "errand"
+          ]
+        },
+        "claim": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "silver",
+                "barley",
+                "goods",
+                "person",
+                "document",
+                "defence",
+                "culprit"
+              ]
+            },
+            "against": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^role:[a-z0-9_]{1,47}$"
+                }
+              ]
+            },
+            "subject": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(person|good|item|place)\\.[a-z0-9_]{1,47}$"
+                }
+              ]
+            },
+            "amount": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "against"
+          ],
+          "additionalProperties": false
+        },
+        "loan_types": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "hubullum",
+              "qiptum",
+              "simple",
+              "partnership"
+            ]
+          }
+        },
+        "truth_weights": {
+          "type": "object",
+          "properties": {
+            "sound": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "void": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "false": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "sound",
+            "void",
+            "false"
+          ],
+          "additionalProperties": false
+        },
+        "void_reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "edict",
+              "paid",
+              "lost_certificate",
+              "rebel_doubted",
+              "renewal",
+              "crown_review"
+            ]
+          }
+        },
+        "false_kinds": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "forged",
+              "invented",
+              "wrong_person"
+            ]
+          }
+        },
+        "variants": {
+          "type": "object",
+          "properties": {
+            "sound": {
+              "type": "string"
+            },
+            "void": {
+              "type": "string"
+            },
+            "false": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "clues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "enum": [
+                  "read",
+                  "consult_scribe",
+                  "ask_witness",
+                  "check_date",
+                  "visit_debtor",
+                  "check_seal",
+                  "examine"
+                ]
+              },
+              "target": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(person|place|tablet)\\.[a-z0-9_]{1,47}$"
+                  }
+                ]
+              },
+              "texts": {
+                "type": "object",
+                "properties": {
+                  "sound": {
+                    "type": "string"
+                  },
+                  "void": {
+                    "type": "string"
+                  },
+                  "false": {
+                    "type": "string"
+                  },
+                  "all": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "method",
+              "target",
+              "texts"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "template": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^(tablet)\\.[a-z0-9_]{1,47}$"
+            }
+          ]
+        },
+        "tablet": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "sound": {
+                  "$ref": "#/$defs/slot_values"
+                },
+                "void": {
+                  "$ref": "#/$defs/slot_values"
+                },
+                "false": {
+                  "$ref": "#/$defs/slot_values"
+                },
+                "all": {
+                  "$ref": "#/$defs/slot_values"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "tablet_date": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "sound": {
+                  "$ref": "#/$defs/date"
+                },
+                "void": {
+                  "$ref": "#/$defs/date"
+                },
+                "false": {
+                  "$ref": "#/$defs/date"
+                },
+                "all": {
+                  "$ref": "#/$defs/date"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "laws": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(law)\\.[a-z0-9_]{1,47}$"
+          }
+        },
+        "reward": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "percent"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "grains": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "grains"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "goods": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/good_qty"
+                  }
+                }
+              },
+              "required": [
+                "goods"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "available": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/date"
+            },
+            "until": {
+              "$ref": "#/$defs/date"
+            },
+            "district": {
+              "type": "string",
+              "pattern": "^(district)\\.[a-z0-9_]{1,47}$"
+            },
+            "standing": {
+              "type": "object",
+              "properties": {
+                "ward": {
+                  "type": "integer",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "merchants": {
+                  "type": "integer",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "temple": {
+                  "type": "integer",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "garrison": {
+                  "type": "integer",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "again": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "required": [
+            "from"
+          ],
+          "additionalProperties": false
+        },
+        "deadline_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "beats": {
+          "type": "object",
+          "properties": {
+            "offer": {
+              "type": "string"
+            },
+            "accept": {
+              "type": "string"
+            },
+            "success": {
+              "type": "string"
+            },
+            "void_found": {
+              "type": "string"
+            },
+            "false_found": {
+              "type": "string"
+            },
+            "fail": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "goal": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,47}$"
+            },
+            "params": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "action",
+            "params"
+          ],
+          "additionalProperties": false
+        },
+        "offer_on": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+(:[a-z0-9_.]+)?$"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(place|person)\\.[a-z0-9_]{1,47}$"
+          }
+        },
+        "call": {
+          "type": "string",
+          "pattern": "^\\S"
+        },
+        "returns": {
+          "type": "object",
+          "properties": {
+            "goods": { "type": "array", "items": { "type": "object", "properties": { "good": { "type": "string" }, "qty": { "type": "integer", "minimum": 1 }, "eaten": { "type": "boolean" } }, "required": ["good", "qty"], "additionalProperties": false } },
+            "tablets": { "type": "array", "items": { "type": "object", "properties": { "template": { "type": "string" }, "date": { "type": "object" }, "slots": { "type": "object" } }, "required": ["template", "date", "slots"], "additionalProperties": false } }
+          },
+          "required": ["goods", "tablets"],
+          "additionalProperties": false
+        },
+        "mark": {
+          "$ref": "#/$defs/mark"
+        },
+        "source": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "claim_text",
+        "giver",
+        "mode",
+        "mark"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

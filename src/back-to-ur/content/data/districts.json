@@ -1,0 +1,453 @@
+[
+ {
+  "id": "district.karum",
+  "name": "The Quay",
+  "outer": true,
+  "map": [
+   "~~~~;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;",
+   "~~~~;...=========== .==========,;;;;;;;;",
+   "~~~~&...=---------= .=--------=,===;===;",
+   "~~~~&...+B--____--= .=---____-=,=-=;=-=;",
+   "~~~~&...=---____--= .+G--____-=,=+=;=+=;",
+   "~~~~&...=---------= .=--------=,,,K,,,,,",
+   "~~~~&...=========== .==========,===;===;",
+   "~~~~&...            .          ,=-=;=-=;",
+   "~~~~&...============.==========,=+=;=+=;",
+   "~~~~&...=----==@---=.+D-------=,        ",
+   "~~~~&...+A---==--C-=.=--------=,        ",
+   "~~~~&...=========+==.==========,        ",
+   "1]]]&...............................    ",
+   "~~~~&...............................0   ",
+   "~~~~&...[..[^^==+===^^===+=====^^^^^^^^^",
+   "~~~~&...[..[^^=-H--=^^=--I----=^^^^^^^^^",
+   "~~~~E...[..[^^=----=^^=-______=^^^^^^^^^",
+   "~~~~&...[..[^^=----=^^=-______=^^^^^^^^^",
+   "~~~~&...[F.[^^=----=^^=-______=^^^^^^^^^",
+   "~~~~&...[..[^^======^^=========^^^^^^^^^",
+   "~~~~&...[..[^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "~~~~&...[..[^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "~~~~&,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;;",
+   "~~~~&...^^^^\"\"\"\"\"\"\"\"\"\"\"^^^^^^^^^^^^^^;;;",
+   "~~~~J...^^^^\"\"\"\"\"\"\"\"\"\"\"^^^^^^^^^^^^^^;;;",
+   "~~~~&...^^^^\"\"\"\"\"\"\"\"\"\"\"^^^^^^^^^^^^^^;;;",
+   "~~~~;...^^^^\"\"\"\"\"\"\"\"\"\"\"^^^^^^^^^^^^^^;;;",
+   "~~~~;.2.^^^^^^^^^^^^^^^^^^^^^^^^^^^^^;;;"
+  ],
+  "places": {
+   "A": "place.toll_station",
+   "B": "place.merchants_assembly",
+   "C": "place.tavern_reed_boat",
+   "D": "place.house_of_sin_remeni_rival",
+   "E": "place.boat_landing",
+   "F": "place.quay_market",
+   "G": "place.house_of_sin_mustal",
+   "H": "place.quay_storehouse",
+   "I": "place.donkey_yard",
+   "J": "place.fish_landing",
+   "K": "place.uruk_huts"
+  },
+  "exits": [
+   {
+    "digit": "1",
+    "at": [
+     0,
+     12
+    ],
+    "to": "district.rampart",
+    "to_digit": "1"
+   },
+   {
+    "digit": "2",
+    "at": [
+     6,
+     27
+    ],
+    "to": "district.fields",
+    "to_digit": "1"
+   }
+  ],
+  "mark": "attested",
+  "source": "Kārum outside the upper town: ARCHIBAB 4, pp. 388, 411–413; layout invented",
+  "note": "The harbour and merchants' quarter outside the walls, across the canal from the great gate. Modelled on: Texts only: land \"of the kārum\" contrasted with land \"of the inside of the city\"; repayments \"at the quay of Ur\". What it is. The harbour quarter outside the walls where boats tie up, goods are landed and weighed, tolls are taken and merchants meet. Loans at Ur were made repayable \"at the quay of Ur\", four of them \"at the market rate\" (attested — R1738, ARCHIBAB 4 p. 388). Land \"of the kārum\" is contrasted with land \"of the inside of the city\", a \"house of the kārum\" is leased, and the en-priestess Enanedu once gave land \"inside the orchard of the kārum\" (attested — R1738, ARCHIBAB 4 pp. 411–413). Oppenheim and Barrelet saw it as the residence of foreign traders; that is interpretation (attested as a view — R1740). It lay beyond the wall that came down in 1740 (inferred — R1738). Its layout, buildings and position east of the canal are invented. Look and sound (invented, from attested materials). A brick quay with steps down to brown water; reed-bundle boats and plank boats of 10–60 *kurru* (attested boat sizes — R1740, Weszeli); porters with tumplines; a booth row; the smell of fish and bitumen; a toll officer's table under a reed awning; reed huts of people from Uruk to the north-east; palms behind. Streets. The Quay Road (invented) runs north–south along the landing; the Gate Road (invented) runs east from the bridge; the Lane of the Assembly (invented) runs north between the assembly house and Sîn-muštal's sealed house; a Bank Path (invented) runs south through the palms. Unlettered features: the public well on the Gate Road at (36, 13); the oven in the tavern at (15, 9); four reed huts of the Uruk people round K; a sown plot behind the palms. Exits: 1 (0, 12) over the bridge to the great gate; 2 (6, 27) south along the bank to the fields. ---"
+ },
+ {
+  "id": "district.rampart",
+  "name": "The Broken Wall",
+  "outer": false,
+  "map": [
+   "===========.==         %%%%#%%%% .;;~~~~",
+   "=---------=.==$$$$$$$$$%%%%#%%%% .;;~~~~",
+   "=---------=.==$'''''*'$%%%%#%%%% .;;~~~~",
+   "=---------=.==$''E''''$%%%%:%%%% .;;~~~~",
+   "====+======.==$$$+$$$$$%%%%:%%%% .;;~~~~",
+   ",,,,,,,,,,,.,,,,,,,,,,,%%%%#%%%% .;;~~~~",
+   "===========.===========%%%%#%%%% .;;~~~~",
+   "=----=----=.=-------===%######%% .;;~~~~",
+   "=----=----=.=---D---===%#----#%% .;;~~~~",
+   "=----=----=.====+======%#-B--#%% .;;~~~~",
+   "===+===+===..........0.%##+###%% .;;~~~~",
+   "2.....................H.............]]]1",
+   "...........................A........]]]~",
+   "==+=====+==............%::::::%% .;;~~~~",
+   "=----=____=............%::::::%% .;;~~~~",
+   "=----=____=.=========::%::G:::%% .;;~~~~",
+   "=----=____=.=_____@_=::%::::::%% .;;~~~~",
+   "===========.+C______=::%::::::%% .;;~~~~",
+   ",,,,,,,,,,,.=_____@_=::%%%%#%%%% .;;~~~~",
+   "====+======.=========::%%%%#%%%% .;;~~~~",
+   "=---------=.,,,,,,,,,,,%%%%#%%%% .;;~~~~",
+   "=---------=.====+=====$$$$+$$$$$ .;;~~~~",
+   "=---------=.=--------=$'''F''''$ .;;~~~~",
+   "===========.=--------=$''''''*'$ .;;~~~~",
+   ",,,,,,,,,,,.=--------=$''''''''$ .;;~~~~",
+   "=====+=====.=--------=$$$$$$$$$$ .;;~~~~",
+   "=---------=.=--------=%%%%%:%%%% .;;~~~~",
+   "===========.==========%%%%%:%%%% 3;;~~~~"
+  ],
+  "places": {
+   "A": "place.great_gate",
+   "B": "place.gate_tower_post",
+   "C": "place.masons_yard",
+   "D": "place.gatekeepers_house",
+   "E": "place.ningishzida_temple",
+   "F": "place.enki_temple",
+   "G": "place.south_tower_rubble",
+   "H": "place.gate_well"
+  },
+  "exits": [
+   {
+    "digit": "1",
+    "at": [
+     39,
+     11
+    ],
+    "to": "district.karum",
+    "to_digit": "1"
+   },
+   {
+    "digit": "2",
+    "at": [
+     0,
+     11
+    ],
+    "to": "district.old_quarter",
+    "to_digit": "1"
+   },
+   {
+    "digit": "3",
+    "at": [
+     33,
+     27
+    ],
+    "to": "district.fields",
+    "to_digit": "2"
+   }
+  ],
+  "mark": "attested",
+  "source": "Rampart, gatekeeper, Enki and Ningišzida temples, Woolley and Mallowan 1976, Ur Excavations VII: The Old Babylonian Period pp. 1–9; ARCHIBAB 4 p. 460; gate position inferred (Van De Mieroop 1992, Society and Enterprise in Old Babylonian Ur); published studies of Ur in 1740, summarised for the game",
+  "note": "The east stretch of the slighted wall, the great gate, the Ningišzida and Enki temples on the defences. Modelled on: Ur-Nammu's rampart (25–34 m wide); a keeper \"of the great gate of Ur\" (1760); Enki temple on the south-east rampart. What it is. The east stretch of the city's defences after Samsu-iluna's order. Ur-Nammu's mudbrick rampart, 25–34 m wide, still stands; of the wall on top \"not a single brick\" survives in place for archaeologists (attested — R1740, UE VII p. 1). Warad-Sin built \"the great city wall of Ur\" in 1825, raised \"the top of its main gate\", strengthened its levee and dug its moat, and named it \"Nanna Makes Firm the Foundations of the Land\" (attested — R1740, CDLI P448412). Samsu-iluna \"destroyed the city walls of Ur and Uruk\" in year 10 but \"did not touch the dwellings\" (attested — R1740, R1738 via the year-11 name and ARCHIBAB 4 p. 116). A keeper \"of the great gate of Ur\" is named in 1760, but no gate name or location is known (attested — R1740, ARCHIBAB 4 p. 460). The physical result here — upper wall and parapets pulled down, gate towers demolished or half-demolished, breaches, raw banks, heaps of broken brick, baked brick carried off, people using breaches as paths — follows the report's inference (inferred — R1740). The month of the demolition is not recorded; the game starts it in month VIII and finishes it by month X (invented, see calendar.md). Rim-Sin I's Enki temple stood on the south-east rampart, where the Eridu ziggurat is visible (attested — R1740, UE VII p. 9), and a Ningišzida temple was built into the defences (attested — R1738, UE VII p. 9). Look and sound (inferred and invented). A bank of grey earth higher than the houses; pale fresh scars where facing was torn off; a gate passage open to the sky with one tower still standing and the other a slope of rubble; masons' crews and hired men with baskets; donkeys loaded with baked bricks going out to the quay; a squad of soldiers using the surviving tower as a post. Streets. The Gate Road (invented) runs from the bridge through the gate into a small Gate Square (invented) and on west to the old quarter, where it becomes the street of Amurrum. The Wall Street (invented) runs north–south inside the rampart. A towpath (invented) runs along the canal outside the wall. Unlettered features: the well at (21, 10); two brick kilns in the mason's yard at (18, 16) and (18, 18); the altar of Ningišzida at (20, 2) and of Enki at (29, 23); breaches in the wall line at (27, 3)–(27, 4) and (27, 26)–(27, 27); private houses west of Wall Street. Exits: 1 (39, 11) over the bridge to the quay; 2 (0, 11) west to the old quarter; 3 (33, 27) along the towpath to the fields. ---"
+ },
+ {
+  "id": "district.old_quarter",
+  "name": "The Old Quarter",
+  "outer": false,
+  "map": [
+   "==================3=====================",
+   "===============--=.================----=",
+   "===----------==--=.==----==----@-==----=",
+   "===--______--==--=.==----==------==----=",
+   "===--______--==--=.==-I--==--G---==----=",
+   "===----------==--=.===+======+======+===",
+   "===---H------==--=.,,,,,,,,,,,,,,,,,,,==",
+   "======+========+==.================+====",
+   "2..................=----==-----==------=",
+   "====+====+========.=C-*-==-----==------=",
+   "=------==--=======.=+=======+===========",
+   "=------==--=======.....................1",
+   "============.!.....====+========+=====+=",
+   "==,,,,,,,,,,.......==--B---===--J---==-=",
+   "====+====+==...0...==-____-===------==-=",
+   "=------==--===+===.==-____-===------==-=",
+   "=------==--===D*==.==------===------==-=",
+   "==================.=====================",
+   "=,,,,...................................",
+   "===+========+=====.====+=====,===+====+=",
+   "=------===--E--===.==--A----=,=--K--==-=",
+   "=------===@----===.==-_____-=,=-----==-=",
+   "==================.==-_____-=,=-----==-=",
+   "=====[[[[[[[[[[[[=.==-_____-=,==========",
+   "=====,,,,,F,,,,,,,.==-------=,==========",
+   "=====[[[[[[[[[[[[=.==========,+--------=",
+   "==================.==========,=--------=",
+   "==================4====================="
+  ],
+  "places": {
+   "A": "place.family_house",
+   "B": "place.house_of_ili_ippalsam",
+   "C": "place.hendursag_chapel",
+   "D": "place.ninshubur_chapel",
+   "E": "place.cook_shop",
+   "F": "place.lane_of_booths",
+   "G": "place.coppersmith",
+   "H": "place.house_of_abisum",
+   "I": "place.school_house",
+   "J": "place.grain_merchant",
+   "K": "place.widows_house"
+  },
+  "exits": [
+   {
+    "digit": "1",
+    "at": [
+     39,
+     11
+    ],
+    "to": "district.rampart",
+    "to_digit": "2"
+   },
+   {
+    "digit": "2",
+    "at": [
+     0,
+     8
+    ],
+    "to": "district.clergy_quarter",
+    "to_digit": "1"
+   },
+   {
+    "digit": "3",
+    "at": [
+     18,
+     0
+    ],
+    "to": "district.precinct",
+    "to_digit": "2"
+   },
+   {
+    "digit": "4",
+    "at": [
+     18,
+     27
+    ],
+    "to": "district.fields",
+    "to_digit": "3"
+   }
+  ],
+  "mark": "attested",
+  "source": "AH layout and features, Woolley and Mallowan 1976, Ur Excavations VII: The Old Babylonian Period pp. 13–33; names invented except the street of Amurrum; published studies of Ur in 1740, summarised for the game",
+  "note": "Crowded lanes south of the precinct: houses rich and poor, corner chapels, booths, a cook-shop, a school, Abisum's house. Modelled on: Woolley's AH site, a composite plan of about 1820–1763. What it is. The crowded core south of the precinct, modelled on Woolley's AH site: about fifty houses, rich and poor side by side, the \"financial district\" of the Larsa period (attested — R1738, Charpin 2017–18). Lanes 2.5–3 m wide wind \"according to the accidents of ownership\", with blind alleys, rounded corners, trodden-earth surfaces that turn to quagmire in the rain and rise with thrown-out refuse (attested — R1740, UE VII pp. 15–17). Corner sites hold small wayside chapels with painted terracotta guardians (attested — R1740, UE VII pp. 30–32). There are shop booths with long storerooms behind, a cook-shop with a serving hatch about 1 m above the street, a coppersmith's workshop, a grain merchant's cellars and a lane of lock-up booths closed at night (attested — R1740, UE VII pp. 15–16, 32–33). Where five lanes met stood a brick pedestal of unknown purpose (attested — R1740, UE VII p. 17). Woolley's plan is a composite of about 1820–1763, so these layouts may be decades older than 1740 (attested caveat — R1738). Abisum's house lay on the north-west edge of AH (attested — R1738, ARCHIBAB 4 p. 77). Street names. Woolley's English names (Paternoster Row, Church Lane, Store Street, Carfax and the rest) are modern and never shown. The game uses: Unlettered features: the pedestal at the Five Ways (13, 12); a public well at (15, 14) (invented — no public well-head is attested at Ur, R1740 \"silent\"); the altars of the two chapels at (22, 9) and (15, 16); the cook-shop oven at (10, 21); the smith's furnace at (31, 2); private houses with unlettered doors. Exits: 1 (39, 11) east along the street of Amurrum to the gate; 2 (0, 8) west to the priests' quarter; 3 (18, 0) north to the precinct; 4 (18, 27) south to the fields. ---"
+ },
+ {
+  "id": "district.clergy_quarter",
+  "name": "The Priests' Quarter",
+  "outer": false,
+  "map": [
+   "==============================2=========",
+   "=----------===================.=-------=",
+   "=-________-==---------==-----=.=-_____-=",
+   "=-________-==-_______-==-----=.=-_____-=",
+   "=-________-==-_______-==-----=.=-_____-=",
+   "=----------==---------==-----=.=-_____-=",
+   "=====+=======---A-----==--B--=.=-------=",
+   "==.......=======+=========+===.====+====",
+   ".......................................1",
+   "==..0....======+=========+====.===+=====",
+   "==.....G.====--C----==-------=.=--D--===",
+   "=====+=======-_____-==-_____-=.=-----===",
+   "=--------====-_____-==-_____-=.=-----===",
+   "=-______-====-------==-------=.=========",
+   "=-______-=====================.=========",
+   "=-______-=====================.=========",
+   "=--------====----------------=.=------==",
+   "========================+=====.+F-----==",
+   "=====,,,,,,,,,,,,,,,,,,,,,,,,,,=------==",
+   "=====+=======+=======+=====+==.=-____-==",
+   "=--------==------==--E---==--=.=-____-==",
+   "=-______-==------==------==--=.=========",
+   "=-______-==------==------==--=.=========",
+   "=-______-=====================.=-------=",
+   "=-______-=====================.+-_____-=",
+   "=-______-==------------------+.=-_____-=",
+   "=--------==------------------=.=-------=",
+   "==============================.========="
+  ],
+  "places": {
+   "A": "place.purification_priests_house",
+   "B": "place.house_of_shamash_nasir",
+   "C": "place.house_of_e_igidubi_isilim",
+   "D": "place.diviners_house",
+   "E": "place.house_of_iddin_ningal",
+   "F": "place.house_of_ibbi_ilabrat",
+   "G": "place.little_square"
+  },
+  "exits": [
+   {
+    "digit": "1",
+    "at": [
+     39,
+     8
+    ],
+    "to": "district.old_quarter",
+    "to_digit": "2"
+   },
+   {
+    "digit": "2",
+    "at": [
+     30,
+     0
+    ],
+    "to": "district.precinct",
+    "to_digit": "1"
+   }
+  ],
+  "mark": "attested",
+  "source": "Charpin 2017–18 pp. 196–199; names invented",
+  "note": "Houses of temple families south-west of the precinct, including the purification priests' house with its school texts. Modelled on: Woolley's EM site (about 15 houses, three streets). What it is. A quieter quarter beside the precinct where temple families live, modelled on Woolley's EM site: about 2,800 m², \"three axes of circulation and some fifteen houses\" (attested — R1738, Charpin 2017–18 pp. 196–197). Here stood No. 7 Quiet Street, home of the Nanna finance chiefs and then of the purification priest Ku-Ningal and his sons, whose household school copied royal inscriptions, Sumerian letters, mathematics and hymns of the Enki purifiers, and which burned suddenly in year 12 (attested — R1740, R1738). No. 5 Quiet Street was the house of Šamaš-naṣir, chief of the temple stores, active in 1741 (attested — R1738). Clerical sons carried learned Sumerian names praising their temple (attested — R1738). The chief mason Ibbi-Ilabrat's house is known from a vault in the nearby EH area (attested — R1738); the game places it here (invented placement). Street names (all invented on the attested pattern). Unlettered features: the well of the Little Square at (4, 9); other clergy houses with unlettered doors. Exits: 1 (39, 8) east to the old quarter; 2 (30, 0) north-east to the precinct. ---"
+ },
+ {
+  "id": "district.precinct",
+  "name": "The Precinct of Nanna",
+  "outer": false,
+  "map": [
+   "''$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
+   "''$'''''''''''''''''''''''$''''''''''''$",
+   "''$'''''$$$$$$$$$$$$$'''''$''''''''''''$",
+   "''$'''''$$$$$$$$$$$$$'''''$''''''''''''$",
+   "''$'''''$$$$$$$$$$$$$'''''$'''!''!''!''$",
+   "''$'''''$$$$$$$$$$$$$'''''$''''''''''''$",
+   "''$'''''$$$$$$$$$$$$$'''''$''''''''''''$",
+   "''$'''''$$$$$$$$$$$$$'''''$''''''*'''''$",
+   "''$'''''$$$$$$$$$$$$$'''''$''''''''''''$",
+   "''$'''''$$$$$$$$$$$$$'''''$''''''J'''''$",
+   "''$'''''''''''''''''''''''$''''''''''''$",
+   "''$'''''''''''''''''''''''$''''''''''''$",
+   "''$'''''''''''''A'''''''''$''''''''''''$",
+   "''$$$$$$$$$$$$$$+$$$$$$$$$$''''''''''''$",
+   "1...............C.....B.................",
+   "'''''''''''''''''''''..$$$$+$$$$$$$$$$$$",
+   "'$$$$$$+$$$$$''''''''..$'''E''''''''''$$",
+   "'$'''''G''''$$$$+$$$$..$'''''''!''*'''$$",
+   "'$''''''''''$$''H'''$..$'''''''''0''''$$",
+   "'$''''''''''$$''''''$..$''''''''''''''$$",
+   "'$''''''''''$$''''*'$..$$$$+$$$$$$$+$$$$",
+   "'$''''''''''$$''''''$..$$''D'''$$__F__$$",
+   "'$''''''''''$$$$$$$$$..$$''''''$$_____$$",
+   "'$$$$$$$$$$$$''''''''..$$''''''$$_____$$",
+   "'''''''''''''$$$$$$$$..$$''''*'$$_____$$",
+   "'''''''''''''$'''''I+..$$''''''$$_____$$",
+   "'''''''''''''$$$$$$$$..$$$$$$$$$$$$$$$$$",
+   "'''''''''''''''''''''.2''''''''''''''''$"
+  ],
+  "places": {
+   "A": "place.ziggurat_terrace",
+   "B": "place.dublamah",
+   "C": "place.gate_of_nanna",
+   "D": "place.ningal_temple",
+   "E": "place.gipar_court_c7",
+   "F": "place.en_cemetery",
+   "G": "place.ganunmah",
+   "H": "place.ningublaga_temple",
+   "I": "place.inanna_temple",
+   "J": "place.nanna_great_court"
+  },
+  "exits": [
+   {
+    "digit": "1",
+    "at": [
+     0,
+     14
+    ],
+    "to": "district.clergy_quarter",
+    "to_digit": "2"
+   },
+   {
+    "digit": "2",
+    "at": [
+     22,
+     27
+    ],
+    "to": "district.old_quarter",
+    "to_digit": "3"
+   }
+  ],
+  "mark": "attested",
+  "source": "Buildings; placement of text-only temples invented; published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "The ziggurat terrace, the Dublamah, the gate of Nanna, the Gipar with the Ningal temple, court C7 and the walled en-cemetery, the Ganunmah, the Ningublaga and Inanna temples. Modelled on: Woolley's plans of the Gipar and terrace; temples known only from texts are placed. What it is. The sacred heart of Ur, smaller than Woolley's Neo-Babylonian \"Temenos\" (attested — R1738). The ziggurat Etemenniguru, \"essentially that of Ur-Nammu\", restored on its old lines in the Larsa period, stands on a terrace that was \"refaced and greatly strengthened\" (attested — R1740, UE VII pp. 1, 4). Its height, finish and summit shrine in 1740 are unknown; the map shows its footprint (about 62.5 × 43 m) as a solid mass and the client should show the crowning shrine as present but of uncertain form (inferred — R1740). The Dublamah, the old monumental gate of the terrace, had been walled up and a new gate cut further south-east; oaths required by judges were sworn there, and it still received bread offerings and hosted judicial and religious activity (attested — R1740, Charpin 2017–18 p. 194; ARCHIBAB 4 p. 312 n. 9). The Gipar (about 79 × 76 m) held the Ningal temple and the vacant en-priestess residence; its court C7 held a limestone stand for a basin, Hammurabi's diorite stela on a platform 2.20 m square and 0.90 m high, a bitumen-coated altar and rows of stela bases (attested — R1740, UE VII pp. 54–55). Enanedu walled and set a watch over the burial ground of the en-priestesses (attested — R1740, CDLI P448444). The Ganunmah, a storehouse about 57 m square, held Nanna's silver and offerings and oil, butter, cheese, dates and honey (attested — R1738). Trials sat in the courtyard of the Ningublaga temple (attested 1761 — R1740) and a debt was confirmed by witnesses in the temple of Inanna (attested 1743 — R1740); both temples are known only from texts and are placed here (invented placement). The great courtyard of Nanna's temple was built by Warad-Sin (attested — N:ur_before_the_revolt, year name WS 8). The gate of Nanna as a place of oath is attested near Larsa, where the city assembly and elders sat \"at the gate of Nanna\" with the emblems of the gods (attested elsewhere — R1740, TS 58, 1752). At Ur the game makes the new terrace gate the gate of Nanna where parties swear and settle \"at the gate of the oath\", and keeps the old Dublamah for oaths ordered by judges (inferred). Ways (invented). The Processional Way runs east–west along row 14 below the terrace wall. The Lane of the Oath runs south from the Processional Way between the Ningublaga temple and the Gipar wall to the old quarter. Unlettered features: the ziggurat mass (8–20, 2–9); Hammurabi's stela at (31, 17) and the bitumen altar at (34, 17) in court C7; the Gipar kitchen well at (33, 18) (attested: the Ningal block's kitchen had a well, R1738); Ningal's altar at (29, 24); the Ningublaga altar at (18, 20); stela bases at (30, 4), (33, 4), (36, 4) and the great altar at (33, 7) in Nanna's court. Exits: 1 (0, 14) to the priests' quarter; 2 (22, 27) down the Lane of the Oath to the old quarter. ---"
+ },
+ {
+  "id": "district.fields",
+  "name": "The Fields and Groves",
+  "outer": true,
+  "map": [
+   " ============  3 ============ ========= ",
+   " =----------= .. =----------= =-------= ",
+   " =--______--= .. =--______--= =-_____-= ",
+   " =--______--= .. =--______--= =-_____-= ",
+   " =----A-----= .. =----B-----= =-------= ",
+   " =====+====== .. =====+====== ====+==== ",
+   "........................................",
+   "........................................",
+   "%%%%%%%%%%%%%%:::%%%%%%%%%%%%%%%%%%%%%%%",
+   "::::::::::::::::::::::::::::::::::::::::",
+   "%%%%%%%%%%%%%%:::%%%%%%%%%%%%%%%%%%%%%%%",
+   ".......................................2",
+   "^^^^^^^^^^^^^\"\"\",\"\"\"\"\"_______\"^^^^^^^^^^",
+   "^^^^^^^^^^^^^\"\"\",\"\"\"\"\"___D___\"^^^^^^^^^^",
+   "^^^^^^C^^^^^^\"\"\",\"\"\"\"\"_______\"^^^^^^^^^^",
+   "^^^^^^^^^^^^^\"\"\",\"\"\"\"\"_______\"^^^^^^^^^^",
+   "^^^^^^^^^^^^^\"\"\",\".....\"\"\"\"\"\"\"^^^^^^^^^^",
+   "^^^^^^^^^^^^^\"\"\",\"..E..\"\"\"\"\"\"\"^^^^^^^^^^",
+   "~~~~~~~~~~~~~~~~]~~~~~~~~~~~~~~~~~~~~~~~",
+   "~~~~~~~~~~~~~~~~]~~~~~~~~~~~~~~~~~~~~~~~",
+   ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1",
+   "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",;;;;;;;;;;;;;===+====^^",
+   "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",;;;;;;;,;;;;;=__H___=^^",
+   "\"\"\"\"\"\"\"G\"\"\"\"\"\"\"\",;;;;;==+==;;;=______=^^",
+   "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",;;;;;=-F-=;;;=______=^^",
+   "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",;;;;;=====;;;========^^",
+   "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",;;;;;;;;;;;;;^^^^^^^^^^",
+   "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",;;;;;;;;;;;;;^^^^^^^^^^"
+  ],
+  "places": {
+   "A": "place.villa_of_balmunamhe",
+   "B": "place.shut_villa",
+   "C": "place.temple_date_grove",
+   "D": "place.threshing_floor",
+   "E": "place.canal_sluice",
+   "F": "place.fishermans_hut",
+   "G": "place.sesame_field",
+   "H": "place.sheepfold"
+  },
+  "exits": [
+   {
+    "digit": "1",
+    "at": [
+     39,
+     20
+    ],
+    "to": "district.karum",
+    "to_digit": "2"
+   },
+   {
+    "digit": "2",
+    "at": [
+     39,
+     11
+    ],
+    "to": "district.rampart",
+    "to_digit": "3"
+   },
+   {
+    "digit": "3",
+    "at": [
+     15,
+     0
+    ],
+    "to": "district.old_quarter",
+    "to_digit": "4"
+   }
+  ],
+  "mark": "attested",
+  "source": "Southern quarter, villas, groves: Otto 2023; Otto & Einwag 2024; Woolley and Mallowan 1976, Ur Excavations VII: The Old Babylonian Period pp. 9–10; layout invented",
+  "note": "The low southern quarter with its villas, the slighted southern rampart, and outside it the canal, date groves, threshing floor, sesame field, reed marsh and fold. Modelled on: The 2017–19 southern quarter (wide street, villas with yards, the Sîn-nādā house); Woolley's palm groves \"not far from the city's gates\". What it is. The southern edge of the city and the land beyond it. Inside the line of the wall lies the planned southern quarter, settled about 1865–1850 under Sîn-iddinam, with \"a fairly rectangular layout .. with large compounds\", a \"broad street\" and villas with yards (attested — R1740, Otto 2023; Otto & Einwag 2024). The Sîn-nādā house there had 236 m², 16 rooms, a kitchen with two domed ovens, a grill in the court with fish remains and a yard of at least 14 × 10 m perhaps for fattening sheep (attested — R1740). Its owners after about 1835 are unknown (attested — R1738). Below the rampart, texts speak \"of palm-groves not far from the city's gates, of vegetable-plots along the canal banks .. and of the wide corn-fields\" (attested — R1740, UE VII p. 10). A sesame field was leased \"in partnership\" on 29/II/Si 11, and two oxen of a Balmunamhe were entrusted for sesame on 9/I/Si 11 (attested — R1738). The layout, the canal's course and every building outside the wall are invented. Ways (invented). The Broad Street of the southern quarter (row 6–7); the Lane of Hendursag continuing south from the old quarter (column 14–15); the Wall Foot, a track below the slighted bank (row 11); the Canal Bank path (row 20); the Field Path crossing the canal by a plank bridge (column 16). Unlettered features: a third villa with a door at (34, 5); the slighted rampart and the demolished wall line (rows 8–10) with the main breach at (14–16, 8–10); the plank bridge at (16, 18)–(16, 19); reed marsh south-east of the canal. Exits: 1 (39, 20) along the bank to the quay; 2 (39, 11) along the wall foot to the gate; 3 (15, 0) north up the Lane of Hendursag to the old quarter."
+ }
+]

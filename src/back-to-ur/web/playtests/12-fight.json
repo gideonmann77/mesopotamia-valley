@@ -1,0 +1,127 @@
+{
+ "name": "fight",
+ "description": "A fight by keyboard only: moves by number, each exchange a short motion and a line, the end of the fight, letting him go, and the charge that follows",
+ "covers": [
+  "client:24"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 24: a fight from the first blow to its aftermath, keyboard only"
+  },
+  {
+   "do": "game",
+   "seed": 12,
+   "setup": {
+    "grant": {
+     "goods": [
+      {
+       "good": "item.club",
+       "qty": 1
+      }
+     ]
+    },
+    "place": "place.boat_landing"
+   },
+   "actions": [
+    {
+     "type": "attack",
+     "params": {
+      "person": "person.sin_remeni"
+     }
+    }
+   ]
+  },
+  {
+   "do": "expect",
+   "panel": "combat"
+  },
+  {
+   "do": "expect",
+   "aria": "button:Strike",
+   "note": "moves are buttons, numbered"
+  },
+  {
+   "do": "expect",
+   "no_text": "\\d+ ?s(ec)? left|timer",
+   "note": "no timer"
+  },
+  {
+   "do": "press",
+   "key": "1"
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "exchange"
+  },
+  {
+   "do": "press",
+   "key": "1"
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "press",
+   "key": "1"
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "press",
+   "key": "1"
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "expect",
+   "text": "The fight is over. What now"
+  },
+  {
+   "do": "expect",
+   "aria": "button:Let (him|her) go"
+  },
+  {
+   "do": "shot",
+   "name": "over"
+  },
+  {
+   "do": "press",
+   "key": "1",
+   "note": "the first choice after the fight: let him go"
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "expect",
+   "text": "accuses you|summoned|brings a claim",
+   "note": "legal consequences arrive as events"
+  },
+  {
+   "do": "expect",
+   "view": "cases.0.stage",
+   "matches": "filed|summoned"
+  },
+  {
+   "do": "shot",
+   "name": "aftermath"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  }
+ ]
+}

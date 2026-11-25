@@ -1,0 +1,389 @@
+{
+  "name": "said-on-screen",
+  "description": "Day 1 at the operator's small window (1212x655), following only what is said on the screen and the guide label: never the Tasks view, the log or the map. The pass is shown and read aloud, the toll paid, the errands heard in the inspector's words with their task sub-lines, the tin sold where the guide leads (with a result line), the homecoming is a conversation with Amat-Ninsun, bread and beer bought and handed over at home, and he sleeps at home in the evening (plans/first-day-for-real, A8). The Pack view opens by I, its corner button and the strip's silver, and lists the tin with where it is bought.",
+  "viewport": [
+    1212,
+    655
+  ],
+  "covers": [
+    "client:36"
+  ],
+  "max_ms": 600000,
+  "steps": [
+    {
+      "do": "open"
+    },
+    {
+      "do": "new_game",
+      "name": "Nūr-Sîn"
+    },
+    {
+      "do": "skip_opening"
+    },
+    {
+      "do": "ack_lessons",
+      "min": 1
+    },
+    {
+      "do": "expect",
+      "prompt": "toll inspector"
+    },
+    {
+      "do": "interact"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=talk-show_pass]",
+      "note": "B13: the matter comes first, in words that say why"
+    },
+    {
+      "do": "expect",
+      "text": "Show him the tablet of the king — he asked for it"
+    },
+    {
+      "do": "click",
+      "id": "talk-show_pass"
+    },
+    {
+      "do": "expect",
+      "text": "may pass every quay and toll station",
+      "note": "B13: he reads the king's tablet aloud"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "interact"
+    },
+    {
+      "do": "expect",
+      "text": "Give what he asks: 36 grains, a fifth of a shekel",
+      "note": "A5: the toll in the button as in his words"
+    },
+    {
+      "do": "click",
+      "id": "talk-give_ask"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "give"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=task-line]",
+      "note": "A1: each errand is his line with a 'New task' sub-line"
+    },
+    {
+      "do": "expect",
+      "text": "New task: Sell some of your tin"
+    },
+    {
+      "do": "expect",
+      "text": "New task: Your father's house"
+    },
+    {
+      "do": "shot",
+      "name": "errands-spoken"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "press",
+      "key": "i",
+      "note": "the Pack view by its key"
+    },
+    {
+      "do": "expect",
+      "panel": "carry",
+      "el": "[data-id=pack] .pack-row[data-good='good.tin']",
+      "note": "the tin is listed"
+    },
+    {
+      "do": "expect",
+      "text": "Sîn-rēmēni buys tin at the Landing Steps",
+      "note": "where it is bought, as the errand was told"
+    },
+    {
+      "do": "expect",
+      "all_in_view": ".panel[data-panel=carry] .panel-head, .panel[data-panel=carry] .pack-row[data-good='good.tin']"
+    },
+    {
+      "do": "shot",
+      "name": "pack"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "click",
+      "id": "open-carry",
+      "note": "the Pack corner button"
+    },
+    {
+      "do": "expect",
+      "panel": "carry",
+      "el": "[data-id=pack] .pack-row[data-good='good.tin']"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "click",
+      "id": "open-carry-silver",
+      "note": "the strip's silver"
+    },
+    {
+      "do": "expect",
+      "panel": "carry",
+      "el": "[data-id=pack] .pack-row[data-good='good.tin']"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=guide]",
+      "note": "A2: the guide leads to what can be done here and now"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Sell some of your tin|Something to eat",
+      "clicks": 20
+    },
+    {
+      "do": "shot",
+      "name": "at-the-buyer"
+    },
+    {
+      "do": "note",
+      "text": "with the tin buyer: Sell your tin comes first (A3)"
+    },
+    {
+      "do": "click",
+      "id": "talk-sell_errand"
+    },
+    {
+      "do": "expect",
+      "panel": "trade"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "sell"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=trade-result]",
+      "note": "A4: every Sell ends in a visible result line"
+    },
+    {
+      "do": "expect",
+      "view": "player.silver_grains",
+      "differs": 5724
+    },
+    {
+      "do": "shot",
+      "name": "sold"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Your father's house",
+      "clicks": 60
+    },
+    {
+      "do": "expect",
+      "view": "player.place",
+      "equals": "place.family_house"
+    },
+    {
+      "do": "expect",
+      "panel": "dialogue",
+      "note": "A1: the homecoming is a conversation with Amat-Ninsun"
+    },
+    {
+      "do": "expect",
+      "text": "your father's face"
+    },
+    {
+      "do": "expect",
+      "text": "New task: Bread and beer for the house"
+    },
+    {
+      "do": "shot",
+      "name": "homecoming"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Bread and beer|Something to eat",
+      "clicks": 40
+    },
+    {
+      "do": "shot",
+      "name": "second-lead"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=here-trade]",
+      "note": "C16: what can be done here comes before the crowd, not cut off at 655 px"
+    },
+    {
+      "do": "click",
+      "id": "here-trade"
+    },
+    {
+      "do": "expect",
+      "panel": "trade"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "buy",
+      "note": "A4: the trade view opens on what an errand asks: bread"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=trade-result]"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "buy"
+    },
+    {
+      "do": "click",
+      "id": "item.beer_bowl"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "buy"
+    },
+    {
+      "do": "expect",
+      "view": "player.inventory",
+      "matches": "item.beer_bowl"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "wait",
+      "ms": 5000,
+      "note": "the watch line and the bread lesson's bubble fade first (they can cover the guide label: issue #71)"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Bread and beer for the house|Your house",
+      "clicks": 40,
+      "note": "A5: carried, the errand leads to her for the hand-over"
+    },
+    {
+      "do": "click",
+      "note": "A5: 'Give Amat-Ninsun the bread and beer'",
+      "text": "Give Amat-Ninsun the bread and beer"
+    },
+    {
+      "do": "expect",
+      "text": "You give Amat-Ninsun"
+    },
+    {
+      "do": "shot",
+      "name": "handed-over"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "expect",
+      "view": "player.place",
+      "equals": "place.family_house",
+      "note": "the hand-over is at home"
+    },
+    {
+      "do": "press",
+      "key": "n"
+    },
+    {
+      "do": "click",
+      "text": "Look around here"
+    },
+    {
+      "do": "expect",
+      "panel": "place"
+    },
+    {
+      "do": "click",
+      "text": "Rest a watch",
+      "within": ".panel"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "expect",
+      "view": "time.watch",
+      "matches": "evening|night"
+    },
+    {
+      "do": "expect",
+      "el": ".here-verbs li:first-child [data-verb=sleep]",
+      "note": "A6: at home in the evening the here view leads with Sleep until dawn"
+    },
+    {
+      "do": "shot",
+      "name": "evening-home"
+    },
+    {
+      "do": "click",
+      "text": "Sleep until dawn",
+      "within": ".panel"
+    },
+    {
+      "do": "close_panels",
+      "note": "a dream at dawn is a scene: Continue"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "expect",
+      "view": "player.place",
+      "equals": "place.family_house"
+    },
+    {
+      "do": "expect",
+      "view": "time.watch",
+      "equals": "dawn"
+    },
+    {
+      "do": "shot",
+      "name": "day-2-dawn"
+    }
+  ]
+}

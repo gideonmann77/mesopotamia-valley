@@ -1,0 +1,287 @@
+{
+ "name": "operator-route",
+ "description": "The operator's first session, step for step (his seed and his order, from tests/back-to-ur/fixtures/operator-session): the toll, the inspector asked for work and news, a shut door, the Donkey Yard, the rival's house, the Sealed House, the House of the Quay, the Fish Steps and Ubar-Ninazu's loan request, the Fields, a villa and the shut house; every stop says something useful and nothing is tried twice",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:36"
+ ],
+ "max_ms": 480000,
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "game",
+   "seed": 1170400998,
+   "actions": [
+    {
+     "type": "read",
+     "params": {
+      "tablet": "tab_1"
+     }
+    },
+    {
+     "type": "leave"
+    },
+    {
+     "type": "enter",
+     "params": {
+      "place": "place.toll_station"
+     }
+    },
+    {
+     "type": "read",
+     "params": {
+      "tablet": "tab_1"
+     }
+    },
+    {
+     "type": "read",
+     "params": {
+      "tablet": "tab_1"
+     }
+    }
+   ],
+   "note": "the operator's game (its seed), with his first moves (he read the king's tablet, stepped out and back in, and read it twice more), so the watches turn where they turned for him"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-show_pass"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons",
+   "min": 1
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-give_ask"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "give"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "text": "has work to give|asks you|no one hiring",
+   "note": "asked for work, he says who has it and where"
+  },
+  {
+   "do": "click",
+   "id": "talk-news"
+  },
+  {
+   "do": "expect",
+   "text": "Ipiq-Marduk says: \"",
+   "note": "news: a rumour, with his own reading after it"
+  },
+  {
+   "do": "click",
+   "id": "talk-news"
+  },
+  {
+   "do": "expect",
+   "text": "Ipiq-Marduk says: \".*Ipiq-Marduk says: \"|Ipiq-Marduk: \"",
+   "note": "asked again, another line"
+  },
+  {
+   "do": "shot",
+   "name": "inspector-news"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "name": "Reed Boat"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "text": "shut now.*opens in the afternoon",
+   "note": "a closed door says who keeps it and when it opens"
+  },
+  {
+   "do": "shot",
+   "name": "shut-door"
+  },
+  {
+   "do": "walk_to",
+   "name": "Donkey Yard"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "shot",
+   "name": "donkey-yard"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "name": "House of Sîn-rēmēni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "shot",
+   "name": "rival-house"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "name": "Sealed House"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "text": "palace seal",
+   "note": "the sealed house says why it is shut, and nothing is tried"
+  },
+  {
+   "do": "shot",
+   "name": "sealed-house"
+  },
+  {
+   "do": "walk_to",
+   "name": "House of the Quay"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "shot",
+   "name": "house-of-the-quay"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "name": "Fish Steps"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ubar_ninazu"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "text": "Lend him",
+   "note": "his loan request is answered from the conversation"
+  },
+  {
+   "do": "shot",
+   "name": "loan-choice"
+  },
+  {
+   "do": "click",
+   "id": "talk-request"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "shot",
+   "name": "loan-panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "name": "Fields"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "walk_to",
+   "name": "House of Balmunamhe"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "shot",
+   "name": "villa"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "name": "Shut House"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "shot",
+   "name": "shut-house"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

@@ -1,0 +1,268 @@
+[
+  {
+    "id": "person.ilum_malik",
+    "name": "Ilum-malik",
+    "name_signs": [
+      "sign.n1",
+      {
+        "unlisted": "ilum-malik"
+      }
+    ],
+    "father": null,
+    "sex": "m",
+    "class": "mushkenum",
+    "role": "fisherman",
+    "home": "spot.karum.net_yard",
+    "faction": "temple",
+    "leader": false,
+    "schedule": {
+      "dawn": "spot.karum.net_yard",
+      "morning": "place.quay_market",
+      "midday": "spot.karum.net_yard",
+      "afternoon": "away",
+      "evening": "home",
+      "night": "home"
+    },
+    "schedule_overrides": [],
+    "traits": {
+      "honesty": 50,
+      "piety": 50,
+      "temper": 50
+    },
+    "household": {
+      "income_grains": 0,
+      "expenses_grains": 0,
+      "savings_grains": 540,
+      "barley_sila": 300,
+      "harvest_income_grains": 0
+    },
+    "seal": null,
+    "secrets": [
+      {
+        "id": "ilum_malik_secret",
+        "text": "He keeps back a basket.",
+        "discover": [],
+        "mark": "invented"
+      }
+    ],
+    "weapon": null,
+    "flight": "stay",
+    "rebel_associate": false,
+    "aims": "A good catch.",
+    "knows": [
+      {
+        "fact": "fact_1",
+        "text": "Fish is 30 grains at the steps."
+      }
+    ],
+    "public": {
+      "appearance": "A lean man with a net.",
+      "bio": "A fisherman of Nanna."
+    },
+    "mark": "invented",
+    "meaning": "the god is counsellor",
+    "age": 28,
+    "title": "fisherman of Nanna",
+    "district": "district.karum",
+    "looks": {
+      "build": "lean",
+      "age": "adult",
+      "sex": "m",
+      "garment": "loincloth",
+      "colour": "reed-dry",
+      "trim": null,
+      "head": "bare_hair",
+      "beard": true,
+      "carried": "net"
+    },
+    "voice": "Slow.",
+    "ties": [
+      {
+        "relation": "neighbour",
+        "person": "person.huzalatum"
+      },
+      {
+        "relation": "son",
+        "name": "Iballut",
+        "drawn": false
+      }
+    ],
+    "drawn": true,
+    "at_end": {
+      "fate": "stays",
+      "date": null,
+      "text": "He keeps fishing."
+    },
+    "beats": [
+      {
+        "from": {
+          "yearname": "yearname.si10",
+          "month": 8,
+          "day": 1
+        },
+        "until": {
+          "yearname": "yearname.si10",
+          "month": 12,
+          "day": 22
+        },
+        "situation": "Back at the steps.",
+        "says": {
+          "greet": "Health to you. Fresh fish?",
+          "news": "The steward pays silver.",
+          "self": "I fish for Nanna."
+        },
+        "changes": [],
+        "hook": {
+          "id": "hook.ilum_malik_1",
+          "kind": "errand",
+          "text": "carry word to the tavern keeper",
+          "target": "person.beltani",
+          "reward_grains": 6,
+          "label": "Carry his word to Bēltāni",
+          "goal": "Find Bēltāni and speak with her for Ilum-mālik."
+        }
+      },
+      {
+        "from": {
+          "yearname": "yearname.si11",
+          "month": 1,
+          "day": 1
+        },
+        "until": null,
+        "situation": "The winter catch is good.",
+        "says": {
+          "greet": "Health to you. Fat fish.",
+          "news": "The steward pays silver.",
+          "self": "I fish for Nanna."
+        },
+        "changes": [],
+        "hook": null
+      }
+    ]
+  },
+  {
+    "id": "person.huzalatum",
+    "name": "Huzalatum",
+    "name_signs": [
+      "sign.n1",
+      {
+        "unlisted": "huzalatum"
+      }
+    ],
+    "father": null,
+    "sex": "f",
+    "class": "mushkenum",
+    "role": "widow",
+    "home": "place.quay_market",
+    "faction": "temple",
+    "leader": false,
+    "schedule": {
+      "dawn": "place.quay_market",
+      "morning": "spot.karum.steps",
+      "midday": "place.quay_market",
+      "afternoon": "spot.karum.steps",
+      "evening": "home",
+      "night": "home"
+    },
+    "schedule_overrides": [],
+    "traits": {
+      "honesty": 50,
+      "piety": 50,
+      "temper": 50
+    },
+    "household": {
+      "income_grains": 0,
+      "expenses_grains": 0,
+      "savings_grains": 540,
+      "barley_sila": 300,
+      "harvest_income_grains": 0
+    },
+    "seal": null,
+    "secrets": [
+      {
+        "id": "huzalatum_secret",
+        "text": "He keeps back a basket.",
+        "discover": [],
+        "mark": "invented"
+      }
+    ],
+    "weapon": null,
+    "flight": "kin",
+    "rebel_associate": false,
+    "aims": "A good catch.",
+    "knows": [
+      {
+        "fact": "fact_1",
+        "text": "Fish is 30 grains at the steps."
+      }
+    ],
+    "public": {
+      "appearance": "A lean man with a net.",
+      "bio": "A fisherman of Nanna."
+    },
+    "mark": "invented",
+    "meaning": "the god is counsellor",
+    "age": 28,
+    "title": "seller of onions",
+    "district": "district.karum",
+    "looks": {
+      "build": "small",
+      "age": "adult",
+      "sex": "f",
+      "garment": "robe",
+      "colour": "wool-brown",
+      "trim": "ochre",
+      "head": "cloth",
+      "beard": false,
+      "carried": "basket"
+    },
+    "voice": "Slow.",
+    "ties": [],
+    "drawn": true,
+    "at_end": {
+      "fate": "leaves",
+      "date": {
+        "yearname": "yearname.si12",
+        "month": 2,
+        "day": 22
+      },
+      "text": "She goes north."
+    },
+    "beats": [
+      {
+        "from": {
+          "yearname": "yearname.si10",
+          "month": 8,
+          "day": 1
+        },
+        "until": null,
+        "situation": null,
+        "says": {
+          "greet": "Health to you. Onions!",
+          "news": "The steward pays silver.",
+          "self": "I fish for Nanna."
+        },
+        "changes": [
+          {
+            "kind": "flight",
+            "date": {
+              "yearname": "yearname.si12",
+              "month": 2,
+              "day": 22
+            },
+            "person": "person.huzalatum",
+            "text": "she leaves for the north",
+            "to": "the north"
+          }
+        ],
+        "hook": {
+          "id": "hook.huzalatum_1",
+          "kind": "witness",
+          "text": "stand witness for her",
+          "label": "Stand witness for her",
+          "goal": "Say yes, and stand witness for Huzalatum."
+        }
+      }
+    ]
+  }
+]

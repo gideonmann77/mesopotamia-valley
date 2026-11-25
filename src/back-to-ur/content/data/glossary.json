@@ -1,0 +1,647 @@
+[
+ {
+  "term": "abnū",
+  "gloss": "hand scale and weights",
+  "source": "goods.md"
+ },
+ {
+  "term": "agurrum",
+  "gloss": "baked bricks",
+  "source": "goods.md"
+ },
+ {
+  "term": "aḫum",
+  "gloss": "with ki, the moon god nanna",
+  "source": "signs.md"
+ },
+ {
+  "term": "akalum",
+  "gloss": "flat bread",
+  "source": "goods.md"
+ },
+ {
+  "term": "alpum",
+  "gloss": "ox",
+  "source": "signs.md"
+ },
+ {
+  "term": "amtum",
+  "gloss": "slave woman",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "an-na",
+  "gloss": "tin",
+  "source": "goods.md"
+ },
+ {
+  "term": "annakum",
+  "gloss": "tin",
+  "source": "goods.md"
+ },
+ {
+  "term": "aššatum",
+  "gloss": "first sign of dam.gàr",
+  "source": "signs.md"
+ },
+ {
+  "term": "awīl abullim",
+  "gloss": "keeper of the great gate",
+  "source": "people.md"
+ },
+ {
+  "term": "awīlum",
+  "gloss": "man, person",
+  "source": "signs.md"
+ },
+ {
+  "term": "bābtum",
+  "gloss": "ward",
+  "source": "people.md"
+ },
+ {
+  "term": "balāṭum",
+  "gloss": "syllable ti",
+  "source": "signs.md"
+ },
+ {
+  "term": "bán",
+  "gloss": "10 sila",
+  "source": "README.md units"
+ },
+ {
+  "term": "bēltum",
+  "gloss": "first sign of ningal, ninšubur",
+  "source": "signs.md"
+ },
+ {
+  "term": "bēlum",
+  "gloss": "with zu, sîn",
+  "source": "signs.md"
+ },
+ {
+  "term": "bīt ṭuppim",
+  "gloss": "school",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "bītum",
+  "gloss": "house, temple, household",
+  "source": "signs.md"
+ },
+ {
+  "term": "burû",
+  "gloss": "reed mats",
+  "source": "goods.md"
+ },
+ {
+  "term": "būrum",
+  "gloss": "bur",
+  "source": "README.md units"
+ },
+ {
+  "term": "Change:",
+  "gloss": "optional",
+  "source": "townspeople-precinct.md"
+ },
+ {
+  "term": "dīnum",
+  "gloss": "lawsuit, judgment",
+  "source": "signs.md"
+ },
+ {
+  "term": "erbe",
+  "gloss": "four",
+  "source": "signs.md"
+ },
+ {
+  "term": "erbeā",
+  "gloss": "forty",
+  "source": "signs.md"
+ },
+ {
+  "term": "erûm",
+  "gloss": "copper",
+  "source": "goods.md"
+ },
+ {
+  "term": "ešer",
+  "gloss": "ten",
+  "source": "signs.md"
+ },
+ {
+  "term": "esir",
+  "gloss": "bitumen",
+  "source": "goods.md"
+ },
+ {
+  "term": "ešrā",
+  "gloss": "twenty",
+  "source": "signs.md"
+ },
+ {
+  "term": "gala-mah",
+  "gloss": "chief lamenter",
+  "source": "townspeople-precinct.md"
+ },
+ {
+  "term": "gi-kid",
+  "gloss": "reed mats",
+  "source": "goods.md"
+ },
+ {
+  "term": "gišrinnum",
+  "gloss": "hand scale and weights",
+  "source": "goods.md"
+ },
+ {
+  "term": "grain",
+  "gloss": "1/180 shekel, about 0.047 g",
+  "source": "README.md units"
+ },
+ {
+  "term": "gudu₄",
+  "gloss": "anointed priest",
+  "source": "townspeople-precinct.md"
+ },
+ {
+  "term": "gur",
+  "gloss": "300 sila, about 300 litres",
+  "source": "README.md units"
+ },
+ {
+  "term": "ḫamiš",
+  "gloss": "five",
+  "source": "signs.md"
+ },
+ {
+  "term": "ḫanšā",
+  "gloss": "fifty",
+  "source": "signs.md"
+ },
+ {
+  "term": "ḫarrānum",
+  "gloss": "road, journey, trading venture",
+  "source": "signs.md"
+ },
+ {
+  "term": "ḫaṣṣinnum",
+  "gloss": "copper axe",
+  "source": "goods.md"
+ },
+ {
+  "term": "himētum",
+  "gloss": "ghee",
+  "source": "goods.md"
+ },
+ {
+  "term": "ḫimētum",
+  "gloss": "ghee",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "ì-giš",
+  "gloss": "sesame oil",
+  "source": "goods.md"
+ },
+ {
+  "term": "ì-nun",
+  "gloss": "ghee",
+  "source": "goods.md"
+ },
+ {
+  "term": "ilqe",
+  "gloss": "he has received",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "ilum",
+  "gloss": "god",
+  "source": "signs.md"
+ },
+ {
+  "term": "imērum",
+  "gloss": "donkey",
+  "source": "signs.md"
+ },
+ {
+  "term": "immerum",
+  "gloss": "sheep",
+  "source": "goods.md"
+ },
+ {
+  "term": "isinnum",
+  "gloss": "festival",
+  "source": "signs.md"
+ },
+ {
+  "term": "Ištar",
+  "gloss": "the goddess inanna/ištar",
+  "source": "signs.md"
+ },
+ {
+  "term": "ištēn",
+  "gloss": "also the unit mark before personal names",
+  "source": "signs.md"
+ },
+ {
+  "term": "iṣum",
+  "gloss": "written before wooden things",
+  "source": "signs.md"
+ },
+ {
+  "term": "kakkum",
+  "gloss": "wooden club with a stone head",
+  "source": "goods.md"
+ },
+ {
+  "term": "karpatum",
+  "gloss": "storage jar",
+  "source": "goods.md"
+ },
+ {
+  "term": "kaš",
+  "gloss": "beer",
+  "source": "goods.md"
+ },
+ {
+  "term": "kaspum",
+  "gloss": "silver",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "kīma ṣimdat šarrim",
+  "gloss": "according to the decree of the king",
+  "source": "laws.md"
+ },
+ {
+  "term": "kišibgallum",
+  "gloss": "chief of the temple stores",
+  "source": "places.md"
+ },
+ {
+  "term": "ku₆",
+  "gloss": "dried fish",
+  "source": "goods.md"
+ },
+ {
+  "term": "kunukkum",
+  "gloss": "a cylinder seal, cut to order",
+  "source": "goods.md"
+ },
+ {
+  "term": "kupru",
+  "gloss": "bitumen",
+  "source": "goods.md"
+ },
+ {
+  "term": "kurrum",
+  "gloss": "gur",
+  "source": "README.md units"
+ },
+ {
+  "term": "ma-ḫi-ir",
+  "gloss": "he has received",
+  "source": "tablets.md"
+ },
+ {
+  "term": "maḫar",
+  "gloss": "before",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "manûm",
+  "gloss": "mina",
+  "source": "README.md units"
+ },
+ {
+  "term": "mārtum",
+  "gloss": "daughter",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "mārum",
+  "gloss": "small",
+  "source": "signs.md"
+ },
+ {
+  "term": "mātum",
+  "gloss": "in géme",
+  "source": "signs.md"
+ },
+ {
+  "term": "mê šīrim",
+  "gloss": "bowl of mutton stew",
+  "source": "goods.md"
+ },
+ {
+  "term": "mina",
+  "gloss": "60 shekels, about 504 g",
+  "source": "README.md units"
+ },
+ {
+  "term": "mun",
+  "gloss": "salt",
+  "source": "goods.md"
+ },
+ {
+  "term": "naglabum",
+  "gloss": "copper knife",
+  "source": "goods.md"
+ },
+ {
+  "term": "naḫlaptum",
+  "gloss": "shawl",
+  "source": "goods.md"
+ },
+ {
+  "term": "ninda",
+  "gloss": "flat bread",
+  "source": "goods.md"
+ },
+ {
+  "term": "nīš šarrim",
+  "gloss": "by the kings name",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "nūnū",
+  "gloss": "dried fish",
+  "source": "goods.md"
+ },
+ {
+  "term": "nūnum",
+  "gloss": "grilled fish",
+  "source": "goods.md"
+ },
+ {
+  "term": "parasrab",
+  "gloss": "five sixths",
+  "source": "signs.md"
+ },
+ {
+  "term": "pašīšum",
+  "gloss": "anointer",
+  "source": "people.md"
+ },
+ {
+  "term": "qātum",
+  "gloss": "syllable šu",
+  "source": "signs.md"
+ },
+ {
+  "term": "qīptum",
+  "gloss": "interest-free credit, penalty on default",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "qûm",
+  "gloss": "sila",
+  "source": "README.md units"
+ },
+ {
+  "term": "rabiānum",
+  "gloss": "mayor",
+  "source": "codex.md"
+ },
+ {
+  "term": "rabûm",
+  "gloss": "great",
+  "source": "signs.md"
+ },
+ {
+  "term": "sābītum",
+  "gloss": "female tavern-keeper",
+  "source": "places.md"
+ },
+ {
+  "term": "šalāš",
+  "gloss": "three",
+  "source": "signs.md"
+ },
+ {
+  "term": "šalāšā",
+  "gloss": "thirty",
+  "source": "signs.md"
+ },
+ {
+  "term": "šamallûm",
+  "gloss": "travelling agent",
+  "source": "codex.md"
+ },
+ {
+  "term": "samāne",
+  "gloss": "eight",
+  "source": "signs.md"
+ },
+ {
+  "term": "šamaškillum",
+  "gloss": "onions and leeks",
+  "source": "goods.md"
+ },
+ {
+  "term": "šamaššammū",
+  "gloss": "sesame",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "šamnum",
+  "gloss": "oil",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "šarrum",
+  "gloss": "king",
+  "source": "signs.md"
+ },
+ {
+  "term": "Says:",
+  "gloss": "if caught",
+  "source": "townspeople-precinct.md"
+ },
+ {
+  "term": "še",
+  "gloss": "barley",
+  "source": "goods.md"
+ },
+ {
+  "term": "še-giš-ì",
+  "gloss": "sesame seed",
+  "source": "goods.md"
+ },
+ {
+  "term": "sebe",
+  "gloss": "seven",
+  "source": "signs.md"
+ },
+ {
+  "term": "šēnū",
+  "gloss": "sandals",
+  "source": "goods.md"
+ },
+ {
+  "term": "šešš",
+  "gloss": "six",
+  "source": "signs.md"
+ },
+ {
+  "term": "shekel",
+  "gloss": "180 grains, about 8.4 g of silver",
+  "source": "README.md units"
+ },
+ {
+  "term": "ṣibtum",
+  "gloss": "interest",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "síg",
+  "gloss": "wool",
+  "source": "goods.md"
+ },
+ {
+  "term": "šikarum",
+  "gloss": "beer",
+  "source": "goods.md"
+ },
+ {
+  "term": "sila",
+  "gloss": "about 1 litre",
+  "source": "README.md units"
+ },
+ {
+  "term": "šina",
+  "gloss": "two",
+  "source": "signs.md"
+ },
+ {
+  "term": "šinipu",
+  "gloss": "two thirds",
+  "source": "signs.md"
+ },
+ {
+  "term": "sinništum",
+  "gloss": "with kur = géme slave woman",
+  "source": "signs.md"
+ },
+ {
+  "term": "šīpātum",
+  "gloss": "wool",
+  "source": "goods.md"
+ },
+ {
+  "term": "šiqlum",
+  "gloss": "shekel",
+  "source": "README.md units"
+ },
+ {
+  "term": "ṣubātum",
+  "gloss": "woollen cloth",
+  "source": "goods.md"
+ },
+ {
+  "term": "suluppū",
+  "gloss": "dates",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "šuššān",
+  "gloss": "one third",
+  "source": "signs.md"
+ },
+ {
+  "term": "šūšum",
+  "gloss": "context decides)",
+  "source": "signs.md"
+ },
+ {
+  "term": "sūtum",
+  "gloss": "bán",
+  "source": "README.md units"
+ },
+ {
+  "term": "ṭābtum",
+  "gloss": "salt",
+  "source": "goods.md"
+ },
+ {
+  "term": "tamkārum",
+  "gloss": "merchant, creditor",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "tappûtum",
+  "gloss": "companion",
+  "source": "signs.md"
+ },
+ {
+  "term": "tiše",
+  "gloss": "nine",
+  "source": "signs.md"
+ },
+ {
+  "term": "túg",
+  "gloss": "woollen cloth",
+  "source": "goods.md"
+ },
+ {
+  "term": "ṭuppum",
+  "gloss": "tablet",
+  "source": "signs.md"
+ },
+ {
+  "term": "udu",
+  "gloss": "sheep",
+  "source": "goods.md"
+ },
+ {
+  "term": "urudu",
+  "gloss": "copper",
+  "source": "goods.md"
+ },
+ {
+  "term": "uṭṭatum",
+  "gloss": "barley",
+  "source": "goods.md"
+ },
+ {
+  "term": "uṭṭetum",
+  "gloss": "grain",
+  "source": "README.md units"
+ },
+ {
+  "term": "wakil amurrim",
+  "gloss": "general",
+  "source": "signs.md compounds"
+ },
+ {
+  "term": "wakil bābtim",
+  "gloss": "overseer",
+  "source": "codex.md"
+ },
+ {
+  "term": "waklum",
+  "gloss": "syllable pa",
+  "source": "signs.md"
+ },
+ {
+  "term": "wardum",
+  "gloss": "also servant of on seals",
+  "source": "signs.md"
+ },
+ {
+  "term": "warḫum",
+  "gloss": "month",
+  "source": "signs.md"
+ },
+ {
+  "term": "warki awāt šarrim",
+  "gloss": "after the word of the king",
+  "source": "laws.md"
+ },
+ {
+  "term": "zú-lum-ma",
+  "gloss": "dates",
+  "source": "goods.md"
+ }
+]

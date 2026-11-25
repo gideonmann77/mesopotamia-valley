@@ -1,0 +1,116 @@
+{
+  "mark": "invented",
+  "player": {
+    "name": "Nūr-Sîn",
+    "names_allowed": [
+      "Uselli"
+    ],
+    "name_signs": [
+      "sign.n1",
+      "sign.an",
+      "sign.en",
+      "sign.zu",
+      {
+        "unlisted": "nūr"
+      }
+    ],
+    "names_allowed_signs": {
+      "Uselli": [
+        "sign.n1",
+        {
+          "unlisted": "u-sel-li"
+        }
+      ]
+    },
+    "father": "Nanna-mansum",
+    "seal": {
+      "formula": "servant of Nanna",
+      "signs": [
+        "sign.n1",
+        {
+          "unlisted": "nūr"
+        },
+        "sign.tur",
+        {
+          "unlisted": "nanna-mansum"
+        },
+        "sign.arad",
+        "sign.an"
+      ]
+    },
+    "home": "place.family_house"
+  },
+  "start": {
+    "district": "district.karum",
+    "place": "place.toll_station",
+    "watch": "dawn",
+    "silver_grains": 5760,
+    "goods": [
+      {
+        "good": "good.tin",
+        "qty": 10
+      }
+    ],
+    "donkey": false,
+    "garments": [
+      "item.tunic"
+    ],
+    "roof": 30,
+    "house_store": [
+      {
+        "good": "good.barley",
+        "qty": 60
+      }
+    ]
+  },
+  "known_signs": [
+    "sign.n1",
+    "sign.n2",
+    "sign.n3",
+    "sign.n4",
+    "sign.n5",
+    "sign.n6",
+    "sign.n7",
+    "sign.n8",
+    "sign.n9",
+    "sign.n10",
+    "sign.ku3"
+  ],
+  "tablets": [
+    {
+      "template": "tablet.kings_tablet",
+      "slots": {
+        "holder": "player",
+        "father": "Nanna-mansum",
+        "cargo": "good.tin",
+        "official": "Ipiq-Marduk"
+      },
+      "date": {
+        "yearname": "yearname.si10",
+        "month": 6,
+        "day": 15
+      },
+      "holder": "player",
+      "kept": "carried",
+      "envelope": {
+        "present": false,
+        "intact": false
+      },
+      "condition": "intact",
+      "sealed_by": [
+        {
+          "formula": "servant of Samsu-iluna"
+        }
+      ]
+    }
+  ],
+  "household": [
+    "person.amat_ninsun"
+  ],
+  "standing": {
+    "ward": 0,
+    "merchants": 10,
+    "temple": 0,
+    "garrison": 0
+  }
+}

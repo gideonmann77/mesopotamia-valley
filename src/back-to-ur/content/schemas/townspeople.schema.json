@@ -1,0 +1,1091 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "townspeople",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/entity"
+  },
+  "$defs": {
+    "mark": {
+      "enum": [
+        "attested",
+        "inferred",
+        "invented"
+      ]
+    },
+    "watch": {
+      "enum": [
+        "dawn",
+        "morning",
+        "midday",
+        "afternoon",
+        "evening",
+        "night"
+      ]
+    },
+    "date": {
+      "type": "object",
+      "properties": {
+        "yearname": {
+          "type": "string",
+          "pattern": "^(yearname)\\.[a-z0-9_]{1,47}$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "yearname",
+        "month",
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "sign_token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unlisted": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "unlisted"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "place_kind": {
+      "enum": [
+        "house",
+        "workshop",
+        "shop",
+        "tavern",
+        "office",
+        "temple",
+        "chapel",
+        "court",
+        "storehouse",
+        "market",
+        "landing",
+        "field",
+        "yard",
+        "ruin",
+        "well"
+      ]
+    },
+    "faction": {
+      "enum": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ]
+    },
+    "good_qty": {
+      "type": "object",
+      "properties": {
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "good",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "where": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(place)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^spot\\.[a-z0-9_]{1,47}\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "enum": [
+            "home",
+            "away"
+          ]
+        }
+      ]
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_signs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sign_token"
+          }
+        },
+        "father": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        },
+        "class": {
+          "enum": [
+            "awilum",
+            "mushkenum",
+            "wardum"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,47}$"
+        },
+        "home": {
+          "type": "string",
+          "pattern": "^(place\\.[a-z0-9_]{1,47}|spot\\.[a-z0-9_]{1,47}\\.[a-z0-9_]{1,47})$"
+        },
+        "faction": {
+          "enum": [
+            "ward",
+            "merchants",
+            "temple",
+            "garrison",
+            "none"
+          ]
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "schedule": {
+          "type": "object",
+          "properties": {
+            "dawn": {
+              "$ref": "#/$defs/where"
+            },
+            "morning": {
+              "$ref": "#/$defs/where"
+            },
+            "midday": {
+              "$ref": "#/$defs/where"
+            },
+            "afternoon": {
+              "$ref": "#/$defs/where"
+            },
+            "evening": {
+              "$ref": "#/$defs/where"
+            },
+            "night": {
+              "$ref": "#/$defs/where"
+            }
+          },
+          "required": [
+            "dawn",
+            "morning",
+            "midday",
+            "afternoon",
+            "evening",
+            "night"
+          ],
+          "additionalProperties": false
+        },
+        "schedule_overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "months": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                }
+              },
+              "festival": {
+                "type": "boolean"
+              },
+              "from": {
+                "$ref": "#/$defs/date"
+              },
+              "until": {
+                "$ref": "#/$defs/date"
+              },
+              "watch": {
+                "$ref": "#/$defs/watch"
+              },
+              "place": {
+                "$ref": "#/$defs/where"
+              }
+            },
+            "required": [
+              "watch",
+              "place"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "traits": {
+          "type": "object",
+          "properties": {
+            "honesty": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "piety": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "temper": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "honesty",
+            "piety",
+            "temper"
+          ],
+          "additionalProperties": false
+        },
+        "household": {
+          "type": "object",
+          "properties": {
+            "income_grains": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expenses_grains": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "savings_grains": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "barley_sila": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "harvest_income_grains": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "income_grains",
+            "expenses_grains",
+            "savings_grains",
+            "barley_sila",
+            "harvest_income_grains"
+          ],
+          "additionalProperties": false
+        },
+        "seal": {
+          "type": "null"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,47}$"
+              },
+              "text": {
+                "type": "string"
+              },
+              "discover": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "ask_witness",
+                    "visit_debtor",
+                    "rumour",
+                    "talk"
+                  ]
+                }
+              },
+              "mark": {
+                "$ref": "#/$defs/mark"
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "discover",
+              "mark"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "weapon": {
+          "type": "null"
+        },
+        "flight": {
+          "enum": [
+            "go_with_player_if_asked",
+            "kin",
+            "stay"
+          ]
+        },
+        "rebel_associate": {
+          "type": "boolean"
+        },
+        "aims": {
+          "type": "string"
+        },
+        "knows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fact",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "public": {
+          "type": "object",
+          "properties": {
+            "appearance": {
+              "type": "string"
+            },
+            "bio": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "appearance",
+            "bio"
+          ],
+          "additionalProperties": false
+        },
+        "mark": {
+          "$ref": "#/$defs/mark"
+        },
+        "source": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "meaning": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 110
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "district": {
+          "type": "string",
+          "pattern": "^(district)\\.[a-z0-9_]{1,47}$"
+        },
+        "looks": {
+          "type": "object",
+          "properties": {
+            "build": {
+              "enum": [
+                "lean",
+                "stout",
+                "small",
+                "tall",
+                "broad",
+                "stooped",
+                "medium"
+              ]
+            },
+            "age": {
+              "enum": [
+                "child",
+                "youth",
+                "adult",
+                "old"
+              ]
+            },
+            "sex": {
+              "enum": [
+                "m",
+                "f"
+              ]
+            },
+            "garment": {
+              "enum": [
+                "loincloth",
+                "kilt",
+                "flounced_robe",
+                "fringed_tunic",
+                "tunic",
+                "robe",
+                "cloak"
+              ]
+            },
+            "colour": {
+              "enum": [
+                "wool-cream",
+                "wool-brown",
+                "reed-dry",
+                "madder",
+                "ochre"
+              ]
+            },
+            "trim": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "wool-cream",
+                    "wool-brown",
+                    "reed-dry",
+                    "madder",
+                    "ochre"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "head": {
+              "enum": [
+                "hair_lock",
+                "shaven",
+                "turban",
+                "headband",
+                "cloth",
+                "long_hair",
+                "bare_hair"
+              ]
+            },
+            "beard": {
+              "type": "boolean"
+            },
+            "carried": {
+              "enum": [
+                "spear",
+                "staff",
+                "basket",
+                "jar",
+                "seal",
+                "net",
+                "pole",
+                "rope",
+                "tablet",
+                "tools",
+                "bread",
+                "axe",
+                "toy",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "build",
+            "age",
+            "sex",
+            "garment",
+            "colour",
+            "trim",
+            "head",
+            "beard",
+            "carried"
+          ],
+          "additionalProperties": false
+        },
+        "voice": {
+          "type": "string"
+        },
+        "ties": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "relation": {
+                    "type": "string"
+                  },
+                  "person": {
+                    "type": "string",
+                    "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+                  }
+                },
+                "required": [
+                  "relation",
+                  "person"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "relation": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "drawn": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "relation",
+                  "name",
+                  "drawn"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "drawn": {
+          "const": true
+        },
+        "at_end": {
+          "type": "object",
+          "properties": {
+            "fate": {
+              "enum": [
+                "stays",
+                "leaves",
+                "dead"
+              ]
+            },
+            "date": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "fate",
+            "date",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "beats": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/beat"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "name_signs",
+        "father",
+        "sex",
+        "class",
+        "role",
+        "home",
+        "faction",
+        "leader",
+        "schedule",
+        "schedule_overrides",
+        "traits",
+        "household",
+        "seal",
+        "secrets",
+        "weapon",
+        "flight",
+        "rebel_associate",
+        "aims",
+        "knows",
+        "public",
+        "mark",
+        "meaning",
+        "age",
+        "title",
+        "district",
+        "looks",
+        "voice",
+        "ties",
+        "drawn",
+        "at_end",
+        "beats"
+      ],
+      "additionalProperties": false
+    },
+    "change": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "death",
+            "flight",
+            "away",
+            "move",
+            "marriage",
+            "birth",
+            "illness",
+            "debt",
+            "sale",
+            "pledge",
+            "quarrel",
+            "lawsuit",
+            "event"
+          ]
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "person": {
+          "type": "string",
+          "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+        },
+        "text": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "with": {
+          "type": "string",
+          "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+        },
+        "home": {
+          "type": "string",
+          "pattern": "^(place\\.[a-z0-9_]{1,47}|spot\\.[a-z0-9_]{1,47}\\.[a-z0-9_]{1,47})$"
+        },
+        "until": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "if": {
+          "type": "object",
+          "properties": {
+            "hook": {
+              "type": "string",
+              "pattern": "^hook\\.[a-z0-9_]{1,63}$"
+            },
+            "outcome": {
+              "enum": [
+                "taken",
+                "not_taken"
+              ]
+            }
+          },
+          "required": [
+            "hook",
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "date",
+        "person",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "hook": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^hook\\.[a-z0-9_]{1,63}$"
+        },
+        "kind": {
+          "enum": [
+            "loan",
+            "job",
+            "trade",
+            "errand",
+            "find",
+            "witness",
+            "quarrel",
+            "report",
+            "redeem",
+            "rite",
+            "give",
+            "bring",
+            "deliver",
+            "read",
+            "hire",
+            "persuade",
+            "cite",
+            "shelter",
+            "vouch",
+            "escort",
+            "work",
+            "talk"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "grains": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "job": {
+          "type": "string",
+          "pattern": "^job\\.[a-z0-9_]{1,47}$"
+        },
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "enum": [
+            "buys",
+            "sells"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "venue": {
+          "enum": [
+            "elders",
+            "judges",
+            "oath"
+          ]
+        },
+        "faction": {
+          "enum": [
+            "ward",
+            "merchants",
+            "temple",
+            "garrison"
+          ]
+        },
+        "rite": {
+          "type": "string",
+          "pattern": "^rite\\.[a-z0-9_]{1,47}$"
+        },
+        "reward_grains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "remedy": {
+          "type": "string",
+          "pattern": "^remedy\\.[a-z0-9_]{1,47}$"
+        },
+        "place": {
+          "type": "string",
+          "pattern": "^(place\\.[a-z0-9_]{1,47}|spot\\.[a-z0-9_]{1,47}\\.[a-z0-9_]{1,47})$"
+        },
+        "as": {
+          "enum": [
+            "gift",
+            "alms",
+            "bribe",
+            "payment"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "aloud",
+            "write"
+          ]
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "service": {
+          "type": "string",
+          "pattern": "^service\\.[a-z0-9_]{1,47}$"
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "for": {
+          "enum": [
+            "him",
+            "you"
+          ]
+        },
+        "by": {
+          "enum": [
+            "him",
+            "other"
+          ]
+        },
+        "knows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(rumour|codex|lesson|report)\\.[a-z0-9_]{1,47}$"
+          }
+        },
+        "risk": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "law": {
+          "type": "string",
+          "pattern": "^law\\.[a-z0-9_]{1,47}$"
+        },
+        "watches": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "reward_goods": {
+          "type": "object",
+          "properties": {
+            "good": {
+              "type": "string",
+              "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+            },
+            "qty": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "good",
+            "qty"
+          ],
+          "additionalProperties": false
+        },
+        "favour": {
+          "enum": [
+            "price",
+            "reading",
+            "witness",
+            "warning",
+            "job",
+            "door",
+            "goods"
+          ]
+        },
+        "favour_goods": {
+          "type": "object",
+          "properties": {
+            "good": {
+              "type": "string",
+              "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+            },
+            "qty": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "good",
+            "qty"
+          ],
+          "additionalProperties": false
+        },
+        "reason": {
+          "type": "string"
+        },
+        "invented": {
+          "type": "boolean"
+        },
+        "needs": {
+          "type": "object",
+          "properties": {
+            "days": { "type": "integer", "minimum": 1 },
+            "band": { "enum": ["known", "trusted"] },
+            "by": { "type": "array", "items": { "type": "string", "pattern": "^person\\.[a-z0-9_]{1,63}$" } }
+          },
+          "additionalProperties": false
+        },
+        "raise": {
+          "enum": ["first", "asked"]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "beat": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/date"
+        },
+        "until": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "situation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "says": {
+          "type": "object",
+          "properties": {
+            "greet": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "news": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "self": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "alt": {
+              "type": "object",
+              "properties": {
+                "hook": {
+                  "type": "string",
+                  "pattern": "^hook\\.[a-z0-9_]{1,63}$"
+                },
+                "greet": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "news": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "self": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "hook"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "greet",
+            "news",
+            "self"
+          ],
+          "additionalProperties": false
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "hook": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/hook"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "until",
+        "situation",
+        "says",
+        "changes",
+        "hook"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+ "name": "opening",
+ "description": "The opening watched through without skipping: the name choice with badges, the three shots, control handed over within 60 s with only the inspector's prompt lit",
+ "covers": [
+  "client:13"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 13: the opening plays to the hand-over within 60 s, skipping nothing"
+  },
+  {
+   "do": "open"
+  },
+  {
+   "do": "tab_to",
+   "text": "New game"
+  },
+  {
+   "do": "expect",
+   "text": "What is your name"
+  },
+  {
+   "do": "expect",
+   "text": "Nūr-Sîn",
+   "note": "the default name"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=record-mark]",
+   "note": "the names carry record marks, no evidence words"
+  },
+  {
+   "do": "tab_to",
+   "text": "Begin"
+  },
+  {
+   "do": "note",
+   "text": "the boat shot runs about 4 s (it may already be over when this step looks)"
+  },
+  {
+   "do": "expect",
+   "state": "opening",
+   "equals": false,
+   "timeout": 60000,
+   "max_ms": 60000,
+   "note": "control is handed over within 60 s"
+  },
+  {
+   "do": "expect",
+   "prompt": "toll inspector",
+   "note": "the only lit prompt is the toll inspector's"
+  },
+  {
+   "do": "expect",
+   "state": "in_reach",
+   "matches": "ipiq_marduk"
+  },
+  {
+   "do": "shot",
+   "name": "handover"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "back-to-ur",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Back to Ur: a single-player browser game set in Old Babylonian Ur, 1740-1738 BCE.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --config vitest.slow.config.ts",
+    "build:web": "tsx src/back-to-ur/cli/build-web.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@unicode/unicode-16.0.0": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.10.2",
+    "fontkit": "^3.0.0",
+    "playwright": "^1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

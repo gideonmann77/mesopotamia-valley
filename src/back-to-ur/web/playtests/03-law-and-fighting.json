@@ -1,0 +1,244 @@
+{
+ "name": "law-and-fighting",
+ "steps": [
+  {
+   "do": "note",
+   "text": "step 23: an oath at the gate"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "cases": [
+     {
+      "against": "person.sin_remeni",
+      "claim": {
+       "kind": "silver",
+       "grains": 540
+      },
+      "stage": "oath_ordered",
+      "swearer": "player",
+      "statement_true": true
+     }
+    ]
+   }
+  },
+  {
+   "do": "expect",
+   "panel": "court"
+  },
+  {
+   "do": "expect",
+   "no_text": "truly|falsely"
+  },
+  {
+   "do": "shot",
+   "name": "court"
+  },
+  {
+   "do": "expect",
+   "text": "You swear when the court sits",
+   "note": "away from the court Swear waits and says where"
+  },
+  {
+   "do": "note",
+   "text": "at the Dublamah in session"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "cases": [
+     {
+      "against": "person.sin_remeni",
+      "claim": {
+       "kind": "silver",
+       "grains": 540
+      },
+      "stage": "oath_ordered",
+      "swearer": "player",
+      "statement_true": true
+     }
+    ],
+    "place": "place.dublamah",
+    "watch": "morning",
+    "start_day": 0
+   }
+  },
+  {
+   "do": "expect",
+   "panel": "court"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "note": "Swear: the scene holds before the events",
+   "act": "swear"
+  },
+  {
+   "do": "expect",
+   "text": "You raise your hand and swear",
+   "note": "the oath's words arrive after the hold (this step's time plus the click's is the hold: about 3 s)",
+   "min_ms": 2000,
+   "max_ms": 4500
+  },
+  {
+   "do": "shot",
+   "name": "oath-true"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "the same oath, its statement false (26b): the same scene, pose and hold"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "cases": [
+     {
+      "against": "person.sin_remeni",
+      "claim": {
+       "kind": "silver",
+       "grains": 540
+      },
+      "stage": "oath_ordered",
+      "swearer": "player",
+      "statement_true": false
+     }
+    ],
+    "place": "place.dublamah",
+    "watch": "morning",
+    "start_day": 0
+   }
+  },
+  {
+   "do": "expect",
+   "panel": "court"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "note": "Swear: the scene holds before the events",
+   "act": "swear"
+  },
+  {
+   "do": "expect",
+   "text": "You raise your hand and swear",
+   "min_ms": 2000,
+   "max_ms": 4500,
+   "note": "the oath's words arrive after the hold (this step's time plus the click's is the hold: about 3 s)"
+  },
+  {
+   "do": "shot",
+   "name": "oath-false"
+  },
+  {
+   "do": "expect",
+   "view": "cases.0.stage",
+   "differs": "oath_ordered"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "step 24: a fight, keyboard only"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "grant": {
+     "goods": [
+      {
+       "good": "item.club",
+       "qty": 1
+      }
+     ]
+    },
+    "place": "place.boat_landing"
+   },
+   "actions": [
+    {
+     "type": "attack",
+     "params": {
+      "person": "person.sin_remeni"
+     }
+    }
+   ]
+  },
+  {
+   "do": "expect",
+   "panel": "combat"
+  },
+  {
+   "do": "tab_to",
+   "text": "Strike"
+  },
+  {
+   "do": "expect",
+   "view": "combat",
+   "differs": null
+  },
+  {
+   "do": "shot",
+   "name": "fight"
+  },
+  {
+   "do": "tab_to",
+   "text": "Yield|Flee"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "step 27: an offering"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "heaven": "silent",
+    "place": "place.hendursag_chapel",
+    "watch": "morning",
+    "start_day": 0
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.hendursag_chapel"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "text": "Offer",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "rite"
+  },
+  {
+   "do": "shot",
+   "name": "offering"
+  }
+ ],
+ "covers": [
+  "client:23",
+  "client:24",
+  "client:27"
+ ]
+}

@@ -1,0 +1,182 @@
+{
+  "name": "first-day",
+  "description": "A new game played by the on-screen cues alone (the opening thought, prompts, dialogue choices, the guide label and the Commissions goal lines; no map knowledge, no target ids): the toll, the inspector's three errands, the first sale where the guide leads, the father's house and its homecoming conversation, within five minutes",
+  "viewport": [
+    1280,
+    800
+  ],
+  "covers": [
+    "client:36"
+  ],
+  "max_ms": 300000,
+  "steps": [
+    {
+      "do": "open"
+    },
+    {
+      "do": "new_game",
+      "name": "Nūr-Sîn"
+    },
+    {
+      "do": "skip_opening"
+    },
+    {
+      "do": "expect",
+      "bubble": "toll inspector",
+      "note": "the opening thought: who he is, why here, the inspector first"
+    },
+    {
+      "do": "shot",
+      "name": "opening"
+    },
+    {
+      "do": "ack_lessons",
+      "min": 1
+    },
+    {
+      "do": "expect",
+      "prompt": "toll inspector",
+      "note": "the obvious first cue is lit"
+    },
+    {
+      "do": "interact"
+    },
+    {
+      "do": "click",
+      "id": "talk-show_pass"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons",
+      "min": 1
+    },
+    {
+      "do": "interact"
+    },
+    {
+      "do": "click",
+      "id": "talk-give_ask"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "give"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "press",
+      "key": "j"
+    },
+    {
+      "do": "expect",
+      "panel": "commissions"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id^=goal-][data-title='Something to eat']"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id^=goal-][data-title='Sell some of your tin']"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id^=goal-][data-title=\"Your father's house\"]"
+    },
+    {
+      "do": "shot",
+      "name": "errands"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=guide][data-title='Sell some of your tin']",
+      "note": "one guide: what can be done here and now and is wanted (engine §16); fed off the boat, the bread is not led to"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Sell some of your tin"
+    },
+    {
+      "do": "click",
+      "id": "talk-sell_errand"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "sell"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=trade-result]"
+    },
+    {
+      "do": "expect",
+      "view": "player.silver_grains",
+      "differs": 5724
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=guide][data-title=\"Your father's house\"]"
+    },
+    {
+      "do": "shot",
+      "name": "guide-home"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Your father's house",
+      "clicks": 60
+    },
+    {
+      "do": "expect",
+      "view": "player.place",
+      "equals": "place.family_house"
+    },
+    {
+      "do": "expect",
+      "panel": "dialogue",
+      "note": "the homecoming is a conversation with Amat-Ninsun"
+    },
+    {
+      "do": "shot",
+      "name": "homecoming"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "press",
+      "key": "j"
+    },
+    {
+      "do": "expect",
+      "text": "Present yourself to the ward overseer"
+    },
+    {
+      "do": "shot",
+      "name": "next-errand"
+    },
+    {
+      "do": "close_panels"
+    }
+  ]
+}

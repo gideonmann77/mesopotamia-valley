@@ -1,0 +1,381 @@
+{
+ "name": "calm-viewports",
+ "description": "Client §5.0 rules 2 and 3 at the four viewports (1440×685, 1280×720, 1024×640, 360×740): a conversation and its Ask about list, and the here view at home in the evening, each with every choice inside the window, the page never scrolled and the player never moved",
+ "viewport": [
+  1440,
+  685
+ ],
+ "covers": [
+  "client:47"
+ ],
+ "max_ms": 240000,
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "viewport",
+   "width": 1440,
+   "height": 685
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "note": "1440×685: every choice of the conversation in view"
+  },
+  {
+   "do": "click",
+   "id": "talk-ask_about"
+  },
+  {
+   "do": "expect",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "calm": {
+    "scroll_max": 0,
+    "reopens": 0,
+    "talk_moves": 0
+   },
+   "note": "the Ask about list in place, in view"
+  },
+  {
+   "do": "shot",
+   "name": "talk-1440x685"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 0,
+    "watch": "evening",
+    "place": "place.family_house"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place",
+   "all_in_view": ".place-panel .here-list .choice",
+   "calm": {
+    "scroll_max": 0
+   },
+   "note": "1440×685: every verb of the here view in view"
+  },
+  {
+   "do": "shot",
+   "name": "here-1440x685"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "viewport",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "note": "1280×720: every choice of the conversation in view"
+  },
+  {
+   "do": "click",
+   "id": "talk-ask_about"
+  },
+  {
+   "do": "expect",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "calm": {
+    "scroll_max": 0,
+    "reopens": 0,
+    "talk_moves": 0
+   },
+   "note": "the Ask about list in place, in view"
+  },
+  {
+   "do": "shot",
+   "name": "talk-1280x720"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 0,
+    "watch": "evening",
+    "place": "place.family_house"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place",
+   "all_in_view": ".place-panel .here-list .choice",
+   "calm": {
+    "scroll_max": 0
+   },
+   "note": "1280×720: every verb of the here view in view"
+  },
+  {
+   "do": "shot",
+   "name": "here-1280x720"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "viewport",
+   "width": 1024,
+   "height": 640
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "note": "1024×640: every choice of the conversation in view"
+  },
+  {
+   "do": "click",
+   "id": "talk-ask_about"
+  },
+  {
+   "do": "expect",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "calm": {
+    "scroll_max": 0,
+    "reopens": 0,
+    "talk_moves": 0
+   },
+   "note": "the Ask about list in place, in view"
+  },
+  {
+   "do": "shot",
+   "name": "talk-1024x640"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 0,
+    "watch": "evening",
+    "place": "place.family_house"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place",
+   "all_in_view": ".place-panel .here-list .choice",
+   "calm": {
+    "scroll_max": 0
+   },
+   "note": "1024×640: every verb of the here view in view"
+  },
+  {
+   "do": "shot",
+   "name": "here-1024x640"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "viewport",
+   "width": 360,
+   "height": 740
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "note": "360×740: every choice of the conversation in view"
+  },
+  {
+   "do": "click",
+   "id": "talk-ask_about"
+  },
+  {
+   "do": "expect",
+   "all_in_view": ".panel[data-panel=dialogue] .choices .choice",
+   "calm": {
+    "scroll_max": 0,
+    "reopens": 0,
+    "talk_moves": 0
+   },
+   "note": "the Ask about list in place, in view"
+  },
+  {
+   "do": "shot",
+   "name": "talk-360x740"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 0,
+    "watch": "evening",
+    "place": "place.family_house"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place",
+   "all_in_view": ".place-panel .here-list .choice",
+   "calm": {
+    "scroll_max": 0
+   },
+   "note": "360×740: every verb of the here view in view"
+  },
+  {
+   "do": "shot",
+   "name": "here-360x740"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

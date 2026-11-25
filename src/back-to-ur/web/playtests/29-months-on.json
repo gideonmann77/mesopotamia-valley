@@ -1,0 +1,415 @@
+{
+ "name": "months-on",
+ "description": "Three townspeople across the months (client §5.9, the journal): Ahum, Ilī-rēmanni and Nēpešet-Sîn of the old quarter met in month viii and spoken with again in x; in xii Ilī-rēmanni tells that Ahum has gone to his fate, and the People view and Ahum's card say so",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:43"
+ ],
+ "max_ms": 900000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "month viii: three townspeople of the old quarter met and spoken with"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.lane_of_booths",
+    "watch": "morning",
+    "grant": {
+     "silver_grains": 3000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ahum"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-self"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_remanni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-self"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.nepeset_sin"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-self"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "p"
+  },
+  {
+   "do": "expect",
+   "el": ".people [data-id='info-person.ahum']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "two months pass"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.cook_shop",
+   "note": "he lives by the cook-shop: bread and beer bought there each morning, eaten morning and evening, sleep"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "advance",
+   "days": 8,
+   "at": "morning",
+   "day": [
+    [
+     "buy",
+     {
+      "good": "item.bread",
+      "qty": 2,
+      "haggle": 0,
+      "weights": "theirs"
+     }
+    ],
+    [
+     "buy",
+     {
+      "good": "item.beer_bowl",
+      "qty": 2,
+      "haggle": 0,
+      "weights": "theirs"
+     }
+    ],
+    [
+     "eat",
+     {
+      "good": "item.bread",
+      "lots": 1
+     }
+    ],
+    [
+     "drink",
+     {
+      "source": "item.beer_bowl"
+     }
+    ],
+    [
+     "wait",
+     {
+      "watches": 3
+     }
+    ],
+    [
+     "eat",
+     {
+      "good": "item.bread",
+      "lots": 1
+     }
+    ],
+    [
+     "drink",
+     {
+      "source": "item.beer_bowl"
+     }
+    ],
+    [
+     "sleep",
+     {}
+    ],
+    [
+     "wait",
+     {
+      "watches": 1
+     }
+    ]
+   ],
+   "max_refused": 8
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.cook_shop"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "month x: the same people again"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ahum"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-self"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_remanni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-news"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.nepeset_sin"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-news"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "into month xii"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.cook_shop",
+   "note": "he lives by the cook-shop: bread and beer bought there each morning, eaten morning and evening, sleep"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "advance",
+   "days": 9,
+   "at": "morning",
+   "day": [
+    [
+     "buy",
+     {
+      "good": "item.bread",
+      "qty": 2,
+      "haggle": 0,
+      "weights": "theirs"
+     }
+    ],
+    [
+     "buy",
+     {
+      "good": "item.beer_bowl",
+      "qty": 2,
+      "haggle": 0,
+      "weights": "theirs"
+     }
+    ],
+    [
+     "eat",
+     {
+      "good": "item.bread",
+      "lots": 1
+     }
+    ],
+    [
+     "drink",
+     {
+      "source": "item.beer_bowl"
+     }
+    ],
+    [
+     "wait",
+     {
+      "watches": 3
+     }
+    ],
+    [
+     "eat",
+     {
+      "good": "item.bread",
+      "lots": 1
+     }
+    ],
+    [
+     "drink",
+     {
+      "source": "item.beer_bowl"
+     }
+    ],
+    [
+     "sleep",
+     {}
+    ],
+    [
+     "wait",
+     {
+      "watches": 1
+     }
+    ]
+   ],
+   "max_refused": 9
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.cook_shop"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "month xii: a neighbour tells of one who has died"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_remanni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-news",
+   "until": "Ahum son of Waqar-abušu has gone to his fate",
+   "times": 6
+  },
+  {
+   "do": "shot",
+   "name": "neighbour-tells"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "p"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='person-person.ahum'] .pp-fate",
+   "el_text": "Dead, a neighbour told you"
+  },
+  {
+   "do": "shot",
+   "name": "people-months-on"
+  },
+  {
+   "do": "click",
+   "id": "info-person.ahum"
+  },
+  {
+   "do": "expect",
+   "el": ".person-card .pc-fate",
+   "el_text": "Dead, a neighbour told you"
+  },
+  {
+   "do": "shot",
+   "name": "card-of-the-dead"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

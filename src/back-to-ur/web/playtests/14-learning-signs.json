@@ -1,0 +1,184 @@
+{
+ "name": "learning-signs",
+ "description": "The tablet of the king unread, a lesson on it at the school, and its envelope line read: KIŠIB in transliteration only, ÌR learned",
+ "covers": [
+  "world:7",
+  "client:20"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "world step 7: the tablet of the king, unread, then read after a lesson on it"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.school_house",
+    "watch": "morning"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "expect",
+   "panel": "ledger"
+  },
+  {
+   "do": "click",
+   "text": "Open in the tablet viewer"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet"
+  },
+  {
+   "do": "press",
+   "key": "t"
+  },
+  {
+   "do": "expect",
+   "text": "You cannot read this yet"
+  },
+  {
+   "do": "expect",
+   "aria": "img:signs this game does not draw",
+   "count": 3,
+   "note": "KIŠIB and the other unlisted words are wedge groups"
+  },
+  {
+   "do": "expect",
+   "aria": "img:a sign you cannot read",
+   "note": "ÌR, drawn from the font, not yet known"
+  },
+  {
+   "do": "shot",
+   "name": "unread"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "a lesson from the school's scribe on this tablet"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.school_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "choose",
+   "label": "Tutor",
+   "option": "Awīl-ilim"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "tutor"
+  },
+  {
+   "do": "note",
+   "text": "a sign learned goes to the Learned list (§7.2); the live region may already carry a later notice, since the fee is the first silver weighed in a game set up past the toll"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "aria": "tab:Learned"
+  },
+  {
+   "do": "expect",
+   "text": "You learn the sign (arad|lugal)"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "expect",
+   "panel": "ledger"
+  },
+  {
+   "do": "click",
+   "text": "Open in the tablet viewer"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet"
+  },
+  {
+   "do": "press",
+   "key": "t"
+  },
+  {
+   "do": "expect",
+   "text": "KIŠIB",
+   "note": "KIŠIB in the transliteration only"
+  },
+  {
+   "do": "expect",
+   "text": "servant of Samsu-iluna"
+  },
+  {
+   "do": "expect",
+   "aria": "img:signs this game does not draw",
+   "count": 3,
+   "note": "still wedge groups on the clay"
+  },
+  {
+   "do": "expect",
+   "aria": "img:ÌR|arad",
+   "note": "the learned sign is named"
+  },
+  {
+   "do": "expect",
+   "no_text": "You cannot read this yet"
+  },
+  {
+   "do": "shot",
+   "name": "read"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "panel": "codex"
+  },
+  {
+   "do": "click",
+   "text": "Learned"
+  },
+  {
+   "do": "expect",
+   "text": "arad"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

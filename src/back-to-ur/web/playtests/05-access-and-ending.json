@@ -1,0 +1,112 @@
+{
+ "name": "access-and-ending",
+ "covers": [
+  "client:28",
+  "client:31",
+  "client:35"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "step 31: 360 px"
+  },
+  {
+   "do": "viewport",
+   "width": 360,
+   "height": 740
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "narrow-street"
+  },
+  {
+   "do": "press",
+   "key": "m"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "narrow-map"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "viewport",
+   "width": 1280,
+   "height": 800
+  },
+  {
+   "do": "note",
+   "text": "step 35: reload resumes the same game"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "view": "player.district",
+   "equals": "district.old_quarter"
+  },
+  {
+   "do": "note",
+   "text": "step 28: the ending and epilogue of a simulated game"
+  },
+  {
+   "do": "simulated",
+   "seed": 1740
+  },
+  {
+   "do": "expect",
+   "panel": "ending"
+  },
+  {
+   "do": "click",
+   "text": "Next",
+   "within": ".panel",
+   "until": "What the record says",
+   "times": 30
+  },
+  {
+   "do": "expect",
+   "text": "What the record says"
+  },
+  {
+   "do": "expect",
+   "no_text": "silent heaven|real heaven"
+  },
+  {
+   "do": "shot",
+   "name": "epilogue"
+  }
+ ]
+}

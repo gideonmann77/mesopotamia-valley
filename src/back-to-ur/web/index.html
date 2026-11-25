@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Back to Ur</title>
+<!-- Page ground is the palette's `night` (styles/base.css): the canvas covers it in play, and at
+     the edges, behind the title and during fades it reads as the dark before dawn at every watch. -->
+<link rel="preload" href="fonts/GentiumPlus-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/GentiumBookPlus-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/GentiumBookPlus-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/panels.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="city" role="img" aria-label="The city"></canvas>
+  <div id="overlay"></div>
+</div>
+<header id="strip" hidden></header>
+<div id="banner" role="status" hidden>Connection lost; retrying</div>
+<div id="notices" aria-live="off"></div>
+<div id="vignette" aria-hidden="true"></div>
+<button id="interact-btn" type="button" aria-label="Interact"></button>
+<nav id="corner" aria-label="Game" hidden></nav>
+<nav id="bottombar" aria-label="Game" hidden></nav>
+<div id="dimmer" hidden></div>
+<div id="panels"></div>
+<div id="title" hidden></div>
+<div id="blackout" aria-hidden="true"></div>
+<div id="live" class="visually-hidden" aria-live="polite"></div>
+<script type="module" src="dist/main.js"></script>
+</body>
+</html>

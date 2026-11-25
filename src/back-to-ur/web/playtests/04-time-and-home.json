@@ -1,0 +1,189 @@
+{
+ "name": "time-and-home",
+ "covers": [
+  "client:25"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "step 25: eat, sleep and a month change"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 3,
+    "watch": "evening",
+    "place": "place.family_house"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.family_house"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sleep"
+  },
+  {
+   "do": "expect",
+   "panel": "rite",
+   "note": "a dream"
+  },
+  {
+   "do": "click",
+   "text": "Continue"
+  },
+  {
+   "do": "expect",
+   "no_text": "Rites at",
+   "note": "the dream does not turn into the offerings list"
+  },
+  {
+   "do": "expect",
+   "no_panel": "rite",
+   "note": "a dream's Continue closes it (#34)"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "view": "time.date_day",
+   "equals": 1
+  },
+  {
+   "do": "shot",
+   "name": "new-month"
+  },
+  {
+   "do": "note",
+   "text": "the cook shop: eat"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "midday",
+    "place": "place.cook_shop"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.cook_shop"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "text": "Trade",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "trade"
+  },
+  {
+   "do": "click",
+   "id": "item.bread"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "expect",
+   "view": "player.inventory",
+   "matches": "item.bread"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "eat it: one click on the food mark in the top strip eats the best food carried (§5.0 rule 3)"
+  },
+  {
+   "do": "click",
+   "id": "need-food"
+  },
+  {
+   "do": "expect",
+   "view": "player.inventory",
+   "matches": "^(?!.*item.bread).*$",
+   "note": "the bread is eaten"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "school: a sign learned"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.school_house"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.school_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "study"
+  },
+  {
+   "do": "expect",
+   "view": "literacy.known_signs",
+   "min": 1
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "shot",
+   "name": "school"
+  }
+ ]
+}

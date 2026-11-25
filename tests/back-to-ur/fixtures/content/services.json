@@ -1,0 +1,10 @@
+[
+  {
+    "id": "service.scribe_reading",
+    "name": "A scribe reads a tablet aloud",
+    "kind": "scribe_reading",
+    "price_grains": 10,
+    "per": "use",
+    "mark": "invented"
+  }
+]

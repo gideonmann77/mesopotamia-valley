@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "laws",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/entity"
+  },
+  "$defs": {
+    "mark": {
+      "enum": [
+        "attested",
+        "inferred",
+        "invented"
+      ]
+    },
+    "watch": {
+      "enum": [
+        "dawn",
+        "morning",
+        "midday",
+        "afternoon",
+        "evening",
+        "night"
+      ]
+    },
+    "date": {
+      "type": "object",
+      "properties": {
+        "yearname": {
+          "type": "string",
+          "pattern": "^(yearname)\\.[a-z0-9_]{1,47}$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "yearname",
+        "month",
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "sign_token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unlisted": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "unlisted"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "place_kind": {
+      "enum": [
+        "house",
+        "workshop",
+        "shop",
+        "tavern",
+        "office",
+        "temple",
+        "chapel",
+        "court",
+        "storehouse",
+        "market",
+        "landing",
+        "field",
+        "yard",
+        "ruin",
+        "well"
+      ]
+    },
+    "faction": {
+      "enum": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ]
+    },
+    "good_qty": {
+      "type": "object",
+      "properties": {
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "good",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(law)\\.[a-z0-9_]{1,47}$"
+        },
+        "text": {
+          "type": "string"
+        },
+        "citation": {
+          "type": "string"
+        },
+        "translation_basis": {
+          "enum": [
+            "roth",
+            "king",
+            "westbrook",
+            "yaron",
+            "edict"
+          ]
+        },
+        "consequence": {
+          "enum": [
+            "wrongful_seizure_fine",
+            "distrainee_death_capital",
+            "distrainee_death_substitute",
+            "slave_distrainee_fine",
+            "natural_death_no_claim",
+            "edict_void_interest_loans",
+            "edict_keeps_capital",
+            "tablet_of_no_claim",
+            "oath_dispositive",
+            "false_weights_restitution",
+            "capital_to_king",
+            "lost_tablet_certificate",
+            "after_decree_clause",
+            "night_intruder",
+            null
+          ]
+        },
+        "mark": {
+          "$ref": "#/$defs/mark"
+        },
+        "source": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "citation",
+        "translation_basis",
+        "consequence",
+        "mark"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

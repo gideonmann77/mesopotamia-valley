@@ -1,0 +1,1036 @@
+[
+ {
+  "id": "event.roof_leak",
+  "kind": "system",
+  "event_type": "roof_leak",
+  "text": "Water comes through the roof and soaks what is stored below.",
+  "readings": {
+   "pious": "The guardian of the house has turned his face away.",
+   "practical": "Nobody laid fresh matting on that roof before the rains."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: roofs of poles, matting, reeds and mud — R1740",
+  "note": "When: Rainy months (IX–XII), if the roof was not re-matted. Where: the player's house. Effect (events.md): One stored good spoils; repair costs mats and a day"
+ },
+ {
+  "id": "event.dyke_breach",
+  "kind": "ambient",
+  "months": [
+   1,
+   2
+  ],
+  "where": "district.fields",
+  "text": "A dyke has broken in the night; water stands over a field of barley.",
+  "readings": {
+   "pious": "The river has judged someone.",
+   "practical": "Nobody cleared the canal when the work was called."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: dyke breaches reported under Hammurabi — R1738",
+  "note": "When: Months I–II (high river). Where: district.fields. Effect (events.md): Field crops lost; corvée called"
+ },
+ {
+  "id": "event.goods_stolen",
+  "kind": "fortune",
+  "row": "F2",
+  "text": "Silver is missing from your purse, and you cannot say when it went.",
+  "readings": {
+   "pious": "The thief swore by a god, and the god will find him.",
+   "practical": "A purse on a string is an open purse."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: the player's storage. Effect (events.md): Goods lost; the ward may owe compensation if the thief is not found (law.lh_23_24)"
+ },
+ {
+  "id": "event.child_fever",
+  "kind": "fortune",
+  "row": "N1",
+  "text": "Their child is down with a fever.",
+  "readings": {
+   "pious": "A demon has touched the house; it needs a purifier.",
+   "practical": "It is the water in the hot months."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: infant mortality \"terribly high\" — R1740",
+  "note": "When: Months IV–VI. Where: old quarter. Effect (events.md): A neighbour asks for help or a loan for a purifier"
+ },
+ {
+  "id": "event.scale_off",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "At a booth two men quarrel: the trader's scale will not balance against the buyer's stones.",
+  "readings": {
+   "pious": "Šamaš hates a false weight.",
+   "practical": "One of them has light stones, or both scales are a little out; no scale is perfectly true."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: 5% tolerance — R1740",
+  "note": "When: Any. Where: any market. Effect (events.md): A price dispute; Ilī-tūram's secret may surface"
+ },
+ {
+  "id": "event.donkey_lame",
+  "kind": "fortune",
+  "row": "F7",
+  "text": "Your donkey has gone lame and will not put weight on its foot.",
+  "readings": {
+   "pious": "Bad luck follows a man who forgets his god.",
+   "practical": "The load was too heavy for it."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: anywhere with a donkey. Effect (events.md): A day lost; hire another"
+ },
+ {
+  "id": "event.boat_aground",
+  "kind": "ambient",
+  "months": [
+   8,
+   9,
+   10
+  ],
+  "where": "place.boat_landing",
+  "text": "A cargo boat has run aground on a bar below the landing, and the crew are in the water to their waists, heaving.",
+  "readings": {
+   "pious": "The river is angry.",
+   "practical": "The river is low, and that boatman is new."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Months VIII–X (low river). Where: place.boat_landing. Effect (events.md): Goods delayed; cheap porterage work"
+ },
+ {
+  "id": "event.sandstorm",
+  "kind": "ambient",
+  "months": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "where": null,
+  "text": "A sandstorm blows in from the desert; the booths put up their shutters.",
+  "readings": {
+   "pious": "The gods are angry with the city.",
+   "practical": "It is the summer wind; it will pass by evening."
+  },
+  "effect": {
+   "close_places": [
+    "market"
+   ]
+  },
+  "mark": "inferred",
+  "source": "events.md: winds and sandstorms — R1740 (UE VII p. 16)",
+  "note": "When: Months III–VI. Where: anywhere. Effect (events.md): Markets shut for the watch"
+ },
+ {
+  "id": "event.cold_wind",
+  "kind": "ambient",
+  "months": [
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "A cold north wind cuts through every shawl in the street.",
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: \"piercingly cold in winter\" — R1740",
+  "note": "When: Months X–XII. Where: anywhere. Effect (events.md): Health suffers without a shawl. Practical reading: Wear your cloak, or you will be ill by tomorrow"
+ },
+ {
+  "id": "event.mud_lanes",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "The lanes have turned to mud, and refuse washes up against the thresholds.",
+  "effect": "none",
+  "mark": "attested",
+  "source": "events.md: attested — R1740 (UE VII pp. 16–17)",
+  "note": "When: After rain. Where: old quarter, priests' quarter. Effect (events.md): Movement slowed. Months: a condition, not months: ignored for ambient rows. Practical reading: That is why we raise our thresholds"
+ },
+ {
+  "id": "event.oven_fire",
+  "kind": "fortune",
+  "row": "F4",
+  "text": "A spark from the oven catches the roof matting; neighbours beat out the fire, but the damage is done.",
+  "readings": {
+   "pious": "The god of the house was neglected.",
+   "practical": "The reeds were dry as tinder."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: beehive ovens — R1740",
+  "note": "When: Any. Where: a house. Effect (events.md): Damage; neighbours help or blame"
+ },
+ {
+  "id": "event.snake",
+  "kind": "fortune",
+  "row": "F6",
+  "text": "A snake rises among the jars in the storeroom; you fall back hard against the wall.",
+  "readings": {
+   "pious": "It is a sign from the snake of Ninšubur's chapel.",
+   "practical": "The rats brought it in."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: snake-decorated box at the Ninšubur chapel — R1738",
+  "note": "When: Months III–VII. Where: a house. Effect (events.md): Fear; a storeroom avoided"
+ },
+ {
+  "id": "event.found_ring",
+  "kind": "fortune",
+  "row": "F3",
+  "text": "You find a small silver ring in the mud of the lane.",
+  "readings": {
+   "pious": "Your god is generous to you.",
+   "practical": "Someone lost it, and someone will come asking."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: a street. Effect (events.md): 1 shekel's worth; an owner may appear"
+ },
+ {
+  "id": "event.bad_beer",
+  "kind": "fortune",
+  "row": "F1",
+  "text": "You fall sick after a bowl of beer.",
+  "readings": {
+   "pious": "Something unclean was in that house.",
+   "practical": "The beer was old."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: place.tavern_reed_boat, place.cook_shop. Effect (events.md): A day of sickness"
+ },
+ {
+  "id": "event.fish_glut",
+  "kind": "ambient",
+  "months": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": "place.fish_landing",
+  "text": "The fishermen have had a great catch; fish is cheap at the landing today.",
+  "readings": {
+   "pious": "Nanna's marshes are generous.",
+   "practical": "The winter run has come."
+  },
+  "effect": {
+   "price_shock": {
+    "good": "good.dried_fish",
+    "permille": 500,
+    "days": 1
+   }
+  },
+  "mark": "invented",
+  "note": "When: Months IX–XII. Where: place.fish_landing. Effect (events.md): Fish price ×0.5 for the day"
+ },
+ {
+  "id": "event.date_glut",
+  "kind": "ambient",
+  "months": [
+   6,
+   7
+  ],
+  "where": "place.temple_date_grove",
+  "text": "Dates are falling in the grove faster than they can be gathered, and they are cheap today.",
+  "readings": {
+   "pious": "The god's grove is blessed.",
+   "practical": "Too few hands since the revolt."
+  },
+  "effect": {
+   "price_shock": {
+    "good": "good.dates",
+    "permille": 500,
+    "days": 1
+   }
+  },
+  "mark": "invented",
+  "note": "When: Months VI–VII. Where: place.temple_date_grove. Effect (events.md): Date price ×0.5; harvest work"
+ },
+ {
+  "id": "event.sheep_dies",
+  "kind": "fortune",
+  "row": "N1",
+  "text": "A sheep of theirs has died in the fold.",
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: hides as proof of death — R1738",
+  "note": "When: Any. Where: place.sheepfold or player's sheep. Effect (events.md): The hide must be kept as proof of death if the sheep was entrusted. Practical reading: Bad fodder, or the sheep sickness"
+ },
+ {
+  "id": "event.tavern_brawl",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": "place.tavern_reed_boat",
+  "text": "In the tavern, soldiers and porters come to blows over a jar of beer.",
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Evenings. Where: place.tavern_reed_boat. Effect (events.md): Risk of a wound; garrison standing at stake. Months: a condition, not months: ignored for ambient rows. Practical reading: Soldiers drink when they are not paid"
+ },
+ {
+  "id": "event.requisition",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "Soldiers lead off a man's donkey and two sacks of barley, \"for the king\".",
+  "readings": {
+   "pious": "The king's gods favour his soldiers.",
+   "practical": "The garrison is not paid, so it helps itself."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: soldiers enforced for the state — R1740",
+  "note": "When: Any. Where: anywhere. Effect (events.md): Goods lost unless the player objects to Abisum with witnesses"
+ },
+ {
+  "id": "event.herald",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "A herald cries a runaway slave girl through the lanes, and the penalty for anyone who hides her.",
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: herald's proclamation — R1740 (LH §16, Roth); \"house of heralds\" — R1740",
+  "note": "When: Any. Where: a square. Effect (events.md): Ahassunu or another runaway sought (law.lh_16). Practical reading: Someone's slave has run"
+ },
+ {
+  "id": "event.funeral",
+  "kind": "fortune",
+  "row": "N1",
+  "text": "They are mourning; the body goes down into the vault under the floor.",
+  "readings": {
+   "pious": "The dead are honoured; their offerings will be kept.",
+   "practical": "A death in the house; now, who inherits?"
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: vaults under houses — R1740",
+  "note": "When: Any. Where: old quarter. Effect (events.md): A family needs silver for the funeral beer"
+ },
+ {
+  "id": "event.wedding",
+  "kind": "ambient",
+  "months": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   1,
+   2
+  ],
+  "where": null,
+  "text": "A marriage feast in the lane: the bride's gifts go past in baskets.",
+  "readings": {
+   "pious": "The gods bless a full house.",
+   "practical": "Two families joined; a debt settled by a marriage, I would guess."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: marriage contracts at Ur — R1740",
+  "note": "When: Months VII–II. Where: any house district. Effect (events.md): Food and beer demand rise for the day"
+ },
+ {
+  "id": "event.birth",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "A child is born in the ward, and neighbours carry bread and oil to the house.",
+  "readings": {
+   "pious": "The god of the house has given a child.",
+   "practical": "Another mouth to feed, and another heir."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: any house district. Effect (events.md): Neighbours give gifts"
+ },
+ {
+  "id": "event.infant_death",
+  "kind": "fortune",
+  "row": "N1",
+  "text": "They have buried an infant under the floor, in two bowls.",
+  "readings": {
+   "pious": "A demon took the child.",
+   "practical": "The hot season and bad water."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: infant bowl-burials — R1740",
+  "note": "When: Any. Where: any house district. Effect (events.md): Mourning in the ward"
+ },
+ {
+  "id": "event.eclipse",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "In the night the moon darkens, and wailing rises from the roofs.",
+  "readings": {
+   "pious": "Nanna is in danger; something will befall the city.",
+   "practical": "It passes; the moon does this."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "When: Rare; at most once a game. Where: everywhere. Effect (events.md): The diviner is busy for days; prices jumpy. Months: a condition, not months: ignored for ambient rows"
+ },
+ {
+  "id": "event.birds_ziggurat",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": "district.precinct",
+  "text": "A great flock of birds wheels about the ziggurat.",
+  "readings": {
+   "pious": "A sign for the city, good or bad.",
+   "practical": "Birds come with the season."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: district.precinct. Effect (events.md): Talk"
+ },
+ {
+  "id": "event.dream",
+  "kind": "system",
+  "event_type": "dream",
+  "text": "You dream.",
+  "readings": {
+   "pious": "A dream is a message.",
+   "practical": "That comes of eating rich food late."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Nights. Where: the player's bed. Effect (events.md): A dream to consult about"
+ },
+ {
+  "id": "event.seal_lost",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "A man searches the lane on his knees: his cylinder seal has slipped its cord.",
+  "readings": {
+   "pious": "Ill luck: a man's seal is his name.",
+   "practical": "Whoever finds it can seal tablets in his name."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: seals as personal identifiers — R1740",
+  "note": "When: Any. Where: anywhere. Effect (events.md): A new seal must be cut; old one may turn up on a tablet"
+ },
+ {
+  "id": "event.tablet_cracked",
+  "kind": "ambient",
+  "months": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "A neighbour shows you a tablet the damp has cracked across the middle and asks if it still holds.",
+  "readings": {
+   "pious": "The god has broken a bad agreement.",
+   "practical": "Clay keeps badly in a damp room."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Rainy months. Where: the player's store. Effect (events.md): A tablet becomes hard to read; envelope may still hold. Months: rainy months, IX–XII as the roof-leak row gives them"
+ },
+ {
+  "id": "event.rats_grain",
+  "kind": "fortune",
+  "row": "F4",
+  "text": "Rats have been at the stores in your house.",
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: storage. Effect (events.md): Barley lost. Practical reading: Jars with no lids, and grain spilt on the floor"
+ },
+ {
+  "id": "event.wall_collapse",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "A neighbour's wall has slumped into the lane after the rain; men are digging out the bricks.",
+  "readings": {
+   "pious": "That house was cursed.",
+   "practical": "Mudbrick on footings too weak for it."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: mudbrick on baked-brick footings — R1740",
+  "note": "When: After heavy rain. Where: any house district. Effect (events.md): Labour needed; a vault exposed. Months: a condition, not months: ignored for ambient rows"
+ },
+ {
+  "id": "event.vault_dug",
+  "kind": "ambient",
+  "months": [
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "where": null,
+  "text": "In the night robbers dug open the vault of a shut house.",
+  "readings": {
+   "pious": "The dead will haunt the robbers.",
+   "practical": "Families hide silver in their vaults, and robbers know it."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: looters went straight for vaults in 1738 — R1740",
+  "note": "When: Months XI of Si 11 onward. Where: a shut house. Effect (events.md): Fear; the ward sets a watch. Months: from a month of Si 11 to the last month of the game (III/Si 12)"
+ },
+ {
+  "id": "event.beggar",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "A beggar asks you for bread, in the name of the god.",
+  "readings": {
+   "pious": "The blessing of the poor reaches the gods, and so does their curse.",
+   "practical": "Give him a crust, or he will follow you down the lane."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: a street. Effect (events.md): Talk"
+ },
+ {
+  "id": "event.debtor_flees",
+  "kind": "fortune",
+  "row": "N1",
+  "text": "A man who owed them has slipped away north in the night.",
+  "readings": {
+   "pious": "He will not escape the oath he swore.",
+   "practical": "He went while the roads were open."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: \"the poor members sold their land ... and left town\" (Nippur) — RFix",
+  "note": "When: Si 11 onward. Where: anywhere. Effect (events.md): A debt becomes hard to collect"
+ },
+ {
+  "id": "event.price_spike",
+  "kind": "ambient",
+  "months": [
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": null,
+  "text": "Barley has gone up at the booths overnight.",
+  "effect": {
+   "price_shock": {
+    "good": "good.barley",
+    "permille": 1300,
+    "days": 4
+   }
+  },
+  "mark": "inferred",
+  "source": "events.md: seasonal barley prices — R1740",
+  "note": "When: Months VI–XII. Where: markets. Effect (events.md): Barley ×1.3 for a month. Practical reading: They are holding it back for the winter"
+ },
+ {
+  "id": "event.boat_north",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": "place.boat_landing",
+  "text": "A boat comes in from upriver with news from Larsa and Babylon, and northern goods.",
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: place.boat_landing. Effect (events.md): A rumour arrives; northern goods for sale. Practical reading: Trade is coming back"
+ },
+ {
+  "id": "event.well_low",
+  "kind": "ambient",
+  "months": [
+   4,
+   5,
+   6
+  ],
+  "where": null,
+  "text": "The well is low; the water comes up thick with mud.",
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: public wells — R1740",
+  "note": "When: Months IV–VI. Where: place.gate_well, place.little_square. Effect (events.md): Water carried from the canal. Practical reading: It is summer; carry water from the canal"
+ },
+ {
+  "id": "event.toothache",
+  "kind": "fortune",
+  "row": "F1",
+  "text": "A tooth aches until your jaw swells and you feel ill.",
+  "readings": {
+   "pious": "A demon has got into the mouth; you need a purifier.",
+   "practical": "A bad tooth; have it seen to."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: the player. Effect (events.md): Health; a healer or purifier"
+ },
+ {
+  "id": "event.lost_child",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": "district.old_quarter",
+  "text": "A child is missing; neighbours call its name through the lanes.",
+  "effect": "none",
+  "mark": "invented",
+  "note": "When: Any. Where: old quarter. Effect (events.md): Found by evening, or not. Practical reading: Children wander; it will be found by evening"
+ },
+ {
+  "id": "event.adultery_accusation",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": "place.gate_of_nanna",
+  "text": "At the Gate of Nanna a man shouts that his neighbour's wife has lain with another man.",
+  "readings": {
+   "pious": "The gods will show what is true.",
+   "practical": "He cannot prove it, and the law says a man who cannot is flogged and half his head shaved."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: LH §127 — RFix",
+  "note": "When: Any. Where: place.gate_of_nanna. Effect (events.md): A trial or a retraction"
+ },
+ {
+  "id": "event.royal_letter",
+  "kind": "ambient",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "where": "place.merchants_assembly",
+  "text": "In the assembly a letter of the king is read aloud, and the merchants fall silent.",
+  "readings": {
+   "pious": "The king's word is the will of the gods.",
+   "practical": "Babylon wants silver or barley again."
+  },
+  "effect": "none",
+  "mark": "inferred",
+  "source": "events.md: royal letters as case law — R1740",
+  "note": "When: Rare. Where: place.merchants_assembly. Effect (events.md): New demand; standing shifts. Months: a condition, not months: ignored for ambient rows"
+ },
+ {
+  "id": "event.purse_cut",
+  "kind": "fortune",
+  "row": "F2",
+  "text": "In the press at the booths someone has cut the thong of your purse.",
+  "readings": {
+   "pious": "A man who forgets his god is easy to rob.",
+   "practical": "Keep the purse inside the shawl in a crowd."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.early_payment",
+  "kind": "fortune",
+  "row": "F3",
+  "text": "A man you hardly know pays back a small debt of your father's, early.",
+  "readings": {
+   "pious": "Your father's god still walks with the house.",
+   "practical": "He wants credit from you next."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.night_noises",
+  "kind": "fortune",
+  "row": "F5",
+  "text": "Something scrapes under the floor of the main room all night.",
+  "readings": {
+   "pious": "The dead are thirsty.",
+   "practical": "Rats in the vault."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.dog_howls",
+  "kind": "fortune",
+  "row": "F5",
+  "text": "A dog howls at your door until dawn.",
+  "readings": {
+   "pious": "The dog sees what we do not.",
+   "practical": "The neighbour's bitch is in heat."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.slip_in_mud",
+  "kind": "fortune",
+  "row": "F6",
+  "text": "You slip on the wet bricks of a court and bruise your hip.",
+  "readings": {
+   "pious": "Hendursag did not see your offering.",
+   "practical": "Nobody sweeps that court."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.donkey_colic",
+  "kind": "fortune",
+  "row": "F7",
+  "text": "The donkey will not eat and lies down groaning.",
+  "readings": {
+   "pious": "Bad luck follows a careless master.",
+   "practical": "Wet fodder."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.tablet_missing",
+  "kind": "fortune",
+  "row": "F8",
+  "text": "A tablet you stored is not where you left it.",
+  "readings": {
+   "pious": "The dead of the house do not like their tablets moved.",
+   "practical": "Someone has been in your store."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.basket_spilled",
+  "kind": "fortune",
+  "row": "F8",
+  "text": "The basket of tablets has fallen; one is nowhere to be found.",
+  "readings": {
+   "pious": "A sign: look to your old debts.",
+   "practical": "The shelf was rotten."
+  },
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.robbers_road",
+  "kind": "fortune",
+  "row": "F9",
+  "text": "Two men step out from the palms with clubs.",
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.robbers_grove",
+  "kind": "fortune",
+  "row": "F9",
+  "text": "In the grove a man demands your bundle and your silver.",
+  "effect": "none",
+  "mark": "invented",
+  "source": "events.md: new fortune texts (invented, so that every row has at least two)"
+ },
+ {
+  "id": "event.dream_good_1",
+  "kind": "fortune",
+  "row": "dream_good",
+  "text": "You dreamed your father poured you beer in the main room, and the jar did not empty.",
+  "effect": "none",
+  "mark": "invented",
+  "source": "heavens.md dream texts (invented in the style of Old Babylonian omen collections)"
+ },
+ {
+  "id": "event.dream_good_2",
+  "kind": "fortune",
+  "row": "dream_good",
+  "text": "You dreamed the moon stood over the quay and a boat came in loaded to the gunwales.",
+  "effect": "none",
+  "mark": "invented",
+  "source": "heavens.md dream texts (invented in the style of Old Babylonian omen collections)"
+ },
+ {
+  "id": "event.dream_bad_1",
+  "kind": "fortune",
+  "row": "dream_bad",
+  "text": "You dreamed of the house with its door open and no one inside, and the lamp out.",
+  "effect": "none",
+  "mark": "invented",
+  "source": "heavens.md dream texts (invented in the style of Old Babylonian omen collections)"
+ },
+ {
+  "id": "event.dream_bad_2",
+  "kind": "fortune",
+  "row": "dream_bad",
+  "text": "You dreamed a man you did not know sealed a tablet with your seal.",
+  "effect": "none",
+  "mark": "invented",
+  "source": "heavens.md dream texts (invented in the style of Old Babylonian omen collections)"
+ },
+ {
+  "id": "event.bricks_cheap",
+  "kind": "scheduled",
+  "date": {
+   "yearname": "yearname.si10",
+   "month": 9,
+   "day": 1
+  },
+  "text": "Brick from the wall is everywhere; the masons can hardly give it away.",
+  "effect": {
+   "price_shock": {
+    "good": "good.baked_brick",
+    "permille": 600,
+    "days": 16
+   }
+  },
+  "mark": "invented",
+  "source": "events.md scheduled price shocks (the year-specific price rules of goods.md)",
+  "note": "Effect (events.md): good.baked_brick 600 for 16 days"
+ },
+ {
+  "id": "event.bricks_dear",
+  "kind": "scheduled",
+  "date": {
+   "yearname": "yearname.si11",
+   "month": 6,
+   "day": 1
+  },
+  "text": "Everyone is building again; baked brick is dear.",
+  "effect": {
+   "price_shock": {
+    "good": "good.baked_brick",
+    "permille": 1200,
+    "days": 40
+   }
+  },
+  "mark": "invented",
+  "source": "events.md scheduled price shocks (the year-specific price rules of goods.md)",
+  "note": "Effect (events.md): good.baked_brick 1200 to the end. \"to the end\": 40 playable days, to the end of month III of Si 12, the last month of the calendar"
+ },
+ {
+  "id": "event.tin_dear",
+  "kind": "scheduled",
+  "date": {
+   "yearname": "yearname.si12",
+   "month": 1,
+   "day": 1
+  },
+  "text": "They say the roads north are closing. Tin has doubled at the quay.",
+  "effect": {
+   "price_shock": {
+    "good": "good.tin",
+    "permille": 1500,
+    "days": 12
+   }
+  },
+  "mark": "invented",
+  "source": "events.md scheduled price shocks (the year-specific price rules of goods.md)",
+  "note": "Effect (events.md): good.tin 1500 to the end. \"to the end\": 12 playable days, to the end of month III of Si 12, the last month of the calendar"
+ }
+]

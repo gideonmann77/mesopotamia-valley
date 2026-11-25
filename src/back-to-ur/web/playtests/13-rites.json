@@ -1,0 +1,229 @@
+{
+ "name": "rites",
+ "description": "The same offering in two games whose heavens differ: same scene, same hold, same words; and an omen read at the diviner's",
+ "covers": [
+  "client:27"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 27: an offering in two games with different heavens"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "heaven": "silent",
+    "place": "place.hendursag_chapel",
+    "watch": "morning",
+    "start_day": 0
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.hendursag_chapel"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "text": "Rites and offerings",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "rite"
+  },
+  {
+   "do": "press",
+   "key": "1",
+   "min_ms": 0
+  },
+  {
+   "do": "expect",
+   "state": "panels",
+   "matches": "rite"
+  },
+  {
+   "do": "click",
+   "text": "Continue",
+   "within": ".panel",
+   "min_ms": 3500,
+   "max_ms": 7000,
+   "note": "the scene holds 4 s before its words and events"
+  },
+  {
+   "do": "expect",
+   "text": "Rites at",
+   "note": "Continue returns to the list"
+  },
+  {
+   "do": "expect",
+   "no_text": "silent heaven|Nanna (is|was) angry|the gods? (accept|reject)",
+   "note": "nothing names which gods act"
+  },
+  {
+   "do": "shot",
+   "name": "offering-a"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "game",
+   "seed": 12,
+   "setup": {
+    "heaven": "oath_nanna",
+    "place": "place.hendursag_chapel",
+    "watch": "morning",
+    "start_day": 0
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.hendursag_chapel"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "text": "Rites and offerings",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "rite"
+  },
+  {
+   "do": "press",
+   "key": "1",
+   "min_ms": 0
+  },
+  {
+   "do": "expect",
+   "state": "panels",
+   "matches": "rite"
+  },
+  {
+   "do": "click",
+   "text": "Continue",
+   "within": ".panel",
+   "min_ms": 3500,
+   "max_ms": 7000,
+   "note": "the scene holds 4 s before its words and events"
+  },
+  {
+   "do": "expect",
+   "text": "Rites at",
+   "note": "Continue returns to the list"
+  },
+  {
+   "do": "expect",
+   "no_text": "silent heaven|Nanna (is|was) angry|the gods? (accept|reject)",
+   "note": "nothing names which gods act"
+  },
+  {
+   "do": "shot",
+   "name": "offering-b"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "a divination at the diviner's house: oil on water"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.diviners_house",
+    "watch": "morning",
+    "grant": {
+     "goods": [
+      {
+       "good": "good.sesame_oil",
+       "qty": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.diviners_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "text": "Rites and offerings",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "rite"
+  },
+  {
+   "do": "fill",
+   "label": "your question",
+   "value": "Will the debt be paid?"
+  },
+  {
+   "do": "click",
+   "text": "Oil on water",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "text": "If the oil",
+   "timeout": 6000,
+   "note": "the diviner's words, after the 3 s hold"
+  },
+  {
+   "do": "shot",
+   "name": "omen"
+  },
+  {
+   "do": "click",
+   "text": "Continue",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "name": "narrow",
+ "description": "At 360 px: tapping to walk and to speak; dialogue, trade, the tablet, map and codex as full-screen sheets with a close button, no horizontal scroll",
+ "covers": [
+  "client:31"
+ ],
+ "viewport": [
+  360,
+  740
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 31: a 360 px window"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "dawn",
+    "place": "place.quay_market"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "expect",
+   "aria": "button:Tablets & debts"
+  },
+  {
+   "do": "note",
+   "text": "walk by tapping; tap a person to speak"
+  },
+  {
+   "do": "note",
+   "text": "the opening thought (lesson.arrival) sits over the middle of a 360 px screen; read it first, as a player would"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "click_tile",
+   "target": "person.beltani"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "timeout": 15000
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "dialogue"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "expect",
+   "panel": "trade"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "expect",
+   "aria": "button:Close"
+  },
+  {
+   "do": "shot",
+   "name": "trade"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "click",
+   "id": "open-ledger"
+  },
+  {
+   "do": "expect",
+   "panel": "ledger"
+  },
+  {
+   "do": "click",
+   "text": "Open in the tablet viewer"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet"
+  },
+  {
+   "do": "press",
+   "key": "t"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "tablet"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "click",
+   "id": "open-map"
+  },
+  {
+   "do": "expect",
+   "panel": "map"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "click",
+   "id": "open-codex"
+  },
+  {
+   "do": "expect",
+   "panel": "codex"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

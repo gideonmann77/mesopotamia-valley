@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "places",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/entity"
+  },
+  "$defs": {
+    "mark": {
+      "enum": [
+        "attested",
+        "inferred",
+        "invented"
+      ]
+    },
+    "watch": {
+      "enum": [
+        "dawn",
+        "morning",
+        "midday",
+        "afternoon",
+        "evening",
+        "night"
+      ]
+    },
+    "date": {
+      "type": "object",
+      "properties": {
+        "yearname": {
+          "type": "string",
+          "pattern": "^(yearname)\\.[a-z0-9_]{1,47}$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "yearname",
+        "month",
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "sign_token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unlisted": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "unlisted"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "place_kind": {
+      "enum": [
+        "house",
+        "workshop",
+        "shop",
+        "tavern",
+        "office",
+        "temple",
+        "chapel",
+        "court",
+        "storehouse",
+        "market",
+        "landing",
+        "field",
+        "yard",
+        "ruin",
+        "well"
+      ]
+    },
+    "faction": {
+      "enum": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ]
+    },
+    "good_qty": {
+      "type": "object",
+      "properties": {
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "good",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(place)\\.[a-z0-9_]{1,47}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "district": {
+          "type": "string",
+          "pattern": "^(district)\\.[a-z0-9_]{1,47}$"
+        },
+        "letter": {
+          "type": "string",
+          "pattern": "^[A-Z]$"
+        },
+        "kind": {
+          "$ref": "#/$defs/place_kind"
+        },
+        "who": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+          }
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/watch"
+          }
+        },
+        "closed_on_festivals": {
+          "type": "boolean"
+        },
+        "dress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "talk",
+              "buy",
+              "sell",
+              "weigh",
+              "hire",
+              "rent",
+              "store",
+              "lend",
+              "borrow",
+              "write",
+              "read",
+              "swear",
+              "offer",
+              "consult",
+              "eat",
+              "drink",
+              "sleep",
+              "work",
+              "petition",
+              "search",
+              "learn"
+            ]
+          }
+        },
+        "terms": {
+          "type": "object",
+          "properties": {
+            "goods": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "good": {
+                    "type": "string",
+                    "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+                  },
+                  "sells": {
+                    "type": "boolean"
+                  },
+                  "buys": {
+                    "type": "boolean"
+                  },
+                  "months": {
+                    "type": "array",
+                    "items": { "type": "integer", "minimum": 1, "maximum": 12 }
+                  },
+                  "watches": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/watch" }
+                  }
+                },
+                "required": [
+                  "good",
+                  "sells",
+                  "buys"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "keeper": {
+              "type": "string",
+              "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+            },
+            "fees": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "court": {
+              "type": "object",
+              "properties": {
+                "venue": {
+                  "enum": [
+                    "elders",
+                    "judges",
+                    "oath"
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "minItems": 1
+                },
+                "watches": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/watch"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "venue",
+                "days",
+                "watches"
+              ],
+              "additionalProperties": false
+            },
+            "hire": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(service)\\.[a-z0-9_]{1,47}$"
+              }
+            },
+            "remedies": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(remedy)\\.[a-z0-9_]{1,47}$"
+              }
+            },
+            "healer": {
+              "enum": [
+                "asu",
+                "ashipu"
+              ]
+            },
+            "school": {
+              "type": "boolean"
+            },
+            "standard_weights": {
+              "type": "boolean"
+            },
+            "stall": {
+              "type": "boolean"
+            },
+            "water": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "field": {
+          "type": "object",
+          "properties": {
+            "yield_sila": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "yield_sila"
+          ],
+          "additionalProperties": false
+        },
+        "sealed": {
+          "type": "boolean"
+        },
+        "mark": {
+          "$ref": "#/$defs/mark"
+        },
+        "source": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "sign": {
+          "oneOf": [
+            {
+              "enum": [
+                "beer_jar",
+                "balance",
+                "tablet",
+                "guardian",
+                "loaves",
+                "copper",
+                "crescent",
+                "reed_post",
+                "jars",
+                "halter",
+                "bricks",
+                "shield",
+                "liver",
+                "house"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "district",
+        "letter",
+        "kind",
+        "who",
+        "open",
+        "closed_on_festivals",
+        "actions",
+        "mark",
+        "sign"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

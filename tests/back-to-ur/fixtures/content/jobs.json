@@ -1,0 +1,65 @@
+[
+  {
+    "id": "job.errand_weigh_silver",
+    "title": "Weigh silver",
+    "claim_text": "Pay the toll on your tin.",
+    "giver": "person.ipiq_marduk",
+    "mode": "errand",
+    "goal": {
+      "action": "give",
+      "params": {
+        "person": "person.ipiq_marduk",
+        "silver_grains": 36
+      }
+    },
+    "offer_on": "royal_pass_shown",
+    "reward": {
+      "grains": 0
+    },
+    "mark": "invented"
+  },
+  {
+    "id": "job.stolen_sheep",
+    "title": "A stolen sheep",
+    "claim_text": "She took my sheep.",
+    "giver": "person.beltani",
+    "mode": "scripted",
+    "claim": {
+      "kind": "goods",
+      "against": "person.ipiq_marduk",
+      "subject": "good.barley"
+    },
+    "truth_weights": {
+      "sound": 400,
+      "void": 200,
+      "false": 400
+    },
+    "variants": {
+      "sound": "SENTINEL_VARIANT_SOUND",
+      "void": "SENTINEL_VARIANT_VOID",
+      "false": "SENTINEL_VARIANT_FALSE"
+    },
+    "clues": [
+      {
+        "method": "ask_witness",
+        "target": "person.amat_ninsun",
+        "texts": {
+          "sound": "SENTINEL_CLUE_SOUND",
+          "void": "SENTINEL_CLUE_VOID",
+          "false": "SENTINEL_CLUE_FALSE"
+        }
+      }
+    ],
+    "reward": {
+      "grains": 90
+    },
+    "available": {
+      "from": {
+        "yearname": "yearname.si10",
+        "month": 8,
+        "day": 1
+      }
+    },
+    "mark": "invented"
+  }
+]

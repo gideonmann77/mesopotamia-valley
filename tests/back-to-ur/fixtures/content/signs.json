@@ -1,0 +1,505 @@
+[
+  {
+    "id": "sign.n1",
+    "unicode_names": [
+      "CUNEIFORM SIGN DISH"
+    ],
+    "translit": "diš",
+    "reading": "diš",
+    "meaning": "diš",
+    "tier": 1,
+    "order": 1,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 1
+  },
+  {
+    "id": "sign.n2",
+    "unicode_names": [
+      "CUNEIFORM SIGN MIN"
+    ],
+    "translit": "min",
+    "reading": "min",
+    "meaning": "min",
+    "tier": 1,
+    "order": 2,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 2
+  },
+  {
+    "id": "sign.n3",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN THREE DISH"
+    ],
+    "translit": "3(diš)",
+    "reading": "3(diš)",
+    "meaning": "3(diš)",
+    "tier": 1,
+    "order": 3,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 3
+  },
+  {
+    "id": "sign.n4",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN FOUR DISH"
+    ],
+    "translit": "4(diš)",
+    "reading": "4(diš)",
+    "meaning": "4(diš)",
+    "tier": 1,
+    "order": 4,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 4
+  },
+  {
+    "id": "sign.n5",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN FIVE DISH"
+    ],
+    "translit": "5(diš)",
+    "reading": "5(diš)",
+    "meaning": "5(diš)",
+    "tier": 1,
+    "order": 5,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 5
+  },
+  {
+    "id": "sign.n6",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN SIX DISH"
+    ],
+    "translit": "6(diš)",
+    "reading": "6(diš)",
+    "meaning": "6(diš)",
+    "tier": 1,
+    "order": 6,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 6
+  },
+  {
+    "id": "sign.n7",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN SEVEN DISH"
+    ],
+    "translit": "7(diš)",
+    "reading": "7(diš)",
+    "meaning": "7(diš)",
+    "tier": 1,
+    "order": 7,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 7
+  },
+  {
+    "id": "sign.n8",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN EIGHT DISH"
+    ],
+    "translit": "8(diš)",
+    "reading": "8(diš)",
+    "meaning": "8(diš)",
+    "tier": 1,
+    "order": 8,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 8
+  },
+  {
+    "id": "sign.n9",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN NINE DISH"
+    ],
+    "translit": "9(diš)",
+    "reading": "9(diš)",
+    "meaning": "9(diš)",
+    "tier": 1,
+    "order": 9,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 9
+  },
+  {
+    "id": "sign.n10",
+    "unicode_names": [
+      "CUNEIFORM SIGN U"
+    ],
+    "translit": "u",
+    "reading": "u",
+    "meaning": "u",
+    "tier": 1,
+    "order": 10,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 10
+  },
+  {
+    "id": "sign.n20",
+    "unicode_names": [
+      "CUNEIFORM SIGN U U"
+    ],
+    "translit": "20",
+    "reading": "20",
+    "meaning": "20",
+    "tier": 1,
+    "order": 11,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 20
+  },
+  {
+    "id": "sign.n30",
+    "unicode_names": [
+      "CUNEIFORM SIGN U U U"
+    ],
+    "translit": "30",
+    "reading": "30",
+    "meaning": "30",
+    "tier": 1,
+    "order": 12,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 30
+  },
+  {
+    "id": "sign.n40",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN FOUR U"
+    ],
+    "translit": "40",
+    "reading": "40",
+    "meaning": "40",
+    "tier": 1,
+    "order": 13,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 40
+  },
+  {
+    "id": "sign.n50",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN FIVE U"
+    ],
+    "translit": "50",
+    "reading": "50",
+    "meaning": "50",
+    "tier": 1,
+    "order": 14,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 50
+  },
+  {
+    "id": "sign.n60",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN ONE GESH2"
+    ],
+    "translit": "1(geš₂)",
+    "reading": "1(geš₂)",
+    "meaning": "1(geš₂)",
+    "tier": 1,
+    "order": 15,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "numeral": 60
+  },
+  {
+    "id": "sign.third",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN ONE THIRD DISH"
+    ],
+    "translit": "⅓",
+    "reading": "⅓",
+    "meaning": "⅓",
+    "tier": 1,
+    "order": 16,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "fraction": "1/3"
+  },
+  {
+    "id": "sign.two_thirds",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN TWO THIRDS DISH"
+    ],
+    "translit": "⅔",
+    "reading": "⅔",
+    "meaning": "⅔",
+    "tier": 1,
+    "order": 17,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "fraction": "2/3"
+  },
+  {
+    "id": "sign.five_sixths",
+    "unicode_names": [
+      "CUNEIFORM NUMERIC SIGN FIVE SIXTHS DISH"
+    ],
+    "translit": "⅚",
+    "reading": "⅚",
+    "meaning": "⅚",
+    "tier": 1,
+    "order": 18,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "fraction": "5/6"
+  },
+  {
+    "id": "sign.ku3",
+    "unicode_names": [
+      "CUNEIFORM SIGN KU3"
+    ],
+    "translit": "kù",
+    "reading": "kù",
+    "meaning": "kù",
+    "tier": 2,
+    "order": 1,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.ud",
+    "unicode_names": [
+      "CUNEIFORM SIGN UD"
+    ],
+    "translit": "ud",
+    "reading": "ud",
+    "meaning": "ud",
+    "tier": 2,
+    "order": 2,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.gin2",
+    "unicode_names": [
+      "CUNEIFORM SIGN DUN3"
+    ],
+    "translit": "gín",
+    "reading": "gín",
+    "meaning": "gín",
+    "tier": 2,
+    "order": 3,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "unit": "shekel",
+    "unit_seq": [
+      "sign.gin2"
+    ]
+  },
+  {
+    "id": "sign.she",
+    "unicode_names": [
+      "CUNEIFORM SIGN SHE"
+    ],
+    "translit": "še",
+    "reading": "še",
+    "meaning": "še",
+    "tier": 2,
+    "order": 4,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "unit": "grain",
+    "unit_seq": [
+      "sign.she"
+    ]
+  },
+  {
+    "id": "sign.ma",
+    "unicode_names": [
+      "CUNEIFORM SIGN MA"
+    ],
+    "translit": "ma",
+    "reading": "ma",
+    "meaning": "ma",
+    "tier": 2,
+    "order": 5,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "unit": "mina",
+    "unit_seq": [
+      "sign.ma",
+      "sign.na"
+    ]
+  },
+  {
+    "id": "sign.na",
+    "unicode_names": [
+      "CUNEIFORM SIGN NA"
+    ],
+    "translit": "na",
+    "reading": "na",
+    "meaning": "na",
+    "tier": 2,
+    "order": 6,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.sila3",
+    "unicode_names": [
+      "CUNEIFORM SIGN SILA3"
+    ],
+    "translit": "sila₃",
+    "reading": "sila₃",
+    "meaning": "sila₃",
+    "tier": 2,
+    "order": 7,
+    "mark": "inferred",
+    "source": "standard sign lists",
+    "unit": "sila",
+    "unit_seq": [
+      "sign.sila3"
+    ]
+  },
+  {
+    "id": "sign.tur",
+    "unicode_names": [
+      "CUNEIFORM SIGN TUR"
+    ],
+    "translit": "dumu",
+    "reading": "dumu",
+    "meaning": "dumu",
+    "tier": 4,
+    "order": 1,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.dam",
+    "unicode_names": [
+      "CUNEIFORM SIGN DAM"
+    ],
+    "translit": "dam",
+    "reading": "dam",
+    "meaning": "dam",
+    "tier": 4,
+    "order": 2,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.gar3",
+    "unicode_names": [
+      "CUNEIFORM SIGN GAR3"
+    ],
+    "translit": "gàr",
+    "reading": "gàr",
+    "meaning": "gàr",
+    "tier": 4,
+    "order": 3,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.arad",
+    "unicode_names": [
+      "CUNEIFORM SIGN ARAD"
+    ],
+    "translit": "ìr",
+    "reading": "ìr",
+    "meaning": "ìr",
+    "tier": 4,
+    "order": 4,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.sal",
+    "unicode_names": [
+      "CUNEIFORM SIGN SAL"
+    ],
+    "translit": "munus",
+    "reading": "munus",
+    "meaning": "munus",
+    "tier": 4,
+    "order": 5,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.lugal",
+    "unicode_names": [
+      "CUNEIFORM SIGN LUGAL"
+    ],
+    "translit": "lugal",
+    "reading": "lugal",
+    "meaning": "lugal",
+    "tier": 4,
+    "order": 6,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.iti",
+    "unicode_names": [
+      "CUNEIFORM SIGN UD TIMES U PLUS U PLUS U"
+    ],
+    "translit": "iti",
+    "reading": "iti",
+    "meaning": "iti",
+    "tier": 5,
+    "order": 1,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.mu",
+    "unicode_names": [
+      "CUNEIFORM SIGN MU"
+    ],
+    "translit": "mu",
+    "reading": "mu",
+    "meaning": "mu",
+    "tier": 5,
+    "order": 2,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.an",
+    "unicode_names": [
+      "CUNEIFORM SIGN AN"
+    ],
+    "translit": "an",
+    "reading": "an",
+    "meaning": "an",
+    "tier": 6,
+    "order": 1,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.en",
+    "unicode_names": [
+      "CUNEIFORM SIGN EN"
+    ],
+    "translit": "en",
+    "reading": "en",
+    "meaning": "en",
+    "tier": 6,
+    "order": 2,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  },
+  {
+    "id": "sign.zu",
+    "unicode_names": [
+      "CUNEIFORM SIGN ZU"
+    ],
+    "translit": "zu",
+    "reading": "zu",
+    "meaning": "zu",
+    "tier": 6,
+    "order": 3,
+    "mark": "inferred",
+    "source": "standard sign lists"
+  }
+]

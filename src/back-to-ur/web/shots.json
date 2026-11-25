@@ -1,0 +1,2070 @@
+{
+ "version": 1,
+ "viewports": {
+  "D": [
+   1280,
+   800
+  ],
+  "N": [
+   360,
+   740
+  ],
+  "S": [
+   1280,
+   1400
+  ],
+  "W": [
+   1440,
+   685
+  ]
+ },
+ "shots": [
+  {
+   "name": "01-title",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "title",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#title",
+     "text": "New game"
+    }
+   ]
+  },
+  {
+   "name": "02-arrival-quay-dawn",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Quay"
+    },
+    {
+     "selector": ".prompt",
+     "text": "toll inspector"
+    }
+   ]
+  },
+  {
+   "name": "03-toll-inspector",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "greet"
+     }
+    }
+   ],
+   "capture": true,
+   "shot": "dialogue:person.ipiq_marduk",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"dialogue\"]",
+     "text": "tablet of the king"
+    }
+   ]
+  },
+  {
+   "name": "04-tablet-unread",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "show_pass"
+     }
+    },
+    {
+     "type": "ack_lesson",
+     "params": {
+      "lesson": "lesson.kings_tablet"
+     }
+    }
+   ],
+   "capture": true,
+   "shot": "tablet",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"tablet\"]"
+    },
+    {
+     "selector": ".t-unread",
+     "text": "You cannot read this yet"
+    }
+   ]
+  },
+  {
+   "name": "05-first-purchase",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.beltani"
+     }
+    }
+   ],
+   "setup": {
+    "place": "place.quay_market"
+   },
+   "capture": true,
+   "shot": "trade:item.bread",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"trade\"]",
+     "text": "Bread|Beer"
+    },
+    {
+     "selector": ".scale-box"
+    }
+   ]
+  },
+  {
+   "name": "06-first-lesson",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "show_pass"
+     }
+    }
+   ],
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".bubble"
+    }
+   ]
+  },
+  {
+   "name": "07-breach-walk",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "watch": "morning",
+    "place": "place.south_tower_rubble"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Broken Wall"
+    }
+   ]
+  },
+  {
+   "name": "08-old-quarter-midday",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 4,
+    "watch": "midday",
+    "place": "place.lane_of_booths"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Old Quarter"
+    }
+   ]
+  },
+  {
+   "name": "09-south-quarter-afternoon",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "watch": "afternoon",
+    "place": "place.villa_of_balmunamhe"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Fields and Groves"
+    },
+    {
+     "selector": "#strip",
+     "text": "afternoon"
+    }
+   ]
+  },
+  {
+   "name": "10-precinct-evening",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "watch": "evening",
+    "place": "place.ziggurat_terrace"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Precinct of Nanna"
+    },
+    {
+     "selector": "#strip",
+     "text": "evening"
+    }
+   ]
+  },
+  {
+   "name": "11-fields-sowing",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "watch": "morning",
+    "place": "place.sesame_field"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Fields and Groves"
+    },
+    {
+     "selector": "#strip",
+     "text": "morning"
+    }
+   ]
+  },
+  {
+   "name": "12-night-lamps",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 1,
+    "watch": "night",
+    "place": "place.lane_of_booths"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Old Quarter"
+    },
+    {
+     "selector": "#strip",
+     "text": "night"
+    }
+   ]
+  },
+  {
+   "name": "13-month-end-evening",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 3,
+    "watch": "evening",
+    "place": "place.family_house"
+   },
+   "capture": true,
+   "shot": "place",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"place\"]",
+     "text": "Sleep"
+    },
+    {
+     "selector": "#strip",
+     "text": "evening"
+    }
+   ]
+  },
+  {
+   "name": "14-rains",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 9,
+    "weather": {
+     "rain": true
+    },
+    "place": "place.lane_of_booths"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Old Quarter"
+    },
+    {
+     "selector": "#strip",
+     "text": "month x"
+    }
+   ]
+  },
+  {
+   "name": "15-flood",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 20,
+    "place": "place.canal_sluice"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Fields and Groves"
+    },
+    {
+     "selector": "#strip",
+     "text": "month i \\("
+    }
+   ]
+  },
+  {
+   "name": "16-harvest",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 25,
+    "watch": "morning",
+    "place": "place.threshing_floor"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Fields and Groves"
+    },
+    {
+     "selector": "#strip",
+     "text": "month ii"
+    }
+   ]
+  },
+  {
+   "name": "17-summer-dust",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 36,
+    "watch": "midday",
+    "place": "place.quay_market"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Quay"
+    },
+    {
+     "selector": "#strip",
+     "text": "month v"
+    }
+   ]
+  },
+  {
+   "name": "18-festival",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 6,
+    "watch": "morning",
+    "place": "place.nanna_great_court"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Precinct of Nanna"
+    },
+    {
+     "selector": "#strip",
+     "text": "month ix"
+    }
+   ]
+  },
+  {
+   "name": "19-trade-panel",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "grant": {
+     "goods": [
+      {
+       "good": "good.textile",
+       "qty": 4
+      }
+     ]
+    },
+    "place": "place.house_of_sin_remeni_rival",
+    "watch": "morning"
+   },
+   "capture": true,
+   "shot": "trade:good.textile",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"trade\"]",
+     "text": "Sell to them"
+    },
+    {
+     "selector": ".trade .tab[aria-selected=true]",
+     "text": "Sell"
+    },
+    {
+     "selector": ".trade-detail .quote",
+     "text": "They offer"
+    }
+   ]
+  },
+  {
+   "name": "20-tablet-read",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "known_signs": "tier:4",
+    "grant": {
+     "tablets": [
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      }
+     ]
+    }
+   },
+   "capture": true,
+   "shot": "tablet",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"tablet\"]"
+    },
+    {
+     "selector": ".t-translit"
+    },
+    {
+     "selector": ".t-trans"
+    },
+    {
+     "selector": ".gloss-card"
+    }
+   ]
+  },
+  {
+   "name": "21-tablet-envelope",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "grant": {
+     "tablets": [
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "damaged",
+       "envelope": {
+        "present": true,
+        "intact": true
+       },
+       "kept": "carried"
+      }
+     ]
+    }
+   },
+   "capture": true,
+   "shot": "envelope",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"tablet\"]"
+    },
+    {
+     "selector": ".tablet.envelope"
+    },
+    {
+     "selector": ".seal-band"
+    }
+   ]
+  },
+  {
+   "name": "22-ledger",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "grant": {
+     "tablets": [
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      },
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      },
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      },
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      },
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      },
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      }
+     ]
+    }
+   },
+   "capture": true,
+   "shot": "ledger",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"ledger\"]"
+    }
+   ]
+  },
+  {
+   "name": "23-commissions",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "offer_jobs": [
+     "job.sin_mustal_arrears",
+     "job.fish_debt"
+    ],
+    "job_truths": {
+     "job.sin_mustal_arrears": "sound",
+     "job.fish_debt": "void"
+    }
+   },
+   "capture": true,
+   "shot": "commissions",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"commissions\"]",
+     "text": "Fish for the temple"
+    }
+   ]
+  },
+  {
+   "name": "24-map",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "travel",
+     "params": {
+      "district": "district.rampart"
+     }
+    },
+    {
+     "type": "travel",
+     "params": {
+      "district": "district.old_quarter"
+     }
+    },
+    {
+     "type": "travel",
+     "params": {
+      "district": "district.precinct"
+     }
+    }
+   ],
+   "capture": true,
+   "shot": "map",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"map\"]"
+    }
+   ]
+  },
+  {
+   "name": "25-codex",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "greet"
+     }
+    }
+   ],
+   "capture": true,
+   "shot": "codex-tab:history",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"codex\"] [data-id=\"about-record\"]",
+     "text": "About the record"
+    },
+    {
+     "selector": ".panel[data-panel=\"codex\"] details [data-id=\"record-mark\"][data-mark=\"attested\"]"
+    }
+   ]
+  },
+  {
+   "name": "26-court-oath",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "cases": [
+     {
+      "against": "person.sin_remeni",
+      "claim": {
+       "kind": "silver",
+       "grains": 540
+      },
+      "stage": "oath_ordered",
+      "swearer": "player",
+      "statement_true": true
+     }
+    ]
+   },
+   "capture": true,
+   "shot": "court",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"court\"]",
+     "text": "Swear"
+    },
+    {
+     "selector": ".statement"
+    }
+   ]
+  },
+  {
+   "name": "27-combat",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "attack",
+     "params": {
+      "person": "person.sin_remeni"
+     }
+    },
+    {
+     "type": "stance",
+     "params": {
+      "move": "strike"
+     }
+    }
+   ],
+   "setup": {
+    "grant": {
+     "goods": [
+      {
+       "good": "item.club",
+       "qty": 1
+      }
+     ]
+    },
+    "place": "place.boat_landing"
+   },
+   "capture": true,
+   "shot": "combat",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"combat\"]"
+    },
+    {
+     "selector": ".combat-stage"
+    }
+   ]
+  },
+  {
+   "name": "28-rite-a",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "heaven": "silent",
+    "place": "place.hendursag_chapel",
+    "watch": "morning",
+    "start_day": 0
+   },
+   "capture": true,
+   "shot": "rite:remedy.chapel_offering",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".rite-scene.sc-offering"
+    },
+    {
+     "selector": ".rite-text .words"
+    }
+   ]
+  },
+  {
+   "name": "29-rite-b",
+   "viewport": "D",
+   "seed": 12,
+   "actions": [],
+   "setup": {
+    "heaven": "oath_nanna",
+    "place": "place.hendursag_chapel",
+    "watch": "morning",
+    "start_day": 0
+   },
+   "capture": true,
+   "shot": "rite:remedy.chapel_offering",
+   "title_screen": false,
+   "same_pixels_as": "28-rite-a",
+   "heaven_differs_from": "28-rite-a",
+   "expect": [
+    {
+     "selector": ".rite-scene.sc-offering"
+    },
+    {
+     "selector": ".rite-text .words"
+    }
+   ]
+  },
+  {
+   "name": "30-dream",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "sleep",
+     "params": {}
+    },
+    {
+     "type": "ack_lesson",
+     "params": {
+      "lesson": "lesson.house_and_dead"
+     }
+    }
+   ],
+   "setup": {
+    "start_day": 2,
+    "watch": "evening",
+    "place": "place.family_house"
+   },
+   "capture": true,
+   "shot": "dream",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".rite-scene.sc-dream"
+    }
+   ]
+  },
+  {
+   "name": "31-ending-carry",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "start_day": 70,
+    "end_day": 70
+   },
+   "capture": true,
+   "shot": "ending",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"ending\"]",
+     "text": "What you could take"
+    }
+   ]
+  },
+  {
+   "name": "32-epilogue-record",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "flight_depart",
+     "params": {}
+    }
+   ],
+   "setup": {
+    "start_day": 70,
+    "end_day": 70
+   },
+   "capture": true,
+   "shot": "ending:record",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".epi-page",
+     "text": "What the record says"
+    }
+   ]
+  },
+  {
+   "name": "33-narrow-street",
+   "viewport": "N",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip",
+     "text": "morning"
+    },
+    {
+     "selector": "#bottombar",
+     "text": "Tablets"
+    }
+   ]
+  },
+  {
+   "name": "34-narrow-trade",
+   "viewport": "N",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "place": "place.quay_market"
+   },
+   "capture": true,
+   "shot": "trade",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"trade\"]"
+    },
+    {
+     "selector": ".scale-box"
+    }
+   ]
+  },
+  {
+   "name": "35-narrow-tablet",
+   "viewport": "N",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "known_signs": "tier:3",
+    "grant": {
+     "tablets": [
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      }
+     ]
+    }
+   },
+   "capture": true,
+   "shot": "tablet",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"tablet\"]"
+    },
+    {
+     "selector": ".t-translit"
+    }
+   ]
+  },
+  {
+   "name": "26b-court-oath-false",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "cases": [
+     {
+      "against": "person.sin_remeni",
+      "claim": {
+       "kind": "silver",
+       "grains": 540
+      },
+      "stage": "oath_ordered",
+      "swearer": "player",
+      "statement_true": false
+     }
+    ]
+   },
+   "capture": false,
+   "shot": "court",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null
+  },
+  {
+   "name": "36-large-text-dialogue",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    }
+   ],
+   "capture": true,
+   "shot": "dialogue-150:person.ipiq_marduk",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"dialogue\"]"
+    }
+   ]
+  },
+  {
+   "name": "37-codex-entry",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [
+    {
+     "type": "enter",
+     "params": {
+      "place": "place.ziggurat_terrace"
+     }
+    }
+   ],
+   "setup": {
+    "watch": "morning",
+    "place": "place.gate_of_nanna"
+   },
+   "capture": true,
+   "shot": "codex:codex.ziggurat",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"codex\"] details[open]",
+     "text": "Etemenniguru"
+    },
+    {
+     "selector": ".panel[data-panel=\"codex\"] details[open]",
+     "text": "From the record"
+    }
+   ]
+  },
+  {
+   "name": "38-place-card-evening",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "watch": "evening",
+    "place": "place.tavern_reed_boat"
+   },
+   "capture": true,
+   "shot": "place",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"place\"]",
+     "text": "The Reed Boat"
+    },
+    {
+     "selector": ".panel[data-panel=\"place\"]",
+     "text": "Rest a watch"
+    },
+    {
+     "selector": "#strip",
+     "text": "evening"
+    }
+   ]
+  },
+  {
+   "name": "39-gipar-court",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "setup": {
+    "watch": "midday",
+    "place": "place.gipar_court_c7"
+   },
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Precinct of Nanna"
+    },
+    {
+     "selector": "#strip",
+     "text": "midday"
+    }
+   ]
+  },
+  {
+   "name": "40-first-errands",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "show_pass"
+     }
+    },
+    {
+     "type": "give",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "silver_grains": 36
+     }
+    }
+   ],
+   "shot": "commissions",
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"commissions\"]",
+     "text": "Sell some of your tin"
+    },
+    {
+     "selector": "[data-id^=\"goal-\"]",
+     "text": "Now:"
+    }
+   ]
+  },
+  {
+   "name": "41-guide",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "show_pass"
+     }
+    },
+    {
+     "type": "give",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "silver_grains": 36
+     }
+    }
+   ],
+   "shot": "street",
+   "expect": [
+    {
+     "selector": "[data-id=\"guide\"]",
+     "text": "Sell some of your tin"
+    }
+   ]
+  },
+  {
+   "name": "42-quay-crowd-dawn",
+   "viewport": "D",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   },
+   "actions": [],
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Quay"
+    },
+    {
+     "selector": "#strip",
+     "text": "dawn"
+    }
+   ]
+  },
+  {
+   "name": "43-old-quarter-crowd-morning",
+   "viewport": "D",
+   "seed": 11,
+   "setup": {
+    "place": "place.lane_of_booths",
+    "watch": "morning",
+    "start_day": 4
+   },
+   "actions": [],
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Old Quarter"
+    },
+    {
+     "selector": "#strip",
+     "text": "morning"
+    }
+   ]
+  },
+  {
+   "name": "44-procession-gate",
+   "viewport": "D",
+   "seed": 11,
+   "setup": {
+    "place": "place.gate_of_nanna",
+    "watch": "morning",
+    "start_day": 6
+   },
+   "actions": [],
+   "capture": true,
+   "shot": "street",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#strip .district",
+     "text": "The Precinct of Nanna"
+    }
+   ]
+  },
+  {
+   "name": "45-conversation-request",
+   "viewport": "D",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   },
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.abum_waqar"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.abum_waqar",
+      "topic": "self"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.abum_waqar",
+      "topic": "work"
+     }
+    }
+   ],
+   "capture": true,
+   "shot": "dialogue:person.abum_waqar",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"dialogue\"]",
+     "text": "stand witness"
+    },
+    {
+     "selector": "[data-id=\"talk-request-yes\"]",
+     "text": "Yes, stand witness"
+    },
+    {
+     "selector": "[data-id=\"talk-self\"]",
+     "text": "And you\\?"
+    }
+   ]
+  },
+  {
+   "name": "46-info-card",
+   "viewport": "D",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   },
+   "actions": [],
+   "capture": true,
+   "shot": "person:person.ilum_malik",
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"person\"]",
+     "text": "Ilum-mālik"
+    },
+    {
+     "selector": ".panel[data-panel=\"person\"] .pc-meaning",
+     "text": "counsellor"
+    },
+    {
+     "selector": ".panel[data-panel=\"person\"] [data-id=\"record-mark\"]"
+    }
+   ]
+  },
+  {
+   "name": "47-cast-sample",
+   "viewport": "D",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "cast:sample",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#cast .cast-card",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "name": "48-cast-quay",
+   "viewport": "S",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "cast:district.karum",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#cast h2",
+     "text": "The Quay"
+    }
+   ]
+  },
+  {
+   "name": "49-cast-old-quarter",
+   "viewport": "S",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "cast:district.old_quarter",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#cast h2",
+     "text": "The Old Quarter"
+    }
+   ]
+  },
+  {
+   "name": "50-cast-priests-quarter",
+   "viewport": "S",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "cast:district.clergy_quarter",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#cast h2",
+     "text": "Priests"
+    }
+   ]
+  },
+  {
+   "name": "51-cast-precinct",
+   "viewport": "S",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "cast:district.precinct",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#cast h2",
+     "text": "Precinct"
+    }
+   ]
+  },
+  {
+   "name": "52-cast-rampart",
+   "viewport": "S",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "cast:district.rampart",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#cast h2",
+     "text": "Wall"
+    }
+   ]
+  },
+  {
+   "name": "53-cast-fields",
+   "viewport": "S",
+   "seed": 11,
+   "actions": [],
+   "capture": true,
+   "shot": "cast:district.fields",
+   "title_screen": true,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "expect": [
+    {
+     "selector": "#cast h2",
+     "text": "Fields"
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "name": "54-here-home-evening",
+   "viewport": "W",
+   "actions": [],
+   "setup": {
+    "start_day": 0,
+    "watch": "evening",
+    "place": "place.family_house"
+   },
+   "shot": "place",
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"place\"] .here-choice.primary",
+     "text": "Sleep until dawn"
+    },
+    {
+     "selector": ".panel[data-panel=\"place\"]",
+     "text": "Repair the roof"
+    },
+    {
+     "selector": ".panel[data-panel=\"place\"]",
+     "text": "without sleeping"
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "name": "55-conversation-ask",
+   "viewport": "W",
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   },
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.abum_waqar"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.abum_waqar",
+      "topic": "self"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.abum_waqar",
+      "topic": "ask_about",
+      "subject": "person.abum_waqar"
+     }
+    }
+   ],
+   "shot": "dialogue:person.abum_waqar",
+   "expect": [
+    {
+     "selector": "[data-id=\"transcript\"]",
+     "text": "boat with crew"
+    },
+    {
+     "selector": ".portrait-caption"
+    },
+    {
+     "selector": "[data-id=\"record-mark\"]"
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "name": "56-calm-arrival",
+   "viewport": "W",
+   "actions": [],
+   "shot": "street",
+   "expect": [
+    {
+     "selector": "[data-id=\"sun-path\"]"
+    },
+    {
+     "selector": "[data-id=\"open-log\"]"
+    },
+    {
+     "selector": "[data-id=\"today\"]"
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "name": "57-record-popover",
+   "viewport": "W",
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   },
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.abum_waqar"
+     }
+    }
+   ],
+   "shot": "dialogue-record:person.abum_waqar",
+   "expect": [
+    {
+     "selector": "[data-id=\"record-popover\"]",
+     "text": "From the record"
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "name": "58-log",
+   "viewport": "W",
+   "actions": [
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "show_pass"
+     }
+    },
+    {
+     "type": "give",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "silver_grains": 36
+     }
+    }
+   ],
+   "shot": "log",
+   "expect": [
+    {
+     "selector": ".panel[data-panel=\"log\"]",
+     "text": "What has happened"
+    }
+   ]
+  },
+  {
+   "name": "59-original-popover",
+   "viewport": "W",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   },
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipqu_ea"
+     }
+    }
+   ],
+   "shot": "dialogue-record:person.ipqu_ea",
+   "expect": [
+    {
+     "selector": "[data-id=\"record-original\"]",
+     "text": "See the original"
+    }
+   ]
+  },
+  {
+   "name": "60-original-tablet",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.uet5_411",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "UET 5 411"
+    }
+   ],
+   "setup": {
+    "known_signs": "tier:3"
+   }
+  },
+  {
+   "name": "61-original-letter",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.uet5_81",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "UET 5 81"
+    }
+   ]
+  },
+  {
+   "name": "62-original-law",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.lh_116",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "Laws of Hammurabi §116"
+    }
+   ]
+  },
+  {
+   "name": "63-original-yearnames",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.yearnames_samsu_iluna",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "Samsu-iluna year names"
+    }
+   ]
+  },
+  {
+   "name": "64-original-object",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.duck_weights",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "Duck weights"
+    }
+   ]
+  },
+  {
+   "name": "65-original-site",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.otto_2023",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "LMU"
+    }
+   ]
+  },
+  {
+   "name": "66-original-sign",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.osl",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "Oracc Sign List"
+    }
+   ]
+  },
+  {
+   "name": "67-original-corrected",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.abb13_21",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "AbB 13 21"
+    }
+   ]
+  },
+  {
+   "name": "68-original-yale",
+   "viewport": "W",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.yos12_543",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "YOS 12 543"
+    }
+   ]
+  },
+  {
+   "name": "69-originals-codex",
+   "viewport": "D",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "codex-tab:originals",
+   "expect": [
+    {
+     "selector": "[data-id=\"originals\"] [data-id=\"original-row\"]"
+    }
+   ]
+  },
+  {
+   "name": "70-narrow-original",
+   "viewport": "N",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "original:artifact.uet5_411",
+   "expect": [
+    {
+     "selector": "[data-id=\"original\"] .original-title",
+     "text": "UET 5 411"
+    }
+   ],
+   "setup": {
+    "known_signs": "tier:3"
+   }
+  },
+  {
+   "name": "71-narrow-originals",
+   "viewport": "N",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [],
+   "shot": "codex-tab:originals",
+   "expect": [
+    {
+     "selector": "[data-id=\"originals\"] [data-id=\"original-row\"]"
+    }
+   ]
+  },
+  {
+   "name": "72-narrow-popover",
+   "viewport": "N",
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   },
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipqu_ea"
+     }
+    }
+   ],
+   "shot": "dialogue-record:person.ipqu_ea",
+   "expect": [
+    {
+     "selector": "[data-id=\"record-original\"]",
+     "text": "See the original"
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "show_pass"
+     }
+    },
+    {
+     "type": "give",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "silver_grains": 36
+     }
+    }
+   ],
+   "shot": "carry",
+   "expect": [
+    {
+     "selector": "[data-id=\"pack\"] .pack-row[data-good=\"good.tin\"]",
+     "text": "Tin"
+    },
+    {
+     "selector": "[data-id=\"pack\"]",
+     "text": "Sîn-rēmēni buys tin"
+    }
+   ],
+   "name": "80-pack",
+   "viewport": "W"
+  },
+  {
+   "seed": 11,
+   "capture": true,
+   "title_screen": false,
+   "same_pixels_as": null,
+   "heaven_differs_from": null,
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.ipiq_marduk"
+     }
+    },
+    {
+     "type": "talk",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "topic": "show_pass"
+     }
+    },
+    {
+     "type": "give",
+     "params": {
+      "person": "person.ipiq_marduk",
+      "silver_grains": 36
+     }
+    }
+   ],
+   "shot": "carry",
+   "expect": [
+    {
+     "selector": "[data-id=\"pack\"] .pack-row[data-good=\"good.tin\"]",
+     "text": "Tin"
+    },
+    {
+     "selector": "[data-id=\"pack\"]",
+     "text": "Sîn-rēmēni buys tin"
+    }
+   ],
+   "name": "81-pack-narrow",
+   "viewport": "N"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+  "0": {
+    "tile": "well",
+    "walk": "beside",
+    "mark": "invented"
+  },
+  "#": {
+    "tile": "wall",
+    "walk": "no",
+    "mark": "invented"
+  },
+  ".": {
+    "tile": "street",
+    "walk": "yes",
+    "mark": "invented"
+  },
+  ",": {
+    "tile": "alley",
+    "walk": "yes",
+    "mark": "invented"
+  },
+  "=": {
+    "tile": "house_wall",
+    "walk": "no",
+    "mark": "invented"
+  },
+  "+": {
+    "tile": "door",
+    "walk": "yes",
+    "mark": "invented"
+  },
+  "-": {
+    "tile": "roof",
+    "walk": "inside",
+    "mark": "invented"
+  },
+  "~": {
+    "tile": "water",
+    "walk": "no",
+    "mark": "invented"
+  },
+  "\"": {
+    "tile": "field",
+    "walk": "slow",
+    "mark": "invented"
+  }
+}

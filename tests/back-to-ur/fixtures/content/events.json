@@ -1,0 +1,298 @@
+[
+  {
+    "id": "event.f1_1",
+    "kind": "fortune",
+    "row": "F1",
+    "text": "Fortune F1 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f1_2",
+    "kind": "fortune",
+    "row": "F1",
+    "text": "Fortune F1 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f2_1",
+    "kind": "fortune",
+    "row": "F2",
+    "text": "Fortune F2 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f2_2",
+    "kind": "fortune",
+    "row": "F2",
+    "text": "Fortune F2 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f3_1",
+    "kind": "fortune",
+    "row": "F3",
+    "text": "Fortune F3 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f3_2",
+    "kind": "fortune",
+    "row": "F3",
+    "text": "Fortune F3 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f4_1",
+    "kind": "fortune",
+    "row": "F4",
+    "text": "Fortune F4 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f4_2",
+    "kind": "fortune",
+    "row": "F4",
+    "text": "Fortune F4 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f5_1",
+    "kind": "fortune",
+    "row": "F5",
+    "text": "Fortune F5 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f5_2",
+    "kind": "fortune",
+    "row": "F5",
+    "text": "Fortune F5 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f6_1",
+    "kind": "fortune",
+    "row": "F6",
+    "text": "Fortune F6 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f6_2",
+    "kind": "fortune",
+    "row": "F6",
+    "text": "Fortune F6 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f7_1",
+    "kind": "fortune",
+    "row": "F7",
+    "text": "Fortune F7 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f7_2",
+    "kind": "fortune",
+    "row": "F7",
+    "text": "Fortune F7 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f8_1",
+    "kind": "fortune",
+    "row": "F8",
+    "text": "Fortune F8 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f8_2",
+    "kind": "fortune",
+    "row": "F8",
+    "text": "Fortune F8 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f9_1",
+    "kind": "fortune",
+    "row": "F9",
+    "text": "Fortune F9 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.f9_2",
+    "kind": "fortune",
+    "row": "F9",
+    "text": "Fortune F9 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.n1_1",
+    "kind": "fortune",
+    "row": "N1",
+    "text": "Fortune N1 text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.n1_2",
+    "kind": "fortune",
+    "row": "N1",
+    "text": "Fortune N1 text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.dream_good_1",
+    "kind": "fortune",
+    "row": "dream_good",
+    "text": "Fortune dream_good text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.dream_good_2",
+    "kind": "fortune",
+    "row": "dream_good",
+    "text": "Fortune dream_good text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.dream_bad_1",
+    "kind": "fortune",
+    "row": "dream_bad",
+    "text": "Fortune dream_bad text 1.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.dream_bad_2",
+    "kind": "fortune",
+    "row": "dream_bad",
+    "text": "Fortune dream_bad text 2.",
+    "readings": {
+      "pious": "The gods.",
+      "practical": "Chance."
+    },
+    "effect": "none",
+    "mark": "invented"
+  },
+  {
+    "id": "event.roof_leak",
+    "kind": "system",
+    "event_type": "roof_leak",
+    "text": "Water drips through the roof.",
+    "effect": "none",
+    "mark": "invented"
+  }
+]

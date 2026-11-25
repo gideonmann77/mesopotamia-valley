@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scenario",
+  "type": "object",
+  "properties": {
+    "mark": {
+      "$ref": "#/$defs/mark"
+    },
+    "source": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "player": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "names_allowed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name_signs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sign_token"
+          }
+        },
+        "names_allowed_meanings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "names_allowed_signs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/sign_token"
+            }
+          }
+        },
+        "father": {
+          "type": "string"
+        },
+        "seal": {
+          "type": "object",
+          "properties": {
+            "formula": {
+              "type": "string"
+            },
+            "signs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sign_token"
+              }
+            }
+          },
+          "required": [
+            "formula",
+            "signs"
+          ],
+          "additionalProperties": false
+        },
+        "home": {
+          "type": "string",
+          "pattern": "^(place)\\.[a-z0-9_]{1,47}$"
+        }
+      },
+      "required": [
+        "name",
+        "names_allowed",
+        "name_signs",
+        "father",
+        "seal",
+        "home"
+      ],
+      "additionalProperties": false
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "district": {
+          "type": "string",
+          "pattern": "^(district)\\.[a-z0-9_]{1,47}$"
+        },
+        "place": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^(place)\\.[a-z0-9_]{1,47}$"
+            }
+          ]
+        },
+        "watch": {
+          "$ref": "#/$defs/watch"
+        },
+        "silver_grains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "goods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/good_qty"
+          }
+        },
+        "donkey": {
+          "type": "boolean"
+        },
+        "garments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+          }
+        },
+        "roof": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "house_store": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/good_qty"
+          }
+        }
+      },
+      "required": [
+        "district",
+        "place",
+        "watch",
+        "silver_grains",
+        "goods",
+        "donkey",
+        "garments",
+        "roof",
+        "house_store"
+      ],
+      "additionalProperties": false
+    },
+    "known_signs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+      }
+    },
+    "tablets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tablet_spec"
+      }
+    },
+    "household": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+      }
+    },
+    "standing": {
+      "type": "object",
+      "properties": {
+        "ward": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "merchants": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "temple": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "garrison": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "player",
+    "start",
+    "known_signs",
+    "tablets",
+    "household",
+    "standing"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "mark": {
+      "enum": [
+        "attested",
+        "inferred",
+        "invented"
+      ]
+    },
+    "watch": {
+      "enum": [
+        "dawn",
+        "morning",
+        "midday",
+        "afternoon",
+        "evening",
+        "night"
+      ]
+    },
+    "date": {
+      "type": "object",
+      "properties": {
+        "yearname": {
+          "type": "string",
+          "pattern": "^(yearname)\\.[a-z0-9_]{1,47}$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "yearname",
+        "month",
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "sign_token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unlisted": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "unlisted"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "place_kind": {
+      "enum": [
+        "house",
+        "workshop",
+        "shop",
+        "tavern",
+        "office",
+        "temple",
+        "chapel",
+        "court",
+        "storehouse",
+        "market",
+        "landing",
+        "field",
+        "yard",
+        "ruin",
+        "well"
+      ]
+    },
+    "faction": {
+      "enum": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ]
+    },
+    "good_qty": {
+      "type": "object",
+      "properties": {
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "good",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "slot_values": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "translit": {
+                "type": "string"
+              },
+              "gloss": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "translit",
+              "gloss"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "tablet_spec": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string",
+          "pattern": "^(tablet)\\.[a-z0-9_]{1,47}$"
+        },
+        "slots": {
+          "$ref": "#/$defs/slot_values"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "holder": {
+          "oneOf": [
+            {
+              "const": "player"
+            },
+            {
+              "type": "string",
+              "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+            }
+          ]
+        },
+        "kept": {
+          "enum": [
+            "carried",
+            "house",
+            "chapel",
+            "person"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^(place)\\.[a-z0-9_]{1,47}$"
+        },
+        "envelope": {
+          "type": "object",
+          "properties": {
+            "present": {
+              "type": "boolean"
+            },
+            "intact": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "present",
+            "intact"
+          ],
+          "additionalProperties": false
+        },
+        "condition": {
+          "enum": [
+            "intact",
+            "damaged",
+            "broken"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "sealed_by": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "const": "player"
+              },
+              {
+                "type": "string",
+                "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "formula": {
+                    "type": "string"
+                  },
+                  "signs": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/sign_token"
+                    }
+                  }
+                },
+                "required": [
+                  "formula"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "witnesses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+          }
+        },
+        "parties": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "const": "player"
+              },
+              {
+                "type": "string",
+                "pattern": "^(person)\\.[a-z0-9_]{1,47}$"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "template",
+        "slots",
+        "date",
+        "holder",
+        "kept",
+        "envelope",
+        "condition"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

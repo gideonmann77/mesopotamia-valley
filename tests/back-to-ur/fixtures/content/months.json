@@ -1,0 +1,572 @@
+[
+  {
+    "id": "month.si10_08",
+    "yearname": "yearname.si10",
+    "number": 8,
+    "name": "APIN.DU8.A",
+    "season": "autumn",
+    "tags": [
+      "sowing",
+      "first-rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 1500,
+      "cold": false,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si10_09",
+    "yearname": "yearname.si10",
+    "number": 9,
+    "name": "GAN.GAN.E",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": true,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si10_10",
+    "yearname": "yearname.si10",
+    "number": 10,
+    "name": "AB.E",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": true,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si10_11",
+    "yearname": "yearname.si10",
+    "number": 11,
+    "name": "ZIZ.A",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": true,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si10_12",
+    "yearname": "yearname.si10",
+    "number": 12,
+    "name": "SE.KIN.KU5",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_01",
+    "yearname": "yearname.si11",
+    "number": 1,
+    "name": "BAR.ZA.GAR",
+    "season": "spring",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": false,
+      "flood": true,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_02",
+    "yearname": "yearname.si11",
+    "number": 2,
+    "name": "GU4.SI.SA",
+    "season": "spring",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": false,
+      "flood": true,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_03",
+    "yearname": "yearname.si11",
+    "number": 3,
+    "name": "SIG4.A",
+    "season": "summer",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": true,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_04",
+    "yearname": "yearname.si11",
+    "number": 4,
+    "name": "SU.NUMUN.A",
+    "season": "summer",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": true,
+      "flood": false,
+      "dust": true
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_05",
+    "yearname": "yearname.si11",
+    "number": 5,
+    "name": "NE.NE.GAR",
+    "season": "summer",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": true,
+      "flood": false,
+      "dust": true
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_06",
+    "yearname": "yearname.si11",
+    "number": 6,
+    "name": "KIN.INANNA",
+    "season": "summer",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": true,
+      "flood": false,
+      "dust": true
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_07",
+    "yearname": "yearname.si11",
+    "number": 7,
+    "name": "DU6.KU",
+    "season": "autumn",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": true,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_08",
+    "yearname": "yearname.si11",
+    "number": 8,
+    "name": "APIN.DU8.A",
+    "season": "autumn",
+    "tags": [
+      "sowing",
+      "first-rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 1500,
+      "cold": false,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_09",
+    "yearname": "yearname.si11",
+    "number": 9,
+    "name": "GAN.GAN.E",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": true,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_10",
+    "yearname": "yearname.si11",
+    "number": 10,
+    "name": "AB.E",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": true,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_11",
+    "yearname": "yearname.si11",
+    "number": 11,
+    "name": "ZIZ.A",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": true,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si11_12",
+    "yearname": "yearname.si11",
+    "number": 12,
+    "name": "SE.KIN.KU5",
+    "season": "winter",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": false,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si12_01",
+    "yearname": "yearname.si12",
+    "number": 1,
+    "name": "BAR.ZA.GAR",
+    "season": "spring",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": false,
+      "flood": true,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si12_02",
+    "yearname": "yearname.si12",
+    "number": 2,
+    "name": "GU4.SI.SA",
+    "season": "spring",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": false,
+      "flood": true,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  },
+  {
+    "id": "month.si12_03",
+    "yearname": "yearname.si12",
+    "number": 3,
+    "name": "SIG4.A",
+    "season": "summer",
+    "tags": [
+      "rains"
+    ],
+    "farm_work": "Work in the fields.",
+    "weather_text": "Cool nights, the first rains.",
+    "weather": {
+      "rain_bp": 3000,
+      "cold": false,
+      "hot": true,
+      "flood": false,
+      "dust": false
+    },
+    "festivals": [
+      {
+        "rite": "rite.new_moon",
+        "day": 1
+      }
+    ],
+    "documented": [
+      {
+        "day": 1,
+        "text": "SENTINEL_SPOILER_DOCUMENTED",
+        "mark": "attested",
+        "source": "R1738",
+        "spoiler": true
+      }
+    ],
+    "mark": "inferred",
+    "source": "R1740 (Farber)"
+  }
+]

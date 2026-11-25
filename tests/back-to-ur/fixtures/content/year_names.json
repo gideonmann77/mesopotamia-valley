@@ -1,0 +1,116 @@
+[
+  {
+    "id": "yearname.si10",
+    "king": "samsu_iluna",
+    "year": 10,
+    "si_equivalent": {
+      "year": 10,
+      "month_from": 1
+    },
+    "rebel": false,
+    "text": "Year 10",
+    "signs": [
+      "sign.lugal",
+      {
+        "unlisted": "mu-us"
+      }
+    ],
+    "mark": "attested",
+    "source": "R1740"
+  },
+  {
+    "id": "yearname.si11",
+    "king": "samsu_iluna",
+    "year": 11,
+    "si_equivalent": {
+      "year": 11,
+      "month_from": 1
+    },
+    "rebel": false,
+    "text": "Year 11",
+    "signs": [
+      "sign.lugal",
+      {
+        "unlisted": "mu-us"
+      }
+    ],
+    "mark": "attested",
+    "source": "R1740"
+  },
+  {
+    "id": "yearname.si12",
+    "king": "samsu_iluna",
+    "year": 12,
+    "si_equivalent": {
+      "year": 12,
+      "month_from": 1
+    },
+    "rebel": false,
+    "text": "Year 12",
+    "signs": [
+      "sign.lugal",
+      {
+        "unlisted": "mu-us"
+      }
+    ],
+    "mark": "attested",
+    "source": "R1740"
+  },
+  {
+    "id": "yearname.iluni_1",
+    "king": "iluni",
+    "year": 1,
+    "si_equivalent": {
+      "year": 8,
+      "month_from": 11
+    },
+    "rebel": true,
+    "text": "Year 1",
+    "signs": [
+      "sign.lugal",
+      {
+        "unlisted": "mu-us"
+      }
+    ],
+    "mark": "attested",
+    "source": "R1740"
+  },
+  {
+    "id": "yearname.rimsin2_lugal",
+    "king": "rim_sin_ii",
+    "year": 1,
+    "si_equivalent": {
+      "year": 9,
+      "month_from": 3
+    },
+    "rebel": true,
+    "text": "Year 1",
+    "signs": [
+      "sign.lugal",
+      {
+        "unlisted": "mu-us"
+      }
+    ],
+    "mark": "attested",
+    "source": "R1740"
+  },
+  {
+    "id": "yearname.rimsin2_ekishnugal",
+    "king": "rim_sin_ii",
+    "year": 1,
+    "si_equivalent": {
+      "year": 9,
+      "month_from": 3
+    },
+    "rebel": true,
+    "text": "Year 1",
+    "signs": [
+      "sign.lugal",
+      {
+        "unlisted": "mu-us"
+      }
+    ],
+    "mark": "attested",
+    "source": "R1740"
+  }
+]

@@ -1,0 +1,133 @@
+{
+ "name": "motion-and-text",
+ "description": "Reduce motion stops the scene; text at 150 % in the street, a dialogue and the ledger with nothing cut off; both kept across a reload",
+ "covers": [
+  "client:32"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 32: reduce motion and text size 150 %"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "moving": 1200,
+   "tolerance": 0.02,
+   "note": "water, smoke, birds and rain move: far more than people walking"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "click",
+   "text": "Reduced motion",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "text": "150 %",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "still": 1500,
+   "tolerance": 0.02,
+   "note": "with reduced motion ambient motion stops; only people changing place (at most 2 % of the scene)"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "reduced-150"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_ippalsam"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "dialogue-150"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "expect",
+   "panel": "ledger"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "still": 1500,
+   "tolerance": 0.02,
+   "note": "the setting is kept across a reload"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "text": "Reduced motion",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "text": "100 %",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "moving": 1200,
+   "tolerance": 0.02
+  }
+ ]
+}

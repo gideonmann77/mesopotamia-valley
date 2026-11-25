@@ -1,0 +1,238 @@
+{
+ "mark": "invented",
+ "source": "protagonist.md machine data",
+ "note": "Only the tablet of the king is rendered as a tablet spec. The other starting tablets lack the slot values, days and parties a tablet spec needs (issue #6) and are kept here: tablets carried: tablet.kings_tablet (issued at Sippar, 15/VI/Si 10, sealed by a royal official \"servant of Samsu-iluna\", in its envelope, the envelope intact); 9 tablet.letter (his stage notes, as letters to himself); 3 tablet.receipt (from his partners in the north). tablets at the house (the basket): 4 tablet.qiptum_loan, dated I/Si 5 to X/Si 7, the family as creditor, debtors drawn among the ward's muškēnum. tablets pledged to Ili-ippalsam: 1 tablet.silver_loan (a neighbour's debt to the family, Si 6), held in place.house_of_ili_ippalsam. tablets deposited at place.hendursag_chapel: tablet.partnership (with Sîn-rēmēni, XI/Si 7, 20 shekels and textiles) and a sealed list of credits (tablet.letter, Si 9).",
+ "player": {
+  "name": "Nūr-Sîn",
+  "names_allowed": [
+   "Ibni-Amurrum",
+   "Nūr-Amurrum",
+   "Iddin-Šamaš",
+   "Ibni-Šamaš",
+   "Nūr-ilišu",
+   "Šamaš-ēriš",
+   "Puzur-Sîn",
+   "Awīl-Šamaš"
+  ],
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "nūr"
+   }
+  ],
+  "names_allowed_signs": {
+   "Ibni-Amurrum": [
+    "sign.n1",
+    "sign.an",
+    "sign.mar",
+    "sign.tu",
+    {
+     "unlisted": "ibni"
+    }
+   ],
+   "Nūr-Amurrum": [
+    "sign.n1",
+    "sign.an",
+    "sign.mar",
+    "sign.tu",
+    {
+     "unlisted": "nūr"
+    }
+   ],
+   "Iddin-Šamaš": [
+    "sign.n1",
+    "sign.an",
+    "sign.ud",
+    {
+     "unlisted": "iddin"
+    }
+   ],
+   "Ibni-Šamaš": [
+    "sign.n1",
+    "sign.an",
+    "sign.ud",
+    {
+     "unlisted": "ibni"
+    }
+   ],
+   "Nūr-ilišu": [
+    "sign.n1",
+    {
+     "unlisted": "nūr-ilišu"
+    }
+   ],
+   "Šamaš-ēriš": [
+    "sign.n1",
+    "sign.an",
+    "sign.ud",
+    {
+     "unlisted": "ēriš"
+    }
+   ],
+   "Puzur-Sîn": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "puzur"
+    }
+   ],
+   "Awīl-Šamaš": [
+    "sign.n1",
+    "sign.an",
+    "sign.ud",
+    {
+     "unlisted": "awīl"
+    }
+   ]
+  },
+  "names_allowed_meanings": {
+   "Ibni-Amurrum": "Amurrum has created",
+   "Nūr-Amurrum": "Light of Amurrum",
+   "Iddin-Šamaš": "Šamaš has given",
+   "Ibni-Šamaš": "Šamaš has created",
+   "Nūr-ilišu": "Light of his god",
+   "Šamaš-ēriš": "Šamaš has requested",
+   "Puzur-Sîn": "Protection of Sîn",
+   "Awīl-Šamaš": "Man of Šamaš"
+  },
+  "father": "Nanna-mansum",
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "nūr"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki",
+    {
+     "unlisted": "mansum"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "home": "place.family_house"
+ },
+ "start": {
+  "district": "district.karum",
+  "place": "place.toll_station",
+  "watch": "dawn",
+  "silver_grains": 5760,
+  "goods": [
+   {
+    "good": "good.tin",
+    "qty": 10
+   },
+   {
+    "good": "good.textile",
+    "qty": 1
+   },
+   {
+    "good": "good.carnelian",
+    "qty": 1
+   },
+   {
+    "good": "item.copper_knife",
+    "qty": 1
+   },
+   {
+    "good": "item.sleeping_mat",
+    "qty": 1
+   },
+   {
+    "good": "item.sandals",
+    "qty": 1
+   }
+  ],
+  "donkey": false,
+  "garments": [
+   "item.tunic",
+   "item.shawl"
+  ],
+  "roof": 30,
+  "house_store": [
+   {
+    "good": "good.barley",
+    "qty": 60
+   },
+   {
+    "good": "item.household_figurine",
+    "qty": 1
+   }
+  ]
+ },
+ "known_signs": [
+  "sign.n1",
+  "sign.n2",
+  "sign.n3",
+  "sign.n4",
+  "sign.n5",
+  "sign.n6",
+  "sign.n7",
+  "sign.n8",
+  "sign.n9",
+  "sign.n10",
+  "sign.n20",
+  "sign.n30",
+  "sign.n40",
+  "sign.n50",
+  "sign.n60",
+  "sign.third",
+  "sign.two_thirds",
+  "sign.five_sixths",
+  "sign.ku3",
+  "sign.ud",
+  "sign.gin2",
+  "sign.she"
+ ],
+ "tablets": [
+  {
+   "template": "tablet.kings_tablet",
+   "slots": {
+    "holder": "player",
+    "father": "Nanna-mansum",
+    "cargo": "good.tin"
+   },
+   "date": {
+    "yearname": "yearname.si10",
+    "month": 6,
+    "day": 15
+   },
+   "holder": "player",
+   "kept": "carried",
+   "envelope": {
+    "present": true,
+    "intact": true
+   },
+   "condition": "intact",
+   "sealed_by": [
+    {
+     "formula": "servant of Samsu-iluna"
+    }
+   ]
+  }
+ ],
+ "household": [
+  "person.amat_ninsun"
+ ],
+ "standing": {
+  "ward": 0,
+  "merchants": 10,
+  "temple": 0,
+  "garrison": 0
+ }
+}

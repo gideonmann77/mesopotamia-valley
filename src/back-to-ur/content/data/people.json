@@ -1,0 +1,4153 @@
+[
+ {
+  "id": "person.abisum",
+  "name": "Abisum",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "abisum"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "general",
+  "title": "the general",
+  "home": "place.house_of_abisum",
+  "faction": "garrison",
+  "leader": true,
+  "schedule": {
+   "dawn": "home",
+   "morning": "home",
+   "midday": "place.gate_tower_post",
+   "afternoon": "home",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "from": {
+     "yearname": "yearname.si10",
+     "month": 8,
+     "day": 1
+    },
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 9,
+     "day": 22
+    },
+    "watch": "dawn",
+    "place": "away"
+   },
+   {
+    "from": {
+     "yearname": "yearname.si10",
+     "month": 8,
+     "day": 1
+    },
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 9,
+     "day": 22
+    },
+    "watch": "morning",
+    "place": "away"
+   },
+   {
+    "from": {
+     "yearname": "yearname.si10",
+     "month": 8,
+     "day": 1
+    },
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 9,
+     "day": 22
+    },
+    "watch": "midday",
+    "place": "away"
+   },
+   {
+    "from": {
+     "yearname": "yearname.si10",
+     "month": 8,
+     "day": 1
+    },
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 9,
+     "day": 22
+    },
+    "watch": "afternoon",
+    "place": "away"
+   },
+   {
+    "from": {
+     "yearname": "yearname.si10",
+     "month": 8,
+     "day": 1
+    },
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 9,
+     "day": 22
+    },
+    "watch": "evening",
+    "place": "away"
+   },
+   {
+    "from": {
+     "yearname": "yearname.si10",
+     "month": 8,
+     "day": 1
+    },
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 9,
+     "day": 22
+    },
+    "watch": "night",
+    "place": "away"
+   },
+   {
+    "days": [
+     3
+    ],
+    "watch": "dawn",
+    "place": "away"
+   },
+   {
+    "days": [
+     3
+    ],
+    "watch": "morning",
+    "place": "away"
+   },
+   {
+    "days": [
+     3
+    ],
+    "watch": "midday",
+    "place": "away"
+   },
+   {
+    "days": [
+     3
+    ],
+    "watch": "afternoon",
+    "place": "away"
+   },
+   {
+    "days": [
+     3
+    ],
+    "watch": "evening",
+    "place": "away"
+   },
+   {
+    "days": [
+     3
+    ],
+    "watch": "night",
+    "place": "away"
+   }
+  ],
+  "traits": {
+   "honesty": 60,
+   "piety": 50,
+   "temper": 55
+  },
+  "household": {
+   "income_grains": 2700,
+   "expenses_grains": 2160,
+   "savings_grains": 9000,
+   "barley_sila": 9000,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "abisum"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "abisum_secret",
+    "text": "Merchant, you have sharp ears. While I was away my steward stayed in this house and did business under the rebel's dates. One of those tablets is still in my archive. I have not broken it. Neither will you mention it.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.curved_sword",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "Order without expense; fish and barley delivered on time; the wall finished down before the king asks; no rebel left in an office he could be blamed for",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who sealed \"servant of Rim-Sin\" (from Šumi-kum's list)"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that the king's order on rebels' property has not come and may never come"
+   },
+   {
+    "fact": "fact_3",
+    "text": "the size of his own force (small)"
+   }
+  ],
+  "public": {
+   "appearance": "A heavy man of about fifty-five in a long fringed robe, a Babylonian seal on his wrist and two soldiers at his back.",
+   "bio": "The general, *UGULA MAR.TU*, \"overseer of the Amorites\": the king's commander at Ur, with soldiers in the city and fisher-soldiers out in the marshes."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, of Ur in 1740 and of Ur's people, summarised for the game",
+  "note": "Name and meaning: Abisum; an Amorite name, meaning uncertain (*conv.*: built on *abum*, \"father\"). Sex, age, class: Man, about 55; awīlum. Role: UGULA MAR.TU, \"overseer of the Amorites\", a Babylonian general resident at Ur, commanding soldiers and fisher-soldiers in the marshes. Secret: invented: during the revolt his steward stayed in the house and did business under the rebel dating, so one tablet in his own archive bears a Rim-Sin II date. He has not destroyed it. Home: place.house_of_abisum. Schedule: dawn: home; morning: home (receives petitioners); midday: place.gate_tower_post; afternoon: home; evening: home; night: home. Months VIII–IX of Si 10: absent in the marshes (the house is shut). Days 15: rides out to the marshes, absent all day. Speech: Short, Akkadian of Babylon, no Sumerian; calls everyone by their father's name; never says \"please\". Evidence: attested — R1738, R1740, N:city_and_people: general (UGULA MAR.TU) at Ur from Hammurabi year 36 to Si 11; 45 tablets in his house in Area 3 on AH's north-west edge, 26 dated, one possibly by Rim-Sin II, four dated x/Si 10 – ii/Si 11; his command of fisher-soldiers in the marsh zone; two colonels; the king came to Ur in 1745 (Abisum archive); his family vault was looted at the abandonment. invented: his age, character, schedule, absence in months VIII–IX, the steward's secret."
+ },
+ {
+  "id": "person.marduk_lamassasu",
+  "name": "Marduk-lamassašu",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   {
+    "unlisted": "amar.utu"
+   },
+   {
+    "unlisted": "lamassašu"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "soldier",
+  "title": "colonel",
+  "home": "place.house_of_abisum",
+  "faction": "garrison",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.gate_tower_post",
+   "morning": "place.great_gate",
+   "midday": "place.gate_tower_post",
+   "afternoon": "place.house_of_abisum",
+   "evening": "home",
+   "night": "place.house_of_abisum"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     2,
+     4
+    ],
+    "watch": "evening",
+    "place": "place.tavern_reed_boat"
+   }
+  ],
+  "traits": {
+   "honesty": 55,
+   "piety": 40,
+   "temper": 65
+  },
+  "household": {
+   "income_grains": 900,
+   "expenses_grains": 720,
+   "savings_grains": 1800,
+   "barley_sila": 1500,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    {
+     "unlisted": "amar.utu"
+    },
+    {
+     "unlisted": "lamassašu"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "marduk_lamassasu_secret",
+    "text": "A field nobody was farming, and a soldier who needed one. I gave it to him. Is a field that feeds a soldier of the king ever taken away? The clerks at the Ganunmah need not know whose it was.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.curved_sword",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "A house and a field at Ur to retire to; specifically the shut villa in the fields",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Which soldiers take bribes"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that the demolition is behind"
+   },
+   {
+    "fact": "fact_3",
+    "text": "that the south tower's baked bricks are being stolen by night"
+   }
+  ],
+  "public": {
+   "appearance": "A broad, sunburnt man of about forty with a soldier's belt and a loud laugh.",
+   "bio": "One of the general's two colonels. He keeps the post in the gate tower and drives the gangs pulling down the wall."
+  },
+  "mark": "invented",
+  "source": "Kutalla, 1763–1750, ordered returned",
+  "note": "Name and meaning: \"Marduk is his protective spirit\" (*conv.*). Sex, age, class: Man, about 40; awīlum. Role: One of Abisum's two colonels; commands the post in the surviving gate tower and the demolition crews. Secret: invented: he has already given a family field in the fields district to one of his soldiers, as Babylonian officers did at Kutalla, and has told no one at the Ganunmah whose field it was. Home: place.house_of_abisum (quartered). Schedule: dawn: place.gate_tower_post; morning: place.great_gate; midday: place.gate_tower_post; afternoon: place.house_of_abisum; evening: place.tavern_reed_boat (days 8, 22); night: place.house_of_abisum. schedule evening: \"place.tavern_reed_boat (days 8, 22)\" names no place for other days; home is used. Speech: Bluff, joking, Babylonian; mocks the Ur accent; quotes \"is a permanent field ever taken away?\" when it suits him. Evidence: invented; the pattern of an official giving a family field to a *rēdûm* soldier is attested elsewhere — R1740 (Kutalla, 1763–1750, ordered returned). Abisum's colonels are attested without names (N:city_and_people), but Munawwirum, UGULA GIDRI (YOS 12 277, 14/XII/Si 7), is an attested colonel at Ur; the townspeople give him as the second colonel (person.munawwirum)."
+ },
+ {
+  "id": "person.rish_shamash",
+  "name": "Rīš-Šamaš",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.ud",
+   {
+    "unlisted": "rīš"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "soldier",
+  "title": "soldier",
+  "home": "place.gate_tower_post",
+  "faction": "garrison",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.house_of_sin_mustal",
+   "morning": "place.toll_station",
+   "midday": "place.toll_station",
+   "afternoon": "place.boat_landing",
+   "evening": "place.tavern_reed_boat",
+   "night": "place.gate_tower_post"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 30,
+   "piety": 40,
+   "temper": 60
+  },
+  "household": {
+   "income_grains": 180,
+   "expenses_grains": 170,
+   "savings_grains": 90,
+   "barley_sila": 300,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "rish_shamash_secret",
+    "text": "By the life of the king, it was two shekels. Sîn-rēmēni gave me two shekels to look at the canal while the door was open, and lent me a seal to roll the clay again. I have a mother to feed.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.axe",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "Pay that is late; a wife; to go home to Kiš",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "That the seal on Sîn-muštal's door was broken once and re-rolled with a similar seal"
+   }
+  ],
+  "public": {
+   "appearance": "A young soldier of about twenty-two with a spear, a hide shield and a cough.",
+   "bio": "A soldier of the garrison. Every dawn he checks the seal on Sîn-muštal's shut door, and he walks behind the toll officer."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Rejoice, Šamaš!\" (*conv.*). Sex, age, class: Man, about 22; muškēnum. Role: A *rēdûm* soldier of the garrison; checks the seal on Sîn-muštal's door at dawn; escorts the toll officer. Secret: invented: Sîn-rēmēni paid him 2 shekels to look away while the door was opened; he re-rolled the seal with a cylinder Sîn-rēmēni lent him. Home: place.gate_tower_post. Schedule: dawn: place.house_of_sin_mustal; morning: place.toll_station; midday: place.toll_station; afternoon: place.boat_landing; evening: place.tavern_reed_boat; night: place.gate_tower_post. Speech: Polite to awīlum, rough with porters; says \"by the life of the king\" often. Evidence: invented. *Rēdûm* soldiers as witnesses and enforcers are attested — R1740 (seven *rēdûm* witnessed an Ur land purchase in 1762)."
+ },
+ {
+  "id": "person.shumi_kum",
+  "name": "Šumi-kum",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "šumi-kum"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "scribe",
+  "title": "the Babylonian tenant",
+  "home": "place.house_of_ili_ippalsam",
+  "faction": "garrison",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.house_of_abisum",
+   "midday": "place.house_of_abisum",
+   "afternoon": "place.house_of_abisum",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     1,
+     3
+    ],
+    "watch": "afternoon",
+    "place": "place.ganunmah"
+   },
+   {
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 10,
+     "day": 8
+    },
+    "watch": "dawn",
+    "place": "place.house_of_abisum"
+   },
+   {
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 10,
+     "day": 8
+    },
+    "watch": "evening",
+    "place": "place.house_of_abisum"
+   },
+   {
+    "until": {
+     "yearname": "yearname.si10",
+     "month": 10,
+     "day": 8
+    },
+    "watch": "night",
+    "place": "place.house_of_abisum"
+   }
+  ],
+  "traits": {
+   "honesty": 65,
+   "piety": 45,
+   "temper": 35
+  },
+  "household": {
+   "income_grains": 540,
+   "expenses_grains": 480,
+   "savings_grains": 1080,
+   "barley_sila": 600,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "šumi-kum"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "shumi_kum_secret",
+    "text": "The list? The general ordered it, not the king. Nobody has told me what it is for. And yes, two of the names on it are men who owe me silver. A list is a list.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "To finish his list and go home to Babylon; a quiet landlord",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "A list of 31 men at Ur who sealed as \"servant of Rim-Sin\" or \"servant of Iluni\""
+   },
+   {
+    "fact": "fact_2",
+    "text": "it includes Sîn-ibbišu, Annum-pî-Sîn, Sîn-rēmēni and (if the player's father's old seal is ever shown) nobody in the protagonist's family"
+   }
+  ],
+  "public": {
+   "appearance": "A neat Babylonian of about thirty-five with ink-black fingernails and a tablet always in his hand.",
+   "bio": "A Babylonian scribe in the general's service, who keeps the general's lists. He rents Ili-ippalsam's house."
+  },
+  "mark": "attested",
+  "source": "UET 5 202",
+  "note": "Name and meaning: Šumi-kum; \"my name is yours\"? (uncertain) (*conv.*: perhaps \"your name\", a short form). Sex, age, class: Man, about 35; awīlum. Role: invented: a Babylonian scribe in Abisum's service, who keeps the general's lists. Secret: invented: the list exists only because Abisum ordered it, not the king; nobody has said what it is for, and Šumi-kum has added two names of men who owe him money. Home: place.house_of_ili_ippalsam (front rooms, leased from 10/X/Si 10). Schedule: dawn: home; morning: place.house_of_abisum; midday: place.house_of_abisum; afternoon: place.ganunmah (days 1, 15) or place.house_of_abisum; evening: home; night: home. Before 10/X/Si 10: lodges at place.house_of_abisum. Speech: Careful, precise, writes things down while you talk; pronounces Sumerian logograms as a schoolboy would. Evidence: attested — UET 5 202: Ili-ippalsam leased his house for a year to Šumi-kum son of Huppum for 1⅔ shekels, 1 paid in advance (dated 10/X/Si 10 in A4's catalogue, 10/IX in its edition; the game keeps 10/X). invented: everything else, including his office and the list. Men recutting seals as \"servant of Rim-Sin\" is attested (R1740, Charpin 2018–19)."
+ },
+ {
+  "id": "person.ipiq_marduk",
+  "name": "Ipiq-Marduk",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   {
+    "unlisted": "amar.utu"
+   },
+   {
+    "unlisted": "ipiq"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "toll_inspector",
+  "title": "toll officer and tax collector",
+  "home": "place.toll_station",
+  "faction": "garrison",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.toll_station",
+   "morning": "place.toll_station",
+   "midday": "place.toll_station",
+   "afternoon": "place.merchants_assembly",
+   "evening": "place.tavern_reed_boat",
+   "night": "place.toll_station"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 55,
+   "piety": 45,
+   "temper": 50
+  },
+  "household": {
+   "income_grains": 900,
+   "expenses_grains": 700,
+   "savings_grains": 2700,
+   "barley_sila": 900,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    {
+     "unlisted": "amar.utu"
+    },
+    {
+     "unlisted": "ipiq"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "ipiq_marduk_secret",
+    "text": "Every officer takes a little gift: a few grains in the shekel, for the trouble. What goes on the tablet is what the palace needs to know. And I owe Bēltāni for a month of beer; I have promised her cousin a pass for his boat. Is that a crime, my friend?",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.club",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "To send to Babylon what the palace expects and keep a little; to find Sîn-muštal's accounts, because the palace holds his arrears against the kārum",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Every boat that has landed since month VIII"
+   },
+   {
+    "fact": "fact_2",
+    "text": "which merchants carry a tablet of the king"
+   },
+   {
+    "fact": "fact_3",
+    "text": "that the palace reckons Sîn-muštal owed old arrears in minas"
+   }
+  ],
+  "public": {
+   "appearance": "A careful man of about forty-five in a clean robe, a balance and a bag of weight stones at his belt.",
+   "bio": "The king's toll officer at the quay. He takes the toll on every boat, checks each man's tablet of the king, and collects the palace's arrears from the merchants."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Embrace of Marduk\" (*conv.*). Sex, age, class: Man, about 45; awīlum. Role: Royal toll officer at the quay; collects the *miksum* on boats, checks the \"tablet of the king\", and from month X also collects palace arrears from the merchants. Secret: invented: he takes a \"gift\" of a few grains per shekel on top of the toll and records less than he collects; he owes Bēltāni for a month of beer and has promised her a toll pass for her cousin's boat. Home: place.toll_station (sleeps in its back room). Schedule: dawn: place.toll_station (checking the tablets of men off the dawn boats; his soldiers stand at the landing steps); morning: place.toll_station; midday: place.toll_station; afternoon: place.merchants_assembly; evening: place.tavern_reed_boat; night: place.toll_station. Speech: Formal, Babylonian, full of \"the palace\", \"the king's tablet\", \"by the word of the king\"; never raises his voice. Evidence: invented person. The toll officer, the *miksum* as \"the only known tax on boats\", and the \"tablet of the king\" checked on boats are attested elsewhere — R1740 (AbB 2 84, Basum; Weszeli pp. 97–98). Palace arrears collected through Ur's chiefs of merchants are attested (R1740, ARCHIBAB 4 p. 453). The toll rate is silent."
+ },
+ {
+  "id": "person.ili_ippalsam",
+  "name": "Ili-ippalsam",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "ili-ippalsam"
+   }
+  ],
+  "father": "Enlil-issu",
+  "sex": "m",
+  "class": "awilum",
+  "role": "lender",
+  "title": "the small lender",
+  "home": "place.house_of_ili_ippalsam",
+  "faction": "ward",
+  "leader": true,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.lane_of_booths",
+   "midday": "place.cook_shop",
+   "afternoon": "home",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     1,
+     3
+    ],
+    "watch": "evening",
+    "place": "place.hendursag_chapel"
+   }
+  ],
+  "traits": {
+   "honesty": 55,
+   "piety": 55,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 720,
+   "expenses_grains": 600,
+   "savings_grains": 3600,
+   "barley_sila": 1500,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "ili-ippalsam"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    {
+     "unlisted": "líl"
+    },
+    {
+     "unlisted": "issu"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "ili_ippalsam_secret",
+    "text": "My brother, between us: I borrowed the god's silver and lent it on at a better rate, and the god has not been paid back yet. He will be. And there is a basket packed in my vault, in case. Only in case.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "kin",
+  "rebel_associate": true,
+  "aims": "To be repaid the shekel loans he made in the rebel year before anyone asks whether such tablets hold; to keep on good terms with whoever rules",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Every small debtor in the old quarter"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that he owes Nanna 5 shekels borrowed jointly from the god and Sîn-išmeanni"
+   },
+   {
+    "fact": "fact_3",
+    "text": "which neighbours' vaults hold silver"
+   }
+  ],
+  "public": {
+   "appearance": "A soft, smiling man of about fifty who counts on his fingers while he talks.",
+   "bio": "Son of Enlil-issu. He lets houses and lends small sums, often of the temple's silver."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, of Ur's last years and of law and disputes at Ur, summarised for the game",
+  "note": "Name and meaning: \"My god has looked on me\" (*conv.*). Sex, age, class: Man, about 50; awīlum. Role: Son of Enlil-issu; landlord and lender of small sums, often of temple silver. Secret: invented: he lent the god's silver on to his own debtors at a higher rate and has not paid the god back; he keeps a reed basket packed in the vault \"in case\". Home: place.house_of_ili_ippalsam (back rooms; front rooms let to Šumi-kum from 10/X/Si 10). Schedule: dawn: home; morning: place.lane_of_booths; midday: place.cook_shop; afternoon: home; evening: place.hendursag_chapel (days 1, 15) or home; night: home. Speech: Warm, wheedling, always \"my brother\"; counts on his fingers while he talks. Evidence: attested — R1740, R1738, N:law_and_disputes: No. 1 Store Street, bought by his father Enlil-issu in 1818; leased in Si 1 and on 10/X/Si 10 (10/IX in A4's edition) to Šumi-kum son of Huppum, witnessed by his uncle Imgur-Sîn son of Sîn-ṭāb, Luštašim-ilī, Ṣilli-Adad and Iṣi-sarrê (UET 5 202); under Rim-Sin II borrowed 5 shekels \"jointly from the god Nanna and Sin-išmeanni\", lent 1 shekel on, and 1 shekel \"belonging to the temple of Sin\" (UET 5 324, 302); leased flood-land to Erība-Sîn; held short-term loans and leases of the last 3–4 years when he fled in 1738. invented: age, character, schedule, the secret, the packed basket."
+ },
+ {
+  "id": "person.eriba_sin",
+  "name": "Erība-Sîn",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "erība"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "ward_overseer",
+  "title": "overseer of the ward",
+  "home": "place.lane_of_booths",
+  "faction": "ward",
+  "leader": true,
+  "schedule": {
+   "dawn": "place.ninshubur_chapel",
+   "morning": "place.lane_of_booths",
+   "midday": "place.cook_shop",
+   "afternoon": "place.lane_of_booths",
+   "evening": "place.ninshubur_chapel",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     2,
+     4
+    ],
+    "watch": "afternoon",
+    "place": "place.masons_yard"
+   }
+  ],
+  "traits": {
+   "honesty": 45,
+   "piety": 50,
+   "temper": 55
+  },
+  "household": {
+   "income_grains": 600,
+   "expenses_grains": 540,
+   "savings_grains": 1800,
+   "barley_sila": 1200,
+   "harvest_income_grains": 360
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "erība"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "eriba_sin_secret",
+    "text": "The ward leased flood-land from Ili-ippalsam under the rebel's date, and the ward lets it again at a profit. And the ward gave the colonel the names of two houses whose men are away. The ward has to live.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.club",
+  "flight": "kin",
+  "rebel_associate": true,
+  "aims": "The ward's corvée quota met without trouble; to know who has come back and who has not, so the ward's obligations are shared",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who in the ward fled during the revolt and who died"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that the protagonist's mother died in month VI of Si 9"
+   }
+  ],
+  "public": {
+   "appearance": "A slow, grey-bearded man of about fifty with a staff and the patience of a man who settles quarrels.",
+   "bio": "The *wakil bābtim*, overseer of the ward of the old quarter. He calls out the corvée and speaks for the ward to the mayor."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"Sîn has replaced (a lost child) for me\" (*conv.*). Sex, age, class: Man, about 50; awīlum. Role: *wakil bābtim*, overseer of the ward of the old quarter; organises corvée and speaks for the ward to the mayor. Secret: invented: he leased flood-land from Ili-ippalsam under the rebel date and has sublet it at a profit; he has also listed two absent men's houses as abandoned to the general's colonel. Home: place.lane_of_booths (a house at its north end; invented placement, shown by the booth lane). Schedule: dawn: place.ninshubur_chapel; morning: place.lane_of_booths; midday: place.cook_shop; afternoon: place.masons_yard (corvée days 8, 22) or place.lane_of_booths; evening: place.ninshubur_chapel; night: home. Speech: Slow, careful, speaks for \"the ward\" not himself; uses the Sumerian word *bābtum*. Evidence: attested — R1738: Erība-Sîn, *wakil bābtim*, leased flood-land from Ili-ippalsam for ⅔ of the crop to himself and ⅓ to the owner, answering for the palace rent (UET 5 214, 20/VIII/Rim-Sin II, 1741). The ward (*bābtum*) under a *wakil bābtim* is attested as an institution. invented: everything else. Re-registration of returning men with their ward is silent (R1740)."
+ },
+ {
+  "id": "person.ibbi_ilabrat",
+  "name": "Ibbi-Ilabrat",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   {
+    "unlisted": "ilabrat"
+   },
+   {
+    "unlisted": "ibbi"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "mason",
+  "title": "the chief mason",
+  "home": "place.house_of_ibbi_ilabrat",
+  "faction": "ward",
+  "leader": true,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.masons_yard",
+   "midday": "place.masons_yard",
+   "afternoon": "home",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     2,
+     4
+    ],
+    "from": {
+     "yearname": "yearname.si11",
+     "month": 4,
+     "day": 1
+    },
+    "watch": "morning",
+    "place": "place.ningublaga_temple"
+   }
+  ],
+  "traits": {
+   "honesty": 70,
+   "piety": 60,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 720,
+   "expenses_grains": 600,
+   "savings_grains": 2700,
+   "barley_sila": 1200,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Ningal",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    {
+     "unlisted": "ilabrat"
+    },
+    {
+     "unlisted": "ibbi"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.nin",
+    "sign.gal"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "ibbi_ilabrat_secret",
+    "text": "A mason who does not come to work pays, and I keep his cloak until he does. There is a letter in my house that says I must not. I read it now and then. It makes me laugh.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.club",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "Labour he is owed; respect from younger men; that the city remember his mother sold a room so he could learn the trade",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Every wall in Ur, which are sound and which hide vaults"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that the gate's demolition is being done badly on purpose to keep the bricks for himself"
+   }
+  ],
+  "public": {
+   "appearance": "A bent old man of eighty with a mason's cubit-rod for a staff and brick dust in his beard.",
+   "bio": "*UGULA ŠITIM*, the chief mason. He runs the pulling-down of the wall, the city's repairs and the building corvée."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, of Ur's last years and of Ur before the revolt, summarised for the game",
+  "note": "Name and meaning: \"Ilabrat has named (him)\" (*conv.*); also written Ibbi-Ninšubur. Sex, age, class: Man, about 80; awīlum. Role: UGULA ŠITIM, chief mason; runs the demolition of the wall and the city's repairs, and the corvée of building labour. Secret: invented: he still makes defaulting masons pay silver and keeps their cloaks as pledges, though he was ordered in writing never to \"bring suits against the houses of the masons\" again; he keeps that letter in his house and rereads it with contempt. Home: place.house_of_ibbi_ilabrat. Schedule: dawn: home; morning: place.masons_yard; midday: place.masons_yard; afternoon: home; evening: home; night: home. Days 8, 22 from month IV of Si 11: place.ningublaga_temple in the morning (his corvée suit). Speech: Sumerian proverbs, then plain Akkadian; repeats himself; speaks of Rim-Sin I as \"the king\". Evidence: attested — R1740, R1738, N:ur_before_the_revolt: child in RS 12 (1811) when his widowed mother Nuṭṭuptum sold a room with her children (UET 5 149); chief mason; mathematical exercises done in his house (UET 5 121); his vault in the EH area; Išum-ibnišu's letter rebuking him (UET 5 26): he stripped the masons of their garments, made them pay silver, harassed their houses, and sent 7 masons (3 of them very young) where 22 were owed, so the recruiting was given to Aham-arši and Sîn-šēmi; brothers Appa and Nūr-Ištar; on 19/IV(V)/Si 11 sued Sîn-liwwir over corvée at Karra-Utu (UET 5 268). No seal of his is known; the 'servant of Ningal' of the table above is invented. invented: the bricks, the cloaks, his views of kings."
+ },
+ {
+  "id": "person.sin_liwwir",
+  "name": "Sîn-liwwir",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "liwwir"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "labourer",
+  "title": "corvée debtor",
+  "home": "place.masons_yard",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.gate_well",
+   "morning": "place.masons_yard",
+   "midday": "place.masons_yard",
+   "afternoon": "place.south_tower_rubble",
+   "evening": "place.tavern_reed_boat",
+   "night": "place.masons_yard"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 40,
+   "piety": 45,
+   "temper": 55
+  },
+  "household": {
+   "income_grains": 150,
+   "expenses_grains": 170,
+   "savings_grains": 0,
+   "barley_sila": 150,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "sin_liwwir_secret",
+    "text": "My son is with Iddin-Amurrum, for my debt from three years ago. I told him the king broke the debt. They said so in the tavern. I do not know if it is true.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "His son back from pledge; not to be sent to Karra-Utu",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who robs the south tower by night (he does, sometimes)"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that Yaškur-El fought for the rebel"
+   }
+  ],
+  "public": {
+   "appearance": "A thin carrier of about forty-five with a tumpline scar across his forehead.",
+   "bio": "A carrier and day labourer. He and two other men owe a stretch of corvée at Karra-Utu that nobody has done."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of the revolt and the sack of Ur, summarised for the game",
+  "note": "Name and meaning: \"May Sîn shine\" (*conv.*). Sex, age, class: Man, about 45; muškēnum. Role: A carrier and casual labourer; owes, with Sîn-nādin-aplim and Šumma-ilum, a corvée at Karra-Utu that nobody has performed. Secret: invented: he is the father of Warad-Amurrum, pledged to Iddin-Amurrum for a debt contracted in Si 7; he has told his son the debt \"was broken by the king\" because he heard so in the tavern, and does not know if it is true. Home: place.masons_yard (sleeps in a shed there; invented). Schedule: dawn: place.gate_well; morning: place.masons_yard; midday: place.masons_yard; afternoon: place.south_tower_rubble; evening: place.tavern_reed_boat; night: place.masons_yard. Speech: Few words; says \"hire a labourer among the soldiers\" as if it settled anything. Evidence: attested — R1738, N:revolt_and_sack: UET 5 268 (19/IV(V)/Si 11): the chief mason sued Sîn-liwwir because no labourer was doing the *tupšikkum* corvée owed by Sîn-nādin-aplim, Sîn-liwwir and Šumma-ilum at Karra-Utu; Sîn-liwwir told Ubaya to \"hire a labourer among the *rēdûm* soldiers\". He had promised the broker Ubāya a fattened sheep and silver (UET 5 268). The man who hired himself out in Si 5 (YOS 12 162) may be a homonym. invented: his trade, son, debt, schedule."
+ },
+ {
+  "id": "person.iddin_ningal",
+  "name": "Iddin-Ningal",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.nin",
+   "sign.gal",
+   {
+    "unlisted": "iddin"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "landlord",
+  "title": "the landlord",
+  "home": "place.lane_of_booths",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.lane_of_booths",
+   "midday": "place.cook_shop",
+   "afternoon": "place.gate_of_nanna",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     1,
+     3
+    ],
+    "watch": "morning",
+    "place": "place.house_of_iddin_ningal"
+   }
+  ],
+  "traits": {
+   "honesty": 45,
+   "piety": 50,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 450,
+   "expenses_grains": 480,
+   "savings_grains": 900,
+   "barley_sila": 900,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.nin",
+    "sign.gal",
+    {
+     "unlisted": "iddin"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "iddin_ningal_secret",
+    "text": "The house was pledged to Sîn-muštal before the revolt, for a loan. I never paid it. The tablet is in his house, behind the general's seal. So, whose house is it? Mine, as long as nobody opens that door.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "His rent; to sell the house before prices fall",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "That houses in the south are selling for less every month (he has heard of the panic sales at Nippur)"
+   }
+  ],
+  "public": {
+   "appearance": "A fussy man of about sixty who straightens his robe whenever money is mentioned.",
+   "bio": "Owner of a house in the priests' quarter, which he lets to the priest Urdu."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"Ningal has given\" (*conv.*). Sex, age, class: Man, about 60; awīlum. Role: Owner of a house in the priests' quarter, leased to the priest Urdu. Secret: invented: the house was pledged to Sîn-muštal in Si 9 for a loan he never repaid; the pledge tablet is in the sealed house. Home: invented: lodges with his married daughter in the old quarter (shown at place.lane_of_booths). Schedule: dawn: home; morning: place.house_of_iddin_ningal (days 1, 15: rent) or place.lane_of_booths; midday: place.cook_shop; afternoon: place.gate_of_nanna; evening: home; night: home. Speech: Querulous, exact about money, inexact about everything else. Evidence: attested — R1738: the *gudapsûm* priest Urdu (Urdubšenna) leased Iddin-Ningal's house on 15/VIII/Si 10 (UET 5 243; ARCHIBAB 4 pp. 79–83); an Iddin-Ningal holds Ningal turns in months II and V of Si 12 (UET 5 870), perhaps the same man. invented: the rest."
+ },
+ {
+  "id": "person.ishtar_ili",
+  "name": "Ištar-ili",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.mush3",
+   {
+    "unlisted": "ili"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "farmer",
+  "title": "tenant farmer",
+  "home": "place.villa_of_balmunamhe",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.sesame_field",
+   "morning": "place.sesame_field",
+   "midday": "place.temple_date_grove",
+   "afternoon": "place.sesame_field",
+   "evening": "place.villa_of_balmunamhe",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "months": [
+     1,
+     2,
+     3
+    ],
+    "watch": "morning",
+    "place": "place.threshing_floor"
+   },
+   {
+    "months": [
+     1,
+     2,
+     3
+    ],
+    "watch": "midday",
+    "place": "place.threshing_floor"
+   },
+   {
+    "months": [
+     1,
+     2,
+     3
+    ],
+    "watch": "afternoon",
+    "place": "place.threshing_floor"
+   }
+  ],
+  "traits": {
+   "honesty": 60,
+   "piety": 55,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 120,
+   "expenses_grains": 150,
+   "savings_grains": 60,
+   "barley_sila": 600,
+   "harvest_income_grains": 900
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "ishtar_ili_secret",
+    "text": "The ox died. The weather killed it, not me. The meat would have rotted, so I sold it, and the hide... the hide I could not show without saying where the meat went.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.club",
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "His share of the sesame; a plough-ox of his own",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The canal water is lower this year than last"
+   },
+   {
+    "fact": "fact_2",
+    "text": "the sluice-keeper takes barley to open the gate"
+   }
+  ],
+  "public": {
+   "appearance": "A sunburnt farmer of about thirty-five with mud to the knee.",
+   "bio": "A tenant farmer who works Balmunamhe's two oxen on a field of sesame."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"Ištar is my god\" (*conv.*). Sex, age, class: Man, about 35; muškēnum. Role: Farmer; holds Balmunamhe's two oxen to grow sesame; tenant of the sesame field. Secret: invented: one of Balmunamhe's oxen died in month IX of Si 11 and he hid the hide instead of delivering it as proof of death, because he sold the meat. Home: place.villa_of_balmunamhe (a room by the yard). Schedule: dawn: place.sesame_field; morning: place.sesame_field; midday: place.temple_date_grove; afternoon: place.sesame_field; evening: place.villa_of_balmunamhe; night: home. Months I–III: place.threshing_floor from morning to afternoon. Speech: Country Akkadian; talks about the weather as if it were a person. Evidence: attested — R1738: two oxen \"belonging to Balmunamhe\" entrusted to Ištar-ili to grow sesame (YOS 12 334, 9/I/Si 11); witnesses Sîn-ēriš son of Šamaš-mušēzib and Šu-Ea son of Sîn-imguranni (YOS 12 334). The sesame partnership of 29/II/Si 11 (YOS 12 543) is of Ilšu-ibbišu, Bal'a and Ištar-ilum (person.ishtar_ilum), owner of the 10-iku field; Ištar-ili is not named in it. Hides delivered as proof of an animal's death are attested for temple herds (R1738). invented: his tenancy of the field, the ox's death, the rest."
+ },
+ {
+  "id": "person.ubar_ninazu",
+  "name": "Ubar-Ninazu",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.nin",
+   {
+    "unlisted": "a.zu"
+   },
+   {
+    "unlisted": "ubar"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "fisherman",
+  "title": "marsh fisherman",
+  "home": "place.fishermans_hut",
+  "faction": "none",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.fish_landing",
+   "morning": "place.fish_landing",
+   "midday": "place.fishermans_hut",
+   "afternoon": "away",
+   "evening": "place.fishermans_hut",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 45,
+   "piety": 45,
+   "temper": 50
+  },
+  "household": {
+   "income_grains": 150,
+   "expenses_grains": 160,
+   "savings_grains": 30,
+   "barley_sila": 150,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "ubar_ninazu_secret",
+    "text": "The Big House wants fish I do not have. Bēltāni pays for it today. And there is a second boat in the reeds, if a man does not want to pass the toll. You did not hear that from me.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "To be left alone; the fish debt forgotten; his daughter married to someone in the city",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The marsh channels, where Abisum's fisher-soldiers camp, where Uruk people hide, who lands goods at night"
+   }
+  ],
+  "public": {
+   "appearance": "A wiry fisherman of about forty, smelling of the marsh, with a net over his shoulder.",
+   "bio": "A fisherman from the edge of the marsh. He owes the temple stores fish."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"Protégé of Ninazu\" (*conv.*: *ubārum* is a foreign resident under protection). Sex, age, class: Man, about 40; muškēnum. Role: Fisherman of Nanna at the marsh edge; owes fish to the chief of the temple stores. Secret: invented: he sells to Bēltāni the fish he owes the temple, and has a second boat hidden in the reeds that he rents to people who do not want to pass the toll. Home: place.fishermans_hut. Schedule: dawn: place.fish_landing; morning: place.fish_landing; midday: place.fishermans_hut; afternoon: out in the marsh (unreachable); evening: place.fishermans_hut; night: home. Speech: Marsh dialect, Sumerian words for fish and birds; calls the temple \"the Big House\". Evidence: attested — R1738: Šamaš-nāṣir pursued a fish debt against Ubar-Ninazu through Sîn-mudammiq (UET 5 411, 15/XII/Rim-Sin II, 1741): 1 barig 2 sūtu (about 80 sila) of *zubud-lugal* fish, for months I–XII. His son Ilum-mālik (person.ilum_malik), fisherman of Nanna, sealed it with a seal 'servant of Adad' and owned an orchard beside Apil-Ašnan's land (YOS 12 161, 228). inferred: his trade, from his son's. invented: his home, his daughter, the secret."
+ },
+ {
+  "id": "person.alitum",
+  "name": "Ālītum",
+  "name_signs": [
+   "sign.sal",
+   {
+    "unlisted": "ālītum"
+   }
+  ],
+  "father": null,
+  "sex": "f",
+  "class": "awilum",
+  "role": "widow",
+  "title": "mother who sold a prebend",
+  "home": "place.little_square",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.little_square",
+   "morning": "place.gate_of_nanna",
+   "midday": "home",
+   "afternoon": "place.house_of_shamash_nasir",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 55,
+   "piety": 65,
+   "temper": 35
+  },
+  "household": {
+   "income_grains": 150,
+   "expenses_grains": 180,
+   "savings_grains": 600,
+   "barley_sila": 300,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "alitum_secret",
+    "text": "Hardship, I said. My son went to Larsa to learn to be a scribe, and the price of the prebend paid his teacher. Is that not hardship, to send away your only son?",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": true,
+  "aims": "The prebend back \"according to the king's decree\"",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The price she was paid, and that her son signed while she wept"
+   }
+  ],
+  "public": {
+   "appearance": "A sharp-eyed widow of about fifty-five who wears her dead husband's temple cloth on feast days.",
+   "bio": "Widow of a sweeper of Nanna's temple. Under the rebel, she and her son sold the family's sweeper's share of the temple's bread."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of law and disputes at Ur, summarised for the game",
+  "note": "Name and meaning: Ālītum; *conv.*: \"she who goes up/high one\", meaning uncertain. Sex, age, class: Woman, about 55; awīlum. Role: Widow of a sweeper of Nanna's temple; with her son Qišti-Ea she sold the family's sweeper prebend under the rebel. Secret: invented: her son Qišti-Ea left for Larsa to study as a scribe with the price of the prebend; she claims hardship, but the silver went on his schooling. Home: place.little_square (a small house beside it; invented placement). Schedule: dawn: place.little_square; morning: place.gate_of_nanna; midday: home; afternoon: place.house_of_shamash_nasir; evening: home; night: home. Speech: Sharp, quotes the king, names her dead husband's office at every turn. Evidence: attested — R1738, N:law_and_disputes: Apil-Ašnan, son of Lu-dingira, bought the Nanna temple's sweeper prebend from Qīšti-Ea son of Lipit-Ea and his mother Ālītum; the witnesses were the sweepers Ah-kalla, Apilša, Lu-Amar-Sîn, Ellu-mušu and Sîn-uṣelli son of Ku-Ningal (Haldar 1) (23/XI/Rim-Sin II). A Larsa apprentice Qišti-Ea copied texts in Si 11 (N:old_babylonian_settings); whether he is the same man is invented. inferred: that her husband Lipit-Ea is Ku-Ningal's son (possible, unproven). invented: her life and secret."
+ },
+ {
+  "id": "person.e_igidubi_isilim",
+  "name": "E-igidubi-isilim",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "e-igidubi-isilim"
+   }
+  ],
+  "father": "Nanna-addani",
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "purification priest",
+  "home": "place.house_of_e_igidubi_isilim",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.enki_temple",
+   "morning": "place.ningal_temple",
+   "midday": "home",
+   "afternoon": "home",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     2,
+     4
+    ],
+    "watch": "afternoon",
+    "place": "place.gate_of_nanna"
+   }
+  ],
+  "traits": {
+   "honesty": 60,
+   "piety": 80,
+   "temper": 30
+  },
+  "household": {
+   "income_grains": 720,
+   "expenses_grains": 540,
+   "savings_grains": 3600,
+   "barley_sila": 1500,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Enki",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "e-igidubi-isilim"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki",
+    {
+     "unlisted": "addani"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.en",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "e_igidubi_isilim_secret",
+    "text": "When the rebel governor's son was sick, I wrote the incantation for Sîn-muštal's house. They paid me with a silver ring from the rebel's treasury. A sick child is a sick child.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "To be repaid by Abisum's man; to die with the purification rites properly done by his sons",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The rites of purification"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who in the priests' quarter is in debt"
+   },
+   {
+    "fact": "fact_3",
+    "text": "that Abisum's man borrowed against his pay"
+   }
+  ],
+  "public": {
+   "appearance": "A frail, upright old man of about seventy, head shaven, smelling of cedar and water.",
+   "bio": "An *abriqqum*, a purification priest. He lends a little, and is often called as a witness."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's people, summarised for the game",
+  "note": "Name and meaning: \"Temple whose sight gives health\" (attested gloss — R1740, R1738; UET 6 117). Sex, age, class: Man, about 70; awīlum. Role: *abriqqum*, purification priest; lender; witness. Secret: invented: he wrote the purification incantation for Sîn-muštal's household when the rebel governor's son was sick, and was paid with a silver ring from the rebel treasury. Home: place.house_of_e_igidubi_isilim. Schedule: dawn: place.enki_temple; morning: place.ningal_temple; midday: home; afternoon: place.gate_of_nanna (days 8, 22) or home; evening: home; night: home. Speech: Learned, slow, Sumerian phrases; refers to everything by its ritual name. Evidence: attested — R1740, N:city_and_people: *abriqqum* of Enki of Eridu (his seal), son of Nanna-addani; witness in 1769; creditor of Abisum's subordinate; his seal on YOS 12 543 (29/II/Si 11), so alive in 1739. invented: age, schedule, secret."
+ },
+ {
+  "id": "person.enamtisud",
+  "name": "Enamtisud",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "enamtisud"
+   }
+  ],
+  "father": "Ku-Ningal",
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "head of the purifiers' house",
+  "home": "place.purification_priests_house",
+  "faction": "temple",
+  "leader": true,
+  "schedule": {
+   "dawn": "home",
+   "morning": "home",
+   "midday": "home",
+   "afternoon": "home",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     2,
+     4
+    ],
+    "watch": "afternoon",
+    "place": "place.ningublaga_temple"
+   }
+  ],
+  "traits": {
+   "honesty": 70,
+   "piety": 85,
+   "temper": 35
+  },
+  "household": {
+   "income_grains": 900,
+   "expenses_grains": 720,
+   "savings_grains": 2700,
+   "barley_sila": 1800,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Enki",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "enamtisud"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.nin",
+    "sign.gal",
+    {
+     "unlisted": "ku"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.en",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "enamtisud_secret",
+    "text": "The house keeps my father's hymns, and some end \"O Rim-Sin, my king!\" That was the old king, not the rebel. They are my father's work. I will not break them for anyone's list.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "His grandson trained, the house's tablets kept, the house's name kept clean of the rebel",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The old trials (he once accused Uṣelli of theft and lost to Uṣelli's oath)"
+   },
+   {
+    "fact": "fact_2",
+    "text": "the Rim-Sin hymns in the house"
+   },
+   {
+    "fact": "fact_3",
+    "text": "that his father received an orchard from the last en-priestess"
+   }
+  ],
+  "public": {
+   "appearance": "An old man of about seventy-two in a fine fringed robe, who greets you in Sumerian and waits for the right answer.",
+   "bio": "Eldest living son of the purification priest Ku-Ningal, and head of the house of priests and scribes in Quiet Street."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, of Ur's last years and of Ur before the revolt, summarised for the game",
+  "note": "Name and meaning: \"House of long life\" (*conv.*, Sumerian é-nam-ti-sù-ud). Sex, age, class: Man, about 72; awīlum. Role: Eldest surviving son of the purification priest Ku-Ningal; head of No. 7 Quiet Street, a house of priests and scribes. Secret: invented: the house still holds copies of hymns ending \"O Rim-Sin, my king!\"; he will not destroy them because they are his father's work, though they are about the old king, not the rebel. Home: place.purification_priests_house. Schedule: dawn: home; morning: home (teaching); midday: home; afternoon: place.ningublaga_temple (days 8, 22) or home; evening: home; night: home. Speech: Formal Sumerian greetings; corrects other people's Sumerian. Evidence: attested — R1740, R1738, N:ur_before_the_revolt: Ku-Ningal's sons (Enamtisud, Ešuluhuru, Apil-ilišu, Sîn-uṣelli, Lipit-Ea) active in Si 2 (UET 5 215) and Si 6 (UET 5 834); in 1761 (Ha 32) Uṣelli cleared himself by oath \"before the weapon of Ningublaga\" of a theft accusation brought by Enamtisud (UET 5 254); Enamtisud is first witness on 26/VIII/RS II (UET 5 128), so alive in 1741; he leased out a field with Ešuluhuru in Si 2 (UET 5 215); Rim-Sin hymns found in the house; Ku-Ningal received an orchard from Enanedu; the house \"destroyed suddenly by fire in year 12\". invented: that he still lives in 1740, his age, the secret."
+ },
+ {
+  "id": "person.shamash_nasir",
+  "name": "Šamaš-nāṣir",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.ud",
+   {
+    "unlisted": "nāṣir"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "temple_official",
+  "title": "chief of the temple stores",
+  "home": "place.house_of_shamash_nasir",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "home",
+   "midday": "place.ganunmah",
+   "afternoon": "place.ganunmah",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 40,
+   "piety": 55,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 1080,
+   "expenses_grains": 900,
+   "savings_grains": 5400,
+   "barley_sila": 3000,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.ud",
+    {
+     "unlisted": "nāṣir"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "shamash_nasir_secret",
+    "text": "Under the rebel the stores kept an account for \"the house of heralds\". The heralds were the rebel's. Yes, the god's stores fed the rebel's messengers. What else could I do? The account is still on my shelf.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": true,
+  "aims": "The fish Ubar-Ninazu owes; his books to look clean when the Babylonians audit them",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Every debt to the temple's stores"
+   },
+   {
+    "fact": "fact_2",
+    "text": "which stewards issued dairy under the rebel"
+   },
+   {
+    "fact": "fact_3",
+    "text": "the baker's lost-tablet certificate kept in his house"
+   }
+  ],
+  "public": {
+   "appearance": "A measured man of about fifty-five who speaks in sila and gur and keeps a clay tally at his belt.",
+   "bio": "The *kišibgallum*, chief of Nanna's temple stores. He gives out and takes in the god's goods, and chases the temple's small debts."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"Šamaš is protector\" (*conv.*). Sex, age, class: Man, about 55; awīlum. Role: *kišibgallum*, chief of the temple stores of Nanna; issues and receives goods; pursues the temple's small debts. Secret: attested: the account (UET 5 536, 10/III/RS II a) records a shekel each collected from the houses of Kunî, Imguya and Sîn-iqīšam for the heralds' house. invented: that it was Šamaš-nāṣir's, and that the heralds were the rebel's, so the account shows the stores levied the lanes for the rebel's messengers. Home: place.house_of_shamash_nasir. Schedule: dawn: home; morning: home; midday: place.ganunmah; afternoon: place.ganunmah; evening: home; night: home. Speech: Measured; numbers in sila and gur; never names a god in vain. Evidence: attested — R1738: No. 5 Quiet Street; *kišibgallum*; active to 1741 (UET 5 536, 411); fish debt against Ubar-Ninazu via Sîn-mudammiq (UET 5 411, 15/XII/Rim-Sin II); the lot held a certificate for a lost sealed document of a baker (UET 5 586, about Si 8). invented: age, schedule, the identification above."
+ },
+ {
+  "id": "person.sin_mudammiq",
+  "name": "Sîn-mudammiq",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "mudammiq"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "collector",
+  "title": "courier and agent",
+  "home": "place.house_of_shamash_nasir",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.fish_landing",
+   "morning": "place.fishermans_hut",
+   "midday": "place.ganunmah",
+   "afternoon": "place.quay_market",
+   "evening": "place.tavern_reed_boat",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 45,
+   "piety": 40,
+   "temper": 70
+  },
+  "household": {
+   "income_grains": 240,
+   "expenses_grains": 220,
+   "savings_grains": 180,
+   "barley_sila": 300,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "sin_mudammiq_secret",
+    "text": "A fish a day from Ubar-Ninazu, the temple's portion, I tell him. The temple's portion goes into my pot. He thinks it comes off his debt. Perhaps one day it will.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.club",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "A share of what he collects; to be made a clerk",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Ubar-Ninazu's habits"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that the fish he is owed is being sold at the Reed Boat"
+   }
+  ],
+  "public": {
+   "appearance": "A thickset man of about thirty with a collector's staff, who bows low to priests and not at all to fishermen.",
+   "bio": "Šamaš-nāṣir's man, who collects what is owed to the temple stores."
+  },
+  "mark": "attested",
+  "source": "First witness as rā-gaba (YOS 12 282, 1/I/Si 8)",
+  "note": "Name and meaning: \"Sîn is the one who does good\" (*conv.*). Sex, age, class: Man, about 30; muškēnum. Role: Mounted courier (*rā-gaba*) and agent; acts for Šamaš-nāṣir in debts owed to the stores. Secret: invented: he has been taking a fish a day from Ubar-Ninazu for himself and calling it \"the temple's portion\"; Ubar-Ninazu thinks this is the debt being paid. Home: place.house_of_shamash_nasir. Schedule: dawn: place.fish_landing; morning: place.fishermans_hut; midday: place.ganunmah; afternoon: place.quay_market; evening: place.tavern_reed_boat; night: home. Speech: Officious with the poor, humble with priests. Evidence: attested — first witness as *rā-gaba* (YOS 12 282, 1/I/Si 8); agent (GÌR) in the fish claim (UET 5 411, 15/XII/RS II). invented: the rest."
+ },
+ {
+  "id": "person.annum_pi_sin",
+  "name": "Annum-pî-Sîn",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "annum-pî"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "temple_official",
+  "title": "finance chief of Nanna",
+  "home": "place.ganunmah",
+  "faction": "temple",
+  "leader": true,
+  "schedule": {
+   "dawn": "place.nanna_great_court",
+   "morning": "place.ganunmah",
+   "midday": "place.ganunmah",
+   "afternoon": "place.gate_of_nanna",
+   "evening": "place.ganunmah",
+   "night": "place.ganunmah"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 45,
+   "piety": 60,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 1440,
+   "expenses_grains": 1080,
+   "savings_grains": 7200,
+   "barley_sila": 3000,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "annum-pî"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "annum_pi_sin_secret",
+    "text": "We are all servants of Nanna. My land was bought under the rebel's date, and that date is a danger now. A new tablet of the same sale, dated by Samsu-iluna, \"after the decree of the king\": I have asked Awīl-ilim to write it. I would pay well for help.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": true,
+  "aims": "To keep the land he bought on 9/XII of the rebel year; to keep his office",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The temple's silver to the shekel"
+   },
+   {
+    "fact": "fact_2",
+    "text": "which prebends were sold under hardship"
+   }
+  ],
+  "public": {
+   "appearance": "A smooth, well-fed man of about fifty with rings on his fingers.",
+   "bio": "The *šandabakkum*, who keeps the accounts of Nanna's temple."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"'Yes' is the word of Sîn\" (*conv.*). Sex, age, class: Man, about 50; awīlum. Role: *šandabakkum*, finance chief of the Nanna temple. Secret: invented: he will pay well for a new tablet of the same sale, dated by Samsu-iluna and adding \"after the decree of the king\"; he has already asked Awīl-ilim to write one. Home: place.ganunmah (he has rooms beside it; invented). Schedule: dawn: place.nanna_great_court; morning: place.ganunmah; midday: place.ganunmah; afternoon: place.gate_of_nanna; evening: place.ganunmah; night: place.ganunmah. Speech: Smooth, conciliatory; \"we are all servants of Nanna\". Evidence: attested — R1740, R1738: Annum-pî-Sîn son of Lala, *šandabakkum*, bought bare land \"in Kummum\" by the street of Amurrum for 6 shekels from Iddin-Sîn son of Annum-pî-Ningal (person.iddin_sin_annum_pi_ningal) on 9/XII of the rebel year (SVJAD 21); Daya son of Lala is perhaps his brother; such purchases are the likeliest targets for Babylonian review (inference). The clause \"after the decree of the king\" is attested elsewhere (R1740, Moore 2020). invented: the rest."
+ },
+ {
+  "id": "person.ilsu_ibbisu",
+  "name": "Ilšu-ibbišu",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "ilšu-ibbišu"
+   }
+  ],
+  "father": "Sîn-iqīšam",
+  "sex": "m",
+  "class": "awilum",
+  "role": "temple_official",
+  "title": "steward of Nanna",
+  "home": "place.purification_priests_house",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.ziggurat_terrace",
+   "morning": "place.ganunmah",
+   "midday": "place.ganunmah",
+   "afternoon": "place.ganunmah",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     2,
+     4
+    ],
+    "watch": "afternoon",
+    "place": "place.dublamah"
+   }
+  ],
+  "traits": {
+   "honesty": 50,
+   "piety": 65,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 1080,
+   "expenses_grains": 900,
+   "savings_grains": 3600,
+   "barley_sila": 2400,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "ilšu-ibbišu"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "iqīšam"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "ilsu_ibbisu_secret",
+    "text": "I swore at the Dublamah to the general that I would report any rebel in the house of Nanna. I have reported nobody. There is nobody to report, or there is everybody.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "His brother Sîn-ibbišu kept out of trouble; the Babylonians to see the temple as loyal",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "That his brother sealed for Iluni and for Rim-Sin"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that the Babylonians have a list"
+   }
+  ],
+  "public": {
+   "appearance": "A grave man of about fifty with a shaven head and a heavy seal on a cord.",
+   "bio": "Steward and *gudapsûm* priest of Nanna, holding both of his father's offices."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur before the revolt, summarised for the game",
+  "note": "Name and meaning: \"His god named him\" (*conv.*). Sex, age, class: Man, about 50; awīlum. Role: *šandabakkum* and *gudapsûm* of Nanna, holding his father Sîn-iqīšam's two titles. Secret: invented: he quietly swore at the Dublamah, in month IX of Si 10, a promissory oath to Abisum to report rebels in the temple, and has reported nobody. Home: place.purification_priests_house (lodges with relatives; invented). Schedule: dawn: place.ziggurat_terrace; morning: place.ganunmah; midday: place.ganunmah; afternoon: place.dublamah (days 8, 22) or place.ganunmah; evening: home; night: home. Speech: Grave; speaks for \"the house of Nanna\". Evidence: attested — N:ur_before_the_revolt: Sîn-iqīšam was *gudapsûm* in 1787 and under Hammurabi \"šandabakkum and gudapsûm of Nanna\"; under Samsu-iluna his son Ilšu-ibbišu held the same two titles (HEO 22 pp. 120–122). That Sîn-ibbišu son of Sîn-iqīšam is his brother is inferred from the shared father's name. He is a partner with Bal'a and Ištar-ilum in the 10-iku sesame field of Ištar-ilum (YOS 12 543, 29/II/Si 11). invented: the rest."
+ },
+ {
+  "id": "person.sin_ibbisu",
+  "name": "Sîn-ibbišu",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "ibbišu"
+   }
+  ],
+  "father": "Sîn-iqīšam",
+  "sex": "m",
+  "class": "awilum",
+  "role": "temple_official",
+  "title": "the man of three seals",
+  "home": "place.ganunmah",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.ganunmah",
+   "midday": "place.ganunmah",
+   "afternoon": "place.ganunmah",
+   "evening": "place.cook_shop",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 30,
+   "piety": 45,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 540,
+   "expenses_grains": 540,
+   "savings_grains": 900,
+   "barley_sila": 900,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "ibbišu"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "iqīšam"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "sin_ibbisu_secret",
+    "text": "Three seals in three years: Iluni's servant, Rim-Sin's servant, Samsu-iluna's servant. I kept the old cylinders. Sîn-rēmēni wants to buy them, to make old receipts. I have not said no.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": true,
+  "aims": "A new seal reading \"servant of Samsu-iluna\", cut before anyone asks for his old one",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Which receipts he sealed in which king's name"
+   }
+  ],
+  "public": {
+   "appearance": "A nervous man of about forty who laughs too soon and keeps touching the seal on his wrist.",
+   "bio": "Receiver at Nanna's storehouse; he seals the receipts for what goes out of the Ganunmah."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"Sîn named him\" (*conv.*). Sex, age, class: Man, about 40; awīlum. Role: Receiver at Nanna's storehouse; seals receipts for issues from the Ganunmah. Secret: attested in part: he sealed as \"servant of king Iluni\" on 28/IX/Si 8 and then recut his seal for Rim-Sin. invented: he kept both old cylinders and has offered them for sale to Sîn-rēmēni, who wants to make \"old\" receipts. Home: place.ganunmah (clerks' rooms). Schedule: dawn: home; morning: place.ganunmah; midday: place.ganunmah; afternoon: place.ganunmah; evening: place.cook_shop; night: home. Speech: Nervous; laughs too soon; touches the seal on his wrist. Evidence: attested — R1738: Sîn-ibbišu son of Sîn-iqīšam sealed a ghee receipt from the Ganunmah as \"servant of king Iluni\" on 28/IX/Si 8 and recut his seal from Iluni to Rim-Sin. He received provisions from Ana-pāni-ilim and Eburītum (JCS 24); his 'servant of Rim-Sin' seal is on UET 5 536; he is not attested after Si 10. invented: the rest."
+ },
+ {
+  "id": "person.zikir_ilisu",
+  "name": "Zikir-ilišu",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "zikir-ilišu"
+   }
+  ],
+  "father": "Ku-Ningal",
+  "sex": "m",
+  "class": "awilum",
+  "role": "temple_official",
+  "title": "field manager",
+  "home": "place.house_of_e_igidubi_isilim",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.temple_date_grove",
+   "morning": "place.threshing_floor",
+   "midday": "place.temple_date_grove",
+   "afternoon": "place.ganunmah",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 55,
+   "piety": 60,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 720,
+   "expenses_grains": 600,
+   "savings_grains": 1800,
+   "barley_sila": 3000,
+   "harvest_income_grains": 1800
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "zikir-ilišu"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.nin",
+    "sign.gal",
+    {
+     "unlisted": "ku"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "zikir_ilisu_secret",
+    "text": "Two tenants ran away in the revolt. I write their fields down as sown. The seed barley... feeds my house. The god's fields will be sown when the tenants come back.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "Hands for the date harvest and the barley harvest; oxen",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Which temple fields lie fallow because their tenants fled"
+   }
+  ],
+  "public": {
+   "appearance": "A hurried man of about forty-five with dirt under his nails, always counting the days to harvest.",
+   "bio": "A *gudapsûm* of Nanna who farms the temple's fields."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur before the revolt, summarised for the game",
+  "note": "Name and meaning: \"The utterance of his god\" (*conv.*). Sex, age, class: Man, about 45; awīlum. Role: *gudapsûm* of Nanna who farms the temple's fields. Secret: invented: he reports two fled tenants' fields as sown and pockets the seed barley. Home: place.house_of_e_igidubi_isilim (a neighbour's house; invented, shown there). Schedule: dawn: place.temple_date_grove; morning: place.threshing_floor; midday: place.temple_date_grove; afternoon: place.ganunmah; evening: home; night: home. Speech: Practical, hurried, always counting days to the harvest. Evidence: attested — N:ur_before_the_revolt: Zikir-ilišu, *gudapsûm* of Nanna, \"son of Ku-Ningal the šandabakkum\", sealed UET 5 536 on 10/III/Rim-Sin II and farmed Nanna-temple fields. invented: the rest."
+ },
+ {
+  "id": "person.sin_semi",
+  "name": "Sîn-šēmi",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "šēmi"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "temple_official",
+  "title": "the zabardabbum",
+  "home": "place.ganunmah",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.nanna_great_court",
+   "morning": "place.ziggurat_terrace",
+   "midday": "place.ganunmah",
+   "afternoon": "place.ningal_temple",
+   "evening": "place.ganunmah",
+   "night": "place.ganunmah"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     1,
+     2
+    ],
+    "watch": "morning",
+    "place": "place.ganunmah"
+   }
+  ],
+  "traits": {
+   "honesty": 60,
+   "piety": 70,
+   "temper": 30
+  },
+  "household": {
+   "income_grains": 1080,
+   "expenses_grains": 900,
+   "savings_grains": 3600,
+   "barley_sila": 1800,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "šēmi"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "sin_semi_secret",
+    "text": "The anointer's share I bought two months after the decree: Sîn-uṣelli and Ahum needed silver. Half the price was to be barley. The barley has not been delivered. The receipt is dated; read it yourself.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "Not to go to Babylon; to keep the anointer's prebend he bought",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The arrears of the temple for years 2–7"
+   },
+   {
+    "fact": "fact_2",
+    "text": "that the king's edicts remitted some of them"
+   }
+  ],
+  "public": {
+   "appearance": "A dry old official of about sixty who cites receipts by their date.",
+   "bio": "The *zabardabbum*, a senior temple official, called to Babylon over the temple's arrears."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of law and disputes at Ur, summarised for the game",
+  "note": "Name and meaning: \"Sîn is the one who hears\" (*conv.*). Sex, age, class: Man, about 60; awīlum. Role: *zabardabbum*, a senior temple official; summoned to Babylon over arrears. Secret: invented: the anointer's prebend he bought in month IV of Si 8 was a hardship sale by Sîn-uṣelli and Ahum, two months after the edict, and he paid half the price in barley he never delivered. Home: place.ganunmah (official rooms; invented). Schedule: dawn: place.nanna_great_court; morning: place.ganunmah (days 1, 8) or place.ziggurat_terrace; midday: place.ganunmah; afternoon: place.ningal_temple; evening: place.ganunmah; night: place.ganunmah. Speech: Bureaucratic; cites receipts by date. Evidence: attested — R1738, N:law_and_disputes: the *zabardabbum* bought a two-month *pašīšum* (anointer) share of Nin-E-igara for 3⅓ shekels from Sîn-uṣelli and Ahum, sons of Waqar-abušu (YOS 12 297, 16/IV/Si 8; witnesses Lu-Dumuzida, Namti, Gimillum, Sîn-nābi-ilī, Sîn-erībam); Sîn-šēmi, *zabardabbum*, last seen 16/IV/Si 8, summoned to Babylon, arrears; a receipt on a temple official's arrears and an oath to go to Babylon (1748–49). The Sîn-šēmi given the masons' recruiting in UET 5 26 is probably a homonym and is not tied to him. invented: that he lives in 1740, the secret."
+ },
+ {
+  "id": "person.urdu",
+  "name": "Urdu",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "urdu"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "priest and tenant",
+  "home": "place.house_of_iddin_ningal",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.ziggurat_terrace",
+   "morning": "place.nanna_great_court",
+   "midday": "home",
+   "afternoon": "place.dublamah",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 55,
+   "piety": 70,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 360,
+   "expenses_grains": 330,
+   "savings_grains": 540,
+   "barley_sila": 600,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "urdu"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "urdu_secret",
+    "text": "The back room? Ištar-lamassī's cousin sleeps there, and pays me. Iddin-Ningal does not know. The god knows, and the god has said nothing.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "A lower rent; to rent the spare rooms to Uruk people for silver",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who of the temple people has applied for rooms"
+   }
+  ],
+  "public": {
+   "appearance": "An easy, talkative priest of about forty with his head shaven and gossip on his lips.",
+   "bio": "A *gudapsûm* priest of Nanna, who rents Iddin-Ningal's house."
+  },
+  "mark": "attested",
+  "source": "ARCHIBAB 4 pp. 79–83",
+  "note": "Name and meaning: Urdu, short for Urdubšenna; meaning uncertain (*conv.*: \"servant\"). Sex, age, class: Man, about 40; awīlum. Role: *gudapsûm* priest of Nanna; tenant of Iddin-Ningal's house. Secret: invented: he already sublets the back room to Ištar-lamassī's cousin without telling Iddin-Ningal. Home: place.house_of_iddin_ningal. Schedule: dawn: place.ziggurat_terrace; morning: place.nanna_great_court; midday: home; afternoon: place.dublamah; evening: home; night: home. Speech: Easy, gossiping, quick to say \"the god knows\". Evidence: attested — R1738 (ARCHIBAB 4 pp. 79–83). invented: the rest."
+ },
+ {
+  "id": "person.apil_ashnan",
+  "name": "Apil-Ašnan",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "apil-ašnan"
+   }
+  ],
+  "father": "Lu-dingira",
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "buyer of a prebend",
+  "home": "place.house_of_iddin_ningal",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.nanna_great_court",
+   "morning": "place.nanna_great_court",
+   "midday": "place.cook_shop",
+   "afternoon": "place.gate_of_nanna",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 30,
+   "piety": 45,
+   "temper": 50
+  },
+  "household": {
+   "income_grains": 450,
+   "expenses_grains": 420,
+   "savings_grains": 1440,
+   "barley_sila": 900,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "apil-ašnan"
+    },
+    "sign.tur",
+    "sign.n1",
+    {
+     "unlisted": "lu-dingira"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "apil_ashnan_secret",
+    "text": "I told Ālītum the rebel would take the shares of families loyal to Babylon. It was not true, but she believed it, and she sold cheap. Everyone was saying such things then.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "kin",
+  "rebel_associate": true,
+  "aims": "Title confirmed by a Babylonian judge; Ālītum to stop telling people he cheated her",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "That he paid the price in full, witnessed"
+   }
+  ],
+  "public": {
+   "appearance": "A proud man of about thirty-five who names his witnesses before you ask.",
+   "bio": "Son of Lu-dingira. Under the rebel he bought a sweeper's share of Nanna's bread, and a piece of bare orchard land soon after."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of the revolt and the sack of Ur, summarised for the game",
+  "note": "Name and meaning: \"Heir of Ašnan (the grain goddess)\" (*conv.*). Sex, age, class: Man, about 35; awīlum. Role: Son of Lu-dingira; holder of a sweeper prebend of Nanna, bought under the rebel; also bought bare land in an orchard two weeks later. Secret: invented: the price was low because he told Ālītum the rebel would confiscate prebends of families loyal to Babylon, which was not true. Home: place.house_of_iddin_ningal (neighbour; invented, shown there). Schedule: dawn: place.nanna_great_court (sweeping in his turn, the first twelve days of month V; on other days watching the sweepers); morning: place.nanna_great_court; midday: place.cook_shop; afternoon: place.gate_of_nanna; evening: home; night: home. Speech: Defensive, proud, quotes his witnesses by name. Evidence: attested — R1738, N:revolt_and_sack: bought the sweeper's turn of twelve days a year at the start of month V from Qīšti-Ea and Ālītum for 2 shekels (23/XI/Rim-Sin II), and two weeks later 4+ iku from the three sons of Baliṭum for 9 shekels, sealed by Sîn-līriš (MAH 15899, 10/XII); he had bought a plot from Sîn-uṣelli son of Gimil-ilim in Si 5, which that man sold again to Halqilum in Si 7. invented: the rest."
+ },
+ {
+  "id": "person.sinni",
+  "name": "Sinni",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "sinni"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "sharer in the god's journey",
+  "home": "place.ningal_temple",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.ningal_temple",
+   "morning": "place.ningal_temple",
+   "midday": "place.cook_shop",
+   "afternoon": "place.ningal_temple",
+   "evening": "place.tavern_reed_boat",
+   "night": "place.ningal_temple"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 60,
+   "piety": 70,
+   "temper": 35
+  },
+  "household": {
+   "income_grains": 270,
+   "expenses_grains": 250,
+   "savings_grains": 360,
+   "barley_sila": 450,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "sinni_secret",
+    "text": "I have a key-pin to the Lady's treasury. Once, only once, a bead for a tavern debt. I will put it back. Ningal knows I will put it back.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "A bigger share of the journey; a wife from a priestly family",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The Ningal temple's rooms, doors and stores"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who holds which duty month"
+   }
+  ],
+  "public": {
+   "appearance": "A cheerful man of about forty-five with a porter's shoulders and a ribald tongue.",
+   "bio": "Holds a porter's share of the duties in Ningal's temple."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: A short form of a name built on Sîn (*conv.*). Sex, age, class: Man, about 45; awīlum. Role: Prebend-holder in the Ningal temple (porter's duty); from month XII of Si 11 shares the revenue of \"the journey of a divine symbol\". Secret: invented: he has a key-pin to the Ningal treasury and has once already taken a bead from it to pay a tavern debt. Home: place.ningal_temple (porter's room; invented). Schedule: dawn: place.ningal_temple; morning: place.ningal_temple; midday: place.cook_shop; afternoon: place.ningal_temple; evening: place.tavern_reed_boat; night: place.ningal_temple. Speech: Cheerful, ribald, irreverent about everything except Ningal. Evidence: attested — R1738: Ba'amu, Sinni, Sîn-išmeni and Lipit-Eštar shared \"the journey of a divine symbol\" (YOS 12 354, 356, XII/Si 11). That he serves in the Ningal temple is invented, consistent with the Ningal rota of 3/VIII/Si 12."
+ },
+ {
+  "id": "person.ba_amu",
+  "name": "Ba'amu",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "ba'amu"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "partner in the god's journey",
+  "home": "place.inanna_temple",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.ningal_temple",
+   "morning": "place.gipar_court_c7",
+   "midday": "place.ningal_temple",
+   "afternoon": "place.ganunmah",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 50,
+   "piety": 65,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 360,
+   "expenses_grains": 330,
+   "savings_grains": 720,
+   "barley_sila": 600,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Ningal",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "ba'amu"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.nin",
+    "sign.gal"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "ba_amu_secret",
+    "text": "I leased the same share twice: to the sons of Ṣilli-Adad, and to Sinni. One of them will have to be paid back. A third of a share is still a share.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "Silver for his share; a merchant to finance the journey",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The route and the offerings the symbol receives on its journey"
+   },
+   {
+    "fact": "fact_2",
+    "text": "the duty rota"
+   }
+  ],
+  "public": {
+   "appearance": "A trader-priest of about fifty-five who talks in halves and thirds.",
+   "bio": "Holds a share in the temple's duties, and leases out the income of \"the journey of a divine symbol\"."
+  },
+  "mark": "attested",
+  "source": "BIN 2 75: gudu₄ of Inanna; YOS 12 354, 11/XII/Si 11: he leased \"the journey of Adad of the gate of Ninazu\" from Sîn-išmeni for half the proceeds; YOS 12 356, 30/XII/Si 11: the emblem's tour shared, with repayment to the sons of Ṣilli-Adad; in Si 2 he lent 2 shekels to a Sîn-uṣelli; published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: Ba'amu; meaning uncertain. Sex, age, class: Man, about 55; awīlum. Role: *gudu₄* priest of Inanna; leases out and divides \"the journey of a divine symbol\". Secret: invented: he leased the same share twice, once to the sons of Ṣilli-Adad and once to Sinni, and must repay one of them. Home: place.inanna_temple (inferred from his office). Schedule: dawn: place.ningal_temple; morning: place.gipar_court_c7; midday: place.ningal_temple; afternoon: place.ganunmah; evening: home; night: home. Speech: A trader's priest: talks in shares and fractions. Evidence: attested — R1738, N:law_and_disputes (BIN 2 75: *gudu₄* of Inanna; YOS 12 354, 11/XII/Si 11: he leased \"the journey of Adad of the gate of Ninazu\" from Sîn-išmeni for half the proceeds; YOS 12 356, 30/XII/Si 11: the emblem's tour shared, with repayment to the sons of Ṣilli-Adad; in Si 2 he lent 2 shekels to a Sîn-uṣelli). His seal is not known; the 'servant of Ningal' of the table above is invented. invented: the double lease."
+ },
+ {
+  "id": "person.eridu_liwwir",
+  "name": "Eridu-liwwir",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "eridu-liwwir"
+   }
+  ],
+  "father": "Lu-Enkika",
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "priest of Enki",
+  "home": "place.enki_temple",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.enki_temple",
+   "morning": "place.enki_temple",
+   "midday": "place.enki_temple",
+   "afternoon": "place.purification_priests_house",
+   "evening": "place.enki_temple",
+   "night": "place.enki_temple"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 65,
+   "piety": 80,
+   "temper": 30
+  },
+  "household": {
+   "income_grains": 450,
+   "expenses_grains": 400,
+   "savings_grains": 1080,
+   "barley_sila": 900,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Enki",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "eridu-liwwir"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.ki",
+    {
+     "unlisted": "lu"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.en",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "eridu_liwwir_secret",
+    "text": "Eridu was the first city, and it is empty. Ur will be empty too, one day. I have buried a jar of Enki's tablets in the rampart, so that something of him stays in the ground when we go.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "The Enki temple spared from the demolition; the rites of Eridu kept",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "The incantations of Enki"
+   },
+   {
+    "fact": "fact_2",
+    "text": "the view to Eridu"
+   },
+   {
+    "fact": "fact_3",
+    "text": "old stories of Eridu priests coming to Ur in waves"
+   }
+  ],
+  "public": {
+   "appearance": "A gentle old priest of about sixty who looks past you, toward the south, and sometimes sings.",
+   "bio": "An *išippum*, purification priest of Enki in the temple on the rampart, and keeper of the songs of Eridu."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur before the revolt, summarised for the game",
+  "note": "Name and meaning: \"May Eridu shine!\" (attested gloss — N:ur_before_the_revolt). Sex, age, class: Man, about 60; awīlum. Role: *išippum*, purification priest of Enki in the Enki temple on the rampart; keeper of the Eridu tradition. Secret: invented: he believes Ur will be abandoned as Eridu was, and has buried a jar of Enki's tablets in the rampart. Home: place.enki_temple. Schedule: dawn: place.enki_temple; morning: place.enki_temple; midday: place.enki_temple; afternoon: place.purification_priests_house; evening: place.enki_temple; night: place.enki_temple. Speech: Gentle, looks past you toward Eridu; sings when he forgets you are there. Evidence: attested — N:ur_before_the_revolt: Eridu-liwwir son of Lu-Enkika, *išippum* of Enki, a witness in Si 1 (YOS 12 42, 57); the Eridu clergy and the Enki temple of Rim-Sin I. invented: that he lives in 1740, the secret. Other men named Eridu-liwwir (sons of Lugal-mansum, of Balmunamhe, of Iddin-Ea) are attested; this one is the *išippum*."
+ },
+ {
+  "id": "person.balmunamhe",
+  "name": "Balmunamhe",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "balmunamhe"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "merchant",
+  "title": "ox-owner",
+  "home": "place.villa_of_balmunamhe",
+  "faction": "merchants",
+  "leader": true,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.sesame_field",
+   "midday": "home",
+   "afternoon": "place.merchants_assembly",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 45,
+   "piety": 45,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 2160,
+   "expenses_grains": 1800,
+   "savings_grains": 14400,
+   "barley_sila": 6000,
+   "harvest_income_grains": 2700
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "balmunamhe"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "balmunamhe_secret",
+    "text": "My grandfather's name opens doors in Larsa. It is not quite my grandfather's name. People believed it, and I let them.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.curved_sword",
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "To be named chief of merchants by the Babylonians; Sîn-rēmēni to fail",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Prices at Larsa"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who borrowed from Sîn-muštal"
+   }
+  ],
+  "public": {
+   "appearance": "A big, beringed man of about fifty, generous with words and slow to open his purse.",
+   "bio": "Landowner, owner of oxen and sheep, and merchant: the richest man left in the southern quarter."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name and meaning: Balmunamhe; a Sumerian name, meaning uncertain. Sex, age, class: Man, about 50; awīlum. Role: Landowner, livestock owner and merchant; the richest man left in the southern quarter. Secret: invented: his grandfather's name opens doors in Larsa, but he is not of that family; he has let people believe it. Home: place.villa_of_balmunamhe. Schedule: dawn: home; morning: place.sesame_field; midday: home; afternoon: place.merchants_assembly; evening: home; night: home. Speech: Grand, generous in words, mean in silver. Evidence: attested — R1738: oxen \"belonging to Balmunamhe\" entrusted to Ištar-ili (YOS 12 334, 9/I/Si 11); a link to the Larsa Balmunamhe's family is \"unproven\" (N:ur_before_the_revolt cites \"the descendants of Balmunamhe\"). Perhaps the 'Bala' who received part of the *zabardabbum*'s arrears in Si 3, and the 'Bal'a' of the sesame partnership (YOS 12 543, 29/II/Si 11). A scribe Balmunamhe son of Sîn-nūr-mātim sealed YOS 12 67; Charpin links the family to the Larsa Balmunamhe (NABU 1987/36). invented: the rest."
+ },
+ {
+  "id": "person.sin_mustal",
+  "name": "Sîn-muštal",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "muštal"
+   }
+  ],
+  "father": "Sîn-magir",
+  "sex": "m",
+  "class": "awilum",
+  "role": "merchant",
+  "title": "the chief of merchants who is not there",
+  "home": "place.house_of_sin_mustal",
+  "faction": "merchants",
+  "leader": true,
+  "schedule": {
+   "dawn": "away",
+   "morning": "away",
+   "midday": "away",
+   "afternoon": "away",
+   "evening": "away",
+   "night": "away"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 50,
+   "piety": 50,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 0,
+   "expenses_grains": 0,
+   "savings_grains": 0,
+   "barley_sila": 0,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "muštal"
+    },
+    "sign.tur",
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "magir"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "sin_mustal_secret",
+    "text": "Whatever they say of me, I am not here to deny it.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": true,
+  "aims": "",
+  "knows": [],
+  "public": {
+   "appearance": "A man of about sixty, if he lives; no one in Ur has seen him since the revolt.",
+   "bio": "Once chief of the merchants of Ur, then the rebel's governor of Larsa. Now he is gone, and his house stands sealed."
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name and meaning: \"Sîn is the deliberate one\" (*conv.*). Sex, age, class: Man, about 60 if alive; awīlum. Role: Formerly chief of the merchants of Ur; then the rebel's governor of Larsa; now gone. Secret: His fate. The game never reveals it. People say he is in Babylon in chains, in Eshnunna, in the marsh, dead at Larsa, or living in the Sealand. All are rumours (events.md). Home: place.house_of_sin_mustal (sealed). Schedule: Never present. He never appears in the game. Speech: Known only from what others quote: \"Since it is now harvest, we would like to go after the harvest!\". Evidence: attested — R1740: son of Sîn-magir; one of several chiefs of merchants; marketed crown produce, held palace concessions, collected tax silver, commanded \"chiefs-of-five\" such as Watar-Šamaš; summoned to Babylon with 1,800 gur of barley and 7 minas of silver \"old arrears\"; sealed \"servant of Samsu-iluna\" (Si 4, 6), bought an empty plot (Si 4), rented a house (Si 5); under Rim-Sin II cut a seal \"servant of Rim-Sin\" and became governor of Larsa; \"then disappears from our texts\". His fate is silent. invented: that his house is at the quay and sealed. A possible brother, Ea-šarrum son of Sîn-māgir (person.ea_sharrum), witnessed NBC 6764 (28/III/Si 4) (inferred); the empty plot of Si 4 was bare land on the Euphrates bank bought from Waqar-abušu, next to Sîn-rēmēni son of Annum-piša."
+ },
+ {
+  "id": "person.sin_remeni",
+  "name": "Sîn-rēmēni",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.zu",
+   {
+    "unlisted": "rēmēni"
+   }
+  ],
+  "father": "Annum-piša",
+  "sex": "m",
+  "class": "awilum",
+  "role": "merchant",
+  "title": "the rival merchant",
+  "home": "place.house_of_sin_remeni_rival",
+  "faction": "merchants",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.boat_landing",
+   "morning": "place.boat_landing",
+   "midday": "place.merchants_assembly",
+   "afternoon": "place.merchants_assembly",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     1,
+     3
+    ],
+    "watch": "evening",
+    "place": "place.tavern_reed_boat"
+   }
+  ],
+  "traits": {
+   "honesty": 30,
+   "piety": 40,
+   "temper": 55
+  },
+  "household": {
+   "income_grains": 1440,
+   "expenses_grains": 1260,
+   "savings_grains": 5400,
+   "barley_sila": 1800,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Samsu-iluna",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.en",
+    "sign.zu",
+    {
+     "unlisted": "rēmēni"
+    },
+    "sign.tur",
+    "sign.n1",
+    {
+     "unlisted": "annum-piša"
+    },
+    "sign.arad",
+    "sign.lugal",
+    {
+     "unlisted": "sa-am-su-i-lu-na"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "sin_remeni_secret_1",
+    "text": "Between merchants: I went into the sealed house. Rīš-Šamaš was paid. I took a basket of Sîn-muštal's tablets; debts are debts, whoever holds them.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   },
+   {
+    "id": "sin_remeni_secret_2",
+    "text": "Your father's twenty shekels? I had them, under a partnership tablet. The revolt took everything, I said. There is a copy of the tablet somewhere, I suppose.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   },
+   {
+    "id": "sin_remeni_secret_3",
+    "text": "Ahassunu? Her brothers sold her to me, and swore to be slaves if she ran. She will not run. She knows what it would cost them.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "To be chief of merchants; Sîn-muštal's debtors as his own; the protagonist's partnership capital never repaid",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Sîn-muštal's accounts (he has some of the tablets)"
+   },
+   {
+    "fact": "fact_2",
+    "text": "the price of everything"
+   },
+   {
+    "fact": "fact_3",
+    "text": "which loans the edict broke"
+   }
+  ],
+  "public": {
+   "appearance": "A quick, smiling merchant of about forty-five with good sandals and a seal on a silver cord.",
+   "bio": "Merchant and lender at the quay; once a chief-of-five under Sîn-muštal, and your father's partner."
+  },
+  "mark": "attested",
+  "source": "Sîn-rēmēni son of Annum-piša held land next to Sîn-muštal's plot in Si 4 (NBC 6764); published studies of the people of Ur known from their tablets, summarised for the game",
+  "note": "Name and meaning: \"Sîn, have mercy on me\" (*conv.*). Sex, age, class: Man, about 45; awīlum. Role: Merchant and creditor at the quay; formerly a chief-of-five under Sîn-muštal; the protagonist's old partner. Secret: invented: (1) he entered the sealed house by bribing Rīš-Šamaš and took a basket of Sîn-muštal's debt tablets; (2) he holds the protagonist's capital under a partnership tablet of Si 7 and will deny receiving it, though a copy exists in the family house; (3) he keeps an enslaved woman, Ahassunu, whom he bought from her brothers in Si 9. Home: place.house_of_sin_remeni_rival. Schedule: dawn: place.boat_landing (meeting the boats); morning: place.boat_landing; midday: place.merchants_assembly; afternoon: place.merchants_assembly (buying for the House of the Quay, as the inspector tells the player); evening: home (days 1, 15: place.tavern_reed_boat); night: home. Speech: Smiling, quick, flatters, never answers the question asked; \"between merchants\". Evidence: attested — Sîn-rēmēni son of Annum-piša held land next to Sîn-muštal's plot in Si 4 (NBC 6764; N:attested_people_of_ur). A Sîn-rēmēni son of Sîn-iqīšam (UET 5 255, Ha 36) is an older homonym and is not tied to him. invented: his trade and rivalry. The chief-of-five rank under Sîn-muštal is attested (R1740, Watar-Šamaš). Partnership capital surviving edicts is law only, later (Ammi-ṣaduqa; R1740). Sixfold penalty for a merchant who denies receipt is law only, King (LH §§100–107; R1740)."
+ },
+ {
+  "id": "person.iddin_amurrum",
+  "name": "Iddin-Amurrum",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.mar",
+   "sign.tu",
+   {
+    "unlisted": "iddin"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "merchant",
+  "title": "grain merchant",
+  "home": "place.grain_merchant",
+  "faction": "merchants",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.grain_merchant",
+   "morning": "place.grain_merchant",
+   "midday": "place.merchants_assembly",
+   "afternoon": "place.grain_merchant",
+   "evening": "place.hendursag_chapel",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 45,
+   "piety": 50,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 1080,
+   "expenses_grains": 900,
+   "savings_grains": 4500,
+   "barley_sila": 9000,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Amurrum",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.mar",
+    "sign.tu",
+    {
+     "unlisted": "iddin"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.mar",
+    "sign.tu"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "iddin_amurrum_secret",
+    "text": "The boy's father borrowed before the king's decree. The decree may have broken that loan; I do not ask. The tablet is in my cellar, and the boy is useful. Amurrum sees all, and Amurrum has said nothing.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.club",
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "Barley bought cheap at harvest and sold dear in winter; the pledge to keep working",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Barley prices by month"
+   },
+   {
+    "fact": "fact_2",
+    "text": "which households are close to selling a child"
+   }
+  ],
+  "public": {
+   "appearance": "A pious grain merchant of about fifty who prices everything in barley.",
+   "bio": "A grain merchant of the old quarter who lends barley. He holds a boy as a pledge for his father's debt."
+  },
+  "mark": "attested",
+  "source": "Iddin-Amurrum holds Ningal turns (UET 5 870); published studies of the people of Ur known from their tablets, summarised for the game",
+  "note": "Name and meaning: \"Amurrum has given\" (*conv.*). Sex, age, class: Man, about 50; awīlum. Role: Grain merchant of the old quarter; lends barley; holds a pledged boy. Secret: invented: he knows that Warad-Amurrum's father's loan was a *qīptum* loan dated before the year-8 edict, which the edict probably broke; he keeps the boy anyway, and the tablet is in his cellar. Home: place.grain_merchant. Schedule: dawn: place.grain_merchant; morning: place.grain_merchant; midday: place.merchants_assembly; afternoon: place.grain_merchant; evening: place.hendursag_chapel; night: home. Speech: Pious, devout to Amurrum; prices everything in barley, never silver. Evidence: attested — Iddin-Amurrum holds Ningal turns (UET 5 870; N:attested_people_of_ur); his purchase of Zinû's turns in Si 11 is in townspeople-precinct.md. invented: his grain trade, on the attested grain merchant's cellars (R1740, UE VII pp. 15–16) and the attested edict typology (R1740, Jacquet)."
+ },
+ {
+  "id": "person.beltani",
+  "name": "Bēltāni",
+  "name_signs": [
+   "sign.sal",
+   {
+    "unlisted": "bēltāni"
+   }
+  ],
+  "father": null,
+  "sex": "f",
+  "class": "mushkenum",
+  "role": "tavern_keeper",
+  "title": "tavern-keeper",
+  "home": "place.tavern_reed_boat",
+  "faction": "none",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.quay_market",
+   "morning": "place.tavern_reed_boat",
+   "midday": "place.fish_landing",
+   "afternoon": "place.tavern_reed_boat",
+   "evening": "place.tavern_reed_boat",
+   "night": "place.tavern_reed_boat"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 45,
+   "piety": 40,
+   "temper": 50
+  },
+  "household": {
+   "income_grains": 360,
+   "expenses_grains": 330,
+   "savings_grains": 540,
+   "barley_sila": 600,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "beltani_secret",
+    "text": "Boatman, the men who take bricks from the south tower drink in my back room and pay me in brick, and I sell the brick to the masons. The law says a tavern-keeper who does not hand over such men dies for it. So you will keep your mouth shut, won't you?",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "Debts paid in barley at harvest; no soldiers making trouble; her cousin's boat past the toll",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Everything said in her tavern: who is out of money, who is selling, who came back, who is planning to leave"
+   }
+  ],
+  "public": {
+   "appearance": "A loud, broad woman of about forty with a beer ladle in her hand and a laugh you hear from the quay.",
+   "bio": "The *sābītum* who keeps the Reed Boat tavern at the quay."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Our lady\" (*conv.*). Sex, age, class: Woman, about 40; muškēnum. Role: *sābītum*, keeper of the Reed Boat tavern at the quay. Secret: invented: men who robbed bricks from the south tower meet in her back room and pay in brick, which she sells to the mason's yard; the law says a tavern-keeper who does not seize outlaws meeting in her house dies, and she knows it. Home: place.tavern_reed_boat. Schedule: dawn: place.quay_market; morning: place.tavern_reed_boat (brewing); midday: place.fish_landing; afternoon: place.tavern_reed_boat; evening: place.tavern_reed_boat; night: place.tavern_reed_boat. Speech: Loud, bawdy, sharp; calls every man \"boatman\". Evidence: invented. The *sābītum* and her legal duties (short measure, credit to harvest, outlaws in her house) are law only, King (LH §§108–111; RFix). Taverns at the port are uncited interpretation (RFix, Pino Cano), used here as invented placement."
+ },
+ {
+  "id": "person.ummi_tabat",
+  "name": "Ummī-ṭābat",
+  "name_signs": [
+   "sign.sal",
+   {
+    "unlisted": "ummī-ṭābat"
+   }
+  ],
+  "father": null,
+  "sex": "f",
+  "class": "mushkenum",
+  "role": "baker",
+  "title": "cook-shop keeper",
+  "home": "place.cook_shop",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.cook_shop",
+   "morning": "place.cook_shop",
+   "midday": "place.cook_shop",
+   "afternoon": "place.cook_shop",
+   "evening": "place.cook_shop",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 55,
+   "piety": 55,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 300,
+   "expenses_grains": 280,
+   "savings_grains": 360,
+   "barley_sila": 600,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "ummi_tabat_secret",
+    "text": "My nephew carries bricks at night from the rampart; everyone's nephew does. And on the last day of the month the beer is a little thinner. Only a little.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "Customers who pay; her nephew kept out of the soldiers' sight",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who eats alone, who eats with whom, who has stopped buying meat"
+   }
+  ],
+  "public": {
+   "appearance": "A round, motherly woman of about fifty with flour on her arms, feeding someone's child.",
+   "bio": "Keeps the cook-shop with the serving hatch."
+  },
+  "mark": "invented",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name and meaning: \"My mother is good\" (*conv.*). Sex, age, class: Woman, about 50; muškēnum. Role: Keeper of the cook-shop with the serving hatch. Secret: invented: her nephew carries bricks at night from the rampart; she waters the beer on days 22. Home: place.cook_shop. Schedule: dawn: place.cook_shop (ovens); morning: place.cook_shop; midday: place.cook_shop; afternoon: place.cook_shop; evening: place.cook_shop; night: home. Speech: Motherly, nosy; gives food to children and a lecture to everyone. Evidence: invented person on the attested cook-shop (R1740)."
+ },
+ {
+  "id": "person.ili_turam",
+  "name": "Ilī-tūram",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "ilī-tūram"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "smith",
+  "title": "coppersmith",
+  "home": "place.coppersmith",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.coppersmith",
+   "midday": "place.coppersmith",
+   "afternoon": "place.coppersmith",
+   "evening": "place.ninshubur_chapel",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 50,
+   "piety": 45,
+   "temper": 55
+  },
+  "household": {
+   "income_grains": 360,
+   "expenses_grains": 330,
+   "savings_grains": 540,
+   "barley_sila": 450,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "ili_turam_secret",
+    "text": "Light weights? I made two sets for two merchants, a twentieth light, no more. No hand scale can tell. What they do with them is between them and Šamaš.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.axe",
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "Tin; payment in silver, not promises",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who has bought weapons since the reconquest"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who has had weights made"
+   }
+  ],
+  "public": {
+   "appearance": "A coppersmith of about forty with burnt forearms, who shouts because the hammer has taken his hearing.",
+   "bio": "Coppersmith: he makes and mends tools, pins and blades, and adjusts weights."
+  },
+  "mark": "invented",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name and meaning: \"My god, turn back (to me)\" (*conv.*). Sex, age, class: Man, about 40; muškēnum. Role: Coppersmith; makes and mends tools, pins, blades, and adjusts weights. Secret: invented: he has made \"light\" weights for two merchants, shaved by about a twentieth, within what a hand scale can tell. Home: place.coppersmith. Schedule: dawn: home; morning: place.coppersmith; midday: place.coppersmith; afternoon: place.coppersmith; evening: place.ninshubur_chapel; night: home. Speech: Short, hard of hearing from the hammer; shouts. Evidence: invented person on the attested coppersmith's workshop (R1740). Hand scales accurate to about 5% are attested (R1740, Hafford 2023)."
+ },
+ {
+  "id": "person.awil_ilim",
+  "name": "Awīl-ilim",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "awīl-ilim"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "scribe",
+  "title": "scribe-teacher",
+  "home": "place.school_house",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.school_house",
+   "midday": "place.school_house",
+   "afternoon": "place.lane_of_booths",
+   "evening": "place.cook_shop",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 35,
+   "piety": 45,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 360,
+   "expenses_grains": 350,
+   "savings_grains": 360,
+   "barley_sila": 450,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Nanna",
+   "signs": [
+    "sign.n1",
+    {
+     "unlisted": "awīl-ilim"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.shesh",
+    "sign.ki"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "awil_ilim_secret",
+    "text": "A scribe writes what he is paid to write. I wrote Annum-pî-Sîn a new tablet for old land, with a new date. And I wrote Yaškur-El a tablet of the king. The clay does not ask questions; why should I?",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "Pupils who pay; to be scribe to the Babylonians",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "What every tablet in the quarter says, because he wrote half of them"
+   },
+   {
+    "fact": "fact_2",
+    "text": "how to make an envelope look old"
+   }
+  ],
+  "public": {
+   "appearance": "A thin teacher of about forty-five with clay on his sleeves and a proverb for everything.",
+   "bio": "Keeps a small school in his house, and writes letters and contracts for a fee."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Man of the god\" (*conv.*). Sex, age, class: Man, about 45; awīlum. Role: Teacher of a small school in his house; writes letters and contracts for a fee. Secret: invented: he wrote Annum-pî-Sîn's new, back-dated land tablet and a forged \"tablet of the king\" (toll pass) for Yaškur-El. Home: place.school_house. Schedule: dawn: home; morning: place.school_house (teaching); midday: place.school_house; afternoon: place.lane_of_booths (writing for hire); evening: place.cook_shop; night: home. Speech: Pedantic, witty; teaches by proverb; drops Sumerian in every sentence. Evidence: invented. Schools in houses are attested (R1738; UE VII p. 11). Forgery cases, scribes' fees and duplicate tablets are silent (R1740)."
+ },
+ {
+  "id": "person.silli_shamash",
+  "name": "Ṣilli-Šamaš",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.ud",
+   {
+    "unlisted": "ṣilli"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "diviner",
+  "title": "diviner",
+  "home": "place.diviners_house",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.diviners_house",
+   "morning": "place.diviners_house",
+   "midday": "home",
+   "afternoon": "place.diviners_house",
+   "evening": "place.gate_well",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     1
+    ],
+    "watch": "midday",
+    "place": "place.house_of_abisum"
+   }
+  ],
+  "traits": {
+   "honesty": 45,
+   "piety": 75,
+   "temper": 35
+  },
+  "household": {
+   "income_grains": 540,
+   "expenses_grains": 450,
+   "savings_grains": 1440,
+   "barley_sila": 600,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Šamaš",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.ud",
+    {
+     "unlisted": "ṣilli"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.ud"
+   ]
+  },
+  "secrets": [
+   {
+    "id": "silli_shamash_secret",
+    "text": "If a man asks the diviner whether to leave the city, then the general hears of it before evening. So it is written; so it is done.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "Clients who pay in lambs; to be the general's diviner",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who has asked what of the gods (whether to travel, whether a debtor will pay, whether a child will live)"
+   }
+  ],
+  "public": {
+   "appearance": "A composed man of about fifty-five who speaks in \"if... then...\" and never says \"I\".",
+   "bio": "A *bārûm*, diviner: he reads a lamb's liver, oil on water, and dreams."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"My shade is Šamaš\" (*conv.*). Sex, age, class: Man, about 55; awīlum. Role: Diviner (*bārûm*) by the liver of a lamb, by oil on water and by dreams. Secret: invented: he reports to Abisum who asked whether to leave the city. Home: place.diviners_house. Schedule: dawn: place.diviners_house; morning: place.diviners_house; midday: place.house_of_abisum (days 1); afternoon: place.diviners_house; evening: place.gate_well (watching the sky); night: home (watching the moon). schedule midday: \"place.house_of_abisum (days 1)\" names no place for other days; home is used. Speech: Measured, formulaic: \"If .. then ...\"; never says \"I\". Evidence: invented. A divination tablet was found at No. 7 Quiet Street (attested — R1738, NABU 2019/20). Diviners, healers and their fees are silent in the reports (R1740). Liver divination is inferred from the general Old Babylonian record, not from the reports."
+ },
+ {
+  "id": "person.lu_ninshubura",
+  "name": "Lu-Ninšubura",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.nin",
+   {
+    "unlisted": "šubur"
+   },
+   {
+    "unlisted": "lu"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "priest",
+  "title": "chantry priest",
+  "home": "place.hendursag_chapel",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.hendursag_chapel",
+   "morning": "place.ninshubur_chapel",
+   "midday": "place.cook_shop",
+   "afternoon": "home",
+   "evening": "place.hendursag_chapel",
+   "night": "home"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     1,
+     3
+    ],
+    "watch": "morning",
+    "place": "place.hendursag_chapel"
+   }
+  ],
+  "traits": {
+   "honesty": 65,
+   "piety": 85,
+   "temper": 25
+  },
+  "household": {
+   "income_grains": 180,
+   "expenses_grains": 170,
+   "savings_grains": 180,
+   "barley_sila": 300,
+   "harvest_income_grains": 0
+  },
+  "seal": {
+   "formula": "servant of Ninšubur",
+   "signs": [
+    "sign.n1",
+    "sign.an",
+    "sign.nin",
+    {
+     "unlisted": "šubur"
+    },
+    {
+     "unlisted": "lu"
+    },
+    "sign.arad",
+    "sign.an",
+    "sign.nin",
+    {
+     "unlisted": "šubur"
+    }
+   ]
+  },
+  "secrets": [
+   {
+    "id": "lu_ninshubura_secret",
+    "text": "Your mother left your father's sealed list here, two years ago: everyone the house was owed by. I have read it. Forgive an old man; he wanted to know who would come asking.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "The chapels' rents paid; the bull-man repainted",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "What families have deposited in the chapels"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who prays for what"
+   }
+  ],
+  "public": {
+   "appearance": "A kind old priest of about sixty-five, deaf in one ear, who talks to the painted bull-man at his door.",
+   "bio": "Priest of the corner chapels of Hendursag and Ninšubur, paid from the chapels' house rents. Families leave tablets with him for safe keeping."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Man of Ninšubur\" (*conv.*). Sex, age, class: Man, about 65; awīlum. Role: Priest of the corner chapels of Hendursag and Ninšubur, paid from the chapels' house rents. Secret: invented: among the deposited tablets is the protagonist's father's sealed list of the family's credits, deposited by his mother in Si 9; the priest has read it. Home: place.hendursag_chapel (a room behind). Schedule: dawn: place.hendursag_chapel; morning: place.hendursag_chapel (days 1, 15) or place.ninshubur_chapel (days 8, 22); midday: place.cook_shop; afternoon: home; evening: place.hendursag_chapel; night: home. Speech: Kind, slow, deaf in one ear; talks to the bull-man. Evidence: invented. Chapel priests attending \"at fixed hours on various days\", paid from house rents, and families depositing documents in chapels, are attested (R1740, R1738)."
+ },
+ {
+  "id": "person.lipit_ea_younger",
+  "name": "Lipit-Ea the younger",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.en",
+   "sign.ki",
+   {
+    "unlisted": "lipit"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "awilum",
+  "role": "student",
+  "title": "student",
+  "home": "place.purification_priests_house",
+  "faction": "temple",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "home",
+   "midday": "place.gipar_court_c7",
+   "afternoon": "place.lane_of_booths",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 40,
+   "piety": 50,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 0,
+   "expenses_grains": 30,
+   "savings_grains": 90,
+   "barley_sila": 0,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "lipit_ea_younger_secret",
+    "text": "A Babylonian pays silver for a copy of the hymn to Rim-Sin, the old king. I am copying it. My grandfather thinks I am copying the Instructions of Šuruppak.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "kin",
+  "rebel_associate": false,
+  "aims": "To go to Babylon and be a royal scribe; to read the stela",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Many signs"
+   },
+   {
+    "fact": "fact_2",
+    "text": "Sumerian"
+   },
+   {
+    "fact": "fact_3",
+    "text": "the school letters (including the letter about a wife and daughter grinding barley in detention, which he copies as an exercise)"
+   }
+  ],
+  "public": {
+   "appearance": "A quick boy of fifteen with ink-dark fingers who corrects his elders.",
+   "bio": "Grandson of Enamtisud and the best student of the house of scribes in Quiet Street."
+  },
+  "mark": "invented",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name and meaning: \"Work of Ea\" (*conv.*); named for his great-uncle. Sex, age, class: Boy, 15; awīlum. Role: Grandson of Enamtisud; advanced student at No. 7 Quiet Street. Secret: invented: he is copying the \"O Rim-Sin, my king!\" hymn for a Babylonian collector who will pay in silver. Home: place.purification_priests_house. Schedule: dawn: home; morning: home (lessons); midday: place.gipar_court_c7 (copying inscriptions); afternoon: place.lane_of_booths; evening: home; night: home. Speech: Eager, show-off, corrects adults. Evidence: invented; the school texts of No. 7 Quiet Street are attested (R1740, R1738). UET 5 9 as a school letter is attested (R1740, Moore 2020)."
+ },
+ {
+  "id": "person.nergal_hazir",
+  "name": "Nergal-ḫāzir",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "nergal-ḫāzir"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "gatekeeper",
+  "title": "keeper of the great gate",
+  "home": "place.gatekeepers_house",
+  "faction": "garrison",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.great_gate",
+   "morning": "place.great_gate",
+   "midday": "place.gate_well",
+   "afternoon": "place.great_gate",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 60,
+   "piety": 55,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 180,
+   "expenses_grains": 170,
+   "savings_grains": 180,
+   "barley_sila": 300,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "nergal_hazir_secret",
+    "text": "The doors did not burn. Cedar doors, old as the city; I sold them to Balmunamhe for his villa. Who else would have kept them?",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.club",
+  "flight": "stay",
+  "rebel_associate": false,
+  "aims": "To keep his office and ration when there is no gate",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Who came in and out in every month of the revolt"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who left at night"
+   }
+  ],
+  "public": {
+   "appearance": "A bitter, funny man of about fifty-five with a keeper's staff and no gate left to keep.",
+   "bio": "Keeper of the great gate, *awīl abullim*, of a gate that is being pulled down. He calls himself the keeper of the hole."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Nergal helps\" (*conv.*; name stock, Nippur, Stone). Sex, age, class: Man, about 55; muškēnum. Role: Keeper of the great gate (*awīl abullim*) — of a gate that is being pulled down. Secret: invented: he sold the gate's old wooden door-leaves to Balmunamhe for his villa, saying they burned. Home: place.gatekeepers_house. Schedule: dawn: place.great_gate; morning: place.great_gate; midday: place.gate_well; afternoon: place.great_gate; evening: home; night: home. Speech: Bitter, funny, calls himself \"the keeper of the hole\". Evidence: invented person. \"A keeper of the great gate of Ur\" is attested in 1760 (R1740, ARCHIBAB 4 p. 460). His name is from the Nippur name stock (Stone; N:ordinary_lives_and_names) and is borne by no attested man of Ur; the gatekeeper was called Sîn-nūr-mātim until that name was found to be attested at Ur, as the father of the scribe Balmunamhe (YOS 12 67), whose household the gatekeeper's story does not fit."
+ },
+ {
+  "id": "person.yaskur_el",
+  "name": "Yaškur-El",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "yaškur-el"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "labourer",
+  "title": "demobilised soldier",
+  "home": "place.tavern_reed_boat",
+  "faction": "none",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.masons_yard",
+   "morning": "place.masons_yard",
+   "midday": "place.cook_shop",
+   "afternoon": "place.south_tower_rubble",
+   "evening": "place.tavern_reed_boat",
+   "night": "place.tavern_reed_boat"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 35,
+   "piety": 40,
+   "temper": 70
+  },
+  "household": {
+   "income_grains": 120,
+   "expenses_grains": 150,
+   "savings_grains": 0,
+   "barley_sila": 90,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "yaskur_el_secret",
+    "text": "By Amurrum, I fought for the rebel, not for Babylon. The tablet of the king I carry, Awīl-ilim wrote for me. A man has to eat.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.curved_sword",
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": true,
+  "aims": "Work; a field; never to be asked whose army he was in",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "How to fight"
+   },
+   {
+    "fact": "fact_2",
+    "text": "the roads to Larsa"
+   },
+   {
+    "fact": "fact_3",
+    "text": "who fought on which side"
+   }
+  ],
+  "public": {
+   "appearance": "A lean young man of about twenty-eight with a soldier's bearing and no soldier's pay.",
+   "bio": "A soldier out of pay, working as a day labourer, who swears by Amurrum and sings soldiers' songs."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"El remembered\" (*conv.*, Amorite). Sex, age, class: Man, about 28; muškēnum. Role: Former *rēdûm* soldier, out of pay; day labourer; from month IV of Si 11 hired at the mason's yard. Secret: invented: he served the rebel, not Babylon, and carries a forged \"tablet of the king\" that Awīl-ilim wrote. Home: place.tavern_reed_boat (sleeps on a mat for barley). Schedule: dawn: place.masons_yard; morning: place.masons_yard or place.boat_landing; midday: place.cook_shop; afternoon: place.south_tower_rubble; evening: place.tavern_reed_boat; night: place.tavern_reed_boat. schedule morning: \"place.masons_yard or place.boat_landing\" has no condition; the first place is used. Speech: Amorite turns of phrase; swears by Amurrum; sings soldiers' songs. Evidence: invented. \"Demobilised soldiers were hired for the reconstruction works\" and \"hire a labourer among the *rēdûm* soldiers\" are attested (R1738, UET 5 268)."
+ },
+ {
+  "id": "person.lamassani",
+  "name": "Lamassāni",
+  "name_signs": [
+   "sign.sal",
+   {
+    "unlisted": "lamassāni"
+   }
+  ],
+  "father": null,
+  "sex": "f",
+  "class": "mushkenum",
+  "role": "spinner",
+  "title": "the widow",
+  "home": "place.widows_house",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.little_square",
+   "morning": "home",
+   "midday": "home",
+   "afternoon": "place.lane_of_booths",
+   "evening": "place.ninshubur_chapel",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 65,
+   "piety": 60,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 120,
+   "expenses_grains": 140,
+   "savings_grains": 30,
+   "barley_sila": 150,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "lamassani_secret",
+    "text": "I found him at the city gate in the revolt, alone. I told the ward he is my dead sister's son. I do not know whose he is, and I do not want to.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "Pirhum to grow up and make her funerary offerings; nobody to take him",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Every family's mending"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who has new clothes and who is selling theirs"
+   }
+  ],
+  "public": {
+   "appearance": "A tired, fierce woman of about forty-five with a spindle in her hand and a boy at her heels.",
+   "bio": "A widow who spins and mends, raising a foundling boy as her own."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Our protective spirit\" (*conv.*). Sex, age, class: Woman, about 45; muškēnum. Role: Widow; spinner and mender; raising a foundling boy as her own. Secret: invented: she found Pirhum at the city gate in month XI of Si 8 and never registered him with anyone; she does not know whose he is, and she has told the ward he is her dead sister's son. Home: place.widows_house. Schedule: dawn: place.little_square (water); morning: home (spinning); midday: home; afternoon: place.lane_of_booths; evening: place.ninshubur_chapel; night: home. Speech: Plain, tired, fierce when Pirhum is mentioned. Evidence: invented. The fear of dying without anyone to make funerary offerings is attested in Old Babylonian copies of *Gilgamesh, Enkidu and the Netherworld* (N:moral_world, ETCSL 1.8.1.4). A boy raised to perform funerary care and then claimed by a merchant is attested elsewhere (BIN 7 41; RFix)."
+ },
+ {
+  "id": "person.pirhum",
+  "name": "Pirhum",
+  "name_signs": [
+   "sign.n1",
+   {
+    "unlisted": "pirhum"
+   }
+  ],
+  "father": null,
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "child",
+  "title": "the foundling",
+  "home": "place.widows_house",
+  "faction": "none",
+  "leader": false,
+  "schedule": {
+   "dawn": "home",
+   "morning": "place.lane_of_booths",
+   "midday": "place.cook_shop",
+   "afternoon": "place.ninshubur_chapel",
+   "evening": "home",
+   "night": "home"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 50,
+   "piety": 50,
+   "temper": 50
+  },
+  "household": {
+   "income_grains": 0,
+   "expenses_grains": 0,
+   "savings_grains": 0,
+   "barley_sila": 0,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "pirhum_secret",
+    "text": "This? It is my pestle. I had it when I was little. You can't have it.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "A dog; to be a soldier; that Lamassāni stop crying at night",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Every alley in the old quarter"
+   },
+   {
+    "fact": "fact_2",
+    "text": "where the brick robbers hide their bricks"
+   }
+  ],
+  "public": {
+   "appearance": "A small boy of about six with a clay pestle on a cord round his neck, always running.",
+   "bio": "Lamassāni's boy, who runs errands in the lanes."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Offspring, sprout\" (*conv.*). Sex, age, class: Boy, about 6; status disputed (free foundling, or a slave woman's child). Role: Lamassāni's foundling; runs errands. Secret: invented: he has a small clay \"pestle\" token on a cord round his neck that was on him when he was found; he thinks it is a toy. Home: place.widows_house. Schedule: dawn: home; morning: place.lane_of_booths; midday: place.cook_shop; afternoon: place.ninshubur_chapel (playing at the Five Ways); evening: home; night: home. Speech: Chatter; repeats adult phrases wrongly. Evidence: invented. The pestle as a token of ownership in child sales is attested (RFix; Culbertson, OIS 7)."
+ },
+ {
+  "id": "person.ishtar_lamassi",
+  "name": "Ištar-lamassī",
+  "name_signs": [
+   "sign.sal",
+   "sign.an",
+   "sign.mush3",
+   {
+    "unlisted": "lamassī"
+   }
+  ],
+  "father": null,
+  "sex": "f",
+  "class": "mushkenum",
+  "role": "refugee",
+  "title": "from Uruk",
+  "home": "place.uruk_huts",
+  "faction": "none",
+  "leader": true,
+  "schedule": {
+   "dawn": "place.uruk_huts",
+   "morning": "place.quay_market",
+   "midday": "place.uruk_huts",
+   "afternoon": "place.toll_station",
+   "evening": "place.uruk_huts",
+   "night": "place.uruk_huts"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 55,
+   "piety": 60,
+   "temper": 55
+  },
+  "household": {
+   "income_grains": 90,
+   "expenses_grains": 120,
+   "savings_grains": 60,
+   "barley_sila": 120,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "ishtar_lamassi_secret",
+    "text": "My husband is a prisoner of the Babylonians, and there is another man in my hut now. If my husband comes back, the law decides what happens to me and my children. In the city of the moon, the law decides everything.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": "item.copper_knife",
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "News of her husband, a soldier of the rebel taken prisoner; a roof before the rains; to know whether she is still married",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "That Uruk is empty"
+   },
+   {
+    "fact": "fact_2",
+    "text": "what the Babylonians did there"
+   },
+   {
+    "fact": "fact_3",
+    "text": "that Ahassunu is her cousin"
+   }
+  ],
+  "public": {
+   "appearance": "A proud woman of about thirty with an Uruk accent, weaving reed mats as she talks.",
+   "bio": "A refugee from Uruk who leads the families in the reed huts at the quay and weaves mats to sell."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Ištar is my protective spirit\" (*conv.*). Sex, age, class: Woman, about 30; muškēnum. Role: Refugee from Uruk; leads the families in the reed huts at the quay; weaves reed mats. Secret: invented: she has a second man in the huts now, and if her husband returns from captivity the law of the absent husband will decide her fate and her children's. Home: place.uruk_huts. Schedule: dawn: place.uruk_huts; morning: place.quay_market; midday: place.uruk_huts; afternoon: place.toll_station (asking for news); evening: place.uruk_huts; night: place.uruk_huts. Speech: Uruk accent, proud, ironic; calls Ur \"the city of the moon\". Evidence: invented. Uruk's wall destroyed with Ur's (year-11 name) and Uruk \"not reoccupied\" in year 11 are attested (R1740, Charpin 2018–19); Uruk's \"house of prisoners\" is attested for 1742–1740 (R1738). The law on wives of captured men is law only, King (LH §§133–136)."
+ },
+ {
+  "id": "person.warad_amurrum",
+  "name": "Warad-Amurrum",
+  "name_signs": [
+   "sign.n1",
+   "sign.an",
+   "sign.mar",
+   "sign.tu",
+   {
+    "unlisted": "warad"
+   }
+  ],
+  "father": "Sîn-liwwir",
+  "sex": "m",
+  "class": "mushkenum",
+  "role": "pledge",
+  "title": "the pledged son",
+  "home": "place.grain_merchant",
+  "faction": "none",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.grain_merchant",
+   "morning": "place.grain_merchant",
+   "midday": "place.grain_merchant",
+   "afternoon": "place.grain_merchant",
+   "evening": "place.masons_yard",
+   "night": "place.grain_merchant"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     2,
+     4
+    ],
+    "watch": "midday",
+    "place": "place.house_of_sin_remeni_rival"
+   }
+  ],
+  "traits": {
+   "honesty": 60,
+   "piety": 50,
+   "temper": 40
+  },
+  "household": {
+   "income_grains": 0,
+   "expenses_grains": 0,
+   "savings_grains": 0,
+   "barley_sila": 0,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "warad_amurrum_secret",
+    "text": "I have learned some numbers from the tablets in the cellar. My father's tablet has a seven by the year. Is that good or bad?",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "To go home; to learn whether the king's decree freed him; to learn to write numbers",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "What is in the cellar, including a basket of old tablets he cannot read"
+   }
+  ],
+  "public": {
+   "appearance": "A guarded boy of fourteen with a grain sack on his shoulder, who answers a question with a question.",
+   "bio": "Serves Iddin-Amurrum as a pledge for his father's debt; he carries grain and guards the cellar."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Servant of Amurrum\" (*conv.*). Sex, age, class: Youth, 14; muškēnum, pledged to a creditor. Role: Serves Iddin-Amurrum as a pledge for his father Sîn-liwwir's debt: carries grain, guards the cellar. Secret: invented: he has been learning number signs from the tablets in the cellar and can already read the date on his father's loan, which is \"year 7\"; he does not know what that means. Home: place.grain_merchant. Schedule: dawn: place.grain_merchant; morning: place.grain_merchant; midday: place.house_of_sin_remeni_rival (fetching grain, days 8, 22) or place.grain_merchant; afternoon: place.grain_merchant; evening: place.masons_yard (visits his father); night: place.grain_merchant. Speech: Polite, guarded; asks questions back. Evidence: invented. A son handed over for a father's debt is attested (Ur III Umma, Lu-digira; RFug). Pledges of persons and their limits are law only (LH §§114–117; R1740)."
+ },
+ {
+  "id": "person.ahassunu",
+  "name": "Ahassunu",
+  "name_signs": [
+   "sign.sal",
+   {
+    "unlisted": "ahassunu"
+   }
+  ],
+  "father": null,
+  "sex": "f",
+  "class": "wardum",
+  "role": "slave",
+  "title": "enslaved woman",
+  "home": "place.house_of_sin_remeni_rival",
+  "faction": "none",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.gate_well",
+   "morning": "place.house_of_sin_remeni_rival",
+   "midday": "place.house_of_sin_remeni_rival",
+   "afternoon": "place.quay_market",
+   "evening": "home",
+   "night": "place.house_of_sin_remeni_rival"
+  },
+  "schedule_overrides": [
+   {
+    "days": [
+     3,
+     4
+    ],
+    "watch": "evening",
+    "place": "place.uruk_huts"
+   }
+  ],
+  "traits": {
+   "honesty": 55,
+   "piety": 50,
+   "temper": 45
+  },
+  "household": {
+   "income_grains": 0,
+   "expenses_grains": 0,
+   "savings_grains": 0,
+   "barley_sila": 0,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "ahassunu_secret",
+    "text": "My brothers sold me for five shekels and swore to be slaves if I ran. I am going to run. I know what it will do to them.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "To reach her cousin in the Uruk huts; to get home to Uruk; to be free",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "Sîn-rēmēni's storeroom, including where he hid the basket from the sealed house"
+   }
+  ],
+  "public": {
+   "appearance": "A young woman of about twenty with a grindstone's calluses, quiet among free men.",
+   "bio": "Enslaved in Sîn-rēmēni's house: she grinds grain, fetches water and keeps the storeroom."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Their sister\" (*conv.*). Sex, age, class: Woman, about 20; amtum. Role: Enslaved in Sîn-rēmēni's house; grinds grain, fetches water, keeps the storeroom. Secret: invented: her brothers sold her to Sîn-rēmēni in Si 9 for 5 shekels and swore to become slaves themselves if she ran away; she plans to run anyway, and knows that her running will enslave them. Home: place.house_of_sin_remeni_rival. Schedule: dawn: place.gate_well (water); morning: place.house_of_sin_remeni_rival; midday: place.house_of_sin_remeni_rival; afternoon: place.quay_market; evening: place.uruk_huts (secretly, days 15, 22); night: place.house_of_sin_remeni_rival. schedule evening: \"place.uruk_huts (secretly, days 15, 22)\" names no place for other days; home is used. Speech: Few words with free men; fluent and funny in the Uruk huts. Evidence: invented person. Brothers selling a sister for 5 shekels and swearing to become slaves if she ran is attested (Ur III, 2026 BCE; RFix, Reid thesis)."
+ },
+ {
+  "id": "person.amat_ninsun",
+  "name": "Amat-Ninsun",
+  "name_signs": [
+   "sign.sal",
+   {
+    "unlisted": "amat-ninsun"
+   }
+  ],
+  "father": null,
+  "sex": "f",
+  "class": "wardum",
+  "role": "slave",
+  "title": "your father's housekeeper",
+  "home": "place.family_house",
+  "faction": "ward",
+  "leader": false,
+  "schedule": {
+   "dawn": "place.gate_well",
+   "morning": "place.family_house",
+   "midday": "place.family_house",
+   "afternoon": "place.family_house",
+   "evening": "place.family_house",
+   "night": "place.family_house"
+  },
+  "schedule_overrides": [],
+  "traits": {
+   "honesty": 75,
+   "piety": 70,
+   "temper": 35
+  },
+  "household": {
+   "income_grains": 0,
+   "expenses_grains": 0,
+   "savings_grains": 0,
+   "barley_sila": 0,
+   "harvest_income_grains": 0
+  },
+  "seal": null,
+  "secrets": [
+   {
+    "id": "amat_ninsun_secret",
+    "text": "Little master, I had to bury your mother. The funeral beer, the mourners... I pledged the copper bowl and two of your father's tablets to Ili-ippalsam. Do not be angry.",
+    "discover": [
+     "talk",
+     "rumour"
+    ],
+    "mark": "invented"
+   }
+  ],
+  "weapon": null,
+  "flight": "go_with_player_if_asked",
+  "rebel_associate": false,
+  "aims": "Her freedom, which the protagonist's mother promised her before witnesses; to be buried in the family's vault, not outside",
+  "knows": [
+   {
+    "fact": "fact_1",
+    "text": "That his mother died in month VI of Si 9 and how"
+   },
+   {
+    "fact": "fact_2",
+    "text": "who came to the house during the revolt"
+   },
+   {
+    "fact": "fact_3",
+    "text": "where the family tablets are"
+   }
+  ],
+  "public": {
+   "appearance": "An old woman of about sixty-five who calls you \"little master\" and hums Sumerian lullabies.",
+   "bio": "Has served your family since she was a girl, and kept the house alone through the revolt.",
+   "greeting_first": "Little master? Nanna-mansum's son — you have your father's face! Three years, and not a word. Come in, come in out of the lane."
+  },
+  "mark": "invented",
+  "note": "Name and meaning: \"Maidservant of Ninsun\" (*conv.*). Sex, age, class: Woman, about 65; amtum. Role: Enslaved in the protagonist's family since she was a girl; kept the house alone through the revolt. Secret: invented: to pay for his mother's funeral beer and the mourners she pledged the family's copper bowl and two of the father's tablets to Ili-ippalsam. Home: place.family_house. Schedule: dawn: place.gate_well (water); morning: place.family_house; midday: place.family_house (she keeps out of the heat, and waits for him); afternoon: place.family_house; evening: place.family_house; night: place.family_house. Speech: Calls the protagonist \"little master\" as if he were still ten; Sumerian lullabies. Evidence: invented. Domestic slavery (grinding, water, childcare) is attested (RFug); self-redemption at Ur is attested (1769, Ea-ṣilli; R1738)."
+ }
+]

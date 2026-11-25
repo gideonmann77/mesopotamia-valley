@@ -1,0 +1,394 @@
+[
+ {
+  "id": "lesson.arrival",
+  "trigger": "arrival",
+  "speaker": "self",
+  "text": "Ur, after three years trading in the north, with tin to sell. The city is the king's again; Father's house is in the Old Quarter. First, the toll inspector under the reed mat.",
+  "reminder": "Who you are: a merchant of Ur home from the north with tin to sell; your father's house is in the Old Quarter; first, the toll",
+  "codex": [
+   "codex.nanna",
+   "codex.month_names"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: the boat is at the quay on the first morning; the toll inspector waits under his reed mat"
+ },
+ {
+  "id": "lesson.first_sale",
+  "trigger": "first_sale",
+  "speaker": "person.sin_remeni",
+  "text": "You ask, I offer, we meet in the middle and the scale decides. Tin is dear this year; nobody came down from the north while the rebel held the river.",
+  "reminder": "Prices are asked, haggled over, then weighed. Tin is dear since the revolt",
+  "codex": [
+   "codex.tin_and_textiles",
+   "codex.weighing_silver"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first sale (in the opening, tin or cloth to Sîn-rēmēni at the landing steps)"
+ },
+ {
+  "id": "lesson.homecoming",
+  "trigger": "first_enter:place.family_house",
+  "speaker": "person.amat_ninsun",
+  "text": "You are home. The roof sags; it wants mats before the rains. Your father and mother lie under the floor of the main room. You sleep in the long room, on your own mat.",
+  "reminder": "The house is his, and needs a roof before the rains; the family dead lie under the floor; he sleeps at home",
+  "codex": [
+   "codex.houses",
+   "codex.family_vault",
+   "codex.kispum"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: the player first comes into his father's house"
+ },
+ {
+  "id": "lesson.weigh_silver",
+  "trigger": "first_silver_weighed",
+  "speaker": "person.ipiq_marduk",
+  "text": "Put your silver in the pan. Not that stone, that one is five shekels; sixty shekels make a mina. There: the beam is level, you have paid.",
+  "reminder": "Silver is weighed on a scale against stones; 60 shekels make a mina",
+  "codex": [
+   "codex.weighing_silver",
+   "codex.shekel"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first payment by weighing (the toll, 1/VIII/Si 10)"
+ },
+ {
+  "id": "lesson.kings_tablet",
+  "trigger": "royal_pass_shown",
+  "speaker": "person.ipiq_marduk",
+  "text": "A tablet of the king. Good. Without it I would send you back to Larsa. Keep it; it says whose man you are.",
+  "reminder": "Keep the king's tablet: it shows whose man you are",
+  "codex": [
+   "codex.tablet_of_the_king"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: the player shows the tablet of the king at the toll"
+ },
+ {
+  "id": "lesson.buy_bread_beer",
+  "trigger": "first_purchase",
+  "speaker": "person.beltani",
+  "text": "A loaf, {price:item.bread} of silver; a hundred and eighty grains make a shekel. Beer, {price:item.beer_bowl} a bowl. No silver? Barley buys too: three hundred sila to the gur.",
+  "reminder": "A loaf costs a grain or two of silver, 180 grains make a shekel; barley buys too, 300 sila to the gur",
+  "codex": [
+   "codex.barley_money",
+   "codex.beer"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first purchase (in the opening, bread and beer from Bēltāni at the quay booths at dawn)"
+ },
+ {
+  "id": "lesson.read_a_number",
+  "trigger": "first_meet:person.awil_ilim",
+  "speaker": "person.awil_ilim",
+  "text": "Upright wedges are ones; the hooks are tens. Three hooks and two uprights: thirty-two. Sixty looks like one — you must know what is being counted.",
+  "reminder": "Upright wedges are ones and hooks are tens; sixty looks like one",
+  "codex": [
+   "codex.numbers"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first talk with the scribe-teacher"
+ },
+ {
+  "id": "lesson.greet_by_class",
+  "trigger": "first_meet:person.eriba_sin",
+  "speaker": "person.eriba_sin",
+  "text": "Say 'my lord' to a man of standing, 'father' to a priest, and nothing at all to a soldier unless he speaks first. A slave woman you call by her name; her master, by his father's.",
+  "reminder": "Men of standing, commoners and slaves are each spoken to in their own way",
+  "codex": [
+   "codex.classes"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first talk with the ward overseer"
+ },
+ {
+  "id": "lesson.bedtime",
+  "trigger": "first_evening_home",
+  "speaker": "person.amat_ninsun",
+  "text": "The lamps are lit; nobody walks the lanes after dark but the watch. Your mat is laid in the long room. Lie down, and I will bar the door.",
+  "reminder": "At evening you sleep at home, on your mat in the long room",
+  "codex": [
+   "codex.food",
+   "codex.kitchens"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: the player is first at home in the evening or at night"
+ },
+ {
+  "id": "lesson.house_and_dead",
+  "trigger": "first_night_home",
+  "speaker": "person.amat_ninsun",
+  "text": "Your mother is under the floor with your father now. I poured water for her every new moon. Will you do it, or shall I go on?",
+  "reminder": "The family dead lie in the vault under the main room and want water at the new moon",
+  "codex": [
+   "codex.family_vault",
+   "codex.kispum"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first night in the family house"
+ },
+ {
+  "id": "lesson.offering",
+  "trigger": "first_enter:place.hendursag_chapel",
+  "speaker": "person.lu_ninshubura",
+  "text": "Flour and a little oil on the altar, water from the stoup on your hands. Hendursag watches this corner. What you leave here he remembers.",
+  "reminder": "A little flour and oil at a corner chapel, and the god of the corner remembers",
+  "codex": [
+   "codex.wayside_chapels",
+   "codex.personal_god"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first visit to the corner chapel"
+ },
+ {
+  "id": "lesson.hire_donkey",
+  "trigger": "first_overloaded",
+  "speaker": "donkey_man",
+  "text": "Ten sila of barley a day, and I keep the saddle-cloth. She carries a man's weight and a half. Not more, or she lies down and so do your profits.",
+  "reminder": "A donkey hires for ten sila of barley a day and carries a man's weight and a half",
+  "codex": [
+   "codex.donkeys_and_boats"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first load above the player's own capacity"
+ },
+ {
+  "id": "lesson.year_names",
+  "trigger": "first_rebel_date",
+  "speaker": "person.awil_ilim",
+  "text": "We write the year by what the king did. This year: 'the year he smote Emutbal, Uruk and Isin.' Last year's tablets say 'Rim-Sin king' — do not show those to a Babylonian.",
+  "reminder": "Tablets are dated by the king's year names; rebel dates are dangerous now",
+  "codex": [
+   "codex.year_names",
+   "codex.rebel_dates"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first tablet dated by the rebel read or heard"
+ },
+ {
+  "id": "lesson.witnesses_seals",
+  "trigger": "first_tablet_written",
+  "speaker": "person.awil_ilim",
+  "text": "Two witnesses at least, with their fathers' names. Roll your seal on the envelope, here. The envelope says what the tablet says — unless someone wants it otherwise.",
+  "reminder": "A tablet needs witnesses and seals; the envelope repeats what the tablet says",
+  "codex": [
+   "codex.envelopes",
+   "codex.seals"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first contract written in-game"
+ },
+ {
+  "id": "lesson.interest",
+  "trigger": "first_loan_made",
+  "speaker": "person.ili_ippalsam",
+  "text": "Silver lent at interest bears a fifth. Barley I lend for nothing, but if he is late at harvest he owes a third more, and he swears it by the king.",
+  "reminder": "Silver is lent for a fifth more; barley lent free owes a third more if it comes back late",
+  "codex": [
+   "codex.loans_at_ur",
+   "codex.qiptum"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first loan the player makes"
+ },
+ {
+  "id": "lesson.edict",
+  "trigger": "first_pre_edict_tablet",
+  "speaker": "person.iddin_amurrum",
+  "text": "Two years ago the king broke the debts. A tablet from before that month may be clay and nothing more. Partnerships stand. Do you know what your father's were?",
+  "reminder": "The king's decree two years ago broke the old debts, but not partnerships",
+  "codex": [
+   "codex.year8_edict",
+   "codex.which_debts_survive"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first debt tablet dated before III/Si 8 read or heard"
+ },
+ {
+  "id": "lesson.distraint",
+  "trigger": "first_default",
+  "speaker": "person.sin_mudammiq",
+  "text": "You may take from a debtor's house only if you hold his tablet, and with witnesses. Take without a tablet, and it is you who are the thief.",
+  "reminder": "Take from a debtor's house only with his tablet in your hand and witnesses beside you",
+  "codex": [
+   "codex.distraint"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: a debtor of the player first misses a due date"
+ },
+ {
+  "id": "lesson.oath",
+  "trigger": "first_hearing",
+  "speaker": "person.e_igidubi_isilim",
+  "text": "When the tablets and the witnesses are exhausted, someone swears. The oath ends the matter. A man who will not swear has said he would be lying.",
+  "reminder": "When tablets and witnesses run out, an oath before the god ends the matter",
+  "codex": [
+   "codex.oaths",
+   "codex.dublamah"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first dispute heard by elders or judges"
+ },
+ {
+  "id": "lesson.house_search",
+  "trigger": "first_search_attempt",
+  "speaker": "person.nergal_hazir",
+  "text": "You cannot go into a man's house because you think your goods are there. Go to the judges, or the mayor, and come back with their word and witnesses.",
+  "reminder": "Search a man's house only with the judges' word and witnesses",
+  "codex": [
+   "codex.house_search"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first attempt to enter or search a house not open to the player"
+ },
+ {
+  "id": "lesson.standing",
+  "trigger": "first_standing_band",
+  "speaker": "person.beltani",
+  "text": "The quay remembers who paid. The priests remember who swore. The soldiers remember who made them look foolish. And the lane remembers everything.",
+  "reminder": "The quay, the priests, the soldiers and the lane each remember what you do",
+  "codex": [
+   "codex.standing"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first change of a standing band"
+ },
+ {
+  "id": "lesson.rain_roof",
+  "trigger": "first_rain",
+  "speaker": "person.amat_ninsun",
+  "text": "The rains are coming. The roof needs mats and mud, or we sleep in water and the barley rots.",
+  "reminder": "Mat and plaster the roof before the rains",
+  "codex": [
+   "codex.houses",
+   "codex.seasons"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first rain day"
+ },
+ {
+  "id": "lesson.harvest_price",
+  "trigger": "first_price_season_turn",
+  "speaker": "person.iddin_amurrum",
+  "text": "Barley is cheap now; it will be dear by winter. Buy it with silver now; lend it out and take it back at the next harvest.",
+  "reminder": "Barley is cheap at harvest and dear by winter",
+  "codex": [
+   "codex.barley_prices"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: barley's seasonal price step (month I)"
+ },
+ {
+  "id": "lesson.merchant_creditor",
+  "trigger": "first_payment_received",
+  "speaker": "person.sin_remeni",
+  "text": "Merchant, creditor — it is one word, DAM.GÀR. A merchant who does not lend is a porter with a donkey.",
+  "reminder": "Merchant and creditor are one word, DAM.GÀR",
+  "codex": [
+   "codex.merchants_of_ur"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first repayment received by the player"
+ },
+ {
+  "id": "lesson.prebends",
+  "trigger": "first_enter:place.ganunmah",
+  "speaker": "person.annum_pi_sin",
+  "text": "A day of sweeping Nanna's court is a share of his bread. People buy and sell those days like fields. Some sold them under the rebel for nothing.",
+  "reminder": "A day's duty in the temple is a share of its bread, bought and sold like a field",
+  "codex": [
+   "codex.prebends"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first visit to the Ganunmah"
+ },
+ {
+  "id": "lesson.stela",
+  "trigger": "first_enter:place.gipar_court_c7",
+  "speaker": "person.lipit_ea_younger",
+  "text": "That is Hammurabi's stone. Most of it is broken. People say it is his laws, but no one here can read a law on it. The laws are on a tablet copy, if you want them.",
+  "reminder": "Hammurabi's stone stands broken in the Gipar; nobody here reads laws from it",
+  "codex": [
+   "codex.gipar_stela"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first visit to court C7"
+ },
+ {
+  "id": "lesson.slavery",
+  "trigger": "first_meet:person.ahassunu",
+  "speaker": "person.ahassunu",
+  "text": "I was sold by my brothers for five shekels. If I run, they become slaves. You see why I am still here.",
+  "reminder": "Debt and family can make a person a slave, and kin can be held to answer for a runaway",
+  "codex": [
+   "codex.how_people_became_slaves"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first talk with Ahassunu"
+ },
+ {
+  "id": "lesson.pledge",
+  "trigger": "first_meet:person.warad_amurrum",
+  "speaker": "person.warad_amurrum",
+  "text": "I am not a slave. I am a pledge. When my father weighs the silver I go home. When will that be, do you think?",
+  "reminder": "A person held in pledge is free, and goes home when the debt is paid",
+  "codex": [
+   "codex.pledges"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first talk with Warad-Amurrum"
+ },
+ {
+  "id": "lesson.divination",
+  "trigger": "first_enter:place.diviners_house",
+  "speaker": "person.silli_shamash",
+  "text": "Bring a lamb. If the gall bladder is full and the path is clear, go. If not, wait. I do not tell you what to do; the god does.",
+  "reminder": "A diviner reads a lamb's liver for a yes or a no",
+  "codex": [
+   "codex.divination"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first visit to the diviner"
+ },
+ {
+  "id": "lesson.rumour",
+  "trigger": "first_rumour_heard",
+  "speaker": "person.beltani",
+  "text": "Everyone here knows something. Half of it is true. Which half costs extra.",
+  "reminder": "Half of what people say is true",
+  "codex": [
+   "codex.rumours"
+  ],
+  "mark": "invented",
+  "source": "Spoken lines made for the game; what each teaches carries the evidence of its codex entry",
+  "note": "Trigger in play: first rumour heard"
+ }
+]

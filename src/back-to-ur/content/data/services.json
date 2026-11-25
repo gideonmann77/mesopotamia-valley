@@ -1,0 +1,223 @@
+[
+ {
+  "id": "service.rent_house",
+  "name": "Rent of a whole house",
+  "kind": "house",
+  "per": "month",
+  "price_grains": 18,
+  "mark": "attested",
+  "source": "Farber 2021, Old Babylonian prices across Babylonia",
+  "note": "Rent of a whole house, per year (charged per month: 18); evidence price: 211"
+ },
+ {
+  "id": "service.rent_wing",
+  "name": "Rent of a house wing",
+  "kind": "house",
+  "per": "month",
+  "price_grains": 7,
+  "mark": "attested",
+  "source": "Farber 2021, Old Babylonian prices across Babylonia",
+  "note": "Rent of a house wing, per year (per month: 7); evidence price: 86"
+ },
+ {
+  "id": "service.rent_upstairs",
+  "name": "Rent of an upstairs room",
+  "kind": "room",
+  "per": "month",
+  "price_grains": 10,
+  "mark": "attested",
+  "source": "Farber 2021, Old Babylonian prices across Babylonia",
+  "note": "Rent of an upstairs room, per year (per month: 10); evidence price: 119"
+ },
+ {
+  "id": "service.storage",
+  "name": "Storage in the quay storehouse",
+  "kind": "storage",
+  "per": "month",
+  "price_grains": 20,
+  "mark": "invented",
+  "note": "storage in the quay storehouse; new in goods.md machine data"
+ },
+ {
+  "id": "service.labour_day",
+  "name": "A hired labourer for a day",
+  "kind": "labour",
+  "per": "day",
+  "price_grains": 6,
+  "mark": "inferred",
+  "source": "Worked out from attested norm (the Laws of Eshnunna §11; Farber 2021, Old Babylonian prices across Babylonia)",
+  "note": "A hired labourer for a day (1 shekel a month ÷ 30); evidence price: 6 (or 10 sila of barley)"
+ },
+ {
+  "id": "service.labour_month",
+  "name": "A hired labourer for a month",
+  "kind": "labour",
+  "per": "month",
+  "price_grains": 180,
+  "mark": "attested",
+  "source": "The Laws of Eshnunna §11; Farber 2021, Old Babylonian prices across Babylonia",
+  "note": "A hired labourer for a month; evidence price: 180 (or 1 gur of barley)"
+ },
+ {
+  "id": "service.porter_day",
+  "name": "A porter for a day",
+  "kind": "porter",
+  "per": "day",
+  "price_grains": 6,
+  "mark": "invented",
+  "source": "Made for the game, at the labour rate",
+  "note": "A porter for a day; evidence price: 6"
+ },
+ {
+  "id": "service.donkey_hire",
+  "name": "A donkey for a day",
+  "kind": "donkey",
+  "per": "day",
+  "price_sila": 10,
+  "mark": "attested",
+  "source": "The Laws of Eshnunna §10, the Laws of Hammurabi §269",
+  "note": "A donkey for a day; evidence price: 4 (10 sila of barley)"
+ },
+ {
+  "id": "service.donkey_driver",
+  "name": "A donkey with its driver",
+  "kind": "donkey_driver",
+  "per": "day",
+  "price_grains": 10,
+  "mark": "invented",
+  "note": "a donkey with its driver; new in goods.md machine data"
+ },
+ {
+  "id": "service.boat_hire",
+  "name": "A 60-*kurru* boat with crew for a day",
+  "kind": "boat",
+  "per": "day",
+  "price_grains": 30,
+  "mark": "attested",
+  "source": "Known only from the law collections: the Laws of Hammurabi §277, King",
+  "note": "A 60-*kurru* boat with crew for a day; evidence price: 30"
+ },
+ {
+  "id": "service.small_boat_hire",
+  "name": "A reed boat into the marsh for a day",
+  "kind": "boat",
+  "per": "day",
+  "price_grains": 6,
+  "mark": "invented",
+  "source": "An estimate made for the game",
+  "note": "A reed boat into the marsh for a day; evidence price: 6"
+ },
+ {
+  "id": "service.boat_passage",
+  "name": "A place on a boat between quays",
+  "kind": "boat_passage",
+  "per": "trip",
+  "price_grains": 30,
+  "mark": "invented",
+  "note": "a place on a boat between quays; new in goods.md machine data"
+ },
+ {
+  "id": "service.scribe_tablet",
+  "name": "A scribe writes a contract and its envelope",
+  "kind": "scribe",
+  "per": "tablet",
+  "price_grains": 18,
+  "mark": "invented",
+  "source": "An estimate made for the game; scribes' fees are silent; published studies of Ur in 1740, summarised for the game",
+  "note": "A scribe writes a contract and its envelope; evidence price: 18 (0.1 shekel)"
+ },
+ {
+  "id": "service.scribe_letter",
+  "name": "A scribe writes or reads a short letter",
+  "kind": "scribe",
+  "per": "use",
+  "price_grains": 6,
+  "mark": "invented",
+  "source": "An estimate made for the game",
+  "note": "A scribe writes or reads a short letter; evidence price: 6"
+ },
+ {
+  "id": "service.scribe_reading",
+  "name": "A scribe reads a tablet aloud",
+  "kind": "scribe_reading",
+  "per": "use",
+  "price_grains": 10,
+  "mark": "invented",
+  "note": "a scribe reads a tablet aloud; new in goods.md machine data"
+ },
+ {
+  "id": "service.witness",
+  "name": "A witness's beer for sealing",
+  "kind": "witness",
+  "per": "use",
+  "price_grains": 3,
+  "mark": "invented",
+  "note": "a witness's beer for sealing; new in goods.md machine data"
+ },
+ {
+  "id": "service.school",
+  "name": "A session at the school",
+  "kind": "school",
+  "per": "use",
+  "price_grains": 30,
+  "mark": "invented",
+  "note": "a session at the school; new in goods.md machine data"
+ },
+ {
+  "id": "service.tutor",
+  "name": "A private lesson",
+  "kind": "tutor",
+  "per": "use",
+  "price_grains": 20,
+  "mark": "invented",
+  "note": "a private lesson; new in goods.md machine data"
+ },
+ {
+  "id": "service.healer_asu",
+  "name": "A physician's visit",
+  "kind": "healer",
+  "per": "use",
+  "price_grains": 30,
+  "mark": "invented",
+  "note": "a physician's visit; new in goods.md machine data"
+ },
+ {
+  "id": "service.purification",
+  "name": "A purification rite by a priest",
+  "kind": "healer",
+  "per": "use",
+  "price_grains": 60,
+  "mark": "invented",
+  "source": "An estimate made for the game",
+  "note": "A purification rite by a priest; evidence price: 60"
+ },
+ {
+  "id": "service.diviner",
+  "name": "A liver reading",
+  "kind": "diviner",
+  "per": "use",
+  "price_grains": 90,
+  "mark": "invented",
+  "source": "An estimate made for the game",
+  "note": "A liver reading (client also supplies the lamb); evidence price: 90"
+ },
+ {
+  "id": "service.plasterer",
+  "name": "A plasterer re-mats and muds a roof",
+  "kind": "plasterer",
+  "per": "day",
+  "price_grains": 6,
+  "mark": "invented",
+  "note": "a plasterer re-mats and muds a roof; new in goods.md machine data"
+ },
+ {
+  "id": "service.lodging",
+  "name": "A mat at the Reed Boat for a night",
+  "kind": "lodging",
+  "per": "night",
+  "price_grains": 2,
+  "mark": "invented",
+  "source": "An estimate made for the game; inns are not documented after Ur III; published studies of Ur in 1740, summarised for the game",
+  "note": "A mat at the Reed Boat for a night; evidence price: 2"
+ }
+]

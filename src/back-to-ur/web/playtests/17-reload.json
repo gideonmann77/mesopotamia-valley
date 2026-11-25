@@ -1,0 +1,261 @@
+{
+ "name": "reload",
+ "description": "Reload resumes the same game in each state it can be left in: play, a fight, an oath ordered, the flight, the ended record; Continue on the title opens it",
+ "covers": [
+  "client:35"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "reload in play"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths",
+    "start_day": 2
+   }
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false,
+   "note": "straight back into the game, not the title"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.lane_of_booths"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "morning"
+  },
+  {
+   "do": "expect",
+   "view": "player.silver_grains",
+   "equals": 5760
+  },
+  {
+   "do": "note",
+   "text": "Continue on the title opens it too"
+  },
+  {
+   "do": "open"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": true
+  },
+  {
+   "do": "click",
+   "text": "Continue"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.lane_of_booths"
+  },
+  {
+   "do": "note",
+   "text": "reload in a fight"
+  },
+  {
+   "do": "game",
+   "seed": 12,
+   "setup": {
+    "grant": {
+     "goods": [
+      {
+       "good": "item.club",
+       "qty": 1
+      }
+     ]
+    },
+    "place": "place.boat_landing"
+   },
+   "actions": [
+    {
+     "type": "attack",
+     "params": {
+      "person": "person.sin_remeni"
+     }
+    }
+   ]
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "expect",
+   "panel": "combat"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false,
+   "note": "straight back into the game, not the title"
+  },
+  {
+   "do": "expect",
+   "panel": "combat",
+   "note": "the combat panel again"
+  },
+  {
+   "do": "expect",
+   "aria": "button:Strike"
+  },
+  {
+   "do": "note",
+   "text": "reload in an oath ordered"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "cases": [
+     {
+      "against": "person.sin_remeni",
+      "claim": {
+       "kind": "silver",
+       "grains": 540
+      },
+      "stage": "oath_ordered",
+      "swearer": "player",
+      "statement_true": true
+     }
+    ]
+   }
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "expect",
+   "panel": "court"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false,
+   "note": "straight back into the game, not the title"
+  },
+  {
+   "do": "expect",
+   "panel": "court",
+   "note": "the court panel again"
+  },
+  {
+   "do": "expect",
+   "text": "Swear"
+  },
+  {
+   "do": "note",
+   "text": "reload in the flight"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 70,
+    "end_day": 70
+   }
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "expect",
+   "panel": "ending"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false,
+   "note": "straight back into the game, not the title"
+  },
+  {
+   "do": "expect",
+   "panel": "ending",
+   "note": "the ending panel again"
+  },
+  {
+   "do": "expect",
+   "text": "What you could take"
+  },
+  {
+   "do": "note",
+   "text": "reload in the ended game"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 70,
+    "end_day": 70
+   },
+   "actions": [
+    {
+     "type": "flight_depart",
+     "params": {}
+    }
+   ]
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "expect",
+   "panel": "ending"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false,
+   "note": "straight back into the game, not the title"
+  },
+  {
+   "do": "expect",
+   "panel": "ending",
+   "note": "the ending panel again"
+  },
+  {
+   "do": "expect",
+   "text": "1 / \\d+"
+  },
+  {
+   "do": "click",
+   "text": "Next",
+   "within": ".panel",
+   "until": "What the record says",
+   "times": 30
+  }
+ ]
+}

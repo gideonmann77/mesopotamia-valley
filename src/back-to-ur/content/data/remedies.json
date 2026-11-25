@@ -1,0 +1,302 @@
+[
+ {
+  "id": "remedy.chapel_offering",
+  "name": "An offering at the chapel",
+  "deity": "power.personal_god",
+  "kind": "personal_offering",
+  "places": [
+   "place.hendursag_chapel",
+   "place.ninshubur_chapel"
+  ],
+  "cost": {
+   "grains": 2,
+   "goods": []
+  },
+  "moments": 2,
+  "domain": "personal_god",
+  "words": "You set a pinch of flour and a few drops of oil on the altar and sprinkle water from the stoup. \"My god, go before me, and speak for me to Nanna.\"",
+  "mark": "attested",
+  "source": "Attested chapels; the offering invented; published studies of Ur in 1740, summarised for the game",
+  "note": "What it is: Flour and oil left on a corner chapel's altar; water from the stoup. Who provides it: The chapel priest. Cost (heavens.md): 2"
+ },
+ {
+  "id": "remedy.temple_offering",
+  "name": "A lamb for the god",
+  "deity": "power.nanna",
+  "kind": "offering",
+  "places": [
+   "place.nanna_great_court",
+   "place.ningal_temple"
+  ],
+  "cost": {
+   "grains": 0,
+   "goods": [
+    {
+     "good": "good.lamb",
+     "qty": 1
+    }
+   ]
+  },
+  "moments": 3,
+  "domain": null,
+  "words": "The priest takes the lamb from you at the gate of the court. \"May the god accept it, and remember the name of the man who brought it.\"",
+  "mark": "inferred",
+  "source": "Temple herds supplied sacrificial animals; published studies of Ur's people, summarised for the game",
+  "note": "Deity: power.nanna (power.ningal at her temple). What it is: A lamb or kid for Nanna or Ningal, given to the temple. Who provides it: Temple priests. Cost (heavens.md): one sheep or lamb (goods.md)"
+ },
+ {
+  "id": "remedy.ex_voto",
+  "name": "A gift for the god's storehouse",
+  "deity": "power.nanna",
+  "kind": "other",
+  "places": [
+   "place.ganunmah"
+  ],
+  "cost": {
+   "grains": 90,
+   "goods": []
+  },
+  "moments": 3,
+  "domain": null,
+  "words": "The clerk of the Ganunmah weighs your gift, enters it in the god's inventory under your name and sets it on the shelf with the others.",
+  "mark": "attested",
+  "source": "Ex-votos inventoried by donor over 150 years; published studies of Ur in 1740, summarised for the game",
+  "note": "What it is: A dedicated object (a bead, a small vessel, a stone) placed in the Ganunmah's store and entered in its inventory under the donor's name. Who provides it: The Ganunmah clerks. Cost (heavens.md): 90 or more"
+ },
+ {
+  "id": "remedy.tithe_ningal",
+  "name": "A tenth for Ningal",
+  "deity": "power.ningal",
+  "kind": "other",
+  "places": [
+   "place.ningal_temple"
+  ],
+  "cost": {
+   "grains": 180,
+   "goods": []
+  },
+  "moments": 2,
+  "domain": null,
+  "words": "You weigh out a tenth of your journey's profit for Ningal, as the merchants of the Gulf once did. \"Lady, you kept me on the road; this is yours.\"",
+  "mark": "attested",
+  "source": "Attested for earlier Gulf traders: ARCHIBAB 4 p. 427 n. 17",
+  "note": "What it is: A tenth of the profit of a journey given to Ningal on return. Who provides it: Ningal temple. Cost (heavens.md): 180 (fixed; the game does not compute \"a tenth of profit\")"
+ },
+ {
+  "id": "remedy.kispum",
+  "name": "Water and bread for the dead",
+  "deity": "power.family_dead",
+  "kind": "kispum",
+  "places": [
+   "place.family_house"
+  ],
+  "cost": {
+   "grains": 2,
+   "goods": []
+  },
+  "moments": 2,
+  "domain": "family_dead",
+  "words": "You pour water at the vault under the main room, and set out bread and a little beer. You speak the names of your dead, one by one.",
+  "mark": "inferred",
+  "source": "General, not found in the published record; kispum at Ur not documented; en-priestesses received regular funerary offerings (attested); published studies of Ur's people, summarised for the game",
+  "note": "What it is: Water poured, bread and beer set out for the family dead at the vault, on the new moon. Who provides it: The head of the house. Cost (heavens.md): 2"
+ },
+ {
+  "id": "remedy.purification",
+  "name": "Purification by Enki's water",
+  "deity": "power.enki",
+  "kind": "purification",
+  "places": [
+   "place.enki_temple"
+  ],
+  "cost": {
+   "grains": 60,
+   "goods": []
+  },
+  "moments": 6,
+  "domain": "sickness_enki",
+  "words": "The purifier washes you with water from Enki's temple, says the incantation over you and burns a little clay figure in the brazier. \"Go out, evil; the water of Eridu has touched him.\"",
+  "mark": "attested",
+  "source": "Attested priests (abriqqum, išippum); the rite inferred (general); published studies of Ur in 1740, summarised for the game",
+  "note": "What it is: Washing with water from Enki's temple, an incantation, burning of a figurine. Who provides it: An Enki purifier (person.eridu_liwwir, person.e_igidubi_isilim). Cost (heavens.md): 60. Where: place.enki_temple, the patient's house"
+ },
+ {
+  "id": "remedy.extispicy",
+  "name": "Reading a lamb's liver",
+  "deity": "power.shamash",
+  "kind": "divination",
+  "places": [
+   "place.diviners_house"
+  ],
+  "cost": {
+   "grains": 90,
+   "goods": [
+    {
+     "good": "good.lamb",
+     "qty": 1
+    }
+   ]
+  },
+  "moments": 6,
+  "domain": "dreams_ningal",
+  "words": "The diviner kills the lamb, opens it and bends over the liver, reading its marks one by one. \"Šamaš, lord of judgment, write the answer in the flesh.\"",
+  "answers": [
+   {
+    "text": "If the gall bladder is full and the path is clear: your undertaking will prosper.",
+    "valence": "favourable"
+   },
+   {
+    "text": "If the 'weapon' mark lies on the left: an enemy will rise against your house.",
+    "valence": "unfavourable"
+   },
+   {
+    "text": "If the station is absent: the god will not be with you in this.",
+    "valence": "unfavourable"
+   },
+   {
+    "text": "If the finger is split: your word will not be heard in the assembly.",
+    "valence": "unfavourable"
+   }
+  ],
+  "mark": "inferred",
+  "source": "General; one divination tablet attested at Ur; published studies of Ur's last years, summarised for the game",
+  "note": "What it is: Reading the liver of a lamb for a yes or no. Who provides it: The diviner (person.silli_shamash). Cost (heavens.md): 90 plus a lamb"
+ },
+ {
+  "id": "remedy.oil_omen",
+  "name": "Oil on water",
+  "deity": "power.shamash",
+  "kind": "divination",
+  "places": [
+   "place.diviners_house"
+  ],
+  "cost": {
+   "grains": 20,
+   "goods": [
+    {
+     "good": "good.sesame_oil",
+     "qty": 1
+    }
+   ]
+  },
+  "moments": 3,
+  "domain": "dreams_ningal",
+  "words": "The diviner lets drops of oil fall on water in a bowl and watches the shapes they make. \"Šamaš, show me.\"",
+  "answers": [
+   {
+    "text": "If the oil spreads to the east: you will have profit.",
+    "valence": "favourable"
+   },
+   {
+    "text": "If the oil divides in two: your partner will betray you.",
+    "valence": "unfavourable"
+   },
+   {
+    "text": "If the oil sinks: illness will come to your house.",
+    "valence": "unfavourable"
+   }
+  ],
+  "mark": "inferred",
+  "source": "General, not found in the published record",
+  "note": "What it is: Dropping oil on water in a bowl and reading its shapes. Who provides it: The diviner. Cost (heavens.md): 20 plus a sila of oil"
+ },
+ {
+  "id": "remedy.dream_reading",
+  "name": "Telling a dream",
+  "deity": "power.ningal",
+  "kind": "dream_reading",
+  "places": [
+   "place.diviners_house"
+  ],
+  "cost": {
+   "grains": 20,
+   "goods": []
+  },
+  "moments": 3,
+  "domain": "dreams_ningal",
+  "words": "You tell the diviner your dream. He listens, then turns to his tablets.",
+  "answers": [
+   {
+    "text": "If a man dreams he crosses the river: he will travel.",
+    "valence": "favourable"
+   },
+   {
+    "text": "If he dreams his teeth fall out: a kinsman will die.",
+    "valence": "unfavourable"
+   },
+   {
+    "text": "If he dreams he eats bread with his father: his dead are satisfied.",
+    "valence": "favourable"
+   },
+   {
+    "text": "If he dreams he is given a seal: he will hold office.",
+    "valence": "favourable"
+   }
+  ],
+  "mark": "inferred",
+  "source": "General",
+  "note": "What it is: Telling a dream to the diviner, who answers from his tablets. Who provides it: The diviner. Cost (heavens.md): 20"
+ },
+ {
+  "id": "remedy.temple_sleep",
+  "name": "Sleeping in Ningal's court",
+  "deity": "power.ningal",
+  "kind": "other",
+  "places": [
+   "place.ningal_temple"
+  ],
+  "cost": {
+   "grains": 0,
+   "goods": [
+    {
+     "good": "good.lamb",
+     "qty": 1
+    }
+   ]
+  },
+  "moments": 0,
+  "domain": null,
+  "words": "You lie down in the outer court of Ningal's temple after the offering, and wait for the goddess to send a dream.",
+  "mark": "invented",
+  "source": "",
+  "note": "Moments: the night (it is a sleep there) — §3.14 moments is an integer; 0 is stored and the night's sleep is the engine's (issue #7). What it is: Sleeping in the outer court of Ningal's temple after an offering, hoping for a dream. Who provides it: Ningal temple doorkeeper. Cost (heavens.md): an offering (remedy.temple_offering)"
+ },
+ {
+  "id": "remedy.guardian_plaque",
+  "name": "A guardian for the door",
+  "deity": "power.hendursag",
+  "kind": "other",
+  "places": [
+   "place.lane_of_booths"
+  ],
+  "cost": {
+   "grains": 3,
+   "goods": []
+  },
+  "moments": 2,
+  "domain": null,
+  "words": "You set a clay plaque by your door: a face with coiled features, to look out at whatever comes.",
+  "mark": "attested",
+  "source": "Plaques, demon faces, the painted bull-man; the use as protection inferred; published studies of Ur in 1740, summarised for the game",
+  "note": "What it is: A clay plaque of a Humbaba-type demon face or a bull-man set by the house door. Who provides it: Plaque seller. Cost (heavens.md): 3 (item.clay_plaque)"
+ },
+ {
+  "id": "remedy.seal_god",
+  "name": "A seal with your god",
+  "deity": "power.personal_god",
+  "kind": "other",
+  "places": [
+   "place.lane_of_booths"
+  ],
+  "cost": {
+   "grains": 360,
+   "goods": []
+  },
+  "moments": 12,
+  "domain": null,
+  "words": "The seal-cutter shows you the stone: your god takes you by the hand and leads you before Nanna. \"Roll it on your tablets, and your god goes with them.\"",
+  "mark": "attested",
+  "source": "Seal designs; published studies of Ur in 1740, summarised for the game",
+  "note": "What it is: A seal cut with one's personal god leading one before Nanna. Who provides it: Seal-cutter. Cost (heavens.md): 360"
+ }
+]

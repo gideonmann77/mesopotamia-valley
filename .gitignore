@@ -45,3 +45,7 @@ tmp/
 # Claude Code per-user/runtime state (settings.json is shared and tracked)
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# Back to Ur
+var/
+src/back-to-ur/web/dist/

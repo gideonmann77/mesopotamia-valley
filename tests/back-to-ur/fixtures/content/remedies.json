@@ -1,0 +1,20 @@
+[
+  {
+    "id": "remedy.kispum",
+    "name": "Kispum",
+    "deity": "power.family_dead",
+    "kind": "kispum",
+    "places": [
+      "place.family_house"
+    ],
+    "cost": {
+      "grains": 2,
+      "goods": []
+    },
+    "moments": 2,
+    "domain": "family_dead",
+    "words": "Drink, father.",
+    "mark": "attested",
+    "source": "R1740"
+  }
+]

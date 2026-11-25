@@ -1,0 +1,385 @@
+{
+ "name": "world-evidence",
+ "description": "world.validation.md steps 6-8 played in the browser",
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "expect",
+   "text": "Back to Ur"
+  },
+  {
+   "do": "new_game"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "expect",
+   "view": "player.name",
+   "equals": "Nūr-Sîn"
+  },
+  {
+   "do": "expect",
+   "prompt": "toll inspector",
+   "note": "his prompt is the only one lit"
+  },
+  {
+   "do": "interact",
+   "note": "walk up and talk"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "click",
+   "id": "talk-show_pass"
+  },
+  {
+   "do": "click",
+   "text": "Look at it",
+   "within": ".panel",
+   "note": "the tablet shown in the talk is a line of it; Look at it opens the viewer (client §5.4)"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet",
+   "note": "the unreadable tablet viewer"
+  },
+  {
+   "do": "click",
+   "id": "tablet-reading"
+  },
+  {
+   "do": "expect",
+   "text": "cannot read this yet"
+  },
+  {
+   "do": "press",
+   "key": "Escape",
+   "note": "back to the talk"
+  },
+  {
+   "do": "expect",
+   "el": ".panel[data-panel=dialogue] .transcript",
+   "el_text": "Without it I would send you back",
+   "note": "world step 6: the lesson spoken by Ipiq-Marduk, a line of his talk"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons",
+   "min": 1
+  },
+  {
+   "do": "expect",
+   "view": "jobs.0.id",
+   "matches": "."
+  },
+  {
+   "do": "note",
+   "text": "pay the toll on the tin"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "panel": "commissions"
+  },
+  {
+   "do": "expect",
+   "text": "Give Ipiq-Marduk",
+   "note": "the commission says what to do"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "click",
+   "id": "talk-give_ask"
+  },
+  {
+   "do": "expect",
+   "panel": "give"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "give"
+  },
+  {
+   "do": "expect",
+   "view": "player.silver_grains",
+   "equals": 5724,
+   "note": "32 shekels less the toll"
+  },
+  {
+   "do": "expect",
+   "el": ".panel[data-panel=give], .panel[data-panel=dialogue]",
+   "note": "(the toll lesson, if any, is spoken by him in the talk; checked below by ack_lessons)"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk",
+   "dir": [
+    0,
+    -1
+   ],
+   "steps": 12,
+   "expect_blocked": true,
+   "note": "the room's wall stops him"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.toll_station",
+   "onto": true
+  },
+  {
+   "do": "hold",
+   "key": "ArrowLeft",
+   "ms": 200,
+   "note": "step out through the door"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": null
+  },
+  {
+   "do": "note",
+   "text": "bread and beer at the quay booths"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.quay_market"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.quay_market"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.beltani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "expect",
+   "panel": "trade"
+  },
+  {
+   "do": "click",
+   "id": "item.bread"
+  },
+  {
+   "do": "click",
+   "id": "step-more"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "expect",
+   "view": "player.inventory",
+   "matches": "item.bread"
+  },
+  {
+   "do": "click",
+   "id": "item.beer_bowl"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "expect",
+   "view": "player.inventory",
+   "matches": "item.beer_bowl"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "bubble": "Bēltāni",
+   "note": "world step 6: lesson spoken by Bēltāni"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "a first sale at the landing"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.boat_landing"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.sin_remeni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "click",
+   "id": "mode-sell"
+  },
+  {
+   "do": "click",
+   "id": "good.tin"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sell"
+  },
+  {
+   "do": "expect",
+   "view": "player.silver_grains",
+   "differs": 5724
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "bubble": "Sîn-rēmēni",
+   "note": "world step 6: lesson spoken by Sîn-rēmēni"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "world step 7: the tablet of the king, reading toggle on"
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "text": "Open in the tablet viewer"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet"
+  },
+  {
+   "do": "press",
+   "key": "t"
+  },
+  {
+   "do": "expect",
+   "text": "You cannot read this yet",
+   "note": "world step 7, first half: nothing on the king's tablet is known yet (the lesson and the reading: learning-signs)"
+  },
+  {
+   "do": "shot",
+   "name": "kings-tablet-translit"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "world step 8: evidence on panels"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "panel": "codex"
+  },
+  {
+   "do": "click",
+   "text": "Money",
+   "within": ".panel",
+   "note": "codex.weighing_silver is on the Money page"
+  },
+  {
+   "do": "click",
+   "text": "Weighing silver",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "el": ".panel[data-panel=codex] details[open] [data-id=record-mark]",
+   "note": "world step 8: one record mark (the evidence shown as a mark, not a word)"
+  },
+  {
+   "do": "expect",
+   "text": "From the record",
+   "note": "and its source line"
+  },
+  {
+   "do": "click",
+   "text": "About this game"
+  },
+  {
+   "do": "click",
+   "text": "calendar"
+  },
+  {
+   "do": "expect",
+   "text": "1, 8, 15 and 22|1, 8, 15, 22"
+  },
+  {
+   "do": "shot",
+   "name": "codex-calendar"
+  },
+  {
+   "do": "close_panels"
+  }
+ ],
+ "covers": [
+  "world:6",
+  "world:8"
+ ]
+}

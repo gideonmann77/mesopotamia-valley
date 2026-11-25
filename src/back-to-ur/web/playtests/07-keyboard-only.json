@@ -1,0 +1,110 @@
+{
+ "name": "keyboard-only",
+ "covers": [
+  "client:30"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 30: steps 13-17 without the mouse"
+  },
+  {
+   "do": "open"
+  },
+  {
+   "do": "tab_to",
+   "text": "New game"
+  },
+  {
+   "do": "tab_to",
+   "text": "Begin"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "expect",
+   "prompt": "toll inspector"
+  },
+  {
+   "do": "press",
+   "key": "e"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "press",
+   "key": "1",
+   "note": "the first choice: show the tablet of the king"
+  },
+  {
+   "do": "tab_to",
+   "text": "Look at it",
+   "note": "the tablet shown is a line of the talk; Tab to Look at it and Enter opens the viewer"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet"
+  },
+  {
+   "do": "press",
+   "key": "t"
+  },
+  {
+   "do": "expect",
+   "text": "cannot read this yet"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "no_panel": "tablet"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "e"
+  },
+  {
+   "do": "press",
+   "key": "1",
+   "note": "give what he asks"
+  },
+  {
+   "do": "expect",
+   "panel": "give"
+  },
+  {
+   "do": "tab_to",
+   "text": "^Give$"
+  },
+  {
+   "do": "expect",
+   "view": "player.silver_grains",
+   "equals": 5724
+  },
+  {
+   "do": "press",
+   "key": "?"
+  },
+  {
+   "do": "expect",
+   "panel": "controls"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "focus": ".",
+   "note": "focus is somewhere visible"
+  }
+ ]
+}

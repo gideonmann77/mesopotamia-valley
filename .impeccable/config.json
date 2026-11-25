@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "monotonous-spacing",
+        "value": "*",
+        "files": [
+          "src/back-to-ur/web/index.html"
+        ],
+        "createdAt": "2026-11-24T13:30:34.001Z",
+        "reason": "agent triage: index.html is 34 lines of structural markup with no inline styles or spacing declarations; its stylesheets use a token scale (--sp-1..--sp-4: 26/84/67/35 uses) after the calm-interface pass moved gaps onto the scale"
+      }
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+{
+ "name": "accessibility",
+ "description": "The accessibility tree: the canvas labelled with district, watch and weather; each panel a labelled dialog; Nearby lists buttons; focus order in a dialogue",
+ "covers": [
+  "client:33"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 33: what a screen reader finds"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "aria": "img:The Old Quarter, morning, (clear|cloud|rain|wind|dust)",
+   "note": "the canvas names district, watch and weather"
+  },
+  {
+   "do": "press",
+   "key": "n"
+  },
+  {
+   "do": "expect",
+   "panel": "nearby"
+  },
+  {
+   "do": "expect",
+   "aria": "dialog:Nearby"
+  },
+  {
+   "do": "expect",
+   "aria": "button:Speak with",
+   "count": 2,
+   "note": "interactables are buttons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "expect",
+   "aria": "dialog:Ledger"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "aria": "dialog:Codex"
+  },
+  {
+   "do": "expect",
+   "aria": "tab:Learned"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "m"
+  },
+  {
+   "do": "expect",
+   "panel": "map"
+  },
+  {
+   "do": "expect",
+   "aria": "dialog:."
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "aria": "dialog:Rest a moment"
+  },
+  {
+   "do": "expect",
+   "aria": "checkbox:Reduced motion"
+  },
+  {
+   "do": "expect",
+   "aria": "radio:150"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_ippalsam"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "aria": "dialog:Ili-ippalsam"
+  },
+  {
+   "do": "tab_to",
+   "text": "Go on your way",
+   "enter": false,
+   "note": "focus moves through the choices in order"
+  },
+  {
+   "do": "expect",
+   "focus": "Go on your way"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "no_panel": "dialogue"
+  },
+  {
+   "do": "expect",
+   "aria": "group:Needs"
+  },
+  {
+   "do": "expect",
+   "aria": "button:Food"
+  }
+ ]
+}

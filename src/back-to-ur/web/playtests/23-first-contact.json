@@ -1,0 +1,255 @@
+{
+ "name": "first-contact",
+ "description": "What a newcomer is told once: the player marked as You, the need pips, the evidence marks, measures at the first weighing, whose weights are in the pan, the prompt out of the way of panels, and the choices that say what they hold. Matches stable attributes, not prose, except where the words are what is checked.",
+ "covers": [
+  "client:14",
+  "client:15",
+  "client:16"
+ ],
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "new_game",
+   "name": "Nūr-Sîn"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "expect",
+   "el": "#overlay .you-label",
+   "el_text": "^You$",
+   "note": "the player is named on first appearance"
+  },
+  {
+   "do": "expect",
+   "no_el": "#notices .notice, [data-id=pips-card]",
+   "note": "no cards: the low house says itself in the strip"
+  },
+  {
+   "do": "expect",
+   "el": "#strip .need[data-need=house] .low-tag",
+   "el_text": "low",
+   "note": "low reads in words, not only colour"
+  },
+  {
+   "do": "expect",
+   "aria": "button:Roof: [a-z]+\\. .+\\."
+  },
+  {
+   "do": "expect",
+   "el": "#corner [data-id=open-ledger] .btn-label",
+   "el_text": "^Tablets & debts$"
+  },
+  {
+   "do": "expect",
+   "el": "#corner [data-id=open-codex] .key-hint",
+   "el_text": "^C$"
+  },
+  {
+   "do": "expect",
+   "prompt": "toll inspector"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "expect",
+   "no_el": "#overlay .prompt",
+   "note": "the prompt hides while the dialogue is open"
+  },
+  {
+   "do": "expect",
+   "el": ".panel[data-panel=dialogue] [data-id=record-mark]",
+   "note": "the nameplate carries a record mark, no evidence word"
+  },
+  {
+   "do": "expect",
+   "aria": "button:From the record: "
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=talk-show] .choice-hint",
+   "el_text": "your seal"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=talk-leave] .choice-hint",
+   "el_text": "end the talk"
+  },
+  {
+   "do": "click",
+   "id": "talk-show_pass"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=transcript-tablet]",
+   "note": "the tablet shown inline in the talk"
+  },
+  {
+   "do": "expect",
+   "el": ".panel[data-panel=dialogue] .transcript",
+   "el_text": "Without it I would send you back",
+   "note": "the king's-tablet lesson, said by him in the talk"
+  },
+  {
+   "do": "expect",
+   "no_el": "#notices [data-id=evidence-card]",
+   "note": "no card on the marks: About the record is in the codex and Help"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons",
+   "min": 1
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=talk-give_ask]"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=talk-leave] .choice-hint",
+   "el_text": "without giving it"
+  },
+  {
+   "do": "click",
+   "id": "talk-give_ask"
+  },
+  {
+   "do": "expect",
+   "panel": "give"
+  },
+  {
+   "do": "click",
+   "act": "give",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "view": "player.silver_grains",
+   "equals": 5724
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.quay_market"
+   },
+   "actions": [
+    {
+     "type": "approach",
+     "params": {
+      "person": "person.beltani"
+     }
+    }
+   ]
+  },
+  {
+   "do": "walk_to",
+   "target": "person.beltani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "expect",
+   "panel": "trade"
+  },
+  {
+   "do": "click",
+   "id": "item.bread"
+  },
+  {
+   "do": "expect",
+   "el": ".trade-list [data-id=\"item.bread\"][aria-pressed=true]"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=quote] .measure-note",
+   "el_text": "of 180 to the shekel",
+   "note": "the first sum in grains says how many make a shekel"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=weights-line]",
+   "el_text": "seller's own stones"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=tilt]",
+   "el_text": "leans"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=carrying]",
+   "el_text": "loads: .*tin"
+  },
+  {
+   "do": "click",
+   "id": "step-more"
+  },
+  {
+   "do": "expect",
+   "el": ".scale-box .pan-mark",
+   "el_text": "×2"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=quote] .measure-note",
+   "el_text": "of 180 to the shekel",
+   "note": "a redrawn panel keeps the full note it first showed"
+  },
+  {
+   "do": "click",
+   "act": "buy",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "view": "player.inventory",
+   "matches": "item.bread"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=tilt]",
+   "el_text": "level"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "lesson": "lesson.buy_bread_beer"
+  },
+  {
+   "do": "expect",
+   "el": "#overlay .bubble[data-lesson=\"lesson.buy_bread_beer\"] .unit",
+   "el_text": "shekel|grain|sila|gur"
+  },
+  {
+   "do": "shot",
+   "name": "first-lesson"
+  }
+ ]
+}

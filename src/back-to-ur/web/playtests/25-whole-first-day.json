@@ -1,0 +1,365 @@
+{
+  "name": "whole-first-day",
+  "description": "The first day to sleep by the on-screen cues alone: the toll, bread and beer, the first sale, home and its place card, bread for the house, the ward overseer (who says where the signs are taught), eating, sleeping at home, and day 2 with a commission or a lender to go to",
+  "viewport": [
+    1280,
+    800
+  ],
+  "covers": [
+    "client:36"
+  ],
+  "max_ms": 480000,
+  "steps": [
+    {
+      "do": "open"
+    },
+    {
+      "do": "new_game",
+      "name": "Nūr-Sîn"
+    },
+    {
+      "do": "skip_opening"
+    },
+    {
+      "do": "expect",
+      "bubble": "toll inspector",
+      "note": "the opening thought: who he is, why here, the inspector first"
+    },
+    {
+      "do": "ack_lessons",
+      "min": 1
+    },
+    {
+      "do": "expect",
+      "prompt": "toll inspector",
+      "note": "the obvious first cue is lit"
+    },
+    {
+      "do": "interact"
+    },
+    {
+      "do": "click",
+      "id": "talk-show_pass"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons",
+      "min": 1
+    },
+    {
+      "do": "interact"
+    },
+    {
+      "do": "click",
+      "id": "talk-give_ask"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "give"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "press",
+      "key": "j"
+    },
+    {
+      "do": "expect",
+      "panel": "commissions"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id^=goal-][data-title='Something to eat']"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id^=goal-][data-title='Sell some of your tin']"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id^=goal-][data-title=\"Your father's house\"]"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id=guide]",
+      "note": "the guide follows the engine's lead (engine §16): what can be done here and now and is wanted"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Sell some of your tin"
+    },
+    {
+      "do": "click",
+      "id": "talk-sell_errand"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "sell"
+    },
+    {
+      "do": "expect",
+      "view": "player.silver_grains",
+      "differs": 5724
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Your father's house",
+      "clicks": 60
+    },
+    {
+      "do": "expect",
+      "view": "player.place",
+      "equals": "place.family_house"
+    },
+    {
+      "do": "expect",
+      "panel": "dialogue",
+      "note": "the homecoming is a conversation with Amat-Ninsun"
+    },
+    {
+      "do": "shot",
+      "name": "home-card"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Bread and beer for the house|Something to eat"
+    },
+    {
+      "do": "click",
+      "id": "here-trade"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "buy"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "buy"
+    },
+    {
+      "do": "click",
+      "id": "item.beer_bowl"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "buy"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Bread and beer for the house|Your house",
+      "clicks": 40
+    },
+    {
+      "do": "click",
+      "text": "Give Amat-Ninsun the bread and beer"
+    },
+    {
+      "do": "expect",
+      "text": "You give Amat-Ninsun"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "follow_guide",
+      "title": "ward overseer|Your house"
+    },
+    {
+      "do": "shot",
+      "name": "overseer"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "press",
+      "key": "j"
+    },
+    {
+      "do": "expect",
+      "el": "[data-id^=goal-][data-title='Learn your signs']"
+    },
+    {
+      "do": "expect",
+      "text": "Awīl-ilim teaches the signs",
+      "note": "he learns where signs are taught: the overseer's words on the errand's card"
+    },
+    {
+      "do": "shot",
+      "name": "learn-signs"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "note",
+      "text": "talks now cost little (§5.0, engine §17.4.1): it is still afternoon, and the guide points to the next errand"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Learn your signs",
+      "clicks": 20
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "press",
+      "key": "Escape"
+    },
+    {
+      "do": "expect",
+      "panel": "pause"
+    },
+    {
+      "do": "choose",
+      "label": "Watches to wait",
+      "option": "1 watch"
+    },
+    {
+      "do": "click",
+      "text": "Wait"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "expect",
+      "view": "time.watch",
+      "equals": "evening"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Your house",
+      "clicks": 20,
+      "note": "evening: the guide leads home"
+    },
+    {
+      "do": "shot",
+      "name": "home-at-night"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "sleep"
+    },
+    {
+      "do": "wait_idle"
+    },
+    {
+      "do": "shot",
+      "name": "waking"
+    },
+    {
+      "do": "close_panels",
+      "note": "a dream may come with the night (a scene that holds the queue): close it first"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "expect",
+      "view": "time.day",
+      "equals": 2
+    },
+    {
+      "do": "press",
+      "key": "j"
+    },
+    {
+      "do": "shot",
+      "name": "day-2"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "note",
+      "text": "at dawn the House of Tablets does not receive (Commissions: 'Not now'); he rests a watch first"
+    },
+    {
+      "do": "click",
+      "id": "need-rest"
+    },
+    {
+      "do": "click",
+      "within": ".panel",
+      "act": "rest"
+    },
+    {
+      "do": "close_panels"
+    },
+    {
+      "do": "ack_lessons"
+    },
+    {
+      "do": "follow_guide",
+      "title": "Read a number",
+      "clicks": 20,
+      "note": "the signs were learned on day 1: the next errand is at the House of Tablets"
+    },
+    {
+      "do": "click",
+      "id": "talk-work"
+    },
+    {
+      "do": "expect",
+      "text": "has work to give|asks you: \"|Lend (him|her)|no one hiring",
+      "note": "day 2: a real commission (offered, or who has one and where he is now) or a loan to make"
+    },
+    {
+      "do": "shot",
+      "name": "day-2-work"
+    }
+  ]
+}

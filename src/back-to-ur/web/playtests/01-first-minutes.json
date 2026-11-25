@@ -1,0 +1,350 @@
+{
+ "name": "first-minutes",
+ "description": "Title, a new game with a chosen name, the opening, the toll inspector and the king's tablet, the toll, bread and beer, a first sale, the breach",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:12",
+  "client:13",
+  "client:14",
+  "client:15",
+  "client:16",
+  "client:17",
+  "client:18"
+ ],
+ "max_ms": 300000,
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "expect",
+   "text": "Back to Ur"
+  },
+  {
+   "do": "shot",
+   "name": "title"
+  },
+  {
+   "do": "new_game",
+   "name": "Nūr-Sîn"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "expect",
+   "view": "player.name",
+   "equals": "Nūr-Sîn"
+  },
+  {
+   "do": "expect",
+   "prompt": "toll inspector",
+   "note": "his prompt is the only one lit"
+  },
+  {
+   "do": "shot",
+   "name": "handover"
+  },
+  {
+   "do": "interact",
+   "note": "walk up and talk"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "click",
+   "id": "talk-show_pass"
+  },
+  {
+   "do": "click",
+   "text": "Look at it",
+   "within": ".panel",
+   "note": "the tablet shown in the talk is a line of it; Look at it opens the viewer (client §5.4)"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet",
+   "note": "the unreadable tablet viewer"
+  },
+  {
+   "do": "click",
+   "id": "tablet-reading"
+  },
+  {
+   "do": "expect",
+   "text": "cannot read this yet"
+  },
+  {
+   "do": "shot",
+   "name": "kings-tablet"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "the king's-tablet lesson was spoken in the talk as a line of the transcript (client §7)"
+  },
+  {
+   "do": "ack_lessons",
+   "min": 1
+  },
+  {
+   "do": "expect",
+   "view": "jobs.0.id",
+   "matches": "."
+  },
+  {
+   "do": "note",
+   "text": "pay the toll on the tin"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "panel": "commissions"
+  },
+  {
+   "do": "expect",
+   "text": "Give Ipiq-Marduk",
+   "note": "the commission says what to do"
+  },
+  {
+   "do": "shot",
+   "name": "commission-toll"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "click",
+   "id": "talk-give_ask"
+  },
+  {
+   "do": "expect",
+   "panel": "give"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "give"
+  },
+  {
+   "do": "expect",
+   "view": "player.silver_grains",
+   "equals": 5724,
+   "note": "32 shekels less the toll"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk",
+   "dir": [
+    0,
+    -1
+   ],
+   "steps": 12,
+   "expect_blocked": true,
+   "note": "the room's wall stops him"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.toll_station",
+   "onto": true
+  },
+  {
+   "do": "hold",
+   "key": "ArrowLeft",
+   "ms": 200,
+   "note": "step out through the door"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": null
+  },
+  {
+   "do": "note",
+   "text": "bread and beer at the quay booths"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.quay_market"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.quay_market"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.beltani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "expect",
+   "panel": "trade"
+  },
+  {
+   "do": "click",
+   "id": "item.bread"
+  },
+  {
+   "do": "click",
+   "id": "step-more"
+  },
+  {
+   "do": "shot",
+   "name": "trade-bread"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "expect",
+   "view": "player.inventory",
+   "matches": "item.bread"
+  },
+  {
+   "do": "click",
+   "id": "item.beer_bowl"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "expect",
+   "view": "player.inventory",
+   "matches": "item.beer_bowl"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "a first sale at the landing"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.boat_landing"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.sin_remeni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "click",
+   "id": "mode-sell"
+  },
+  {
+   "do": "click",
+   "id": "good.tin"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sell"
+  },
+  {
+   "do": "expect",
+   "view": "player.silver_grains",
+   "differs": 5724
+  },
+  {
+   "do": "shot",
+   "name": "first-sale"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "through the breach"
+  },
+  {
+   "do": "walk_to",
+   "target": "district.rampart"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.district",
+   "equals": "district.rampart"
+  },
+  {
+   "do": "shot",
+   "name": "rampart"
+  },
+  {
+   "do": "walk_to",
+   "target": "district.old_quarter"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.district",
+   "equals": "district.old_quarter"
+  },
+  {
+   "do": "shot",
+   "name": "old-quarter"
+  }
+ ]
+}

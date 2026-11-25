@@ -1,0 +1,123 @@
+{
+ "name": "flight-helped",
+ "description": "The flight with a townsperson helped (client §5.13, engine §24.7): Erra-bāni, who owes a favour, is offered with why ('he owes you a favour'); asked, his answer is shown in his own words with whether he comes",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:42"
+ ],
+ "max_ms": 600000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "Erra-bāni helped (a physician paid for); the city empties the next dawn"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.masons_yard",
+    "watch": "midday",
+    "start_day": 28,
+    "end_day": 29,
+    "grant": {
+     "silver_grains": 2000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.erra_bani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "expect",
+   "text": "satisfied"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "choose",
+   "label": "Watches to wait",
+   "option": "5 watches"
+  },
+  {
+   "do": "click",
+   "text": "Wait",
+   "within": ".panel"
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "expect",
+   "view": "phase",
+   "equals": "flight"
+  },
+  {
+   "do": "expect",
+   "panel": "ending",
+   "timeout": 8000
+  },
+  {
+   "do": "expect",
+   "text": "Erra-bāni"
+  },
+  {
+   "do": "expect",
+   "text": "he owes you a favour"
+  },
+  {
+   "do": "shot",
+   "name": "flight-helped"
+  },
+  {
+   "do": "click",
+   "text": "Ask to come",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='answer-person.erra_bani']",
+   "el_text": "will (come with you|not come)"
+  },
+  {
+   "do": "shot",
+   "name": "flight-answer"
+  }
+ ]
+}

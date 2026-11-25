@@ -1,0 +1,300 @@
+{
+ "name": "endings",
+ "description": "Flight: the carry panel by keyboard, setting out, the epilogue paged by the player and the record; and a death ending",
+ "covers": [
+  "client:29"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 29: flight - the emptying city, what to carry, setting out, the epilogue and the record"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 70,
+    "end_day": 70,
+    "grant": {
+     "tablets": [
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": true,
+        "intact": true
+       },
+       "kept": "carried"
+      },
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "do": "expect",
+   "panel": "ending"
+  },
+  {
+   "do": "expect",
+   "text": "What you could take"
+  },
+  {
+   "do": "expect",
+   "no_text": "\\d+ ?(s|sec|seconds?|minutes?) left|hurry",
+   "note": "no timer"
+  },
+  {
+   "do": "shot",
+   "name": "carry"
+  },
+  {
+   "do": "tab_to",
+   "text": "^Take$",
+   "note": "keyboard: take the silver"
+  },
+  {
+   "do": "expect",
+   "text": "you will take"
+  },
+  {
+   "do": "tab_to",
+   "text": "^Set out$"
+  },
+  {
+   "do": "expect",
+   "focus": "press again"
+  },
+  {
+   "do": "press",
+   "key": "Enter"
+  },
+  {
+   "do": "expect",
+   "view": "phase",
+   "equals": "ended"
+  },
+  {
+   "do": "expect",
+   "view": "tablets",
+   "matches": "uncollectable",
+   "note": "tablets left behind are uncollectable"
+  },
+  {
+   "do": "note",
+   "text": "the epilogue pages under player control, then the record"
+  },
+  {
+   "do": "expect",
+   "text": "1 / \\d+"
+  },
+  {
+   "do": "expect",
+   "no_text": "(really|truly) (sound|void|false)|silent heaven",
+   "note": "no verdict on the claims, no heaven named"
+  },
+  {
+   "do": "shot",
+   "name": "epilogue-1"
+  },
+  {
+   "do": "click",
+   "text": "Next",
+   "within": ".panel",
+   "until": "What the record says",
+   "times": 30
+  },
+  {
+   "do": "expect",
+   "el": ".panel [data-id=record-mark]",
+   "note": "the record pages carry the record marks (a reader surface)"
+  },
+  {
+   "do": "expect",
+   "text": "From the record"
+  },
+  {
+   "do": "shot",
+   "name": "record"
+  },
+  {
+   "do": "note",
+   "text": "a death ending: a grievous wound untreated"
+  },
+  {
+   "do": "game",
+   "seed": 14,
+   "setup": {
+    "place": "place.family_house",
+    "watch": "evening",
+    "grant": {
+     "conditions": [
+      {
+       "kind": "grievous",
+       "days": 10
+      }
+     ],
+     "goods": [
+      {
+       "good": "item.bread",
+       "qty": 20
+      }
+     ]
+    }
+   },
+   "actions": [
+    {
+     "type": "sleep",
+     "params": {}
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "sleep",
+     "params": {}
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "sleep",
+     "params": {}
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    },
+    {
+     "type": "wait",
+     "params": {
+      "watches": 1
+     }
+    }
+   ],
+   "note": "(a watch at a time to the night of the fourth day: a wait stops at a need that first falls low, §7.1, and a grievous wound forbids eating)"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sleep"
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "expect",
+   "view": "phase",
+   "equals": "ended"
+  },
+  {
+   "do": "expect",
+   "panel": "ending"
+  },
+  {
+   "do": "expect",
+   "text": "Your wound has killed you"
+  },
+  {
+   "do": "shot",
+   "name": "death"
+  },
+  {
+   "do": "click",
+   "text": "Continue",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "text": "1 / \\d+"
+  },
+  {
+   "do": "click",
+   "text": "Next",
+   "within": ".panel",
+   "until": "What the record says",
+   "times": 30
+  }
+ ]
+}

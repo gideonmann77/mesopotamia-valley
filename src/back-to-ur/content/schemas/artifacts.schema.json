@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "artifacts",
+  "description": "The originals behind the game's citations (docs/engine/README.md §3.22; docs/world/artifacts.md).",
+  "type": "array",
+  "items": { "$ref": "#/$defs/artifact" },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "textOrNull": { "type": ["string", "null"], "pattern": "\\S" },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "cites", "phrases", "about", "date", "findspot", "holder", "museum_no", "physical", "images", "texts", "links", "rights", "unknown", "corrected", "part_of", "examples", "used_by", "spoiler"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^artifact\\.[a-z0-9_]{1,47}$" },
+        "kind": { "enum": ["tablet", "letter", "law", "inscription", "object", "site", "sign"] },
+        "title": { "$ref": "#/$defs/text" },
+        "cites": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "phrases": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "about": { "$ref": "#/$defs/text" },
+        "date": { "$ref": "#/$defs/textOrNull" },
+        "findspot": { "$ref": "#/$defs/textOrNull" },
+        "holder": { "$ref": "#/$defs/textOrNull" },
+        "museum_no": { "$ref": "#/$defs/textOrNull" },
+        "physical": { "$ref": "#/$defs/textOrNull" },
+        "images": { "type": "array", "items": { "$ref": "#/$defs/image" } },
+        "texts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["translit", "rendering", "correction"],
+          "properties": {
+            "translit": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["lines", "source", "licence"],
+                  "properties": {
+                    "lines": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                    "source": { "$ref": "#/$defs/text" },
+                    "licence": { "$ref": "#/$defs/text" }
+                  }
+                }
+              ]
+            },
+            "rendering": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["text", "status", "source"],
+                  "properties": {
+                    "text": { "$ref": "#/$defs/text" },
+                    "status": { "enum": ["published", "working", "summary"] },
+                    "source": { "$ref": "#/$defs/text" }
+                  }
+                }
+              ]
+            },
+            "correction": { "$ref": "#/$defs/textOrNull" }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "url"],
+            "properties": { "label": { "$ref": "#/$defs/text" }, "url": { "type": "string", "pattern": "^https?://\\S+$" } }
+          }
+        },
+        "rights": { "type": "string" },
+        "unknown": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "corrected": { "$ref": "#/$defs/textOrNull" },
+        "part_of": { "type": ["string", "null"], "pattern": "^artifact\\.[a-z0-9_]{1,47}$" },
+        "examples": { "type": "array", "items": { "enum": ["loan", "receipt", "sale", "lease", "partnership", "pledge", "verdict", "no_claim", "lost_certificate", "royal_pass", "letter", "exercise"] } },
+        "used_by": { "type": "array", "items": { "type": "string", "pattern": "^[a-z]+\\.[a-z0-9_]+$" } },
+        "spoiler": { "type": "boolean" }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "thumb", "w", "h", "alt", "view", "creator", "holder", "licence", "licence_url", "credit", "source_url", "rights"],
+      "properties": {
+        "file": { "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_.-]+\\.(jpg|png)$" },
+        "thumb": { "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_.-]+\\.(jpg|png)$" },
+        "w": { "type": "integer", "minimum": 1, "maximum": 1600 },
+        "h": { "type": "integer", "minimum": 1, "maximum": 1600 },
+        "alt": { "$ref": "#/$defs/text" },
+        "view": { "$ref": "#/$defs/text" },
+        "creator": { "$ref": "#/$defs/text" },
+        "holder": { "$ref": "#/$defs/text" },
+        "licence": { "$ref": "#/$defs/text" },
+        "licence_url": { "type": ["string", "null"], "pattern": "^https?://\\S+$" },
+        "credit": { "$ref": "#/$defs/text" },
+        "source_url": { "type": "string", "pattern": "^https?://\\S+$" },
+        "rights": { "enum": ["commons", "met", "yale", "bm", "paper"] }
+      }
+    }
+  }
+}

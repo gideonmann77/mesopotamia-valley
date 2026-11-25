@@ -1,0 +1,438 @@
+{
+ "name": "session-shape",
+ "description": "The operator's second session replayed at his window (1440×685), a new game: arrive, the toll (the tablet shown in the talk, the toll paid by the scale), the quay booths, the fish steps, the landing, the old quarter, six conversations (each \"And you?\" and two \"Ask about…\" topics), home, eat, sleep and wake. Nothing to dismiss, the page never scrolls, no view reopens, the player never moves in a conversation, no evidence word or stub answer on the play surface, and the six conversations take less than a watch",
+ "viewport": [
+  1440,
+  685
+ ],
+ "covers": [
+  "client:45",
+  "client:47",
+  "client:48",
+  "client:49"
+ ],
+ "max_ms": 420000,
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "new_game",
+   "name": "Nūr-Sîn"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "wait",
+   "ms": 10000,
+   "note": "§5.0 rule 8: ten seconds after control is handed over"
+  },
+  {
+   "do": "expect",
+   "bubble": "toll inspector",
+   "no_panel": "dialogue",
+   "note": "the opening thought, and nothing open"
+  },
+  {
+   "do": "expect",
+   "no_el": "#notices .notice, .bubble button, [data-id=evidence-card], [data-id=pips-card]",
+   "note": "no card, no button on a line"
+  },
+  {
+   "do": "expect",
+   "no_el": ".word-line:not([hidden])",
+   "note": "the word of the day waits in the strip's today spot on the first morning"
+  },
+  {
+   "do": "shot",
+   "name": "calm-arrival"
+  },
+  {
+   "do": "expect",
+   "prompt": "Speak with the toll inspector"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "el": "[data-id=transcript]",
+   "el_text": "Peace be upon you",
+   "note": "the greeting is the first line"
+  },
+  {
+   "do": "hold",
+   "key": "ArrowLeft",
+   "ms": 600,
+   "note": "walking keys do nothing under an open conversation"
+  },
+  {
+   "do": "hold",
+   "key": "ArrowDown",
+   "ms": 400
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "calm": {
+    "talk_moves": 0
+   }
+  },
+  {
+   "do": "expect",
+   "no_el": "[data-id=talk-greet]",
+   "note": "no Greet"
+  },
+  {
+   "do": "click",
+   "id": "talk-show_pass"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "el": "[data-id=transcript-tablet]",
+   "no_panel": "tablet",
+   "note": "the tablet shown inline, no second window"
+  },
+  {
+   "do": "shot",
+   "name": "tablet-inline"
+  },
+  {
+   "do": "click",
+   "id": "talk-give_ask"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "give"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "expect",
+   "calm": {
+    "scroll_max": 0,
+    "dismissals": 0,
+    "reopens": 0,
+    "talk_moves": 0
+   }
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=guide]",
+   "note": "one 'next' pointer to the oldest open errand, always in view, no pop-up"
+  },
+  {
+   "do": "press",
+   "key": "m"
+  },
+  {
+   "do": "expect",
+   "panel": "map",
+   "el": "[data-id=you-are-here]"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "expect",
+   "no_el": ".plan-cloth",
+   "note": "nothing covers the plan"
+  },
+  {
+   "do": "shot",
+   "name": "map"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "name": "Quay Booths"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place",
+   "note": "entering shows the here view"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "converse",
+   "target": "person.beltani",
+   "asks": [
+    "self",
+    0,
+    1
+   ]
+  },
+  {
+   "do": "walk_to",
+   "target": "person.beltani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "click",
+   "text": "Bread",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "text": "Quantity: more",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "click",
+   "text": "Beer",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "buy"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "name": "Fish Steps"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "converse",
+   "asks": [
+    "self",
+    0,
+    1
+   ]
+  },
+  {
+   "do": "walk_to",
+   "name": "Landing Steps"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "converse",
+   "asks": [
+    "self",
+    0,
+    1
+   ]
+  },
+  {
+   "do": "converse",
+   "asks": [
+    "self",
+    0,
+    1
+   ]
+  },
+  {
+   "do": "expect",
+   "calm": {
+    "scroll_max": 0,
+    "dismissals": 0,
+    "reopens": 0,
+    "talk_moves": 0
+   }
+  },
+  {
+   "do": "walk_to",
+   "target": "person.sin_remeni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-trade"
+  },
+  {
+   "do": "click",
+   "id": "mode-sell"
+  },
+  {
+   "do": "click",
+   "text": "Tin",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sell"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "follow_guide",
+   "title": "Your father's house",
+   "clicks": 60
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.family_house"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "converse",
+   "target": "person.amat_ninsun",
+   "asks": [
+    "self",
+    0,
+    1
+   ]
+  },
+  {
+   "do": "converse",
+   "asks": [
+    "self",
+    0,
+    1
+   ]
+  },
+  {
+   "do": "expect",
+   "talk_moments_max": 5,
+   "note": "§5.0 rule 6: the six conversations together take less than a watch"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house",
+   "note": "the place's own tile: E there is the here view (§5.3)"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "within": ".place-panel",
+   "act": "eat"
+  },
+  {
+   "do": "expect",
+   "view": "player.needs.food",
+   "equals": 0,
+   "note": "fed"
+  },
+  {
+   "do": "shot",
+   "name": "here-view"
+  },
+  {
+   "do": "click",
+   "within": ".place-panel",
+   "act": "drink"
+  },
+  {
+   "do": "click",
+   "within": ".place-panel",
+   "act": "wait",
+   "times": 8,
+   "until": "Sleep until dawn",
+   "note": "he waits at home until he can sleep"
+  },
+  {
+   "do": "click",
+   "within": ".place-panel",
+   "act": "sleep"
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "dawn",
+   "note": "woken at home on a new day"
+  },
+  {
+   "do": "expect",
+   "view": "time.day",
+   "equals": 2,
+   "note": "the second day (time.day counts from 1)"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "h"
+  },
+  {
+   "do": "expect",
+   "panel": "log"
+  },
+  {
+   "do": "shot",
+   "name": "log"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "no_text": "\\b(attested|inferred|invented)\\b|Source:|Listen, then|Ask a scribe|I only know what everybody knows|scribe could not record",
+   "note": "no evidence word, source line or stub on the play surface"
+  },
+  {
+   "do": "expect",
+   "calm": {
+    "scroll_max": 0,
+    "dismissals": 0,
+    "reopens": 0,
+    "talk_moves": 0
+   }
+  }
+ ]
+}

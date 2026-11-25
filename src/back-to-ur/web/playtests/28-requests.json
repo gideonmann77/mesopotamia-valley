@@ -1,0 +1,532 @@
+{
+ "name": "requests",
+ "description": "One request of each kind seen through (client §5.4, §5.7): witness, keep silent, find a person, carry a message, speak in a quarrel, and a loan asked for another; each a clear choice in the person's words, each in Commissions with its goal line (as a man the town knows: standing 'known', so trust, engine §24.5.6, does not hold the requests back)",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:42"
+ ],
+ "max_ms": 600000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "witness: asked for work, the request is a clear choice in his words; taken, it is done at once"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, stand witness for him"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-no']",
+   "el_text": "Not now"
+  },
+  {
+   "do": "shot",
+   "name": "witness-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "expect",
+   "text": "You stand witness for Abum-waqar|thanks you before the others"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.abum_waqar_1']",
+   "el_text": "done"
+  },
+  {
+   "do": "shot",
+   "name": "witness-done"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "report or keep silent: keep silent"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.lane_of_booths",
+    "watch": "morning",
+    "start_day": 12,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.family_house",
+   "note": "she weaves in the room she rents in the family house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.mattatum"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Tell those who should know"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-no']",
+   "el_text": "Keep it to yourself"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-no"
+  },
+  {
+   "do": "expect",
+   "text": "As you like"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.mattatum_2']",
+   "el_text": "refused"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "find a person: Bēja asks for Erra-bāni; found at the kiln on the broken wall"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.beja"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, .*Erra-bāni"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "expect",
+   "text": "I will remember it"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='goal-hook.beja_1']",
+   "el_text": "Now: seek out Erra-bāni"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "district.rampart"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.erra_bani"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='guide-minor']",
+   "el_text": "Bēja asks for them",
+   "note": "a smaller guide label over the one to find"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "text": "You give Erra-bāni the word from Bēja"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.beja_1']",
+   "el_text": "done"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "carry a message: Sîn-uṣelli son of Gimil-ilim sends word to Ana-Sîn-ēmid, at the Gate of Nanna this morning"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.lane_of_booths",
+    "watch": "morning",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.sin_uselli_gimil_ilim"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, ask Ana-Sîn-ēmid to measure the plot"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "he is at his door in this quarter at midday: wait a watch"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "choose",
+   "label": "Watches to wait",
+   "option": "1 watch"
+  },
+  {
+   "do": "click",
+   "text": "Wait"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ana_sin_emid"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "text": "You give Ana-Sîn-ēmid the word from"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "settle a quarrel: speak for Sîn-bēl-dumqi before the judges, who sit at the temple of Ningublaga on the second day"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.nanna_great_court",
+    "watch": "morning",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.ningublaga_temple",
+   "note": "he keeps the court of Ningublaga's temple"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.sin_bel_dumqi"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, speak for him before the judges"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='goal-hook.sin_bel_dumqi_1']",
+   "el_text": "Now: be at the temple of Ningublaga when the judges sit"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "choose",
+   "label": "Watches to wait",
+   "option": "1 watch"
+  },
+  {
+   "do": "click",
+   "text": "Wait"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.sin_bel_dumqi_1']",
+   "el_text": "done",
+   "note": "the judges sat at midday with the player in their court: done"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "lend: Nabi-Šamaš asks a loan for Ahu-waqar; the credit panel opens filled in"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.lane_of_booths",
+    "watch": "afternoon",
+    "start_day": 8,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.nabi_shamash"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "lend Ahu-waqar .*…"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "shot",
+   "name": "lend-filled"
+  }
+ ]
+}

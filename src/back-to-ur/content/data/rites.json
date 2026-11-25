@@ -1,0 +1,187 @@
+[
+ {
+  "id": "rite.akitu_harvest",
+  "name": "Akītu of the harvest, for Nanna",
+  "deity": "power.nanna",
+  "places": [
+   "place.ziggurat_terrace",
+   "place.nanna_great_court"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records as Á.KI.TI ŠE.KIN.KU₅",
+  "note": "Month: I. Day in game (invented): 8"
+ },
+ {
+  "id": "rite.first_fruits",
+  "name": "First fruits, when Nanna eats the new barley",
+  "deity": "power.nanna",
+  "places": [
+   "place.nanna_great_court"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records as NESAG KÚ, \"first fruits eaten by Nanna\"",
+  "note": "Month: I. Day in game (invented): 1"
+ },
+ {
+  "id": "rite.usag_ningal",
+  "name": "Ú.SAG of Ningal, the laments in the high grass",
+  "deity": "power.ningal",
+  "places": [
+   "place.ningal_temple",
+   "place.temple_date_grove"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier",
+  "note": "Month: I. Day in game (invented): 15"
+ },
+ {
+  "id": "rite.procession_eridu",
+  "name": "Procession to Eridu",
+  "deity": null,
+  "places": [
+   "place.great_gate"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records as KASKAL ERIDU",
+  "note": "Month: I. Day in game (invented): 15. Where: leaves by place.great_gate"
+ },
+ {
+  "id": "rite.great_lamentation_i",
+  "name": "Great lamentation, circling the city",
+  "deity": null,
+  "places": "all",
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier",
+  "note": "Month: I. Day in game (invented): 22"
+ },
+ {
+  "id": "rite.elunum_ningal",
+  "name": "Elūnum of Ningal",
+  "deity": "power.ningal",
+  "places": [
+   "place.ningal_temple"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier",
+  "note": "Month: II. Day in game (invented): 15"
+ },
+ {
+  "id": "rite.great_lamentation_iv",
+  "name": "Great lamentation, when birds are given to Nanna",
+  "deity": "power.nanna",
+  "places": "all",
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records as \"birds eaten by Nanna\"",
+  "note": "Month: IV. Day in game (invented): 15. Where (festival table): place.nanna_great_court; attended from any district (calendar.md Machine data)"
+ },
+ {
+  "id": "rite.ninazu_priestesses",
+  "name": "Festival of Ninazu for the dead en-priestesses",
+  "deity": "power.ninazu",
+  "places": [
+   "place.en_cemetery",
+   "place.sheepfold"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records with a sheepfold rite of Ningal",
+  "note": "Month: VI. Day in game (invented): 15"
+ },
+ {
+  "id": "rite.akitu_sowing",
+  "name": "Akītu of the sowing, with the great lamentation",
+  "deity": null,
+  "places": [
+   "place.ziggurat_terrace"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records as Á.KI.TI ŠU.NUMUN.A",
+  "note": "Month: VII. Day in game (invented): 8"
+ },
+ {
+  "id": "rite.boat_of_light",
+  "name": "Festival of the boat of light, Nanna's boat",
+  "deity": "power.nanna",
+  "places": [
+   "place.boat_landing"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records as MÁ NU.RU",
+  "note": "Month: VII. Day in game (invented): 15. Where: canal, place.boat_landing"
+ },
+ {
+  "id": "rite.shuessa",
+  "name": "Festival of ŠU.EŠ.SA",
+  "deity": null,
+  "places": [
+   "place.nanna_great_court"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier, in the Sumerian festival records; what was done at it is not known",
+  "note": "Month: IX. Day in game (invented): 15"
+ },
+ {
+  "id": "rite.ezem_mah",
+  "name": "EZEM MAH, the sublime festival",
+  "deity": null,
+  "places": [
+   "place.ziggurat_terrace",
+   "place.nanna_great_court"
+  ],
+  "closes": [],
+  "public": true,
+  "mark": "attested",
+  "source": "Recorded earlier",
+  "note": "Month: X. Day in game (invented): 15"
+ },
+ {
+  "id": "rite.new_moon",
+  "name": "New-moon offerings to Nanna",
+  "deity": "power.nanna",
+  "places": [
+   "place.family_house",
+   "place.hendursag_chapel",
+   "place.ninshubur_chapel"
+  ],
+  "closes": [],
+  "public": false,
+  "mark": "invented",
+  "source": "Made for the game, on the moon god's cult, kept in households and the temple",
+  "note": "Month: every month. Day in game (invented): 1. Where: place.family_house, chapels (chapels: places of kind chapel in places.md)"
+ },
+ {
+  "id": "rite.full_moon",
+  "name": "Full-moon offerings",
+  "deity": null,
+  "places": [
+   "place.hendursag_chapel",
+   "place.ninshubur_chapel"
+  ],
+  "closes": [],
+  "public": false,
+  "mark": "invented",
+  "source": "",
+  "note": "Month: every month. Day in game (invented): 15. Where: chapels (chapels: places of kind chapel in places.md)"
+ }
+]

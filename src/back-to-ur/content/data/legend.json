@@ -1,0 +1,139 @@
+{
+ "#": {
+  "tile": "wall",
+  "walk": "no",
+  "mark": "attested",
+  "source": "attested wall; standing parts inferred — R1740"
+ },
+ "%": {
+  "tile": "rampart",
+  "walk": "slow",
+  "mark": "attested",
+  "source": "attested — R1740 (UE VII p. 1)"
+ },
+ ":": {
+  "tile": "rubble",
+  "walk": "slow",
+  "mark": "inferred",
+  "source": "inferred — R1740 (\"heaps of broken brick\")"
+ },
+ ".": {
+  "tile": "street",
+  "walk": "yes",
+  "mark": "attested",
+  "source": "attested — R1740 (UE VII pp. 15–17)"
+ },
+ ",": {
+  "tile": "alley",
+  "walk": "yes",
+  "mark": "attested",
+  "source": "attested — R1740 (\"blind alleys and private passages\")"
+ },
+ "=": {
+  "tile": "house_wall",
+  "walk": "no",
+  "mark": "attested",
+  "source": "attested — R1740 (UE VII pp. 17–18)"
+ },
+ "+": {
+  "tile": "door",
+  "walk": "yes",
+  "mark": "attested",
+  "source": "attested — R1740 (UE VII pp. 21–22)"
+ },
+ "_": {
+  "tile": "courtyard",
+  "walk": "yes",
+  "mark": "attested",
+  "source": "attested — R1740"
+ },
+ "-": {
+  "tile": "roof",
+  "walk": "inside",
+  "mark": "attested",
+  "source": "attested — R1740"
+ },
+ "~": {
+  "tile": "water",
+  "walk": "no",
+  "mark": "attested",
+  "source": "attested waterway — R1740 (magnetometry)"
+ },
+ "&": {
+  "tile": "quay",
+  "walk": "yes",
+  "mark": "inferred",
+  "source": "inferred — R1738 (kārum, \"repaid at the quay\")"
+ },
+ "]": {
+  "tile": "bridge",
+  "walk": "yes",
+  "mark": "inferred",
+  "source": "inferred — R1738 (Van De Mieroop: \"a gate in the eastern wall with a bridge\")"
+ },
+ "\"": {
+  "tile": "field",
+  "walk": "slow",
+  "mark": "attested",
+  "source": "attested — R1740 (UE VII p. 10)"
+ },
+ "^": {
+  "tile": "palm",
+  "walk": "yes",
+  "mark": "attested",
+  "source": "attested — R1740 (\"palm-groves not far from the city's gates\")"
+ },
+ ";": {
+  "tile": "reed",
+  "walk": "slow",
+  "mark": "attested",
+  "source": "attested — R1740 (reed-cutting; marshes)"
+ },
+ "*": {
+  "tile": "shrine",
+  "walk": "no",
+  "mark": "attested",
+  "source": "attested — R1740 (wayside chapels; Gipar altar)"
+ },
+ "$": {
+  "tile": "temple_wall",
+  "walk": "no",
+  "mark": "attested",
+  "source": "attested — R1740 (UE VII p. 1)"
+ },
+ "'": {
+  "tile": "temple_court",
+  "walk": "yes",
+  "mark": "attested",
+  "source": "attested — R1740 (UE VII pp. 54–55)"
+ },
+ "!": {
+  "tile": "stela",
+  "walk": "no",
+  "mark": "attested",
+  "source": "attested — R1740 (court C7; the \"Carfax\" pedestal)"
+ },
+ "0": {
+  "tile": "well",
+  "walk": "beside",
+  "mark": "attested",
+  "source": "attested — R1740 (\"public wells\"; Gipar kitchen well)"
+ },
+ "@": {
+  "tile": "oven",
+  "walk": "no",
+  "mark": "attested",
+  "source": "attested — R1740 (beehive ovens; coppersmith's furnaces)"
+ },
+ "[": {
+  "tile": "stall",
+  "walk": "beside",
+  "mark": "attested",
+  "source": "attested — R1740 (\"lock-up booths ... closed at night\")"
+ },
+ " ": {
+  "tile": "open",
+  "walk": "yes",
+  "mark": "invented"
+ }
+}

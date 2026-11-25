@@ -1,0 +1,85 @@
+[
+  {
+    "id": "tablet.kings_tablet",
+    "kind": "royal_pass",
+    "slots": {
+      "holder": "person",
+      "father": "text",
+      "cargo": "good",
+      "official": "text"
+    },
+    "mark": "attested",
+    "source": "R1740 (AbB 2 84)",
+    "lines": [
+      {
+        "side": "obverse",
+        "translit": "{holder} DUMU {father} DAM.GÀR",
+        "signs": [
+          "{holder}",
+          "sign.tur",
+          "{father}",
+          "sign.dam",
+          "sign.gar3"
+        ],
+        "translation": "{holder}, son of {father}, merchant,",
+        "fact": "party"
+      },
+      {
+        "side": "obverse",
+        "translit": "{cargo}",
+        "signs": [
+          "{cargo}"
+        ],
+        "translation": "(with) {cargo},",
+        "fact": "sum"
+      },
+      {
+        "side": "obverse",
+        "translit": "ma-am-ma-an la i-ka-al-la-šu",
+        "signs": [
+          {
+            "unlisted": "ma-am-ma-an"
+          },
+          {
+            "unlisted": "la"
+          },
+          {
+            "unlisted": "i-ka-al-la-šu"
+          }
+        ],
+        "translation": "let no one hold him back.",
+        "fact": "clause"
+      },
+      {
+        "side": "reverse",
+        "translit": "ITI {month} U₄ {day} MU {yearname}",
+        "signs": [
+          "sign.iti",
+          "{month}",
+          "sign.ud",
+          "{day}",
+          "sign.mu",
+          "{yearname}"
+        ],
+        "translation": "Month {month}, day {day}, year {yearname}.",
+        "fact": "date"
+      },
+      {
+        "side": "envelope",
+        "translit": "KIŠIB {official} ÌR Sa-am-su-i-lu-na",
+        "signs": [
+          {
+            "unlisted": "KIŠIB"
+          },
+          "{official}",
+          "sign.arad",
+          {
+            "unlisted": "sa-am-su-i-lu-na"
+          }
+        ],
+        "translation": "Seal of {official}, servant of Samsu-iluna.",
+        "fact": "seal"
+      }
+    ]
+  }
+]

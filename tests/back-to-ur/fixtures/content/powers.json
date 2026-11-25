@@ -1,0 +1,22 @@
+[
+  {
+    "id": "power.nanna",
+    "name": "Nanna",
+    "kind": "god",
+    "spheres": "the moon",
+    "places": [],
+    "mark": "attested",
+    "source": "R1740"
+  },
+  {
+    "id": "power.family_dead",
+    "name": "The family dead",
+    "kind": "dead",
+    "spheres": "the house",
+    "places": [
+      "place.family_house"
+    ],
+    "mark": "attested",
+    "source": "R1740"
+  }
+]

@@ -1,0 +1,2207 @@
+[
+ {
+  "id": "tablet.silver_loan",
+  "kind": "loan",
+  "loan_type": "hubullum",
+  "slots": {
+   "amount": "sum_silver",
+   "party_a": "person",
+   "party_b": "person",
+   "father_b": "text",
+   "due_month": "month",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} KÙ.BABBAR",
+    "signs": [
+     "{amount}",
+     "sign.ku3",
+     "sign.ud"
+    ],
+    "translation": "{amount} of silver",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na NA₄ ᵈŠEŠ.KI",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "NA₄"
+     },
+     "sign.an",
+     "sign.shesh",
+     "sign.ki"
+    ],
+    "translation": "by the weight of Nanna",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "MÁŠ ᵈUTU ú-ṣa-ab",
+    "signs": [
+     "sign.mash",
+     "sign.an",
+     "sign.ud",
+     {
+      "unlisted": "ú-ṣa-ab"
+     }
+    ],
+    "translation": "it shall bear the interest of Šamaš",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {party_a} DAM.GÀR",
+    "signs": [
+     "sign.ki",
+     "{party_a}",
+     "sign.dam",
+     "sign.gar3"
+    ],
+    "translation": "from {party_a}, the merchant",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_b} DUMU {father_b}",
+    "signs": [
+     "{party_b}",
+     "sign.tur",
+     "{father_b}"
+    ],
+    "translation": "{party_b}, son of {father_b},",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "ŠU BA.AN.TI",
+    "signs": [
+     "sign.shu",
+     "sign.ba",
+     "sign.an",
+     "sign.ti"
+    ],
+    "translation": "has received it.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {due_month}",
+    "signs": [
+     "sign.iti",
+     "{due_month}"
+    ],
+    "translation": "In month {due_month}",
+    "fact": "due"
+   },
+   {
+    "side": "reverse",
+    "translit": "i-na KAR ŠEŠ.AB.KI KÙ.BABBAR Ì.LÁ.E",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "KAR"
+     },
+     "sign.shesh",
+     "sign.ab",
+     "sign.ki",
+     "sign.ku3",
+     "sign.ud",
+     "sign.ni",
+     "sign.lal",
+     {
+      "unlisted": "E"
+     }
+    ],
+    "translation": "at the quay of Ur he shall weigh the silver.",
+    "fact": "due"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_b}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_b}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_b}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type and terms (R1740, R1738; ARCHIBAB 4 pp. 222, 375, 383, 388); wording composed for the game",
+  "note": "Silver loan with interest (*hubullum*). Use: A loan of silver at interest, to be weighed back in a set month. Interest: 20% (one fifth: 36 grains per shekel) (attested at Ur — R1738, R1740: interest loans in silver at 20%). Edict status: Interest loans dated before month III of Si 8 were probably broken by the year-8 edict (inferred — R1740). Seals: Debtor on the envelope; witnesses. Line evidence: obv. 2: attested phrase: \"the weight of the temple of Nanna\", ARCHIBAB 4 p. 222 | rev. 2: repayment \"at the quay of Ur\" attested — R1738, ARCHIBAB 4 p. 388"
+ },
+ {
+  "id": "tablet.barley_loan",
+  "kind": "loan",
+  "loan_type": "qiptum",
+  "slots": {
+   "amount": "sum_barley",
+   "party_a": "person",
+   "party_b": "person",
+   "father_b": "text",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} ŠE",
+    "signs": [
+     "{amount}",
+     "sign.she"
+    ],
+    "translation": "{amount} of barley",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {party_a}",
+    "signs": [
+     "sign.ki",
+     "{party_a}"
+    ],
+    "translation": "from {party_a}",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_b} DUMU {father_b} ŠU BA.AN.TI",
+    "signs": [
+     "{party_b}",
+     "sign.tur",
+     "{father_b}",
+     "sign.shu",
+     "sign.ba",
+     "sign.an",
+     "sign.ti"
+    ],
+    "translation": "{party_b}, son of {father_b}, has received.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na e-bu-ri-im",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "e-bu-ri-im"
+     }
+    ],
+    "translation": "At the harvest",
+    "fact": "due"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na KAR ki-ma ma-ḫi-ri-im ŠE Ì.ÁG.E",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "KAR"
+     },
+     {
+      "unlisted": "ki-ma"
+     },
+     {
+      "unlisted": "ma-ḫi-ri-im"
+     },
+     "sign.she",
+     {
+      "unlisted": "Ì.ÁG.E"
+     }
+    ],
+    "translation": "at the quay, at the market rate, he shall measure out the barley.",
+    "fact": "due"
+   },
+   {
+    "side": "obverse",
+    "translit": "šum-ma la i-ip-pa-al ŠE MÁŠ 1/3 ú-ṣa-ab MU LUGAL IN.PÀ",
+    "signs": [
+     {
+      "unlisted": "šum-ma"
+     },
+     {
+      "unlisted": "la"
+     },
+     {
+      "unlisted": "i-ip-pa-al"
+     },
+     "sign.she",
+     "sign.mash",
+     "sign.third",
+     {
+      "unlisted": "ú-ṣa-ab"
+     },
+     "sign.mu",
+     "sign.lugal",
+     "sign.in",
+     {
+      "unlisted": "PÀ"
+     }
+    ],
+    "translation": "If he does not pay, the barley shall bear a third; he swore by the king.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_b}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_b}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_b}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested terms; wording composed for the game",
+  "note": "Barley loan, interest-free, with a late penalty. Use: Barley lent before harvest, to be returned at harvest. Interest: None. If late, a penalty of one third (33⅓%) \"sworn by the king\" (attested — R1740, R1738: barley loans at Ur were interest-free; late-payment clauses added 33⅓% for barley). Edict status: With its penalty clause this is a *qīptum*-type loan (engine qiptum) and is treated as broken by the year-8 edict if dated before month III of Si 8 (inferred — R1740, Jacquet: *qīptum* debts were cancelled). Only plain interest-free loans with no penalty clause (engine simple) \"are not mentioned\" by edicts (attested, Jacquet — R1740). Seals: Debtor; witnesses. Line evidence: obv. 5: \"at the quay, at the market rate\" attested — R1738"
+ },
+ {
+  "id": "tablet.barley_loan_interest",
+  "kind": "loan",
+  "loan_type": "hubullum",
+  "slots": {
+   "amount": "sum_barley",
+   "party_a": "person",
+   "party_b": "person",
+   "father_b": "text",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} ŠE",
+    "signs": [
+     "{amount}",
+     "sign.she"
+    ],
+    "translation": "{amount} of barley",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {party_a}",
+    "signs": [
+     "sign.ki",
+     "{party_a}"
+    ],
+    "translation": "from {party_a}",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_b} DUMU {father_b} ŠU BA.AN.TI",
+    "signs": [
+     "{party_b}",
+     "sign.tur",
+     "{father_b}",
+     "sign.shu",
+     "sign.ba",
+     "sign.an",
+     "sign.ti"
+    ],
+    "translation": "{party_b}, son of {father_b}, has received.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na e-bu-ri-im",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "e-bu-ri-im"
+     }
+    ],
+    "translation": "At the harvest",
+    "fact": "due"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na KAR ki-ma ma-ḫi-ri-im ŠE Ì.ÁG.E",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "KAR"
+     },
+     {
+      "unlisted": "ki-ma"
+     },
+     {
+      "unlisted": "ma-ḫi-ri-im"
+     },
+     "sign.she",
+     {
+      "unlisted": "Ì.ÁG.E"
+     }
+    ],
+    "translation": "at the quay, at the market rate, he shall measure out the barley.",
+    "fact": "due"
+   },
+   {
+    "side": "obverse",
+    "translit": "MÁŠ ᵈUTU ú-ṣa-ab",
+    "signs": [
+     "sign.mash",
+     "sign.an",
+     "sign.ud",
+     {
+      "unlisted": "ú-ṣa-ab"
+     }
+    ],
+    "translation": "it shall bear the interest of Šamaš",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_b}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_b}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_b}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested terms; wording composed for the game",
+  "note": "Barley loan, interest-free, with a late penalty. Use: Barley lent before harvest, to be returned at harvest. Interest: None. If late, a penalty of one third (33⅓%) \"sworn by the king\" (attested — R1740, R1738: barley loans at Ur were interest-free; late-payment clauses added 33⅓% for barley). Edict status: With its penalty clause this is a *qīptum*-type loan (engine qiptum) and is treated as broken by the year-8 edict if dated before month III of Si 8 (inferred — R1740, Jacquet: *qīptum* debts were cancelled). Only plain interest-free loans with no penalty clause (engine simple) \"are not mentioned\" by edicts (attested, Jacquet — R1740). Seals: Debtor; witnesses. Line evidence: obv. 5: \"at the quay, at the market rate\" attested — R1738. Rendered per tablets.md: the barley loan at 33⅓% interest (hubullum) uses the barley layout with its penalty line replaced by the silver loan's interest line (obv. 3)"
+ },
+ {
+  "id": "tablet.simple_loan",
+  "kind": "loan",
+  "loan_type": "simple",
+  "slots": {
+   "amount": "sum_barley",
+   "party_a": "person",
+   "party_b": "person",
+   "father_b": "text",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} ŠE",
+    "signs": [
+     "{amount}",
+     "sign.she"
+    ],
+    "translation": "{amount} of barley",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {party_a}",
+    "signs": [
+     "sign.ki",
+     "{party_a}"
+    ],
+    "translation": "from {party_a}",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_b} DUMU {father_b} ŠU BA.AN.TI",
+    "signs": [
+     "{party_b}",
+     "sign.tur",
+     "{father_b}",
+     "sign.shu",
+     "sign.ba",
+     "sign.an",
+     "sign.ti"
+    ],
+    "translation": "{party_b}, son of {father_b}, has received.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na e-bu-ri-im",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "e-bu-ri-im"
+     }
+    ],
+    "translation": "At the harvest",
+    "fact": "due"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na KAR ki-ma ma-ḫi-ri-im ŠE Ì.ÁG.E",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "KAR"
+     },
+     {
+      "unlisted": "ki-ma"
+     },
+     {
+      "unlisted": "ma-ḫi-ri-im"
+     },
+     "sign.she",
+     {
+      "unlisted": "Ì.ÁG.E"
+     }
+    ],
+    "translation": "at the quay, at the market rate, he shall measure out the barley.",
+    "fact": "due"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_b}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_b}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_b}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested terms; wording composed for the game",
+  "note": "Barley loan, interest-free, with a late penalty. Use: Barley lent before harvest, to be returned at harvest. Interest: None. If late, a penalty of one third (33⅓%) \"sworn by the king\" (attested — R1740, R1738: barley loans at Ur were interest-free; late-payment clauses added 33⅓% for barley). Edict status: With its penalty clause this is a *qīptum*-type loan (engine qiptum) and is treated as broken by the year-8 edict if dated before month III of Si 8 (inferred — R1740, Jacquet: *qīptum* debts were cancelled). Only plain interest-free loans with no penalty clause (engine simple) \"are not mentioned\" by edicts (attested, Jacquet — R1740). Seals: Debtor; witnesses. Line evidence: obv. 5: \"at the quay, at the market rate\" attested — R1738. Rendered per tablets.md: a plain loan with no penalty line (simple) uses \"the barley or silver layout without that line\"; the barley layout without its penalty line (obv. 6) is used here (the choice is not stated)"
+ },
+ {
+  "id": "tablet.qiptum_loan",
+  "kind": "loan",
+  "loan_type": "qiptum",
+  "slots": {
+   "amount": "sum_silver",
+   "party_a": "person",
+   "party_b": "person",
+   "due_month": "month",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} KÙ.BABBAR ŠU.LÁ",
+    "signs": [
+     "{amount}",
+     "sign.ku3",
+     "sign.ud",
+     "sign.shu",
+     "sign.lal"
+    ],
+    "translation": "{amount} of silver, a credit,",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {party_a} {party_b} ŠU BA.AN.TI",
+    "signs": [
+     "sign.ki",
+     "{party_a}",
+     "{party_b}",
+     "sign.shu",
+     "sign.ba",
+     "sign.an",
+     "sign.ti"
+    ],
+    "translation": "from {party_a} {party_b} has received.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "ITI {due_month} KÙ.BABBAR Ì.LÁ.E",
+    "signs": [
+     "sign.iti",
+     "{due_month}",
+     "sign.ku3",
+     "sign.ud",
+     "sign.ni",
+     "sign.lal",
+     {
+      "unlisted": "E"
+     }
+    ],
+    "translation": "In month {due_month} he shall weigh the silver.",
+    "fact": "due"
+   },
+   {
+    "side": "obverse",
+    "translit": "šum-ma la Ì.LÁ.E MÁŠ 1/5 ú-ṣa-ab MU LUGAL IN.PÀ",
+    "signs": [
+     {
+      "unlisted": "šum-ma"
+     },
+     {
+      "unlisted": "la"
+     },
+     {
+      "unlisted": "Ì.LÁ.E"
+     },
+     "sign.mash",
+     {
+      "unlisted": "1/5"
+     },
+     {
+      "unlisted": "ú-ṣa-ab"
+     },
+     "sign.mu",
+     "sign.lugal",
+     "sign.in",
+     {
+      "unlisted": "PÀ"
+     }
+    ],
+    "translation": "If he does not weigh it, it bears a fifth; he swore by the king.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_b}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_b}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_b}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type, terms and protective clause; wording composed for the game",
+  "note": "Interest-free credit (*qīptum*, ŠU.LÁ) with penalty. Use: The most common Ur loan: silver given \"on trust\", interest-free, with 20% penalty on arrears. Penalty: 20% on silver after the due date, \"sworn by the king\" (attested — R1738, R1740). Edict status: *qīptum* debts were cancelled by debt-release edicts (attested, Jacquet — R1740). A *qīptum* tablet dated before month III of Si 8 is probably void. Special clause: Optional: \"the creditor of {party_b} shall not seize {protected_person}\" (attested — R1740, ARCHIBAB 4 pp. 419–420). Seals: Debtor; witnesses. Optional lines (not rendered; §3.8 has no optional line): obv. 5 (optional): DAM.GÀR {party_b} {protected_person} ú-ul i-ṣa-ba-at — The creditor of {party_b} shall not seize {protected_person}"
+ },
+ {
+  "id": "tablet.sale_goods",
+  "kind": "sale",
+  "slots": {
+   "amount": "text",
+   "good": "good",
+   "party_a": "person",
+   "party_b": "person",
+   "price": "sum_silver",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "text_defaults": {
+   "amount": {
+    "translit": "1",
+    "gloss": "one"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} {good}",
+    "signs": [
+     "{amount}",
+     "{good}"
+    ],
+    "translation": "{amount} of {good}",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {party_a}",
+    "signs": [
+     "sign.ki",
+     "{party_a}"
+    ],
+    "translation": "from {party_a}",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_b} IN.ŠI.IN.ŠÁM",
+    "signs": [
+     "{party_b}",
+     "sign.in",
+     {
+      "unlisted": "ŠI.IN.ŠÁM"
+     }
+    ],
+    "translation": "{party_b} has bought.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "ŠÁM.TIL.LA.BI.ŠÈ {price} KÙ.BABBAR IN.NA.AN.LÁ",
+    "signs": [
+     {
+      "unlisted": "ŠÁM.TIL.LA.BI.ŠÈ"
+     },
+     "{price}",
+     "sign.ku3",
+     "sign.ud",
+     "sign.in",
+     "sign.na",
+     "sign.an",
+     "sign.lal"
+    ],
+    "translation": "As its full price he has weighed {price} of silver.",
+    "fact": "sum"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_a}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_a}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_a}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type (sales are common in Ur archives — R1740, ARCHIBAB 4); wording composed for the game. \"Its full price\" is the standard sale formula; ŠÁM is deferred in signs.md.",
+  "note": "Sale of goods. Use: Sale of a quantity of goods (barley, oil, wool, a donkey) for silver. Seals: Seller; witnesses"
+ },
+ {
+  "id": "tablet.sale_person",
+  "kind": "sale",
+  "slots": {
+   "person": "person",
+   "seller": "person",
+   "father": "text",
+   "buyer": "person",
+   "price": "sum_silver",
+   "witness_n": "person",
+   "witness_father_n": "text",
+   "guarantor": "person"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "1 SAG.GÉME {person} MU.NI",
+    "signs": [
+     {
+      "unlisted": "1"
+     },
+     {
+      "unlisted": "SAG"
+     },
+     "sign.sal",
+     "sign.kur",
+     "{person}",
+     "sign.mu",
+     "sign.ni"
+    ],
+    "translation": "One slave woman, {person} by name,",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {seller} DUMU {father}",
+    "signs": [
+     "sign.ki",
+     "{seller}",
+     "sign.tur",
+     "{father}"
+    ],
+    "translation": "from {seller}, son of {father},",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{buyer} IN.ŠI.IN.ŠÁM ŠÁM.TIL.LA.BI.ŠÈ {price} KÙ.BABBAR IN.NA.AN.LÁ",
+    "signs": [
+     "{buyer}",
+     {
+      "unlisted": "IN.ŠI.IN.ŠÁM"
+     },
+     {
+      "unlisted": "ŠÁM.TIL.LA.BI.ŠÈ"
+     },
+     "{price}",
+     "sign.ku3",
+     "sign.ud",
+     {
+      "unlisted": "IN.NA.AN.LÁ"
+     }
+    ],
+    "translation": "{buyer} has bought; as its full price he has weighed {price} of silver.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "a-na ba-aq-ri-im {seller} i-za-az",
+    "signs": [
+     {
+      "unlisted": "a-na"
+     },
+     {
+      "unlisted": "ba-aq-ri-im"
+     },
+     "{seller}",
+     {
+      "unlisted": "i-za-az"
+     }
+    ],
+    "translation": "Against any claim, {seller} shall answer.",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "U₄.KÚR.ŠÈ LÚ LÚ.RA INIM NU.UM.GÁ.GÁ MU LUGAL IN.PÀ.DÈ.EŠ",
+    "signs": [
+     "sign.ud",
+     {
+      "unlisted": "KÚR.ŠÈ"
+     },
+     "sign.lu2",
+     {
+      "unlisted": "LÚ.RA"
+     },
+     {
+      "unlisted": "INIM"
+     },
+     {
+      "unlisted": "NU.UM.GÁ.GÁ"
+     },
+     "sign.mu",
+     "sign.lugal",
+     "sign.in",
+     {
+      "unlisted": "PÀ.DÈ.EŠ"
+     }
+    ],
+    "translation": "In future, neither shall raise a claim against the other; they swore by the king.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {seller}; KIŠIB {guarantor}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{seller}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{guarantor}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {seller}; seal of {guarantor}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested clause types (earlier and elsewhere); wording composed for the game",
+  "note": "Sale of a person, with warranty. Use: Sale of an enslaved person, or of a free person sold by kin in hardship. Other wordings: A male slave is written 1 SAG.ÌR {person} MU.NI, \"one slave, {person} by name\"; this template writes the slave woman (the one sale of the game is Ahassunu's). Warranty: (1) Claim warranty: if anyone claims the person, the seller answers (*baqrum*). (2) Guarantor clause (optional, for sales by kin): a named relative promises to replace the person, or to become a slave, if she runs away or is claimed (attested type, earlier — RFix: brothers who sold their sister swore to become slaves if she ran away; guarantors \"promised to personally replace the child\"). Not included: The clause stating \"house-born\" or the city of origin, and any three-day trial clause. Samsu-iluna's rule requiring origin statements came later in his reign and is not in force in 1740 (attested — R1740, Charpin 2018–19). Pestle: Optional line for sales of children: the child \"crossed the pestle\" (attested, Ur III — RFix, Culbertson). Seals: Seller(s) and guarantor; witnesses. Optional lines (not rendered; §3.8 has no optional line): obv. 5 (optional): šum-ma {person} iḫ-ta-li-iq {guarantor} a-na wa-ar-du-tim i-ru-ub — If {person} runs away, {guarantor} shall enter slavery. | obv. 6 (optional): GIŠ.GAN.NA ib-ta-ru-ú — They have made {person} cross the pestle"
+ },
+ {
+  "id": "tablet.house_rental",
+  "kind": "lease",
+  "slots": {
+   "house": "text",
+   "owner": "person",
+   "tenant": "person",
+   "rent": "sum_silver",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "text_defaults": {
+   "house": {
+    "translit": "É 1 SAR",
+    "gloss": "a house of one sar"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{house}",
+    "signs": [
+     "{house}"
+    ],
+    "translation": "{house}",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {owner} BE.LÍ É",
+    "signs": [
+     "sign.ki",
+     "{owner}",
+     {
+      "unlisted": "BE.LÍ"
+     },
+     "sign.e2"
+    ],
+    "translation": "from {owner}, owner of the house,",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{tenant} a-na ki-iṣ-ri a-na 1 MU.1.KAM IN.ŠI.IN.ḪUN.GÁ",
+    "signs": [
+     "{tenant}",
+     {
+      "unlisted": "a-na"
+     },
+     {
+      "unlisted": "ki-iṣ-ri"
+     },
+     {
+      "unlisted": "a-na"
+     },
+     {
+      "unlisted": "1"
+     },
+     "sign.mu",
+     {
+      "unlisted": "1.KAM"
+     },
+     "sign.in",
+     {
+      "unlisted": "ŠI.IN.ḪUN.GÁ"
+     }
+    ],
+    "translation": "{tenant} has rented for one year.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "KÁ.UD.1.KAM.ŠÈ {rent} KÙ.BABBAR Ì.LÁ.E",
+    "signs": [
+     {
+      "unlisted": "KÁ.UD.1.KAM.ŠÈ"
+     },
+     "{rent}",
+     "sign.ku3",
+     "sign.ud",
+     {
+      "unlisted": "Ì.LÁ.E"
+     }
+    ],
+    "translation": "Rent for one year: he shall weigh {rent} of silver.",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "É.GAR₈ ú-ka-al ú-ru-ú-am i-ṣa-ar",
+    "signs": [
+     {
+      "unlisted": "É.GAR₈"
+     },
+     {
+      "unlisted": "ú-ka-al"
+     },
+     {
+      "unlisted": "ú-ru-ú-am"
+     },
+     {
+      "unlisted": "i-ṣa-ar"
+     }
+    ],
+    "translation": "He shall keep up the walls and see to the roof.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {tenant}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{tenant}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {tenant}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type; wording composed for the game",
+  "note": "House rental. Use: Renting a house, wing or upstairs room for a year. Other wordings: The rented thing may be a whole house (É … SAR, \"a house of … sar\"), \"a wing of the house\" or \"the upstairs room\" (*rugbum*): the {house} slot gives it in both readings. Rent: service.rent_house, service.rent_wing, service.rent_upstairs (goods.md). Seals: Tenant; witnesses. Examples: The first Babylonian-dated tablet at Ur, 15/VIII/Si 10, is a house rental; Ili-ippalsam leased his house to Šumi-kum on 10/X/Si 10 (attested — R1740, R1738; UET 5 202). Line evidence: obv. 5: A repair clause; invented, but roofs needing work before the rains is attested — R1740"
+ },
+ {
+  "id": "tablet.pledge_person",
+  "kind": "pledge",
+  "slots": {
+   "pledge": "person",
+   "debtor": "person",
+   "amount": "sum_silver",
+   "creditor": "person",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{pledge} DUMU {debtor}",
+    "signs": [
+     "{pledge}",
+     "sign.tur",
+     "{debtor}"
+    ],
+    "translation": "{pledge}, child of {debtor},",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "a-na ni-pu-tim",
+    "signs": [
+     {
+      "unlisted": "a-na"
+     },
+     {
+      "unlisted": "ni-pu-tim"
+     }
+    ],
+    "translation": "as a pledge",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "a-na {amount} KÙ.BABBAR",
+    "signs": [
+     {
+      "unlisted": "a-na"
+     },
+     "{amount}",
+     "sign.ku3",
+     "sign.ud"
+    ],
+    "translation": "for {amount} of silver",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "{debtor} a-na {creditor} id-di-in",
+    "signs": [
+     "{debtor}",
+     {
+      "unlisted": "a-na"
+     },
+     "{creditor}",
+     {
+      "unlisted": "id-di-in"
+     }
+    ],
+    "translation": "{debtor} has given to {creditor}.",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "U₄ KÙ.BABBAR Ì.LÁ.E {pledge} i-pa-ṭa-ar",
+    "signs": [
+     "sign.ud",
+     "sign.ku3",
+     {
+      "unlisted": "BABBAR"
+     },
+     {
+      "unlisted": "Ì.LÁ.E"
+     },
+     "{pledge}",
+     {
+      "unlisted": "i-pa-ṭa-ar"
+     }
+    ],
+    "translation": "On the day he weighs the silver, he shall redeem {pledge}.",
+    "fact": "due"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {debtor}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{debtor}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {debtor}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested practice (Ur III Umma: a son handed over for 10 of 20½ shekels — RFug); wording composed for the game",
+  "note": "Pledge of a person. Use: A debtor hands over a son, daughter, wife or slave to serve the creditor until the debt is paid. Other wordings: DUMU covers a son or a child; a daughter may be written DUMU.MUNUS. Limits: Law only: a creditor whose pledge dies by beating loses his own son, or pays 20 shekels for a slave (LH §116, Roth); natural death gives \"no basis for a claim\" (LH §115). Seizure without a claim is fined (LH §114, King) or capital if the person dies (LE §24, Roth) (R1740, RFix). Distraint is different: Distraint (seizing a person to squeeze the debtor) was self-help, lawful only with a debt tablet behind it, and \"never itself written down\" (attested — R1740, Moore 2020). So there is a pledge tablet, but never a distraint tablet. Seals: Debtor; witnesses"
+ },
+ {
+  "id": "tablet.partnership",
+  "kind": "partnership",
+  "slots": {
+   "amount": "sum_silver",
+   "party_a": "person",
+   "party_b": "person",
+   "destination": "text",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "text_defaults": {
+   "destination": {
+    "translit": "ŠU.BIR₄.KI",
+    "gloss": "Subartu, the north"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} KÙ.BABBAR",
+    "signs": [
+     "{amount}",
+     "sign.ku3",
+     "sign.ud"
+    ],
+    "translation": "{amount} of silver",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "TAB.BA {party_a} ù {party_b}",
+    "signs": [
+     "sign.tab",
+     "sign.ba",
+     "{party_a}",
+     {
+      "unlisted": "ù"
+     },
+     "{party_b}"
+    ],
+    "translation": "the partnership of {party_a} and {party_b},",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "a-na KASKAL {destination}",
+    "signs": [
+     {
+      "unlisted": "a-na"
+     },
+     "sign.kaskal",
+     "{destination}"
+    ],
+    "translation": "for a journey to {destination}.",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "ne-me-lam mi-ki-is-ta-am mi-it-ḫa-ri-iš i-zu-uz-zu",
+    "signs": [
+     {
+      "unlisted": "ne-me-lam"
+     },
+     {
+      "unlisted": "mi-ki-is-ta-am"
+     },
+     {
+      "unlisted": "mi-it-ḫa-ri-iš"
+     },
+     {
+      "unlisted": "i-zu-uz-zu"
+     }
+    ],
+    "translation": "They shall share the profit equally,",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na ša-la-am KASKAL KÙ.BABBAR {party_a} i-le-qé",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     {
+      "unlisted": "ša-la-am"
+     },
+     "sign.kaskal",
+     "sign.ku3",
+     {
+      "unlisted": "BABBAR"
+     },
+     "{party_a}",
+     {
+      "unlisted": "i-le-qé"
+     }
+    ],
+    "translation": "and on the safe return of the journey {party_a} takes back his silver.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_a}; KIŠIB {party_b}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_a}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_b}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_a}; seal of {party_b}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type; wording composed for the game",
+  "note": "Partnership (*tappûtum*). Use: Capital placed jointly for trade or for a field (sesame lease). Other wordings: A partnership may be for a field instead of a journey (\"for the field of …\"); the game writes only journeys. Edict status: Capital \"for a business journey, for partnership or a trading venture\" survives edicts: \"his tablet shall not be broken\" (law only, later — Ammi-ṣaduqa, R1740 via Westbrook). Denial: A merchant who denies receiving capital pays sixfold; an agent who cheats pays threefold (law only, King — LH §§100–107). Seals: All partners; witnesses. Examples: A sesame field leased \"in partnership\", sealed by E-igidubi-isilim, 29/II/Si 11; shares in \"the journey of a divine symbol\" (attested — R1738). No merchant partnership dated 1750–1738 at Ur was found (silent — R1740)"
+ },
+ {
+  "id": "tablet.court_verdict",
+  "kind": "verdict",
+  "slots": {
+   "matter": "text",
+   "party_a": "person",
+   "party_b": "person",
+   "property": "text",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "text_defaults": {
+   "matter": {
+    "translit": "É",
+    "gloss": "the house"
+   },
+   "property": {
+    "translit": "É",
+    "gloss": "the house"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "aš-šum {matter}",
+    "signs": [
+     {
+      "unlisted": "aš-šum"
+     },
+     "{matter}"
+    ],
+    "translation": "Concerning {matter},",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_a} a-na {party_b} ib-qú-ur-ma",
+    "signs": [
+     "{party_a}",
+     {
+      "unlisted": "a-na"
+     },
+     "{party_b}",
+     {
+      "unlisted": "ib-qú-ur-ma"
+     }
+    ],
+    "translation": "{party_a} raised a claim against {party_b};",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "DI.KU₅.MEŠ",
+    "signs": [
+     {
+      "unlisted": "DI.KU₅.MEŠ"
+     }
+    ],
+    "translation": "the judges",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_b} a-na ni-iš DINGIR i-di-nu-šu",
+    "signs": [
+     "{party_b}",
+     {
+      "unlisted": "a-na"
+     },
+     {
+      "unlisted": "ni-iš"
+     },
+     "sign.an",
+     {
+      "unlisted": "i-di-nu-šu"
+     }
+    ],
+    "translation": "gave {party_b} to the oath of the god.",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "i-na É.DUB.LÁ.MAḪ",
+    "signs": [
+     {
+      "unlisted": "i-na"
+     },
+     "sign.e2",
+     "sign.dub",
+     {
+      "unlisted": "LÁ.MAḪ"
+     }
+    ],
+    "translation": "In the Dublamah",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_b} it-ma",
+    "signs": [
+     "{party_b}",
+     {
+      "unlisted": "it-ma"
+     }
+    ],
+    "translation": "{party_b} swore.",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "{property} a-na {party_b} ú-te-ru",
+    "signs": [
+     "{property}",
+     {
+      "unlisted": "a-na"
+     },
+     "{party_b}",
+     {
+      "unlisted": "ú-te-ru"
+     }
+    ],
+    "translation": "They returned {property} to {party_b}.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB DI.KU₅.MEŠ; KIŠIB {party_a}",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "DI.KU₅.MEŠ"
+     },
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_a}"
+    ],
+    "translation": "Seal of the judges; seal of {party_a}.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested procedure; wording composed for the game",
+  "note": "Record of a verdict. Use: Record of a dispute decided by judges, the mayor and elders, or by oath. Other wordings: The court may be \"the mayor and the elders\" (*ra-bi-a-nu-um ù ši-bu-tum*) instead of the judges, and the oath may be sworn \"in the court of Ningublaga, before the weapon of the god\" (*i-na KISAL ᵈNin-ub-la-ga GIŠ.TUKUL ᵈ…*) instead of in the Dublamah. Process: Claim against the defendant's house; proof by tablets and witnesses; when they fail, an oath, usually by the defendant, which is \"always dispositive\"; verdicts often conditional on the oath; settlement \"at the gate of the oath\" (attested — R1740, Wells, Magdalene & Wunsch). Places: Oaths ordered by judges at the Dublamah; trials in the Ningublaga temple court; oaths \"before the weapon of Ningublaga\" (attested — R1740). Seals: Judges or elders; the loser; witnesses"
+ },
+ {
+  "id": "tablet.no_claim",
+  "kind": "no_claim",
+  "slots": {
+   "property": "text",
+   "party_a": "person",
+   "party_b": "person",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "text_defaults": {
+   "property": {
+    "translit": "É",
+    "gloss": "the house"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "aš-šum {property}",
+    "signs": [
+     {
+      "unlisted": "aš-šum"
+     },
+     "{property}"
+    ],
+    "translation": "Concerning {property},",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "{party_a} a-na {party_b}",
+    "signs": [
+     "{party_a}",
+     {
+      "unlisted": "a-na"
+     },
+     "{party_b}"
+    ],
+    "translation": "{party_a} against {party_b}",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "ú-ul i-tu-ur-ma ú-ul i-ra-ag-ga-am",
+    "signs": [
+     {
+      "unlisted": "ú-ul"
+     },
+     {
+      "unlisted": "i-tu-ur-ma"
+     },
+     {
+      "unlisted": "ú-ul"
+     },
+     {
+      "unlisted": "i-ra-ag-ga-am"
+     }
+    ],
+    "translation": "shall not return and shall not raise a claim.",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "MU ᵈŠEŠ.KI ᵈUTU ù Sa-am-su-i-lu-na LUGAL IN.PÀ",
+    "signs": [
+     "sign.mu",
+     "sign.an",
+     "sign.shesh",
+     "sign.ki",
+     {
+      "unlisted": "ᵈ"
+     },
+     "sign.ud",
+     {
+      "unlisted": "ù"
+     },
+     {
+      "unlisted": "Sa-am-su-i-lu-na"
+     },
+     "sign.lugal",
+     "sign.in",
+     {
+      "unlisted": "PÀ"
+     }
+    ],
+    "translation": "He swore by Nanna, Šamaš and Samsu-iluna the king.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {party_a}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{party_a}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {party_a}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type; wording composed for the game",
+  "note": "Tablet of no claim (renunciation). Use: Sealed by the losing party after a verdict or settlement: he will not sue again. Kept by: The winner (attested: two sisters' sealed renunciation was kept by the buyer — R1740, ARCHIBAB 4 pp. 133–135). Oath: \"by Nanna, Šamaš and the king\" (cf. TS 58: \"by Nanna, Šamaš, Marduk and Hammurabi\" — attested elsewhere, R1740). Seals: The loser; witnesses"
+ },
+ {
+  "id": "tablet.lost_tablet",
+  "kind": "lost_certificate",
+  "slots": {
+   "amount": "sum_silver",
+   "creditor": "person",
+   "debtor": "person",
+   "witness_n": "person",
+   "witness_father_n": "text"
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "DUB {amount} KÙ.BABBAR",
+    "signs": [
+     "sign.dub",
+     "{amount}",
+     "sign.ku3",
+     "sign.ud"
+    ],
+    "translation": "The tablet of {amount} of silver",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "ša {creditor} UGU {debtor}",
+    "signs": [
+     {
+      "unlisted": "ša"
+     },
+     "{creditor}",
+     {
+      "unlisted": "UGU"
+     },
+     "{debtor}"
+    ],
+    "translation": "that {creditor} holds against {debtor}",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "ḫa-li-iq",
+    "signs": [
+     {
+      "unlisted": "ḫa-li-iq"
+     }
+    ],
+    "translation": "is lost.",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "U₄ DUB šu-ú in-na-am-ru ḫe-pí",
+    "signs": [
+     "sign.ud",
+     "sign.dub",
+     {
+      "unlisted": "šu-ú"
+     },
+     {
+      "unlisted": "in-na-am-ru"
+     },
+     {
+      "unlisted": "ḫe-pí"
+     }
+    ],
+    "translation": "On the day that tablet is found, it is broken.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "IGI {witness_n} DUMU {witness_father_n}",
+    "signs": [
+     "sign.igi",
+     "{witness_n}",
+     "sign.tur",
+     "{witness_father_n}"
+    ],
+    "translation": "Before {witness_n}, son of {witness_father_n}.",
+    "fact": "witness"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {creditor}; KIŠIB IGI.MEŠ",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{creditor}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     {
+      "unlisted": "IGI.MEŠ"
+     }
+    ],
+    "translation": "Seal of {creditor}; seal of the witnesses.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type; wording composed for the game",
+  "note": "Certificate of a lost sealed tablet. Use: Declares a sealed tablet (usually a debt) void because it cannot be produced; when found it is to be broken. Example: Ur has a certificate for a lost sealed document of a baker (KA.NINDA), about Si 8 (UET 5 586; text not read — R1740). A 1761 tablet declares a 4-mina loan \"could not be broken because it was not available, but is destined to be broken\" when found (attested — R1740, NABU 1991/102). Effect: A debtor who obtains one leaves the creditor holding worthless clay (inferred — R1740). Seals: The creditor (who declares the loss) or the officials; witnesses"
+ },
+ {
+  "id": "tablet.receipt",
+  "kind": "receipt",
+  "slots": {
+   "amount": "text",
+   "good": "good",
+   "giver": "person",
+   "receiver": "person"
+  },
+  "text_defaults": {
+   "amount": {
+    "translit": "1",
+    "gloss": "one"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{amount} {good}",
+    "signs": [
+     "{amount}",
+     "{good}"
+    ],
+    "translation": "{amount} of {good}",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "KI {giver}",
+    "signs": [
+     "sign.ki",
+     "{giver}"
+    ],
+    "translation": "from {giver}",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{receiver} ŠU BA.AN.TI",
+    "signs": [
+     "{receiver}",
+     "sign.shu",
+     "sign.ba",
+     "sign.an",
+     "sign.ti"
+    ],
+    "translation": "{receiver} has received.",
+    "fact": "party"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {receiver}",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{receiver}"
+    ],
+    "translation": "Seal of {receiver}.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type; wording composed for the game",
+  "note": "Receipt. Use: Acknowledges goods or silver received (temple issues, rent, a repayment). Other wordings: The verb may be Akkadian *ma-ḫi-ir* (\"he has received\") instead of ŠU BA.AN.TI. Note: Agents had to get sealed receipts: \"he can not consider the unreceipted money as his own\" (law only, King — LH §§100–107, RFix). Ganunmah receipts were sealed by the receiver (attested — R1738: Sîn-ibbišu's ghee receipt). Seals: Receiver. Line evidence: env. or obv.: rendered on the envelope"
+ },
+ {
+  "id": "tablet.letter",
+  "kind": "letter",
+  "slots": {
+   "recipient": "person",
+   "sender": "person",
+   "message": "text"
+  },
+  "text_defaults": {
+   "message": {
+    "translit": "a-wa-tam ša a-ša-ap-pa-ra-ak-kum ši-me",
+    "gloss": "hear the word I send you"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "a-na {recipient}",
+    "signs": [
+     {
+      "unlisted": "a-na"
+     },
+     "{recipient}"
+    ],
+    "translation": "To {recipient}",
+    "fact": "kind"
+   },
+   {
+    "side": "obverse",
+    "translit": "qí-bí-ma",
+    "signs": [
+     {
+      "unlisted": "qí-bí-ma"
+     }
+    ],
+    "translation": "say:",
+    "fact": "kind"
+   },
+   {
+    "side": "obverse",
+    "translit": "um-ma {sender}-ma",
+    "signs": [
+     {
+      "unlisted": "um-ma"
+     },
+     "{sender}",
+     {
+      "unlisted": "-ma"
+     }
+    ],
+    "translation": "thus says {sender}:",
+    "fact": "kind"
+   },
+   {
+    "side": "obverse",
+    "translit": "ᵈUTU ù ᵈŠEŠ.KI li-ba-al-li-ṭú-ka",
+    "signs": [
+     "sign.an",
+     "sign.ud",
+     {
+      "unlisted": "ù"
+     },
+     {
+      "unlisted": "ᵈ"
+     },
+     "sign.shesh",
+     "sign.ki",
+     {
+      "unlisted": "li-ba-al-li-ṭú-ka"
+     }
+    ],
+    "translation": "May Šamaš and Nanna keep you well.",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "{message}",
+    "signs": [
+     "{message}"
+    ],
+    "translation": "{message}",
+    "fact": "clause"
+   },
+   {
+    "side": "envelope",
+    "translit": "a-na {recipient}; KIŠIB {sender}",
+    "signs": [
+     {
+      "unlisted": "a-na"
+     },
+     "{recipient}",
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{sender}"
+    ],
+    "translation": "To {recipient}; seal of {sender}.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type; slots composed for the game",
+  "note": "Letter. Use: Messages between people; petitions to officials; orders. Form: \"To {recipient} say: thus says {sender}\" (standard Old Babylonian letter opening; attested type, R1740 quotes several letters). Letters are not dated and not witnessed; they are sealed in an envelope addressed to the recipient. Model: The rebuke to the chief mason: \"after tearing off their garments, you made them pay silver and you brought suits against the masons ... Do not again bring suits against the houses of the masons\" (attested — R1740, ARCHIBAB 4 pp. 97–99). Line evidence: obv. 4: Letters invoking Sîn and Ningal or Šamaš and Marduk are attested — R1740"
+ },
+ {
+  "id": "tablet.kings_tablet",
+  "kind": "royal_pass",
+  "slots": {
+   "holder": "person",
+   "father": "text",
+   "cargo": "good",
+   "official": "text"
+  },
+  "text_defaults": {
+   "official": {
+    "translit": "ša-pí-ir LUGAL",
+    "gloss": "the king's officer"
+   }
+  },
+  "lines": [
+   {
+    "side": "obverse",
+    "translit": "{holder} DUMU {father} DAM.GÀR",
+    "signs": [
+     "{holder}",
+     "sign.tur",
+     "{father}",
+     "sign.dam",
+     "sign.gar3"
+    ],
+    "translation": "{holder}, son of {father}, merchant,",
+    "fact": "party"
+   },
+   {
+    "side": "obverse",
+    "translit": "{cargo}",
+    "signs": [
+     "{cargo}"
+    ],
+    "translation": "with {cargo},",
+    "fact": "sum"
+   },
+   {
+    "side": "obverse",
+    "translit": "a-na ŠEŠ.AB.KI",
+    "signs": [
+     {
+      "unlisted": "a-na"
+     },
+     "sign.shesh",
+     "sign.ab",
+     "sign.ki"
+    ],
+    "translation": "to Ur:",
+    "fact": "clause"
+   },
+   {
+    "side": "obverse",
+    "translit": "ma-am-ma-an la i-ka-al-la-šu",
+    "signs": [
+     {
+      "unlisted": "ma-am-ma-an"
+     },
+     {
+      "unlisted": "la"
+     },
+     {
+      "unlisted": "i-ka-al-la-šu"
+     }
+    ],
+    "translation": "let no one hold him back.",
+    "fact": "clause"
+   },
+   {
+    "side": "reverse",
+    "translit": "ITI {month} U₄ {day} MU {yearname}",
+    "signs": [
+     "sign.iti",
+     "{month}",
+     "sign.ud",
+     "{day}",
+     "sign.mu",
+     "{yearname}"
+    ],
+    "translation": "Month {month}, day {day}: {yearname}.",
+    "fact": "date"
+   },
+   {
+    "side": "envelope",
+    "translit": "KIŠIB {official} ÌR Sa-am-su-i-lu-na",
+    "signs": [
+     {
+      "unlisted": "KIŠIB"
+     },
+     "{official}",
+     "sign.arad",
+     {
+      "unlisted": "Sa-am-su-i-lu-na"
+     }
+    ],
+    "translation": "Seal of {official}, servant of Samsu-iluna.",
+    "fact": "seal"
+   }
+  ],
+  "mark": "attested",
+  "source": "tablets.md: attested type; wording composed for the game",
+  "note": "\"Tablet of the king\" (toll pass). Use: A short sealed note that lets a merchant's boat pass toll stations; checked by the toll officer. Example: At Basum \"an inspector steps onto merchant boats ... and checks the royal permit, i.e. a 'tablet of the king' ... If the merchant has no royal passport, he is not allowed to pass and is sent back\" (AbB 2 84). Tax passes were short sealed notes showable \"at every tax station or harbour\" (attested elsewhere — R1740, Weszeli pp. 97–98). Also: Proof of loyal standing on return (inferred — R1740). Seals: A royal official"
+ }
+]

@@ -1,0 +1,127 @@
+{
+ "name": "server-loss",
+ "description": "The server stops mid-game: walking goes on, the interaction fails with the banner, actions wait; the server returns and the interaction works",
+ "covers": [
+  "client:34"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 34: the server goes away and comes back"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "server_stop"
+  },
+  {
+   "do": "walk",
+   "dir": [
+    1,
+    0
+   ],
+   "steps": 2,
+   "note": "walking needs no server"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_ippalsam"
+  },
+  {
+   "do": "interact",
+   "note": "an interaction while the server is gone"
+  },
+  {
+   "do": "expect",
+   "text": "Connection lost",
+   "timeout": 6000
+  },
+  {
+   "do": "expect",
+   "state": "online",
+   "equals": false
+  },
+  {
+   "do": "shot",
+   "name": "offline"
+  },
+  {
+   "do": "close_panels",
+   "note": "the talk opened offline is closed; the city still walks"
+  },
+  {
+   "do": "walk",
+   "dir": [
+    -1,
+    0
+   ],
+   "steps": 1,
+   "note": "still walking"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "click",
+   "text": "Wait",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "text": "the scribe will be back when it returns|Actions are paused until it returns",
+   "note": "actions wait while the server is gone"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "server_start"
+  },
+  {
+   "do": "expect",
+   "state": "online",
+   "equals": true,
+   "timeout": 12000,
+   "note": "the banner clears within the retry backoff"
+  },
+  {
+   "do": "wait",
+   "ms": 500
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_ippalsam"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

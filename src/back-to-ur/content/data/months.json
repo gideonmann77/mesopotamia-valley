@@ -1,0 +1,859 @@
+[
+ {
+  "id": "month.si10_08",
+  "yearname": "yearname.si10",
+  "number": 8,
+  "name": "APIN.DU₈.A",
+  "season": "autumn",
+  "tags": [
+   "sowing",
+   "first-rains"
+  ],
+  "farm_work": "Ploughing and barley sowing; reed-cutting in the marshes; the date harvest just past",
+  "weather_text": "Daytime heat easing; first rains turn the lanes to mud; cold north winds begin at night",
+  "weather": {
+   "rain_bp": 1500,
+   "cold": false,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 3,
+    "text": "At the scribes' booths a house is let, and the tablet is dated by the name of Samsu-iluna. \"The first in two years,\" the scribe says.",
+    "mark": "attested",
+    "source": "ARCHIBAB 4 p. 79; published studies of Ur in 1740, summarised for the game",
+    "spoiler": false
+   },
+   {
+    "day": 1,
+    "text": "Word has come from the palace: the king has ordered the walls of Ur and Uruk thrown down, but the houses are not to be touched.",
+    "mark": "attested",
+    "source": "Attested via the year-11 name",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: APIN.DU₈.A (\"the plough is loosed\"; conventional, unverified for Ur); later Babylonian Araḫsamnu. Julian: about October–November 1740. Season: Autumn; sowing; the start of the rains. River: Low; boats ground on bars; the canal at the sluice is shallow. Foods: New dates, dried fish, barley bread, onions; beer from the new dates. Rites: rite.new_moon (1), rite.full_moon (15). Game events (invented): Day 1: the protagonist reaches the toll station (protagonist.md). Day 8: soldiers begin pulling down the parapets of the great gate. Day 15: the first Babylonian-dated rental is written in the old quarter; the scribe is Awīl-ilim. Day 22: Abisum's house still shut. Rumours: rumour.sin_mustal_chains, rumour.wall_order, rumour.edict_coming, rumour.rebel_list"
+ },
+ {
+  "id": "month.si10_09",
+  "yearname": "yearname.si10",
+  "number": 9,
+  "name": "GAN.GAN.È",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "mud",
+   "cold"
+  ],
+  "farm_work": "Sowing finishes; first irrigation of the young barley",
+  "weather_text": "Rain on two or three days; mud; cold mornings; a sandstorm before the rain",
+  "weather": {
+   "rain_bp": 3000,
+   "cold": true,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.shuessa",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: GAN.GAN.È (conventional, unverified); later Kislīmu. Julian: about November–December 1740. Season: Early winter. River: Beginning to rise slowly. Foods: Dates, fish (the winter catch begins), lentils (invented), bread, beer. Rites: rite.shuessa (15). Game events (invented): The gate towers are half down; baked bricks pile up at the mason's yard and go cheap. Roofs leak: houses not re-matted before the rains begin to suffer damage (engine). Rumours: rumour.uruk_empty, rumour.gate_doors, rumour.brick_robbers"
+ },
+ {
+  "id": "month.si10_10",
+  "yearname": "yearname.si10",
+  "number": 10,
+  "name": "AB.È",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "mud",
+   "cold"
+  ],
+  "farm_work": "Irrigation; canal clearing by corvée",
+  "weather_text": "The coldest month; nights near freezing; the wettest stretch",
+  "weather": {
+   "rain_bp": 3500,
+   "cold": true,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.ezem_mah",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 3,
+    "text": "Ili-ippalsam has let his house to Šumi-kum for a year, and the tablet is sealed. Down by the quay, Abisum's scribes are at work again.",
+    "mark": "attested",
+    "source": "UET 5 202; published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: AB.È (conventional, unverified); later Ṭebētu. Julian: about December 1740 – January 1739. Season: Winter. River: Rising. Foods: Stored barley, dates, fish, onions; fattened sheep for the festival. Rites: rite.ezem_mah (15). Game events (invented): Abisum's house opens to petitioners (day 1). The demolition of the gate is declared finished (day 22). Rumours: rumour.abisum_list, rumour.houses_confiscated, rumour.nippur_selling"
+ },
+ {
+  "id": "month.si10_11",
+  "yearname": "yearname.si10",
+  "number": 11,
+  "name": "ZÍZ.A",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "green"
+  ],
+  "farm_work": "Irrigation; weeding; lambing begins",
+  "weather_text": "Cold wind; occasional rain; clear nights",
+  "weather": {
+   "rain_bp": 3000,
+   "cold": true,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: ZÍZ.A (conventional, unverified); later Šabāṭu. Julian: about January–February 1739. Season: Winter. River: Rising steadily. Foods: Stored grain, dried fish, the last dates, milk returning. Rites: rite.new_moon, rite.full_moon. Game events (invented): The palace's demand for old arrears reaches the merchants (Ipiq-Marduk announces it at the House of the Quay, day 8). Rumours: rumour.arrears_babylon, rumour.kassites, rumour.sin_mustal_eshnunna"
+ },
+ {
+  "id": "month.si10_12",
+  "yearname": "yearname.si10",
+  "number": 12,
+  "name": "ŠE.KIN.KU₅",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "green"
+  ],
+  "farm_work": "Shearing of the temple flocks; barley heading",
+  "weather_text": "Mild days; spring winds; a late rain",
+  "weather": {
+   "rain_bp": 2500,
+   "cold": false,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 4,
+    "text": "Sîn-išmeni closes his accounts for the year's prebend rents.",
+    "mark": "attested",
+    "source": "ARCHIBAB 4 pp. 79–83; published studies of Ur in 1740, summarised for the game",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: ŠE.KIN.KU₅ (\"the barley is cut\"; conventional, unverified); later Addaru. Julian: about February–March 1739. Season: Late winter. River: High and rising; low fields damp. Foods: Lamb, milk, cheese, onions, leeks. Rites: rite.new_moon, rite.full_moon. Game events (invented): Wool goes cheap after shearing. Prebend-holders settle accounts at the Ganunmah. Rumours: rumour.prebends_review, rumour.wet_nurse_child"
+ },
+ {
+  "id": "month.si11_01",
+  "yearname": "yearname.si11",
+  "number": 1,
+  "name": "BÁR.ZÀ.GAR",
+  "season": "spring",
+  "tags": [
+   "flood",
+   "gold"
+  ],
+  "farm_work": "Barley harvest begins; threshing; oxen hired out",
+  "weather_text": "Warm days; the last rains; flies",
+  "weather": {
+   "rain_bp": 1500,
+   "cold": false,
+   "hot": false,
+   "flood": true,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.first_fruits",
+    "day": 1
+   },
+   {
+    "rite": "rite.akitu_harvest",
+    "day": 2
+   },
+   {
+    "rite": "rite.usag_ningal",
+    "day": 3
+   },
+   {
+    "rite": "rite.procession_eridu",
+    "day": 3
+   },
+   {
+    "rite": "rite.great_lamentation_i",
+    "day": 4
+   }
+  ],
+  "documented": [
+   {
+    "day": 1,
+    "text": "The first hiring contract of the new year is sealed at the scribes' booths.",
+    "mark": "attested",
+    "source": "Published studies of Ur in 1740, summarised for the game",
+    "spoiler": false
+   },
+   {
+    "day": 3,
+    "text": "Balmunamhe hands two of his oxen to Ištar-ili, to plough a field for sesame.",
+    "mark": "attested",
+    "source": "YOS 12 334; published studies of Ur's last years, summarised for the game",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: BÁR.ZÀ.GAR (attested at Ur in the festival receipts, earlier); later Nisannu. Julian: about March–April 1739. Season: Spring; the harvest begins. River: Near its height; the canal full. Foods: First fruits; new barley; fresh fish; milk and ghee. Rites: rite.first_fruits (1), rite.akitu_harvest (8), rite.usag_ningal (15), rite.procession_eridu (15), rite.great_lamentation_i (22). Game events (invented): Barley price drops to the harvest level (goods.md). The new year name (yearname.si11) is proclaimed: from day 1 the walls' destruction is the name of the year. Rumours: rumour.year_name_walls, rumour.harvest_good"
+ },
+ {
+  "id": "month.si11_02",
+  "yearname": "yearname.si11",
+  "number": 2,
+  "name": "GU₄.SI.SÁ",
+  "season": "spring",
+  "tags": [
+   "flood",
+   "harvest"
+  ],
+  "farm_work": "Harvest and threshing; sesame sowing prepared",
+  "weather_text": "Hot afternoons; dust",
+  "weather": {
+   "rain_bp": 800,
+   "cold": false,
+   "hot": false,
+   "flood": true,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.elunum_ningal",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 4,
+    "text": "E-igidubi-isilim seals the lease of a sesame field held in partnership. At Abisum's house by the quay the scribes have stopped writing.",
+    "mark": "attested",
+    "source": "YOS 12 543; published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: GU₄.SI.SÁ (conventional, unverified); later Ayyaru. Julian: about April–May 1739. Season: Spring; harvest. River: At its height; a dyke breach is possible (invented event event.dyke_breach). Foods: New barley, beer, fresh fish. Rites: rite.elunum_ningal (15). Game events (invented): Squatters from Uruk move into the shut villa. Rumours: rumour.abisum_recalled, rumour.uruk_squatters"
+ },
+ {
+  "id": "month.si11_03",
+  "yearname": "yearname.si11",
+  "number": 3,
+  "name": "SIG₄.GA",
+  "season": "summer",
+  "tags": [
+   "stubble",
+   "heat"
+  ],
+  "farm_work": "Harvest ends; brick-making season; sesame sown",
+  "weather_text": "Hot; dry from now to autumn",
+  "weather": {
+   "rain_bp": 200,
+   "cold": false,
+   "hot": true,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: SIG₄.GA (\"brick month\"; conventional, unverified); later Simānu. Julian: about May–June 1739. Season: Early summer; end of harvest; brick-making. River: Falling. Foods: Barley plentiful; vegetables from the canal plots. Rites: rite.new_moon, rite.full_moon. Game events (invented): The mason's yard hires for rebuilding houses damaged in the winter. Rumours: rumour.corvee_karra_utu"
+ },
+ {
+  "id": "month.si11_04",
+  "yearname": "yearname.si11",
+  "number": 4,
+  "name": "ŠU.NUMUN.A",
+  "season": "summer",
+  "tags": [
+   "dust",
+   "glare"
+  ],
+  "farm_work": "Sesame tended; fields fallow after harvest; canal maintenance",
+  "weather_text": "Very hot, too hot to work at midday; hot wind",
+  "weather": {
+   "rain_bp": 0,
+   "cold": false,
+   "hot": true,
+   "flood": false,
+   "dust": true
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.great_lamentation_iv",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 4,
+    "text": "At the court the chief mason Ibbi-Ilabrat sues Sîn-liwwir: nobody has done the work owed at Karra-Utu by Sîn-nādin-aplim, Sîn-liwwir and Šumma-ilum. One of them offers to hire a soldier to dig in his place.",
+    "mark": "attested",
+    "source": "UET 5 268; published studies of Ur's last years, summarised for the game",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: ŠU.NUMUN.A (attested at Ur in Si 11, UET 5 268; catalogue month IV, edition month V); later Duʾūzu. Julian: about June–July 1739. Season: Summer. River: Low and falling. Foods: Stored barley, onions, fish; beer drunk at night. Rites: rite.great_lamentation_iv (15). Game events (invented): Demobilised soldiers start work at the mason's yard. Rumours: rumour.soldiers_unpaid"
+ },
+ {
+  "id": "month.si11_05",
+  "yearname": "yearname.si11",
+  "number": 5,
+  "name": "NE.NE.GAR",
+  "season": "summer",
+  "tags": [
+   "dust",
+   "glare"
+  ],
+  "farm_work": "Sesame harvest begins; dates ripening",
+  "weather_text": "Hottest month; dust storms",
+  "weather": {
+   "rain_bp": 0,
+   "cold": false,
+   "hot": true,
+   "flood": false,
+   "dust": true
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: NE.NE.GAR (conventional, unverified); later Abu. Julian: about July–August 1739. Season: High summer. River: Lowest. Foods: Melons and cucumbers from canal plots (invented), dried fish, beer. Rites: rite.new_moon, rite.full_moon. Game events (invented): Water at the sluice is short; the canal-keeper takes barley to open it. Rumours: rumour.water_failing"
+ },
+ {
+  "id": "month.si11_06",
+  "yearname": "yearname.si11",
+  "number": 6,
+  "name": "KIN.ᵈINANNA",
+  "season": "summer",
+  "tags": [
+   "dust",
+   "glare"
+  ],
+  "farm_work": "Date harvest; sesame harvest ends; oil pressing",
+  "weather_text": "Hot; nights cooling",
+  "weather": {
+   "rain_bp": 0,
+   "cold": false,
+   "hot": true,
+   "flood": false,
+   "dust": true
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.ninazu_priestesses",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: KIN.ᵈINANNA (conventional, unverified); later Ulūlu. Julian: about August–September 1739. Season: Late summer; date harvest. River: Low. Foods: Fresh dates, new sesame oil. Rites: rite.ninazu_priestesses (15). Game events (invented): Barley price rises to the winter level from day 1 (goods.md). Rumours: rumour.en_priestess_ghosts"
+ },
+ {
+  "id": "month.si11_07",
+  "yearname": "yearname.si11",
+  "number": 7,
+  "name": "DU₆.KÙ",
+  "season": "autumn",
+  "tags": [
+   "date-harvest"
+  ],
+  "farm_work": "Ploughing begins",
+  "weather_text": "Heat breaking",
+  "weather": {
+   "rain_bp": 200,
+   "cold": false,
+   "hot": true,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.akitu_sowing",
+    "day": 2
+   },
+   {
+    "rite": "rite.boat_of_light",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: DU₆.KÙ (attested at Ur in the festival receipts, earlier); later Tašrītu. Julian: about September–October 1739. Season: Autumn. River: Low. Foods: Dates, new beer, sheep. Rites: rite.akitu_sowing (8), rite.boat_of_light (15). Game events (invented): Nanna's boat goes out on the canal; prebend shares in the procession are sold. Rumours: rumour.nippur_redemptions"
+ },
+ {
+  "id": "month.si11_08",
+  "yearname": "yearname.si11",
+  "number": 8,
+  "name": "APIN.DU₈.A",
+  "season": "autumn",
+  "tags": [
+   "sowing",
+   "first-rains"
+  ],
+  "farm_work": "Barley sowing; reed-cutting",
+  "weather_text": "First rains",
+  "weather": {
+   "rain_bp": 1500,
+   "cold": false,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 1,
+    "text": "A boatman from Nippur says people there are buying back the fields and houses they sold, and that a man called Attâ is buying up prebends cheap from people in a panic.",
+    "mark": "attested",
+    "source": "Moore 2020; published studies of Ur in 1740, summarised for the game",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: APIN.DU₈.A (conventional, unverified). Julian: about October–November 1739. Season: Autumn; sowing. River: Low. Foods: Dates, fish, bread. Rites: rite.new_moon, rite.full_moon. Game events (invented): A year since the reconquest; Šumi-kum's lease falls due for renewal (day 15 of month X). Rumours: rumour.nippur_redemptions, rumour.families_moving_north"
+ },
+ {
+  "id": "month.si11_09",
+  "yearname": "yearname.si11",
+  "number": 9,
+  "name": "GAN.GAN.È",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "mud",
+   "cold"
+  ],
+  "farm_work": "Sowing ends; irrigation",
+  "weather_text": "Rain and mud",
+  "weather": {
+   "rain_bp": 3000,
+   "cold": true,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.shuessa",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: GAN.GAN.È (conventional, unverified). Julian: about November–December 1739. Season: Early winter. River: Beginning to rise. Foods: Winter fish, dates, bread. Rites: rite.shuessa (15). Game events (invented): One of Balmunamhe's oxen dies (Ištar-ili's secret). Rumours: rumour.vaults_dug, rumour.kisurra"
+ },
+ {
+  "id": "month.si11_10",
+  "yearname": "yearname.si11",
+  "number": 10,
+  "name": "AB.È",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "mud",
+   "cold"
+  ],
+  "farm_work": "Irrigation; canal corvée",
+  "weather_text": "Cold, wet",
+  "weather": {
+   "rain_bp": 3500,
+   "cold": true,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.ezem_mah",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: AB.È (conventional, unverified). Julian: about December 1739 – January 1738. Season: Winter. River: Rising. Foods: Stored barley, fattened sheep. Rites: rite.ezem_mah (15). Game events (invented): Fewer people at the festival than last year. Rumours: rumour.renewed_revolt, rumour.babylon_troops"
+ },
+ {
+  "id": "month.si11_11",
+  "yearname": "yearname.si11",
+  "number": 11,
+  "name": "ZÍZ.A",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "green"
+  ],
+  "farm_work": "Irrigation; lambing",
+  "weather_text": "Cold wind",
+  "weather": {
+   "rain_bp": 3000,
+   "cold": true,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: ZÍZ.A (conventional, unverified). Julian: about January–February 1738. Season: Winter. River: Rising. Foods: Stored grain, dried fish. Rites: rite.new_moon, rite.full_moon. Game events (invented): House prices in the old quarter fall; two families sell rooms. Rumours: rumour.sell_rooms, rumour.sealand"
+ },
+ {
+  "id": "month.si11_12",
+  "yearname": "yearname.si11",
+  "number": 12,
+  "name": "ŠE.KIN.KU₅",
+  "season": "winter",
+  "tags": [
+   "rains",
+   "green"
+  ],
+  "farm_work": "Shearing",
+  "weather_text": "Spring winds",
+  "weather": {
+   "rain_bp": 2500,
+   "cold": false,
+   "hot": false,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 3,
+    "text": "Ba'amu, Sinni, Sîn-išmeni and Lipit-Eštar take a lease on the journey of a divine symbol, the income of carrying the god's emblem in procession, and pay back the sons of Ṣilli-Adad.",
+    "mark": "attested",
+    "source": "YOS 12 354, 356; published studies of Ur's last years and of Ur in 1740, summarised for the game",
+    "spoiler": false
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: ŠE.KIN.KU₅ (conventional, unverified). Julian: about February–March 1738. Season: Late winter. River: High. Foods: Lamb, milk, cheese. Rites: rite.new_moon, rite.full_moon. Game events (invented): People bury silver in their family vaults. Rumours: rumour.vaults_dug, rumour.families_moving_north, rumour.renewed_revolt"
+ },
+ {
+  "id": "month.si12_01",
+  "yearname": "yearname.si12",
+  "number": 1,
+  "name": "BÁR.ZÀ.GAR",
+  "season": "spring",
+  "tags": [
+   "flood",
+   "gold"
+  ],
+  "farm_work": "Barley harvest begins; threshing",
+  "weather_text": "Warm; last rains",
+  "weather": {
+   "rain_bp": 1500,
+   "cold": false,
+   "hot": false,
+   "flood": true,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.first_fruits",
+    "day": 1
+   },
+   {
+    "rite": "rite.akitu_harvest",
+    "day": 2
+   },
+   {
+    "rite": "rite.usag_ningal",
+    "day": 3
+   },
+   {
+    "rite": "rite.procession_eridu",
+    "day": 3
+   },
+   {
+    "rite": "rite.great_lamentation_i",
+    "day": 4
+   }
+  ],
+  "documented": [
+   {
+    "day": 1,
+    "text": "Early Si 12: \"a new revolt broke out... part of the inhabitants chose exile\"; houses abandoned \"without their having time to take much\". The exact month is not known.",
+    "mark": "attested",
+    "source": "Charpin; published studies of Ur in 1740, summarised for the game",
+    "spoiler": true
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: BÁR.ZÀ.GAR. Julian: about March–April 1738. Season: Spring; harvest. River: High. Foods: First fruits. Rites: Those of month I (listed above). In the game they happen with fewer people. Game events (invented): undefined. Rumours: rumour.renewed_revolt, rumour.babylon_troops, rumour.road_north_open"
+ },
+ {
+  "id": "month.si12_02",
+  "yearname": "yearname.si12",
+  "number": 2,
+  "name": "GU₄.SI.SÁ",
+  "season": "spring",
+  "tags": [
+   "flood",
+   "harvest"
+  ],
+  "farm_work": "Harvest",
+  "weather_text": "Hot afternoons",
+  "weather": {
+   "rain_bp": 800,
+   "cold": false,
+   "hot": false,
+   "flood": true,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   },
+   {
+    "rite": "rite.elunum_ningal",
+    "day": 3
+   }
+  ],
+  "documented": [],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: GU₄.SI.SÁ (conventional, unverified). Julian: about April–May 1738. Season: Spring. River: At its height. Foods: New barley. Rites: rite.elunum_ningal (15). Game events (invented): undefined. Rumours: as month I"
+ },
+ {
+  "id": "month.si12_03",
+  "yearname": "yearname.si12",
+  "number": 3,
+  "name": "SIG₄.GA",
+  "season": "summer",
+  "tags": [
+   "stubble",
+   "heat"
+  ],
+  "farm_work": "Harvest ends; brick-making season",
+  "weather_text": "Hot",
+  "weather": {
+   "rain_bp": 200,
+   "cold": false,
+   "hot": true,
+   "flood": false,
+   "dust": false
+  },
+  "festivals": [
+   {
+    "rite": "rite.new_moon",
+    "day": 1
+   },
+   {
+    "rite": "rite.full_moon",
+    "day": 3
+   }
+  ],
+  "documented": [
+   {
+    "day": 1,
+    "text": "After the abandonment, looters rob family vaults; Abisum's vault was \"pillaged immediately after the house was abandoned\"; No. 7 Quiet Street was \"destroyed suddenly by fire, in year 12\". The last dated Ur text is the Ningal temple's duty rota of 3/VIII/Si 12, months later.",
+    "mark": "attested",
+    "source": "Published studies of Ur in 1740, summarised for the game",
+    "spoiler": true
+   }
+  ],
+  "mark": "inferred",
+  "source": "Month names attested at Ur only for I, IV and VII, the others conventional; the weather inferred from the modern climate; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: SIG₄.GA (conventional, unverified). Julian: about May–June 1738. Season: Early summer. River: Falling. Foods: —. Rites: —. Game events (invented): undefined. Rumours: —"
+ }
+]

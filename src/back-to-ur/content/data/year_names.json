@@ -1,0 +1,261 @@
+[
+ {
+  "id": "yearname.si10",
+  "king": "samsu_iluna",
+  "year": 10,
+  "si_equivalent": {
+   "year": 10,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year in which Samsu-iluna the king smote with weapons the troops of Idamaraṣ (variant: Eshnunna), Emutbal, Uruk and Isin",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "The Cuneiform Digital Library Initiative, Samsu-iluna year names",
+  "note": "Formula: \"Year in which Samsu-iluna the king smote with weapons the troops of Idamaraṣ (variant: Eshnunna), Emutbal, Uruk and Isin\". Used on tablets: From the reconquest (15/VIII/Si 10) to the end of month XII of Si 10. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si11",
+  "king": "samsu_iluna",
+  "year": 11,
+  "si_equivalent": {
+   "year": 11,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year in which Samsu-iluna the king destroyed the city walls of Ur and Uruk",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Formula: \"Year in which Samsu-iluna the king destroyed the city walls of Ur and Uruk\" (a copy reading \"Larsa\" is \"almost surely a scribal error\"). Used on tablets: Month I of Si 11 to month XII of Si 11. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si12",
+  "king": "samsu_iluna",
+  "year": 12,
+  "si_equivalent": {
+   "year": 12,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year in which Samsu-iluna the king [defeated] the lands which had again become hostile ... the troops of Sumer and Akkad",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Formula: \"Year in which Samsu-iluna the king [defeated] the lands which had again become hostile .. the troops of Sumer and Akkad\" (sense only; wording not given). Used on tablets: From month I of Si 12. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.rimsin2_lugal",
+  "king": "rim_sin_ii",
+  "year": 1,
+  "si_equivalent": {
+   "year": 9,
+   "month_from": 3
+  },
+  "rebel": true,
+  "text": "Year of Rim-Sin, king",
+  "signs": [
+   {
+    "unlisted": "ri-im-den.zu"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "ARCHIBAB 4 p. 79",
+  "note": "Formula: \"Year of Rim-Sin, king\" (written \"Rim-Sin LUGAL\"). Used on tablets: On old tablets only: 15/III–1/XII of the rebel year (Si 9 = 1741). Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.rimsin2_ekishnugal",
+  "king": "rim_sin_ii",
+  "year": 1,
+  "si_equivalent": {
+   "year": 9,
+   "month_from": 3
+  },
+  "rebel": true,
+  "text": "Year in which Rim-Sin laid the foundations in the Ekišnugal",
+  "signs": [
+   {
+    "unlisted": "ri-im-den.zu"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of Ur in 1740, summarised for the game",
+  "note": "Formula: \"Year in which Rim-Sin laid the foundations in the Ekišnugal\" (the Ekišnugal formula, naming foundation work in Nanna's temple; É.MUD.KUR.RA in the formula as the notes give it). Used on tablets: On old tablets only: 10/III–30/XII of the rebel year. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.iluni_1",
+  "king": "iluni",
+  "year": 1,
+  "si_equivalent": {
+   "year": 8,
+   "month_from": 11
+  },
+  "rebel": true,
+  "text": "Iluni year 1",
+  "signs": [
+   {
+    "unlisted": "i-lu-ni"
+   }
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Formula: \"Iluni year 1\". Used on tablets: On one old tablet only: 6/XI/Si 8. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si8",
+  "king": "samsu_iluna",
+  "year": 8,
+  "si_equivalent": {
+   "year": 8,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year 8 of Samsu-iluna",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Formula: Samsu-iluna's year 8 name (sense not given in the reports; shown as \"Year 8 of Samsu-iluna\"). Used on tablets: Old tablets of Si 8 dated before the revolt (to 13/XI/Si 8). Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si2",
+  "king": "samsu_iluna",
+  "year": 2,
+  "si_equivalent": {
+   "year": 2,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year 2 of Samsu-iluna",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Formula: Samsu-iluna's year 2 name (sense not given in the reports; shown as \"Year 2 of Samsu-iluna\"). Used on tablets: Old tablets of Si 2. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si4",
+  "king": "samsu_iluna",
+  "year": 4,
+  "si_equivalent": {
+   "year": 4,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year 4 of Samsu-iluna",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Formula: Shown as \"Year 4 of Samsu-iluna\" (sense not given in the reports). Used on tablets: Old tablets of Si 4. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si5",
+  "king": "samsu_iluna",
+  "year": 5,
+  "si_equivalent": {
+   "year": 5,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "The year Samsu-iluna gave a throne to Nanna at Ur",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "ARCHIBAB 4 pp. 77–78",
+  "note": "Formula: The year Samsu-iluna gave a throne to Nanna at Ur (the king came in person). Used on tablets: Old tablets of Si 5. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si6",
+  "king": "samsu_iluna",
+  "year": 6,
+  "si_equivalent": {
+   "year": 6,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year 6 of Samsu-iluna",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Formula: Shown as \"Year 6 of Samsu-iluna\" (sense not given in the reports). Used on tablets: Old tablets of Si 6. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si7",
+  "king": "samsu_iluna",
+  "year": 7,
+  "si_equivalent": {
+   "year": 7,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "Year 7 of Samsu-iluna",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Formula: Shown as \"Year 7 of Samsu-iluna\" (sense not given in the reports). Used on tablets: Old tablets of Si 7. Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ },
+ {
+  "id": "yearname.si9",
+  "king": "samsu_iluna",
+  "year": 9,
+  "si_equivalent": {
+   "year": 9,
+   "month_from": 1
+  },
+  "rebel": false,
+  "text": "The year of the Kassite troops",
+  "signs": [
+   {
+    "unlisted": "sa-am-su-i-lu-na"
+   },
+   "sign.lugal"
+  ],
+  "mark": "attested",
+  "source": "Year-9 name",
+  "note": "Formula: The year of the Kassite troops (a defeat of the Kassites). Used on tablets: Babylonian tablets of Si 9 (not used at Ur, which dated by the rebel that year). Year-name signs are not given in calendar.md: the king's name as an unlisted token, then LUGAL (stage-1 convention)."
+ }
+]

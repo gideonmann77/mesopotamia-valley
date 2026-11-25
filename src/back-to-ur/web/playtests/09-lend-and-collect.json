@@ -1,0 +1,585 @@
+{
+ "name": "lend-and-collect",
+ "description": "A willing borrower found by asking about work; a loan written, falling due, collected, defaulted, extended, forgiven; a pledge forfeited",
+ "expect_refusals": [
+  "not yet due"
+ ],
+ "covers": [],
+ "steps": [
+  {
+   "do": "note",
+   "text": "who would borrow, lending, the due date, collecting, default, extension and forgiveness (#33)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "afternoon",
+    "start_day": 2,
+    "place": "place.lane_of_booths"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.awil_ilim"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "text": "Silver is short in my house",
+   "note": "a borrower says so when asked about work (#33)"
+  },
+  {
+   "do": "click",
+   "id": "talk-credit"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "click",
+   "text": "Lend to them"
+  },
+  {
+   "do": "choose",
+   "label": "Due",
+   "option": "the end of this month (viii)"
+  },
+  {
+   "do": "check",
+   "within": ".checks",
+   "count": 2
+  },
+  {
+   "do": "shot",
+   "name": "lend-form"
+  },
+  {
+   "do": "click",
+   "act": "lend"
+  },
+  {
+   "do": "expect",
+   "view": "credit.0.status_word",
+   "equals": "open"
+  },
+  {
+   "do": "expect",
+   "view": "credit.0.counterparty",
+   "equals": "person.awil_ilim"
+  },
+  {
+   "do": "shot",
+   "name": "lent"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons",
+   "min": 1
+  },
+  {
+   "do": "note",
+   "text": "home to sleep"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.family_house"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sleep"
+  },
+  {
+   "do": "wait",
+   "ms": 6500,
+   "note": "a dream may play (5 s)"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "dawn"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": null
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "choose",
+   "label": "Watches to wait",
+   "option": "3 watches"
+  },
+  {
+   "do": "click",
+   "text": "Wait"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "afternoon"
+  },
+  {
+   "do": "note",
+   "text": "collecting before the due month is refused, in the engine's words"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.awil_ilim"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-credit"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "click",
+   "text": "They owe you"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "collect"
+  },
+  {
+   "do": "expect",
+   "text": "not yet due"
+  },
+  {
+   "do": "expect",
+   "no_text": "Try again"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "the last afternoon of the month: a second loan"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.lamassani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "text": "Silver is short in my house",
+   "note": "a borrower says so when asked about work (#33)"
+  },
+  {
+   "do": "click",
+   "id": "talk-credit"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "click",
+   "text": "Lend to them"
+  },
+  {
+   "do": "choose",
+   "label": "Due",
+   "option": "the end of this month (viii)"
+  },
+  {
+   "do": "check",
+   "within": ".checks",
+   "count": 2
+  },
+  {
+   "do": "click",
+   "act": "lend"
+  },
+  {
+   "do": "expect",
+   "view": "credit.1.counterparty",
+   "equals": "person.lamassani"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "home to sleep; the month turns and the loans fall due"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sleep"
+  },
+  {
+   "do": "wait",
+   "ms": 6500,
+   "note": "a dream may play (5 s)"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "view": "time.date_day",
+   "equals": 1
+  },
+  {
+   "do": "expect",
+   "view": "credit.0.status_word",
+   "equals": "due"
+  },
+  {
+   "do": "expect",
+   "view": "credit.1.status_word",
+   "equals": "due"
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "expect",
+   "panel": "ledger"
+  },
+  {
+   "do": "shot",
+   "name": "ledger-due"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": null
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "choose",
+   "label": "Watches to wait",
+   "option": "1 watch"
+  },
+  {
+   "do": "click",
+   "text": "Wait"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "collect: he pays; she cannot"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.school_house",
+   "note": "he is inside his school: go in to him (nobody is reached through a door, §5.3)"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.awil_ilim"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-credit"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "click",
+   "text": "They owe you"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "collect"
+  },
+  {
+   "do": "expect",
+   "view": "credit.0.status_word",
+   "matches": "paid|due"
+  },
+  {
+   "do": "shot",
+   "name": "collected"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.widows_house",
+   "note": "she is in her house: go in to her (nobody is reached through a door, §5.3)"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.lamassani"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-credit"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "click",
+   "text": "They owe you"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "collect"
+  },
+  {
+   "do": "expect",
+   "view": "credit.1.status_word",
+   "equals": "defaulted"
+  },
+  {
+   "do": "shot",
+   "name": "default"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "extend"
+  },
+  {
+   "do": "expect",
+   "view": "credit.1.status_word",
+   "equals": "extended"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "forgive"
+  },
+  {
+   "do": "click",
+   "text": "Forgive it: press again",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "view": "credit.1.status_word",
+   "equals": "forgiven"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "a pledge forfeited: a loan already written and defaulted (engine §2.1 grant.loans), his slave pledged"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "grant": {
+     "loans": [
+      {
+       "debtor": "person.sin_remeni",
+       "kind": "silver",
+       "amount": 540,
+       "status": "defaulted",
+       "pledge": {
+        "person": "person.ahassunu"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "expect",
+   "panel": "ledger"
+  },
+  {
+   "do": "click",
+   "text": "Credit: collect, extend, forgive…"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "forfeit_pledge"
+  },
+  {
+   "do": "click",
+   "text": "Take the pledge: press again",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "text": "The pledge is yours"
+  },
+  {
+   "do": "shot",
+   "name": "forfeited"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

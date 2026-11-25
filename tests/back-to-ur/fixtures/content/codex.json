@@ -1,0 +1,41 @@
+[
+  {
+    "id": "codex.evidence_marks",
+    "topic": "record",
+    "title": "Evidence marks",
+    "body": "Every entry is marked attested, inferred or invented.",
+    "unlock": "start",
+    "spoiler": false,
+    "mark": "invented"
+  },
+  {
+    "id": "codex.tablet_of_the_king",
+    "topic": "trade",
+    "title": "The tablet of the king",
+    "body": "A royal pass.",
+    "unlock": "ask",
+    "spoiler": false,
+    "mark": "attested",
+    "source": "R1740 (AbB 2 84)"
+  },
+  {
+    "id": "codex.rain",
+    "topic": "calendar",
+    "title": "Rain",
+    "body": "Rains come in winter.",
+    "unlock": "first_rain",
+    "spoiler": false,
+    "mark": "inferred",
+    "source": "R1740"
+  },
+  {
+    "id": "codex.coda",
+    "topic": "history",
+    "title": "What the record says",
+    "body": "SENTINEL_SPOILER_CODA",
+    "unlock": "ending",
+    "spoiler": true,
+    "mark": "attested",
+    "source": "R1738"
+  }
+]

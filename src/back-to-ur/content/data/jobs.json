@@ -1,0 +1,2016 @@
+[
+ {
+  "id": "job.lost_sealed_tablet",
+  "title": "Ummī-ṭābat's lost tablet",
+  "claim_text": "In month VI of the rebel year I repaid Sîn-rēmēni 4 shekels. He took the silver but said the tablet was mislaid and he would break it when he found it. Now he says I owe him 4 shekels and a fifth. Get me a certificate that the tablet is lost, so that it is broken when found.",
+  "giver": "person.ummi_tabat",
+  "mode": "scripted",
+  "claim": {
+   "kind": "document",
+   "against": "person.sin_remeni",
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 500,
+   "void": 250,
+   "false": 250
+  },
+  "variants": {
+   "sound": "she repaid before two witnesses (the nephew and Lu-Ninšubura); Sîn-rēmēni kept the tablet to collect twice.",
+   "void": "the loan was a *qīptum* dated month X of Si 7, before the year-8 edict; it was probably void before she repaid, so neither owes the other anything except the silver she paid.",
+   "false": "she never repaid; she wants the certificate to escape the debt."
+  },
+  "clues": [
+   {
+    "method": "ask_witness",
+    "target": "person.lu_ninshubura",
+    "texts": {
+     "sound": "In month VI I watched her weigh four shekels into Sîn-rēmēni's pan. He said the tablet was at home. It was not a thing he would forget.",
+     "void": "I saw her weigh four shekels to him in month VI. An old debt, she said, from before the troubles; she paid it anyway, to be done with him.",
+     "false": "I heard of a repayment from her own mouth. I was not there."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.cook_shop",
+    "texts": {
+     "sound": "Her nephew, sweeping the yard: \"I counted the silver into her purse that morning, month VI, and walked with her to the quay.\"",
+     "void": "Her nephew, sweeping the yard: \"She paid him in month VI. My uncle borrowed that silver years ago, before the king's decree.\"",
+     "false": "Her nephew, sweeping the yard: \"She paid in month VIII — no, VI. Ask her.\" He goes back to his broom."
+    }
+   },
+   {
+    "method": "read",
+    "target": null,
+    "texts": {
+     "sound": "The date line names Rim-Sin, king, month II of his year.",
+     "void": "The date line names a year of Samsu-iluna, month X; the loan word is ŠU.LÁ, a loan without interest.",
+     "false": "The date line names Rim-Sin, king, month II of his year."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.beltani",
+    "texts": {
+     "sound": "Ummī-ṭābat? She pays her beer on the day. Always has.",
+     "void": "Ummī-ṭābat? She pays her beer on the day. Always has.",
+     "false": "She was boasting here last month that she made the merchant forget."
+    }
+   }
+  ],
+  "template": "tablet.qiptum_loan",
+  "tablet_date": {
+   "void": {
+    "yearname": "yearname.si7",
+    "month": 10,
+    "day": 22
+   },
+   "sound": {
+    "yearname": "yearname.rimsin2_lugal",
+    "month": 2,
+    "day": 8
+   },
+   "false": {
+    "yearname": "yearname.rimsin2_lugal",
+    "month": 2,
+    "day": 8
+   }
+  },
+  "laws": [
+   "law.lost_tablet"
+  ],
+  "reward": {
+   "grains": 72
+  },
+  "beats": {
+   "success": "Ummī-ṭābat weighs two fifths of a shekel into your hand. \"And you eat at my table for a month, and pay nothing.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 8,
+    "day": 8
+   },
+   "until": {
+    "yearname": "yearname.si10",
+    "month": 12,
+    "day": 22
+   },
+   "district": "district.old_quarter"
+  },
+  "deadline_days": 18,
+  "mark": "inferred",
+  "source": "jobs.md: Ur certificate for a lost sealed document of a baker, about Si 8 (UET 5 586); \"to be broken when found\" (NABU 1991/102); *qīptum* cancelled by edicts (Jacquet) — R1740",
+  "note": "Tablet (machine data): Sîn-rēmēni's copy: dated X/Si 7 under `void`, Rim-Sin II otherwise. Lawful resolutions: Bring both parties and witnesses before the elders at `place.gate_of_nanna` to have a lost-tablet certificate sealed (`tablet.lost_tablet`); or bring the case to the judges, where the defendant (Sîn-rēmēni) may be ordered to swear he was not repaid; or negotiate a settlement and a tablet of no claim. Unlawful resolutions: Steal the tablet from Sîn-rēmēni's house and break it; swear falsely as a witness; bribe a scribe to write a certificate without the creditor. Consequences: A false oath by Sîn-rēmēni (sound) or by Ummī-ṭābat (false) falls under the heaven's oath domain if real (engine). Theft discovered: merchants −large, garrison −small; ward +small if the ward thinks the merchant deserved it. Reward: 72 (0.4 shekel) and free meals for a month"
+ },
+ {
+  "id": "job.stolen_sheep",
+  "title": "Nanna's three ewes",
+  "claim_text": "Three of Nanna's sheep, marked by the shepherd's notch, were taken from the fold. They are in the yard of the cook-shop. The cook says she bought them. Make her produce her seller.",
+  "giver": "person.zikir_ilisu",
+  "mode": "scripted",
+  "claim": {
+   "kind": "goods",
+   "against": "person.ummi_tabat",
+   "subject": "good.sheep"
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 200,
+   "false": 400
+  },
+  "variants": {
+   "sound": "the sheep are Nanna's; Ummī-ṭābat bought them from Yaškur-El without witnesses.",
+   "void": "the sheep were Nanna's, but the shepherd sold them himself to cover a lost hide; the sale is the shepherd's theft, not hers.",
+   "false": "the sheep are Ummī-ṭābat's own, bought at the fold last month; Zikir-ilišu wants to cover his own shortfall."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.cook_shop",
+    "texts": {
+     "sound": "Three ewes in the cook-shop yard, each with a double notch cut in the left ear.",
+     "void": "Three ewes in the cook-shop yard, each with a double notch cut in the left ear.",
+     "false": "Three ewes in the cook-shop yard with whole ears. Her neighbours say they saw her buy them at the fold last month, and stood as witnesses."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.sheepfold",
+    "texts": {
+     "sound": "The shepherd's boy: \"Three ewes went in the night. The dogs did not bark.\"",
+     "void": "The shepherd's boy, out of his master's hearing: \"He sold three ewes himself, to cover a hide he lost. Don't say I said it.\"",
+     "false": "The shepherd's boy: \"The count has been short since summer, and the overseer knows it.\""
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.yaskur_el",
+    "texts": {
+     "sound": "\"I never saw any sheep.\" He paid off his slate at the Reed Boat this month, with silver nobody knew he had.",
+     "void": "I bought nothing and sold nothing. Ask the shepherd where his new silver came from.",
+     "false": "The cook bought her ewes at the fold, in daylight. Everyone saw."
+    }
+   }
+  ],
+  "template": null,
+  "laws": [
+   "law.le_40",
+   "law.lh_9_11"
+  ],
+  "reward": {
+   "goods": [
+    {
+     "good": "good.sheep",
+     "qty": 1
+    }
+   ]
+  },
+  "beats": {
+   "success": "Zikir-ilišu has a ewe brought out of the fold for you. \"Nanna's flock is the poorer by one, and you the richer.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 9,
+    "day": 1
+   },
+   "district": "district.fields",
+   "again": {
+    "yearname": "yearname.si11",
+    "month": 9,
+    "day": 1
+   }
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: LH §§9–11 (Westbrook); LE §40; Nippur 2046 BCE: the merchant Bukānum bought three sheep \"declared to be stolen\" and he and his guarantor \"were declared to be the thieves\" and fined 7 shekels — RFix",
+  "note": "Giver: `person.zikir_ilisu` (for the temple flocks). Lawful resolutions: Under LH §§9–11, the owner produces witnesses who know the sheep, the holder produces seller and witnesses; the case goes to the elders. A buyer without a seller is the thief. Unlawful resolutions: Take the sheep back by night; frighten Yaškur-El into confessing; pay Zikir-ilišu to drop it. Consequences: Ummī-ṭābat declared thief (sound, without the player finding Yaškur-El): ward −medium against the giver. Yaškur-El found: he is fined as the Ur III merchant was, and bears a grudge. Reward: 1 sheep or 180"
+ },
+ {
+  "id": "job.pestle_boy",
+  "title": "The boy with the pestle",
+  "claim_text": "The boy the widow calls Pirhum was born to my slave woman, who died in the revolt. He was carried off from my house. He wears my pestle token. Bring him to me.",
+  "giver": "person.sin_remeni",
+  "mode": "scripted",
+  "claim": {
+   "kind": "person",
+   "against": "person.lamassani",
+   "subject": "person.pirhum"
+  },
+  "truth_weights": {
+   "sound": 300,
+   "void": 300,
+   "false": 400
+  },
+  "variants": {
+   "sound": "the boy was born to Sîn-rēmēni's slave woman; the token is the pestle from the sale of his mother.",
+   "void": "the boy is that woman's son, but Sîn-rēmēni sold mother and child to a man of Uruk in Si 8 and was paid; he has no claim.",
+   "false": "the boy is a free foundling; Sîn-rēmēni saw the token and wants a boy for nothing."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "person.pirhum",
+    "texts": {
+     "sound": "A small clay pestle on a cord, stamped with a sign like a reed fence: the mark Sîn-rēmēni puts on his household's things.",
+     "void": "A small clay pestle on a cord, stamped with a sign like a reed fence: the mark Sîn-rēmēni puts on his household's things.",
+     "false": "A small clay pestle on a cord, plain, of the kind sold for a grain in the booth lane."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.lamassani",
+    "texts": {
+     "all": "I found him at the gate in month XI of year 8, alone, with that pestle round his neck."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.amat_ninsun",
+    "texts": {
+     "sound": "Sîn-rēmēni's slave woman had a little boy, yes. She died in the fighting, I heard.",
+     "void": "I saw her go down to the quay in year 8 with the child on her hip and a man of Uruk beside her.",
+     "false": "His slave woman had no child that I ever saw."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.ishtar_lamassi",
+    "texts": {
+     "void": "There was a man of Uruk in the huts who had bought a woman and her boy from a merchant here. He died last winter."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.house_of_sin_remeni_rival",
+    "texts": {
+     "sound": "His baskets hold sales of tin and wool, and the purchase of a slave woman, years ago.",
+     "void": "Among his tablets: a sale of a woman and her small son to a man of Uruk, year 8, sealed and witnessed.",
+     "false": "His baskets hold sales of tin and wool; no sale or purchase of people."
+    }
+   }
+  ],
+  "template": null,
+  "laws": [
+   "law.lh_14"
+  ],
+  "reward": {
+   "grains": 360
+  },
+  "beats": {
+   "success": "Sîn-rēmēni weighs out two shekels for you, and does not look at the boy."
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 10,
+    "day": 15
+   },
+   "district": "district.karum"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: BIN 7 41: a merchant demands \"the pestle\" for a boy raised to perform funerary care; pestle-crossing in child sales; LH §14 — RFix",
+  "note": "Lawful resolutions: The claimant swears to the boy's identity before an official; the holder may swear in return; the elders decide; a tablet of no claim settles it. A claimant may also be paid off. Unlawful resolutions: Take the boy by force (LH §14 makes stealing a child capital if he is free); hide the boy; forge a sale tablet. Consequences: Boy taken from Lamassāni: ward −large against whoever took him. Lamassāni loses the person who would make her funerary offerings: she says so. Reward: 360 from Sîn-rēmēni; or nothing from Lamassāni except her blessing and mending for a year"
+ },
+ {
+  "id": "job.daughter_wet_nurse",
+  "title": "Urdu's daughter",
+  "claim_text": "In the revolt I gave my infant daughter to a wet-nurse from Uruk at the city gate. The nurse is gone. The girl is in the house of Balmunamhe. I want her back.",
+  "giver": "person.urdu",
+  "mode": "scripted",
+  "claim": {
+   "kind": "person",
+   "against": "person.balmunamhe",
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "variants": {
+   "sound": "the girl is Urdu's daughter, taken by the nurse and sold to Balmunamhe's household as a foundling slave.",
+   "void": "she is his daughter, but Balmunamhe's household has raised her for two years at its own cost and is owed reimbursement for upbringing and wet-nursing before she can be taken.",
+   "false": "the girl is not his; his daughter died, and he wants a child to sell."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.uruk_huts",
+    "texts": {
+     "sound": "The nurse's sister: \"She sold the baby to a rich house in the south for barley, and went home to Uruk.\"",
+     "void": "The nurse's sister: \"She gave the baby to a rich house in the south, and they fed her barley for a year to go on suckling it.\"",
+     "false": "The nurse's sister: \"Urdu's baby died of fever in month X of year 9. I helped wash her.\""
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.villa_of_balmunamhe",
+    "texts": {
+     "sound": "The steward says the girl was bought as a foundling, but cannot find the tablet. She has the birthmark Urdu described, on the left shoulder.",
+     "void": "The steward shows a tablet of purchase and two years of accounts: barley for the nurse, wool for the child. She has the birthmark Urdu described.",
+     "false": "The steward shows a tablet of purchase. The girl is a year older than Urdu's daughter would be, and has no birthmark."
+    }
+   }
+  ],
+  "template": null,
+  "laws": [
+   "law.lh_14"
+  ],
+  "reward": {
+   "grains": 270
+  },
+  "beats": {
+   "success": "Urdu weighs out a shekel and a half, holding the girl close as if someone might take her again."
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 11,
+    "day": 1
+   },
+   "district": "district.clergy_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: Larsa about 1752: a man's son took a free girl from her wet-nurse \"at the city gate of Larsa\"; her father \"finally found her in the house of Dādâ\", swore to her identity before an official, and the other household swore by Šamaš, Marduk and Hammurabi not to claim her (RFix, Seri). Reimbursement for a child's upbringing and wet-nurse at Ur, Si 5 (SCT 42; R1740).",
+  "note": "Lawful resolutions: A house cannot be searched without an order from the judges, the mayor or the governor (inferred — R1740). Get the order; the father swears to her identity before an official; the household swears not to claim her; pay reimbursement if owed. Unlawful resolutions: Enter the villa and take the child; pay the steward to bring her out. Consequences: Searching without an order: merchants −large, garrison −small; Balmunamhe sues. Reward: 270"
+ },
+ {
+  "id": "job.pledged_son",
+  "title": "The pledged son",
+  "claim_text": "My son Warad-Amurrum serves Iddin-Amurrum for my debt of 6 shekels. The king's decree broke the debt. Bring him home.",
+  "giver": "person.sin_liwwir",
+  "mode": "scripted",
+  "claim": {
+   "kind": "person",
+   "against": "person.iddin_amurrum",
+   "subject": "person.warad_amurrum"
+  },
+  "truth_weights": {
+   "sound": 350,
+   "void": 450,
+   "false": 200
+  },
+  "variants": {
+   "sound": "the loan is dated month IV of Si 8, after the edict; it stands; the boy serves lawfully (but by LH §117 a family member serves three years, a law-only rule the creditor may ignore).",
+   "void": "the debt is a *qīptum* loan dated month X of Si 7, before the year-8 edict; it is probably broken, and the boy is held without a debt.",
+   "false": "Sîn-liwwir did not pledge his son; he sold him outright, and the sale tablet is in the cellar."
+  },
+  "clues": [
+   {
+    "method": "read",
+    "target": null,
+    "texts": {
+     "sound": "The tablet is dated month IV of year 8 of Samsu-iluna, after the king's decree.",
+     "void": "The tablet is dated month X of year 7 of Samsu-iluna; the loan word is ŠU.LÁ, a loan without interest.",
+     "false": "The tablet is dated month IV of year 8. Beneath it in the cellar lies a second tablet: the boy sold outright, for 6 shekels."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.warad_amurrum",
+    "texts": {
+     "sound": "It was written the summer after the decree. My father wept when he sealed it.",
+     "void": "I have learned a few signs down there. There is a seven on it, by the month.",
+     "false": "My father took the silver and did not look back. They told me I would never go home."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.beltani",
+    "texts": {
+     "sound": "Sîn-liwwir drinks, but he pays.",
+     "void": "Sîn-liwwir drinks, but he pays.",
+     "false": "He was boasting at the Reed Boat that he sold the boy for drink money."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.awil_ilim",
+    "texts": {
+     "sound": "I wrote it after the decree; I put in no interest. The edict had just been cried.",
+     "void": "I wrote it in the winter of year 7: a qīptum, before the decree.",
+     "false": "I wrote two tablets for Sîn-liwwir: a loan, and then a sale of the boy."
+    }
+   }
+  ],
+  "template": "tablet.pledge_person",
+  "tablet_date": {
+   "sound": {
+    "yearname": "yearname.si8",
+    "month": 4,
+    "day": 8
+   },
+   "false": {
+    "yearname": "yearname.si8",
+    "month": 4,
+    "day": 8
+   },
+   "void": {
+    "yearname": "yearname.si7",
+    "month": 10,
+    "day": 22
+   }
+  },
+  "laws": [
+   "law.distraint",
+   "law.edict_si8",
+   "law.lh_114",
+   "law.lh_115",
+   "law.lh_116",
+   "law.lh_117"
+  ],
+  "reward": {
+   "grains": 0
+  },
+  "beats": {
+   "success": "Sîn-liwwir has nothing to give you. Warad-Amurrum says he will work a month for you, for nothing, if you will have him."
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 8,
+    "day": 8
+   },
+   "district": "district.rampart"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: A son handed over for a father's debt (Ur III Umma, Lu-digira; RFug); LH §§114–117; distraint \"never itself written down\" (Moore); *qīptum* cancelled by edicts (Jacquet); the year-8 edict — R1740",
+  "note": "Reward (machine data): grains 0 (Warad-Amurrum's offer of work is a beat). Lawful resolutions: Petition the judges \"according to the king's decree\"; pay the debt (6 shekels and penalty); have the creditor swear to the date. Unlawful resolutions: Steal the tablet and break it; help the boy run (Iddin-Amurrum may then seize Sîn-liwwir himself); swear falsely about the date. Consequences: Warad-Amurrum freed: ward +medium, merchants −small. Boy runs: Iddin-Amurrum distrains Sîn-liwwir; the mason's corvée case worsens. Reward: Sîn-liwwir has nothing; Warad-Amurrum offers to work for the player for a month"
+ },
+ {
+  "id": "job.sister_sold",
+  "title": "Ištar-lamassī's cousin",
+  "claim_text": "My cousin Ahassunu was sold to Sîn-rēmēni by her brothers in the war for 5 shekels. Buy her back for me, or help her come to us.",
+  "giver": "person.ishtar_lamassi",
+  "mode": "scripted",
+  "claim": {
+   "kind": "person",
+   "against": "person.sin_remeni",
+   "subject": "person.ahassunu"
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "variants": {
+   "sound": "the sale is valid, with the brothers' oath to become slaves if she runs.",
+   "void": "the brothers had no right to sell her: she was married in Uruk, and only her husband's household could; the sale can be attacked.",
+   "false": "there was no sale; Sîn-rēmēni took her from the road and wrote a tablet afterwards with no true witnesses."
+  },
+  "clues": [
+   {
+    "method": "read",
+    "target": null,
+    "texts": {
+     "sound": "Two brothers' seals; as witnesses, three men of Uruk with their fathers' names.",
+     "void": "Two brothers' seals; as witnesses, three men of Uruk with their fathers' names.",
+     "false": "No brother sealed it. The witnesses are Sîn-rēmēni's porters and his boatman."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.ahassunu",
+    "texts": {
+     "sound": "My brothers sold me at the gate of Uruk for five shekels, and swore they would be slaves if I ran.",
+     "void": "My brothers sold me at the gate, though I had a husband. The Babylonians took him prisoner.",
+     "false": "I was on the road from Uruk with a water jar. His men put me in a cart. I never saw my brothers."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.uruk_huts",
+    "texts": {
+     "sound": "People from Uruk: \"Her brothers sold her in the hungry year. With no husband or father living, it was theirs to do.\"",
+     "void": "People from Uruk: \"She was married there. Her husband is a soldier the Babylonians hold.\"",
+     "false": "People from Uruk: \"Her brothers are still in Uruk. They ask after her.\""
+    }
+   }
+  ],
+  "template": "tablet.sale_person",
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.si9",
+    "month": 6,
+    "day": 15
+   }
+  },
+  "laws": [
+   "law.lh_16"
+  ],
+  "reward": {
+   "goods": [
+    {
+     "good": "good.reed_mats",
+     "qty": 4
+    }
+   ]
+  },
+  "beats": {
+   "success": "Ištar-lamassī brings four new reed mats for your house. \"I made them myself. Ahassunu will not forget you, and neither will I.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 9,
+    "day": 15
+   },
+   "district": "district.karum"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: Brothers sold their sister Ala-NE for 5 shekels (2026 BCE) and swore to become slaves if she ran away (RFix, Reid thesis); LH §16 (Roth) — R1740",
+  "note": "Lawful resolutions: Buy her at the sale price or more (`tablet.sale_person`); challenge the sale before the judges (void/false); find the brothers. Unlawful resolutions: Help her run: if the sale is sound, her brothers become slaves by their own oath when it is enforced; hide her (LH §16: harbouring a fugitive \"at the herald's public proclamation\" is capital, law only). Consequences: Ahassunu runs: Sîn-rēmēni has the herald proclaim it; garrison asked to search the huts. Ahassunu freed by purchase: she offers to work for the player as a free woman. Reward: Ištar-lamassī's reed mats for the house (`good.reed_mats` ×4) and her loyalty"
+ },
+ {
+  "id": "job.weapon_oath",
+  "title": "Before the weapon of Ningublaga",
+  "claim_text": "Ili-ippalsam says I stole his set of hematite weights when I mended his vault door. The judges will make me swear before the weapon of Ningublaga. Find who took them before I must swear.",
+  "giver": "person.ili_turam",
+  "mode": "scripted",
+  "claim": {
+   "kind": "defence",
+   "against": "person.ili_ippalsam",
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 200,
+   "false": 400
+  },
+  "variants": {
+   "sound": "Ilī-tūram is innocent; the weights were taken by Ummī-ṭābat's nephew, a brick robber who got in through the roof.",
+   "void": "the weights were never stolen: Ili-ippalsam pledged them to Šamaš-nāṣir and forgot (or \"forgot\").",
+   "false": "Ilī-tūram took them, to copy them light."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.coppersmith",
+    "texts": {
+     "sound": "Tools and scrap; no moulds for weights.",
+     "void": "Tools and scrap; no moulds for weights.",
+     "false": "Under a mat, a clay mould shaped like a duck weight, its inside blackened."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.cook_shop",
+    "texts": {
+     "sound": "Ummī-ṭābat's nephew has a hematite duck weight in his bundle. He says he found it.",
+     "void": "Ummī-ṭābat's nephew has nothing but a broom and a bruise.",
+     "false": "Ummī-ṭābat's nephew has nothing but a broom and a bruise."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.house_of_shamash_nasir",
+    "texts": {
+     "sound": "Šamaš-nāṣir's list of pledges names no weights.",
+     "void": "Šamaš-nāṣir's list of pledges: \"a set of weights of Ili-ippalsam, hematite, as pledge.\"",
+     "false": "Šamaš-nāṣir's list of pledges names no weights."
+    }
+   }
+  ],
+  "template": null,
+  "laws": [
+   "law.oath_dispositive"
+  ],
+  "reward": {
+   "grains": 180
+  },
+  "beats": {
+   "success": "Ilī-tūram weighs out a shekel for you. \"I will not have to swear. You do not know what that is worth to me.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 12,
+    "day": 1
+   },
+   "district": "district.old_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: In 1761 Uṣelli cleared himself of a theft accusation brought by Enamtisud by oath \"before the weapon of Ningublaga\" in the temple's courtyard (UET 5 254); a matched hematite weight set from a looted tomb near Abisum's house — R1740",
+  "note": "Lawful resolutions: Produce the thief or the pledge record before the court in `place.ningublaga_temple`; let Ilī-tūram swear (if he is innocent, he clears himself; if guilty, he swears falsely or refuses and loses). Unlawful resolutions: Plant a weight on the nephew; persuade a witness to swear falsely. Consequences: Refusal to swear is conceding (`law.oath_dispositive`). A false oath before the weapon is a matter for the oath domain if real (engine). Reward: 180 or a copper knife and a set of true weights"
+ },
+ {
+  "id": "job.stela_wording",
+  "title": "What the stela says",
+  "claim_text": "My grandfather appointed a field controller with a penalty 'according to the content of the stela'. The controller's son has let the field go to weed. Read me the stela, so I know what he must pay.",
+  "giver": "person.balmunamhe",
+  "mode": "scripted",
+  "claim": {
+   "kind": "silver",
+   "against": "role:farmer",
+   "subject": null,
+   "amount": {
+    "min": 180,
+    "max": 360
+   }
+  },
+  "truth_weights": {
+   "sound": 300,
+   "void": 400,
+   "false": 300
+  },
+  "variants": {
+   "sound": "the contract stands and the controller's son is liable; the penalty is whatever the elders decide, because the stela cannot be read for it.",
+   "void": "the contract was personal to the grandfather and the controller; both are dead; nothing binds the son.",
+   "false": "there is no such contract: Balmunamhe wants the son's field and is using the word \"stela\" to frighten him."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.villa_of_balmunamhe",
+    "texts": {
+     "sound": "In his archive: a field contract of year 5, sealed, naming the controller \"and his heirs\".",
+     "void": "In his archive: a field contract of year 5, sealed, naming the controller alone; it says nothing of heirs.",
+     "false": "His archive holds leases and receipts; no contract with any field controller."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.gipar_court_c7",
+    "texts": {
+     "all": "Most of the stone is broken away. Nothing about field controllers can be read on what is left."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.lipit_ea_younger",
+    "texts": {
+     "all": "That stone is the king's own words about his deeds; nobody has read laws off it. If you want Hammurabi's laws, we have them on a tablet copy, here in the school."
+    }
+   },
+   {
+    "method": "visit_debtor",
+    "target": null,
+    "texts": {
+     "sound": "My father served the old man's family. The field is weeds; I know it.",
+     "void": "That was my father's bargain, and my father is dead.",
+     "false": "That field was never held of anyone. It is ours."
+    }
+   }
+  ],
+  "template": null,
+  "laws": [
+   "law.stela_penalty"
+  ],
+  "reward": {
+   "grains": 90
+  },
+  "beats": {
+   "success": "Balmunamhe weighs out half a shekel. \"Now I know where I stand.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si11",
+    "month": 1,
+    "day": 15
+   },
+   "district": "district.fields"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: UET 5 420 (18/I/Si 5): Sîn-uballissu appoints Alum as field controller with a penalty \"according to the content of the stela\"; which stela and penalty were not read; Gipar stela UET 1 146 — R1740, N:law_and_disputes",
+  "note": "Lawful resolutions: Take the contract to the elders; settle by payment and a tablet of no claim. A tenant has nothing before his harvest: he can pay after it, in month III. Unlawful resolutions: Tell the son a penalty \"from the stela\" that the player made up. Consequences: Teaching moment: the player learns the stela is not a law book (`codex.gipar_stela`). Reward: 90"
+ },
+ {
+  "id": "job.seized_runaway",
+  "title": "The young man at the tower",
+  "claim_text": "Soldiers seized my slave at the gate in month IX and have kept him at the tower since. They say they will sell him. He is mine. Get him back.",
+  "giver": "person.annum_pi_sin",
+  "mode": "scripted",
+  "claim": {
+   "kind": "person",
+   "against": "person.marduk_lamassasu",
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "variants": {
+   "sound": "he is Annum-pî-Sîn's slave; the soldiers have held him over a month.",
+   "void": "he was Annum-pî-Sîn's slave, but he redeemed himself in Si 8 before witnesses; he is free.",
+   "false": "he is a free man from Uruk; Annum-pî-Sîn saw an opportunity."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.gate_tower_post",
+    "texts": {
+     "sound": "The young man: \"I ran from Annum-pî-Sîn in the revolt. I am sorry for it.\"",
+     "void": "The young man: \"I bought myself free in year 8. There was a witness.\"",
+     "false": "The young man: \"I am a free man of Uruk. I came to sell reeds.\""
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.marduk_lamassasu",
+    "texts": {
+     "sound": "We have held him over a month. Nobody came for him, so he will be sold.",
+     "void": "We hold him until someone proves whose he is.",
+     "false": "We hold him until someone proves whose he is."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.e_igidubi_isilim",
+    "texts": {
+     "sound": "I know him by sight. Annum-pî-Sîn's man.",
+     "void": "I watched him weigh out his own price to Annum-pî-Sîn in year 8, at the Ganunmah.",
+     "false": "I do not know him."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.ishtar_lamassi",
+    "texts": {
+     "sound": "I do not know him.",
+     "void": "I do not know him.",
+     "false": "I know his mother in the huts. They are free people, from Uruk."
+    }
+   }
+  ],
+  "template": null,
+  "laws": [
+   "law.le_49_52",
+   "law.le_50",
+   "law.lh_16"
+  ],
+  "reward": {
+   "grains": 180
+  },
+  "beats": {
+   "success": "Annum-pî-Sîn weighs out a shekel for you, as he promised."
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 11,
+    "day": 8
+   },
+   "district": "district.precinct"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: LE §50 (Roth classification); slave self-redemption at Ur (1769, Ea-ṣilli; R1738); OB \"agents of the king\" and *rēdûm* detaining people (RFix)",
+  "note": "Lawful resolutions: Petition Abisum: officials who keep a seized runaway beyond a month are charged with theft (LE §50, law only); produce the owner's sale tablet or the redemption witnesses. Unlawful resolutions: Bribe Rīš-Šamaš to let him out; buy him from the soldiers. Consequences: Garrison −medium if the player embarrasses the colonel before Abisum; temple +medium if returned to Annum-pî-Sîn. Reward: 180"
+ },
+ {
+  "id": "job.ransom",
+  "title": "The nephew among the prisoners",
+  "claim_text": "My nephew was taken at Larsa when the Babylonians came. He is held with other prisoners and can be ransomed through a merchant. I will repay you, or the temple will.",
+  "giver": "person.ilsu_ibbisu",
+  "mode": "scripted",
+  "claim": {
+   "kind": "silver",
+   "against": "person.ilsu_ibbisu",
+   "subject": null,
+   "amount": {
+    "min": 1800,
+    "max": 1800
+   }
+  },
+  "truth_weights": {
+   "sound": 500,
+   "void": 250,
+   "false": 250
+  },
+  "variants": {
+   "sound": "the nephew is alive and ransomable for 30 shekels through a Babylonian merchant; repayment follows the order house, temple, palace.",
+   "void": "the nephew is already dead; the \"ransom\" offered by a go-between is a fraud.",
+   "false": "the nephew fought for the rebel and is wanted; ransoming him exposes the giver; Ilšu-ibbišu wants the player to carry the risk."
+  },
+  "clues": [
+   {
+    "method": "ask_witness",
+    "target": "person.ipiq_marduk",
+    "texts": {
+     "sound": "A boat goes north next month with released men of Larsa. His name is on its list.",
+     "void": "I know that go-between. He sold the same ransom to two families last month.",
+     "false": "\"Why do you want that name?\" He writes something down."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.house_of_abisum",
+    "texts": {
+     "sound": "Šumi-kum's list of men who served the rebel does not name the nephew.",
+     "void": "Šumi-kum's list of men who served the rebel does not name the nephew.",
+     "false": "Šumi-kum's list of men who served the rebel names the nephew."
+    }
+   }
+  ],
+  "template": "tablet.silver_loan",
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.si10",
+    "month": 10,
+    "day": 1
+   }
+  },
+  "laws": [
+   "law.lh_32"
+  ],
+  "reward": {
+   "grains": 180
+  },
+  "beats": {
+   "success": "Ilšu-ibbišu pays back what you laid out, and a shekel over. \"The temple keeps its word, and so do I.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 10,
+    "day": 1
+   },
+   "until": {
+    "yearname": "yearname.si11",
+    "month": 6,
+    "day": 22
+   },
+   "district": "district.precinct"
+  },
+  "deadline_days": 35,
+  "mark": "inferred",
+  "source": "jobs.md: LH §32 (King); ransom through merchants \"well attested\"; Hammurabi ordered \"ten shekels of silver\" deposited \"in the temple of Sin for the merchant dealing with his case\"; Uruk's \"house of prisoners\" (1742–1740) — R1740, R1738, RFix",
+  "note": "Reward (machine data): grains 180 plus the repayment. Lawful resolutions: Advance the silver through a merchant on a partnership-style tablet; recover it from the nephew's house, then the temple (LH §32, law only). Unlawful resolutions: Pocket the silver; inflate the price \"declared before the god\". Consequences: Nephew returned (sound): temple +large. Fraud exposed: merchants +small. Reward: Repayment plus 180"
+ },
+ {
+  "id": "job.partnership_dissolved",
+  "title": "Your father's capital",
+  "claim_text": "Little master, before you went north your father put his capital, twenty shekels and the textiles, into a partnership with Sîn-rēmēni. Now Sîn-rēmēni says he never had it, or that the revolt took it. Make him give back what is your father's.",
+  "giver": "person.amat_ninsun",
+  "mode": "scripted",
+  "claim": {
+   "kind": "silver",
+   "against": "person.sin_remeni",
+   "subject": null,
+   "amount": {
+    "min": 3600,
+    "max": 3600
+   }
+  },
+  "truth_weights": {
+   "sound": 500,
+   "void": 200,
+   "false": 300
+  },
+  "variants": {
+   "sound": "Sîn-rēmēni received it; the family's copy of the partnership tablet is deposited at the Hendursag chapel; he owes it, and denial can cost him sixfold (law only).",
+   "void": "he received it, but the father withdrew 12 shekels in Si 8 by a sealed receipt that is in Sîn-rēmēni's house; only 8 remain owed.",
+   "false": "there was no partnership: it was an interest loan written as a partnership to escape an edict, and the father knew it; the tablet is a disguise (AṢ §7, law only, later)."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.hendursag_chapel",
+    "texts": {
+     "all": "Lu-Ninšubura brings out the family's deposit: a partnership tablet with Sîn-rēmēni, month XI of year 7, twenty shekels and textiles."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.house_of_sin_remeni_rival",
+    "texts": {
+     "sound": "His storehouse holds tin and wool; no receipt with your father's seal.",
+     "void": "In his storehouse basket: a receipt sealed by your father, year 8, for twelve shekels withdrawn.",
+     "false": "His storehouse holds tin and wool; no receipt with your father's seal."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.awil_ilim",
+    "texts": {
+     "sound": "A partnership like any other. I wrote it myself.",
+     "void": "A partnership like any other. I wrote it myself.",
+     "false": "I wrote that 'partnership' at Sîn-rēmēni's word. It was a loan at interest, written so a decree would pass it by. I wrote many such."
+    }
+   }
+  ],
+  "template": "tablet.partnership",
+  "tablet": {
+   "all": {
+    "destination": {
+     "translit": "ŠU.BIR₄.KI",
+     "gloss": "Subartu, the north"
+    }
+   }
+  },
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.si7",
+    "month": 11,
+    "day": 22
+   }
+  },
+  "laws": [
+   "law.as_capital",
+   "law.lh_100_107"
+  ],
+  "reward": {
+   "percent": 100
+  },
+  "beats": {
+   "success": "Amat-Ninsun weighs the silver twice, then pushes it back to you. \"Your father's capital, come home at last. It is yours.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 8,
+    "day": 1
+   },
+   "district": "district.old_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: LH §§100–107 (King); AṢ capital clause and §7 (Westbrook); no merchant partnership at Ur 1750–1738 found (silent) — R1740",
+  "note": "Giver: The protagonist's own business; offered by `person.amat_ninsun` on the first day home. Reward (machine data): percent 100 (his own capital). Lawful resolutions: Present the tablet and witnesses to the merchants at `place.merchants_assembly`, then to judges; demand an oath from Sîn-rēmēni. Unlawful resolutions: Take goods from his storehouse to the value; destroy his receipt. Consequences: Merchants judge the dispute among themselves first: winning there gives merchants +large; going to the Babylonians over the merchants' heads gives garrison +small, merchants −small. Reward: The capital recovered (up to 3,600; sixfold if he denies and loses)"
+ },
+ {
+  "id": "job.abandoned_house",
+  "title": "The shut house",
+  "claim_text": "The family of the shut house left the year before the Babylonians came. The colonel wants it, the people from Uruk will be living in it by spring, and a nephew says it is his. Find out whose it is, before the general decides for the ward.",
+  "giver": "person.eriba_sin",
+  "mode": "scripted",
+  "claim": {
+   "kind": "document",
+   "against": null,
+   "subject": "place.shut_villa"
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "variants": {
+   "sound": "the nephew is the heir; the family's tablets are in the vault under the main room.",
+   "void": "the owner sold the house in Si 9 under hardship to Balmunamhe; the sale might be reversed by an edict (LE §39 by analogy) but no edict has come; Balmunamhe owns it now.",
+   "false": "the \"nephew\" is a stranger with a forged tablet; the owners are alive in Larsa."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.shut_villa",
+    "texts": {
+     "sound": "Under the main room, in the vault: the family's tablets, and a will naming the nephew among the heirs.",
+     "void": "The vault is swept bare; the household's tablets have been taken away.",
+     "false": "In the vault: tablets naming the owners; none names a nephew."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.balmunamhe",
+    "texts": {
+     "sound": "I would buy it, if anyone could sell it.",
+     "void": "He shows a sale tablet of the house, dated by Rim-Sin, year 9.",
+     "false": "I would buy it, if anyone could sell it."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.toll_station",
+    "texts": {
+     "sound": "Ipiq-Marduk's register has no entry for the owners.",
+     "void": "Ipiq-Marduk's register has no entry for the owners.",
+     "false": "Ipiq-Marduk's register: the owners took a boat to Larsa in month II of year 9, with their goods."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.nergal_hazir",
+    "texts": {
+     "all": "They left in year 9, before the Babylonians came."
+    }
+   }
+  ],
+  "template": "tablet.house_rental",
+  "tablet": {
+   "all": {
+    "house": {
+     "translit": "É.DÙ.A 2 SAR",
+     "gloss": "a built house of two sar"
+    }
+   }
+  },
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.si8",
+    "month": 6,
+    "day": 22
+   }
+  },
+  "laws": [
+   "law.le_39",
+   "law.lh_30_31"
+  ],
+  "reward": {
+   "grains": 270
+  },
+  "beats": {
+   "success": "Erība-Sîn weighs out a shekel and a half. \"Now at least we know whose house it is.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 9,
+    "day": 15
+   },
+   "district": "district.old_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: No Ur or Larsa case 1763–1738 deals with confiscated rebel houses (silent); hardship sales returnable under edicts (CUSAS 10 18; Larsa practice); LH §§30–31 (King) — R1740",
+  "note": "Where and when: `place.lane_of_booths` (the overseer's house; the shut house is `place.shut_villa`); from 15/IX/Si 10. Lawful resolutions: Bring the claimants before the mayor and elders at `place.gate_of_nanna`; the colonel's claim rests on nothing written. Unlawful resolutions: Help the colonel take it; sell it to Balmunamhe with a forged tablet; strip the vault. Consequences: Disturbing a vault: the family-dead domain if real (engine); the ward −medium if seen. Reward: 270 from the heir, or a room in the house for the rest of the game"
+ },
+ {
+  "id": "job.prebend_changed_sides",
+  "title": "The sweeper's prebend",
+  "claim_text": "Under the rebel, Apil-Ašnan bought my husband's sweeper prebend from my son and me for half its worth. A sale in hardship can be returned by the king's decree. Get it back.",
+  "giver": "person.alitum",
+  "mode": "scripted",
+  "claim": {
+   "kind": "document",
+   "against": "person.apil_ashnan",
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 350,
+   "void": 350,
+   "false": 300
+  },
+  "variants": {
+   "sound": "the sale was in hardship and under false pressure; the judges may return it on repayment of the price.",
+   "void": "no edict has been issued since the sale, so \"the king's decree\" does not reach it; the sale stands.",
+   "false": "there was no hardship: the silver paid for her son's schooling in Larsa."
+  },
+  "clues": [
+   {
+    "method": "read",
+    "target": null,
+    "texts": {
+     "all": "The sale is dated 23/XI by Rim-Sin; the price is ten shekels."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.apil_ashnan",
+    "texts": {
+     "sound": "His witnesses admit he told her the rebel would take the prebend for nothing if she did not sell.",
+     "void": "His witnesses say the sale was freely made, and no decree has been cried since.",
+     "false": "His witnesses say she named her price and got it."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.little_square",
+    "texts": {
+     "sound": "Among Alitum's things, her son's letters from Larsa speak of hunger.",
+     "void": "Among Alitum's things, her son's letters from Larsa speak of hunger.",
+     "false": "Among Alitum's things, a letter from her son in Larsa thanks her for the silver for his school fees."
+    }
+   },
+   {
+    "method": "check_date",
+    "target": null,
+    "texts": {
+     "sound": "A sale under threat can be undone by the judges, decree or no.",
+     "void": "No decree has been cried since that sale. The year-8 decree came before it.",
+     "false": "No decree has been cried since that sale."
+    }
+   }
+  ],
+  "template": "tablet.sale_goods",
+  "tablet": {
+   "all": {
+    "price": 1800,
+    "good": {
+     "translit": "GIŠ.ŠUB.BA KISAL.LUḪ",
+     "gloss": "the sweeper's prebend"
+    },
+    "amount": {
+     "translit": "1",
+     "gloss": "one share"
+    }
+   }
+  },
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.rimsin2_lugal",
+    "month": 11,
+    "day": 22
+   }
+  },
+  "reward": {
+   "grains": 90
+  },
+  "beats": {
+   "success": "Ālītum weighs out half a shekel. \"And you shall have a share of the prebend's bread this month.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 9,
+    "day": 22
+   },
+   "district": "district.clergy_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: Apil-Ašnan bought the sweeper prebend from Qišti-Ea and Alitum under Rim-Sin II; prebends sold in hardship reversible under Larsa-tradition edicts; UET 5 263: an edict abused and the king deciding for the buyer — R1740, R1738",
+  "note": "Tablet (machine data): the prebend sale, 23/XI of the rebel year. Lawful resolutions: Petition the judges; repay the price; or negotiate shared duty days. Unlawful resolutions: Accuse Apil-Ašnan of being a rebel's man before Šumi-kum. Consequences: Temple ±medium depending on the side. Using Šumi-kum's list: garrison +small, temple −large. Reward: 90 and a share of the prebend's bread for a month"
+ },
+ {
+  "id": "job.sin_mustal_arrears",
+  "title": "Sîn-muštal's accounts",
+  "claim_text": "By the word of the palace: Sîn-muštal owed the king, and the merchants of the quay answer for his arrears. Whoever owed Sîn-muštal now owes the palace. Find me his accounts, and the palace will remember you.",
+  "giver": "person.ipiq_marduk",
+  "mode": "scripted",
+  "claim": {
+   "kind": "document",
+   "against": null,
+   "subject": "place.house_of_sin_mustal"
+  },
+  "truth_weights": {
+   "sound": 350,
+   "void": 350,
+   "false": 300
+  },
+  "variants": {
+   "sound": "Sîn-muštal's accounts show debts to the palace and debts owed to him; the palace's claim is real.",
+   "void": "the old arrears were remitted by Samsu-iluna's accession edict, and the newer ones were incurred as the rebel's governor, which the palace may not claim from the kārum.",
+   "false": "Ipiq-Marduk wants the debtors' names to collect for himself."
+  },
+  "clues": [
+   {
+    "method": "read",
+    "target": null,
+    "texts": {
+     "sound": "A letter sealed for the general: \"Sîn-muštal's arrears are held against the kārum; open his house before witnesses.\"",
+     "void": "A letter sealed for the general: \"Sîn-muštal's arrears are held against the kārum; open his house before witnesses.\"",
+     "false": "A letter about Sîn-muštal's arrears in the toll officer's own hand, sealed with his own seal."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.house_of_sin_remeni_rival",
+    "texts": {
+     "sound": "In Sîn-rēmēni's basket, copies of Sîn-muštal's lists: what he owed the palace and what the kārum owed him, dated by Samsu-iluna.",
+     "void": "In Sîn-rēmēni's basket, copies of the old arrears list, with a note that they were remitted at the king's accession; the newer debts are dated by Rim-Sin, at Larsa.",
+     "false": "In Sîn-rēmēni's basket, copies of the old lists; on top, in a fresh hand, the debtors' names and nothing about the palace."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.rish_shamash",
+    "texts": {
+     "sound": "The seal was re-rolled once, when the general's men took the lamps.",
+     "void": "The seal was re-rolled once, when the general's men took the lamps.",
+     "false": "The toll officer paid me to roll the seal again after he had been inside one night."
+    }
+   }
+  ],
+  "template": "tablet.letter",
+  "tablet": {
+   "all": {
+    "recipient": "person.ipiq_marduk",
+    "message": {
+     "translit": "ri-ḫi-it Sîn-muš-tal a-na ka-ri-im ša-ak-na-at É-sú i-na IGI ši-bi pí-te",
+     "gloss": "Sîn-muštal's arrears are charged to the kārum: open his house before witnesses."
+    }
+   },
+   "sound": {
+    "sender": "person.abisum"
+   },
+   "void": {
+    "sender": "person.abisum"
+   },
+   "false": {
+    "sender": "person.ipiq_marduk"
+   }
+  },
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.si10",
+    "month": 9,
+    "day": 1
+   }
+  },
+  "laws": [
+   "law.edict_accession"
+  ],
+  "reward": {
+   "grains": 540
+  },
+  "beats": {
+   "success": "Ipiq-Marduk weighs out three shekels of the palace's silver. \"The general will be pleased. Remember who paid you.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 11,
+    "day": 8
+   },
+   "district": "district.karum"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: Sîn-muštal summoned with 1,800 gur and 7 minas \"old arrears\"; collected tax silver; rebel governor of Larsa; concession debts personal (AbB 11 169); accession edict remitted arrears — R1740",
+  "note": "Tablet (machine data): the palace's letter about the arrears, which the giver hands over. Lawful resolutions: Take the palace's letter to the judges for an order to open the house before witnesses (§11.5 of the engine; Abisum's men stand witness); deliver the accounts to Abisum, not the toll officer. Unlawful resolutions: Break the seal; take Sîn-rēmēni's basket; use the debtors' names to collect. Consequences: Merchants −large for exposing merchants to the palace; garrison +large. Reward: 540 from the palace, or a debt list worth far more"
+ },
+ {
+  "id": "job.fish_debt",
+  "title": "Fish for the temple",
+  "claim_text": "Ubar-Ninazu owes the god's stores a barig and two sūtu of the king's fish, a year's worth from the rebel year, and my man gets nothing out of him but excuses. Collect it, and a fifth of what you bring in is yours.",
+  "giver": "person.shamash_nasir",
+  "mode": "scripted",
+  "claim": {
+   "kind": "goods",
+   "against": "person.ubar_ninazu",
+   "subject": "good.dried_fish"
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "variants": {
+   "sound": "the debt is real and unpaid.",
+   "void": "Sîn-mudammiq has been taking a fish a day \"for the temple\" for a year: the debt is paid, but to Sîn-mudammiq.",
+   "false": "the debt tablet is dated 15/XII of the rebel year and was for fish delivered to the rebel's heralds; Šamaš-nāṣir wants it collected to hide the account."
+  },
+  "clues": [
+   {
+    "method": "ask_witness",
+    "target": "person.ubar_ninazu",
+    "texts": {
+     "sound": "I owe it. The river has been poor.",
+     "void": "He shows a tally stick: a notch for every basket Sîn-mudammiq took \"for the temple\", more than the eighty sila owed.",
+     "false": "The fish went to the rebel's heralds, by order, and nobody paid me for them."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.beltani",
+    "texts": {
+     "sound": "I buy his fish. He has sold nothing to the temple all year.",
+     "void": "I buy his fish when he has any.",
+     "false": "I buy his fish when he has any."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.house_of_shamash_nasir",
+    "texts": {
+     "sound": "Accounts of the stores; the fish is entered as owed to the temple.",
+     "void": "Accounts of the stores; the fish is entered as owed to the temple.",
+     "false": "An account headed \"house of heralds\", year of Rim-Sin: a shekel each from the houses of Kunî, Imguya and Sîn-iqīšam, and the king's fish, delivered."
+    }
+   }
+  ],
+  "template": "tablet.receipt",
+  "tablet": {
+   "all": {
+    "good": "good.dried_fish",
+    "amount": {
+     "translit": "60 GI.PISAN",
+     "gloss": "60 baskets"
+    }
+   }
+  },
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.rimsin2_lugal",
+    "month": 12,
+    "day": 15
+   }
+  },
+  "reward": {
+   "percent": 20
+  },
+  "beats": {
+   "success": "Šamaš-nāṣir counts the baskets into the stores and gives you a fifth, as agreed."
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 8,
+    "day": 8
+   },
+   "district": "district.clergy_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: UET 5 411 (15/XII/Rim-Sin II); the house-of-heralds account under the rebel (ARCHIBAB 4 p. 82); soldier-fishermen; temple fish sales — R1738, R1740",
+  "note": "Giver: `person.shamash_nasir` (through `person.sin_mudammiq`). Lawful resolutions: Collect with witnesses; settle in silver at the fish price; have Sîn-mudammiq's takings counted. Unlawful resolutions: Seize Ubar-Ninazu's boat; take his daughter (distraint, lawful only with a valid debt). Consequences: Temple +medium if collected; ward +small if Sîn-mudammiq is exposed. Reward: One fifth of what is collected"
+ },
+ {
+  "id": "job.temple_silver",
+  "title": "Silver owed to Nanna",
+  "claim_text": "{debtor} has owed me {amount} since the rebel year. Collect it, my brother, and I can pay what I owe the god.",
+  "giver": "person.ili_ippalsam",
+  "mode": "debt",
+  "claim": {
+   "kind": "silver",
+   "against": null,
+   "subject": null,
+   "amount": {
+    "min": 180,
+    "max": 360
+   }
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "loan_types": [
+   "simple"
+  ],
+  "void_reasons": [
+   "paid",
+   "rebel_doubted"
+  ],
+  "false_kinds": [
+   "invented"
+  ],
+  "template": "tablet.silver_loan",
+  "reward": {
+   "percent": 20
+  },
+  "beats": {
+   "success": "Ili-ippalsam takes the silver for the god and gives you a fifth of it. \"Eat at my table tonight.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 8,
+    "day": 15
+   },
+   "district": "district.old_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: UET 5 324, 302: 5 shekels borrowed \"jointly from the god Nanna and Sin-išmeanni\", 1 shekel lent on, 1 shekel \"belonging to the temple of Sin\" — R1740, N:law_and_disputes",
+  "note": "Claim against: `{debtor}` drawn among muškēnum of the ward. Tablet: dated by Rim-Sin II. Original claim: \"Two men owe me a shekel each from the rebel year: Ili-ibnanni and Liter-ili. Collect it, and I can pay what I owe the god.\" Variants (the record's case, kept as a note): sound (0.4): both owe, and the debts stand (rebel dates did not void tablets). void (0.3): Ili-ibnanni died in the revolt; his house cannot pay; Liter-ili paid in barley which Ili-ippalsam did not record. false (0.3): the shekels were Nanna's silver, lent on without the temple's knowledge; Ili-ippalsam wants the debts collected before the Ganunmah asks. Investigate: The tablets (all: dated by Rim-Sin II); Annum-pî-Sîn (false: \"the god's silver\" is owed directly to the temple); neighbours. Lawful resolutions: Collect with witnesses; take the matter to the Ganunmah. Unlawful resolutions: Threaten the debtors' families. Consequences: Temple learns of the silver: Ili-ippalsam's standing falls; he leaves sooner. Reward: One fifth of what is collected, and a seat at his table"
+ },
+ {
+  "id": "job.corvee_karra_utu",
+  "title": "The work at Karra-Utu",
+  "claim_text": "The chief mason is suing me because nobody has done the corvée the three of us owe at Karra-Utu. Hire a labourer among the soldiers for me. I have no silver to do it myself.",
+  "giver": "person.sin_liwwir",
+  "mode": "scripted",
+  "claim": {
+   "kind": "defence",
+   "against": "person.ibbi_ilabrat",
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 500,
+   "void": 250,
+   "false": 250
+  },
+  "variants": {
+   "sound": "the corvée is owed and must be done.",
+   "void": "the corvée belongs to Sîn-nādin-aplim, who has fled; the ward overseer should reassign it.",
+   "false": "Ibbi-Ilabrat is pressing the suit to extort silver, as he was once rebuked for doing."
+  },
+  "clues": [
+   {
+    "method": "ask_witness",
+    "target": "person.eriba_sin",
+    "texts": {
+     "sound": "The ward's list gives that corvée to your house, Sîn-liwwir's.",
+     "void": "The ward's list gives that corvée to Sîn-nādin-aplim's house, and he has fled.",
+     "false": "The ward's list gives that corvée to your house, Sîn-liwwir's."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.masons_yard",
+    "texts": {
+     "sound": "The masons: \"The work at Karra-Utu is real, and three men short.\"",
+     "void": "The masons: \"Three men short since Sîn-nādin-aplim ran.\"",
+     "false": "The masons tell of an old letter rebuking Ibbi-Ilabrat for pressing suits to squeeze silver."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.yaskur_el",
+    "texts": {
+     "all": "I will go, for a month's barley."
+    }
+   }
+  ],
+  "template": null,
+  "reward": {
+   "grains": 0
+  },
+  "beats": {
+   "success": "Sîn-liwwir has no silver to give, but he says he will work for you for a month, whenever you call on him."
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si11",
+    "month": 4,
+    "day": 1
+   },
+   "district": "district.rampart"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: UET 5 268 (19/IV(V)/Si 11): \"hire a labourer among the *rēdûm* soldiers\"; the letter rebuking Ibbi-Ilabrat — R1738, R1740",
+  "note": "Reward (machine data): grains 0 (Sîn-liwwir's labour is a beat). Lawful resolutions: Hire a labourer (`service.labour_month`) and send him; or have the ward reassign the duty. Unlawful resolutions: Send Yaškur-El under a false name. Consequences: Ward +medium. Reward: Sîn-liwwir's labour for a month"
+ },
+ {
+  "id": "job.land_rebel_purchase",
+  "title": "A new date for old land",
+  "claim_text": "My land purchase is dated by Rim-Sin. Arrange for the seller to seal a new tablet of the same sale, dated now, with 'after the decree of the king'.",
+  "giver": "person.annum_pi_sin",
+  "mode": "scripted",
+  "claim": {
+   "kind": "document",
+   "against": null,
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "variants": {
+   "sound": "the sale was fair; the seller is willing for a fee.",
+   "void": "the seller sold under duress to pay a rebel's levy and will not seal again; the elders will not let a new tablet be sealed honestly.",
+   "false": "the land was the palace's, granted by the rebel; any new tablet is a forgery of title."
+  },
+  "clues": [
+   {
+    "method": "read",
+    "target": null,
+    "texts": {
+     "sound": "The tablet names the seller, a man of the ward, and his father.",
+     "void": "The tablet names the seller, a man of the ward, and his father.",
+     "false": "The tablet says the land came \"from the palace\"."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.eriba_sin",
+    "texts": {
+     "sound": "The seller lives by the canal. For a fee he would seal anything you like, and this one is even true.",
+     "void": "The seller died in the summer. His sons are children.",
+     "false": "That land was never his family's. The rebel gave it away."
+    }
+   }
+  ],
+  "template": "tablet.sale_goods",
+  "tablet": {
+   "all": {
+    "price": 1800,
+    "good": {
+     "translit": "A.ŠÀ",
+     "gloss": "field"
+    },
+    "amount": {
+     "translit": "6 IKU",
+     "gloss": "6 iku"
+    }
+   }
+  },
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.rimsin2_lugal",
+    "month": 12,
+    "day": 22
+   }
+  },
+  "laws": [
+   "law.after_decree"
+  ],
+  "reward": {
+   "grains": 540
+  },
+  "beats": {
+   "success": "Annum-pî-Sîn weighs out three shekels and turns the new tablet over in his hands, smiling at the date."
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 11,
+    "day": 1
+   },
+   "district": "district.precinct"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: Annum-pî-Sîn bought land 9/XII of the rebel year; land from the rebel palace the likeliest target for review (inference); \"after the decree of the king\" (Moore); forgery cases silent — R1740",
+  "note": "Claim against: the seller, unnamed. Tablet (machine data): the land, 9/XII of the rebel year. Lawful resolutions: A new sealed sale with the living seller and witnesses (sound). Unlawful resolutions: Have Awīl-ilim write the tablet with false witnesses. Consequences: Forgery discovered by Šumi-kum: garrison −large; temple +medium if it holds. Reward: 540"
+ },
+ {
+  "id": "job.brick_robbers",
+  "title": "The king's bricks",
+  "claim_text": "Baked bricks walk off the south tower every night, merchant, and they are the king's bricks. Find me the thieves.",
+  "giver": "person.marduk_lamassasu",
+  "mode": "scripted",
+  "claim": {
+   "kind": "culprit",
+   "against": "person.ibbi_ilabrat",
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 400,
+   "void": 300,
+   "false": 300
+  },
+  "variants": {
+   "sound": "a ring of brick robbers meets at the Reed Boat and sells to the mason's yard, where the chief mason Ibbi-Ilabrat stacks the king's bricks as his own; he is the man to name.",
+   "void": "the bricks are no one's: the king ordered the wall destroyed, not kept; taking rubble is ordinary at Ur.",
+   "false": "the colonel himself sells the bricks and wants others blamed."
+  },
+  "clues": [
+   {
+    "method": "examine",
+    "target": "place.south_tower_rubble",
+    "texts": {
+     "sound": "Fresh scrapes in the rubble at the foot of the tower, and the ruts of a cart.",
+     "void": "Every house in the quarter has a few of these bricks in its wall; children carry them off by daylight.",
+     "false": "Fresh scrapes in the rubble at the foot of the tower, and the ruts of a cart."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.tavern_reed_boat",
+    "texts": {
+     "sound": "In Bēltāni's back room, men with brick dust on their hands talk of the mason's price.",
+     "void": "Bēltāni's back room holds beer jars and a sleeping boy.",
+     "false": "In Bēltāni's back room, a soldier of the tower counts silver from a sale of bricks."
+    }
+   },
+   {
+    "method": "examine",
+    "target": "place.masons_yard",
+    "texts": {
+     "sound": "Baked bricks stamped with Ur-Nammu's name, stacked behind the yard as Ibbi-Ilabrat's own.",
+     "void": "Baked bricks from the ruins, stacked openly; the masons say the king's men never claimed them.",
+     "false": "Baked bricks in stacks; the masons say soldiers bring them by night and take their price."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.pirhum",
+    "texts": {
+     "sound": "I know where they hide them for the mason's cart.",
+     "void": "Everybody takes bricks.",
+     "false": "I saw soldiers loading bricks at night."
+    }
+   }
+  ],
+  "template": null,
+  "reward": {
+   "grains": 180
+  },
+  "beats": {
+   "success": "Marduk-lamassašu weighs out a shekel. \"The king's bricks stay in the king's wall, what is left of it.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si10",
+    "month": 9,
+    "day": 8
+   },
+   "until": {
+    "yearname": "yearname.si11",
+    "month": 1,
+    "day": 22
+   },
+   "district": "district.rampart"
+  },
+  "deadline_days": 18,
+  "mark": "inferred",
+  "source": "jobs.md: Robbing baked brick from ruins was normal at Ur (UE VII p. 20; Stone et al. 2021); the slighted wall — R1740",
+  "note": "Lawful resolutions: Report to Abisum with witnesses; name the receiver before the judges (`denounce`). Unlawful resolutions: Take a share; blackmail Bēltāni (LH §109 makes it capital for her, law only). Consequences: Ward −large if neighbours are named. Reward: 180"
+ },
+ {
+  "id": "job.edict_disguise",
+  "title": "Before the next decree",
+  "claim_text": "People say a new decree will come. Get my barley debtors to seal new tablets calling my loans 'partnerships'. Partnerships are not broken.",
+  "giver": "person.iddin_amurrum",
+  "mode": "scripted",
+  "claim": {
+   "kind": "document",
+   "against": null,
+   "subject": null
+  },
+  "truth_weights": {
+   "sound": 200,
+   "void": 400,
+   "false": 400
+  },
+  "variants": {
+   "sound": "some loans really were shares in his grain trade.",
+   "void": "no decree is coming; there is nothing to protect.",
+   "false": "all are consumption loans, and disguising them is the fraud the edicts punish sixfold."
+  },
+  "clues": [
+   {
+    "method": "read",
+    "target": null,
+    "texts": {
+     "sound": "The loans' wording: a share in his grain trade, profit and loss divided.",
+     "void": "The loans' wording: barley lent for food, to come back at harvest.",
+     "false": "The loans' wording: barley lent for food, to come back at harvest."
+    }
+   },
+   {
+    "method": "ask_witness",
+    "target": "person.shumi_kum",
+    "texts": {
+     "sound": "There is talk at Babylon of a decree for the south.",
+     "void": "No decree is being drafted. The king has just given one.",
+     "false": "There is talk at Babylon of a decree for the south."
+    }
+   }
+  ],
+  "template": "tablet.qiptum_loan",
+  "tablet_date": {
+   "all": {
+    "yearname": "yearname.si10",
+    "month": 7,
+    "day": 22
+   }
+  },
+  "laws": [
+   "law.as_7"
+  ],
+  "reward": {
+   "grains": 270
+  },
+  "beats": {
+   "success": "Iddin-Amurrum weighs out a shekel and a half. \"Now let the king decree what he likes.\""
+  },
+  "available": {
+   "from": {
+    "yearname": "yearname.si11",
+    "month": 10,
+    "day": 1
+   },
+   "district": "district.old_quarter"
+  },
+  "deadline_days": 16,
+  "mark": "inferred",
+  "source": "jobs.md: AṢ §7 (Westbrook, law only, later); creditors racing an anticipated edict (RFix)",
+  "note": "Claim against: his barley debtors, unnamed. Lawful resolutions: Rewrite only the true partnerships. Unlawful resolutions: Rewrite all. Consequences: Ward −medium if debtors learn the trick. Reward: 270"
+ },
+ {
+  "id": "job.errand_weigh_silver",
+  "title": "Pay the toll",
+  "claim_text": "Now the toll on your tin: a fifth of a shekel — thirty-six grains. Put the silver on my scale until the beam is level.",
+  "giver": "person.ipiq_marduk",
+  "mode": "errand",
+  "goal": {
+   "action": "give",
+   "params": {
+    "person": "person.ipiq_marduk",
+    "silver_grains": 36
+   }
+  },
+  "offer_on": "royal_pass_shown",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "inferred",
+  "source": "jobs.md: R1740 (Hafford 2023; AbB 2 84)",
+  "note": "Where and when: `place.toll_station`, 1/VIII/Si 10. What the player does: Pays the toll: puts silver on the scale against stone weights until the beam balances. Teaches: Silver is weighed, not counted; about 8.4 g a shekel; scales are true to about 5%. Reward: Passage into the city. Goal: the toll on his tin, ⅕ shekel; invented."
+ },
+ {
+  "id": "job.errand_bread_beer",
+  "title": "Bread and beer for the house",
+  "claim_text": "There is nothing in the house to eat. Bring two loaves and a bowl of beer: the cook-shop down the lane sells both all day; take silver, or a little barley.",
+  "giver": "person.amat_ninsun",
+  "mode": "errand",
+  "goal": {
+   "action": "give",
+   "params": {
+    "goods": [
+     {
+      "good": "item.bread",
+      "qty": 2
+     },
+     {
+      "good": "item.beer_bowl|good.beer",
+      "qty": 1
+     }
+    ],
+    "person": "person.amat_ninsun"
+   }
+  },
+  "offer_on": "first_enter:place.family_house",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "inferred",
+  "marks": [
+   "place.cook_shop"
+  ],
+  "returns": {
+   "goods": [
+    {
+     "good": "item.bread",
+     "qty": 1,
+     "eaten": true
+    },
+    {
+     "good": "item.beer_bowl",
+     "qty": 1,
+     "eaten": true
+    }
+   ],
+   "tablets": []
+  },
+  "source": "jobs.md: R1740 (Farber)",
+  "note": "Where and when: `place.family_house` → `place.cook_shop`, 1/VIII. What the player does: Buys two loaves and a bowl of beer with grains of silver or a measure of barley, and hands them to her at home; she sets a loaf and the beer before him for supper. Teaches: Small prices; barley as money; beer dearer than barley. Reward: Supper. Goal: carried, bought anywhere and in any order, before or after she asked."
+ },
+ {
+  "id": "job.errand_read_number",
+  "title": "Read a number",
+  "claim_text": "Here is a receipt. Read me the number on it: the uprights are ones and the hooks are tens. How many shekels?",
+  "giver": "person.awil_ilim",
+  "mode": "errand",
+  "goal": {
+   "action": "read",
+   "params": {}
+  },
+  "offer_on": "first_meet:person.awil_ilim",
+  "reward": {
+   "grains": 6
+  },
+  "mark": "invented",
+  "marks": [
+   "person.awil_ilim"
+  ],
+  "note": "Where and when: `place.school_house`, 8/VIII. What the player does: Reads the number on a receipt (verticals and corner wedges) and says how many shekels. Teaches: Numbers 1–60 (`signs.md` tier 1). Goal: any tablet."
+ },
+ {
+  "id": "job.errand_greet",
+  "title": "Greet people properly",
+  "claim_text": "You have forgotten how we speak here. Go and greet someone in the lane, and mind whether he is a man of standing, a priest or a slave.",
+  "giver": "person.eriba_sin",
+  "mode": "errand",
+  "goal": {
+   "action": "talk",
+   "params": {
+    "topic": "greet"
+   }
+  },
+  "offer_on": "first_meet:person.eriba_sin",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "inferred",
+  "marks": [
+   "place.lane_of_booths"
+  ],
+  "source": "jobs.md: inferred (classes from LH)",
+  "note": "Where and when: `place.lane_of_booths`, 8/VIII. What the player does: Greets an awīlum, a priest, a soldier and an enslaved woman, choosing the right address. Teaches: The three legal classes and the four standings. Reward: Ward +small."
+ },
+ {
+  "id": "job.errand_offering",
+  "title": "An offering at the chapel",
+  "claim_text": "Leave a little flour and oil on Hendursag's altar. Your father did it every time he passed.",
+  "giver": "person.lu_ninshubura",
+  "mode": "errand",
+  "goal": {
+   "action": "rite",
+   "params": {
+    "remedy": "remedy.chapel_offering"
+   }
+  },
+  "offer_on": "first_enter:place.hendursag_chapel",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "inferred",
+  "marks": [
+   "place.hendursag_chapel"
+  ],
+  "source": "jobs.md: R1740 (chapels, vaults)",
+  "note": "Where and when: `place.hendursag_chapel`, 15/VIII. What the player does: Offers flour and oil at the chapel and pours water for the family dead at home. Teaches: Chapels, the personal god, the dead under the floor. Reward: none."
+ },
+ {
+  "id": "job.errand_hire_donkey",
+  "title": "Hire a donkey",
+  "claim_text": "You cannot carry all that tin on your back. Hire a donkey at the yard for the day; ten sila of barley, and not a grain more.",
+  "giver": "person.amat_ninsun",
+  "mode": "errand",
+  "goal": {
+   "action": "hire",
+   "params": {
+    "kind": "donkey"
+   }
+  },
+  "offer_on": "first_overloaded",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "inferred",
+  "marks": [
+   "place.donkey_yard"
+  ],
+  "source": "jobs.md: R1740 (LE §10, LH §269; Weszeli)",
+  "note": "Giver: `person.amat_ninsun` (the donkey-man at the yard is the hire service). Where and when: `place.donkey_yard`, 15/VIII. What the player does: Hires a donkey for a day for 10 sila of barley to carry the tin to the house. Teaches: Hire prices; a donkey carries about 75 kg. Reward: Goods moved."
+ },
+ {
+  "id": "job.errand_eat",
+  "title": "Something to eat",
+  "claim_text": "You have been on that boat since Larsa; eat something. Bēltāni sells bread and beer at the booths on the quay, but only at dawn; after that the cook-shop in the Old Quarter, and the Reed Boat opens in the afternoon.",
+  "giver": "person.ipiq_marduk",
+  "mode": "errand",
+  "goal": {
+   "action": "have",
+   "params": {
+    "good": "item.bread",
+    "qty": 1
+   }
+  },
+  "offer_on": "first_silver_weighed",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "invented",
+  "marks": [
+   "place.quay_market",
+   "place.cook_shop",
+   "place.tavern_reed_boat"
+  ],
+  "note": "Where and when: `place.toll_station`, 1/VIII, when the toll is paid. What the player does: Buys bread: from Bēltāni at the quay booths at dawn, later at the cook-shop in the Old Quarter or the Reed Boat from the afternoon. Teaches: Where food is sold, and when. Reward: none. Goal: any bread, carried or eaten: the booths at dawn, the cook-shop, the Reed Boat."
+ },
+ {
+  "id": "job.errand_sell_tin",
+  "title": "Sell some of your tin",
+  "claim_text": "Tin like yours is wanted. Sîn-rēmēni buys for the House of the Quay: he meets the boats at the landing steps at dawn and in the morning; after that ask for him at the House of the Quay, by the canal.",
+  "giver": "person.ipiq_marduk",
+  "mode": "errand",
+  "goal": {
+   "action": "sell",
+   "params": {}
+  },
+  "offer_on": "first_silver_weighed",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "invented",
+  "marks": [
+   "person.sin_remeni",
+   "place.boat_landing"
+  ],
+  "call": "You there, off the boat — is that tin in your bundle? Show me; I buy for the House of the Quay.",
+  "note": "Where and when: `place.toll_station`, 1/VIII, when the toll is paid. What the player does: Sells tin (or cloth) to Sîn-rēmēni at the landing steps, or at the House of the Quay later in the day. Teaches: Who buys trade goods, and where. Reward: none. Goal: any sale."
+ },
+ {
+  "id": "job.errand_go_home",
+  "title": "Your father's house",
+  "claim_text": "Nanna-mansum's son? Then your father's house is in the Old Quarter, on the Lane of the Booths: through the gate at the end of the quay and up the lane. Someone has kept it for you, they say.",
+  "giver": "person.ipiq_marduk",
+  "mode": "errand",
+  "goal": {
+   "action": "enter",
+   "params": {
+    "place": "place.family_house"
+   }
+  },
+  "offer_on": "first_silver_weighed",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "invented",
+  "note": "Where and when: `place.toll_station`, 1/VIII, when the toll is paid. What the player does: Goes through the gate into the Old Quarter and finds the family house on the Lane of the Booths. Teaches: Where home is. Reward: none."
+ },
+ {
+  "id": "job.errand_present_to_elder",
+  "title": "Present yourself to the ward overseer",
+  "claim_text": "Go and show yourself to Erība-Sîn, the overseer of the ward. He stands in the lane in the morning and again in the afternoon, and eats at the cook-shop at midday. He knows who lends and who cheats.",
+  "giver": "person.amat_ninsun",
+  "mode": "errand",
+  "goal": {
+   "action": "talk",
+   "params": {
+    "person": "person.eriba_sin"
+   }
+  },
+  "offer_on": "first_enter:place.family_house",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "invented",
+  "note": "Where and when: `place.family_house`, 1/VIII. What the player does: Finds Erība-Sîn in the Lane of the Booths (morning, afternoon) or at the cook-shop at midday and talks with him. Teaches: The ward and its overseer. Reward: Ward +small."
+ },
+ {
+  "id": "job.errand_learn_signs",
+  "title": "Learn your signs",
+  "claim_text": "The lane shuts its doors at nightfall: eat before evening and sleep under your own roof, the mats are no worse than the Reed Boat's. If you are short of silver, Ili-ippalsam lends, at a price; go to him before you go to anyone worse. And a merchant who cannot read his own tablets is a merchant who is cheated: Awīl-ilim teaches the signs at the House of Tablets, thirty grains a session.",
+  "giver": "person.eriba_sin",
+  "mode": "errand",
+  "goal": {
+   "action": "talk",
+   "params": {
+    "person": "person.awil_ilim"
+   }
+  },
+  "offer_on": "first_meet:person.eriba_sin",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "invented",
+  "note": "Where and when: `place.lane_of_booths`, 1/VIII. What the player does: Finds Awīl-ilim at the House of Tablets (morning, midday) or in the lane in the afternoon. Teaches: How a day ends here, who lends, where reading is taught. Reward: none."
+ },
+ {
+  "id": "job.errand_find_work",
+  "title": "Find work",
+  "claim_text": "A man who can weigh and read can earn. Ask about work: at the House of the Quay, of the merchants, of anyone who seems busy; whoever has nothing will tell you who has.",
+  "giver": "person.awil_ilim",
+  "mode": "errand",
+  "goal": {
+   "action": "accept_job",
+   "params": {}
+  },
+  "offer_on": "first_meet:person.awil_ilim",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "invented",
+  "marks": [
+   "place.merchants_assembly"
+  ],
+  "note": "Where and when: `place.school_house`, 1/VIII. What the player does: Asks people about work and takes on a commission. Teaches: Commissions come from asking. Reward: none. Goal: any commission."
+ },
+ {
+  "id": "job.errand_redeem_tablets",
+  "title": "Your father's tablets",
+  "claim_text": "Go to him and bring them home, little master. It was a shekel; he will want a fifth more, a shekel and a fifth. He sits in the Lane of the Booths in the morning and eats at the cook-shop at midday; the rest of the day he is at his house, by the lane.",
+  "giver": "person.amat_ninsun",
+  "mode": "errand",
+  "goal": {
+   "action": "give",
+   "params": {
+    "person": "person.ili_ippalsam",
+    "silver_grains": 216
+   }
+  },
+  "offer_on": "first_secret:person.amat_ninsun",
+  "reward": {
+   "grains": 0
+  },
+  "mark": "inferred",
+  "beats": {
+   "success": "Ili-ippalsam: \"A shekel and a fifth: the beam is level. Here is her bowl, and your father's tablets: Imguya's three shekels and Kunî's two, both from the second year of the king. Before his decree, mind you. Whether they are worth the clay they are written on, ask a judge — or ask Imguya.\""
+  },
+  "returns": {
+   "goods": [
+    {
+     "good": "item.copper_bowl",
+     "qty": 1
+    }
+   ],
+   "tablets": [
+    {
+     "template": "tablet.silver_loan",
+     "date": {
+      "yearname": "yearname.si2",
+      "month": 5,
+      "day": 15
+     },
+     "slots": {
+      "party_a": "Nanna-mansum",
+      "party_b": "person.imguya",
+      "amount": 540
+     }
+    },
+    {
+     "template": "tablet.qiptum_loan",
+     "date": {
+      "yearname": "yearname.si2",
+      "month": 12,
+      "day": 22
+     },
+     "slots": {
+      "party_a": "Nanna-mansum",
+      "party_b": "person.kuni",
+      "amount": 360
+     }
+    }
+   ]
+  },
+  "source": "jobs.md: inferred (pledges redeemed by repayment, LE §§22–24, LH §§114–116, King; the year-8 edict, R1740)",
+  "note": "Where and when: `place.family_house` → `place.house_of_ili_ippalsam`, when she confesses. What the player does: Pays Ili-ippalsam the shekel she borrowed on the pledge and a fifth more, and takes back the copper bowl and two of his father's tablets. Teaches: A pledge is redeemed by paying the debt and its fifth; old tablets may be clay and nothing more after the king's decree. Goal: the shekel she borrowed and a fifth."
+ }
+]

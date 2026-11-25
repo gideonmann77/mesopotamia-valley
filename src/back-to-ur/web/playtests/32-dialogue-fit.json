@@ -1,0 +1,334 @@
+{
+ "name": "dialogue-fit",
+ "description": "#57: a dialogue with nine choices (a request asked, its card, and the topics) at 1280×800, at 360×740 and at text 150 %: the request card and first choice are in view, and Tab brings the ninth choice wholly into view (the list scrolls; nothing is cut off)",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:42"
+ ],
+ "max_ms": 600000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "1280x800: nine choices, the last reached by Tab and wholly in view"
+  },
+  {
+   "do": "viewport",
+   "width": 1280,
+   "height": 800
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, stand witness"
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "tab_to",
+   "text": "Go on your way",
+   "enter": false
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-leave']"
+  },
+  {
+   "do": "shot",
+   "name": "nine-1280x800"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "360x740: nine choices, the last reached by Tab and wholly in view"
+  },
+  {
+   "do": "viewport",
+   "width": 360,
+   "height": 740
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, stand witness"
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "tab_to",
+   "text": "Go on your way",
+   "enter": false
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-leave']"
+  },
+  {
+   "do": "shot",
+   "name": "nine-360x740"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "1280x800-150: nine choices, the last reached by Tab and wholly in view"
+  },
+  {
+   "do": "viewport",
+   "width": 1280,
+   "height": 800
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "click",
+   "text": "150 %",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, stand witness"
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "tab_to",
+   "text": "Go on your way",
+   "enter": false
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-leave']"
+  },
+  {
+   "do": "shot",
+   "name": "nine-1280x800-150"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "text": "100 %",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "360x740-150: nine choices, the last reached by Tab and wholly in view"
+  },
+  {
+   "do": "viewport",
+   "width": 360,
+   "height": 740
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn",
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "click",
+   "text": "150 %",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']",
+   "el_text": "Yes, stand witness"
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "tab_to",
+   "text": "Go on your way",
+   "enter": false
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id='talk-leave']"
+  },
+  {
+   "do": "shot",
+   "name": "nine-360x740-150"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "text": "100 %",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

@@ -1,0 +1,203 @@
+{
+ "name": "needs-and-sleep",
+ "description": "The need marks open what you carry; eating and drinking from it; home to sleep at the month's end; the new month at dawn",
+ "covers": [
+  "client:25"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "what you carry: the clothing mark opens the Pack view (client §5.2)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "start_day": 3,
+    "watch": "midday",
+    "place": "place.lane_of_booths",
+    "grant": {
+     "goods": [
+      {
+       "good": "item.bread",
+       "qty": 2
+      },
+      {
+       "good": "item.beer_bowl",
+       "qty": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "click",
+   "id": "need-food",
+   "note": "§5.0 rule 3: the food mark eats the best food carried, in one click"
+  },
+  {
+   "do": "expect",
+   "view": "player.needs.food",
+   "equals": 0
+  },
+  {
+   "do": "click",
+   "id": "need-clothing",
+   "note": "the clothing mark opens what he carries"
+  },
+  {
+   "do": "expect",
+   "panel": "carry"
+  },
+  {
+   "do": "expect",
+   "text": "Carried"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=pack] .pack-row[data-good='item.bread']"
+  },
+  {
+   "do": "expect",
+   "text": "Your load"
+  },
+  {
+   "do": "shot",
+   "name": "carry"
+  },
+  {
+   "do": "note",
+   "text": "eat and drink from what you carry"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "eat"
+  },
+  {
+   "do": "expect",
+   "view": "player.needs.food",
+   "equals": 0
+  },
+  {
+   "do": "click",
+   "text": "Drink",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "view": "player.needs.drink",
+   "equals": 0
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "home in the evening; sleep; the month turns (validation step 25)"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "choose",
+   "label": "Watches to wait",
+   "option": "2 watches"
+  },
+  {
+   "do": "click",
+   "text": "Wait"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "evening"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "here:place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "sleep"
+  },
+  {
+   "do": "wait",
+   "ms": 6500,
+   "note": "the fade, and a dream if one comes (5 s)"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "view": "time.watch",
+   "equals": "dawn"
+  },
+  {
+   "do": "expect",
+   "view": "time.date_day",
+   "equals": 1
+  },
+  {
+   "do": "expect",
+   "view": "time.month",
+   "equals": 9
+  },
+  {
+   "do": "expect",
+   "text": "month ix",
+   "note": "the top strip"
+  },
+  {
+   "do": "expect",
+   "no_text": "months? (left|remain)",
+   "note": "no count of remaining months"
+  },
+  {
+   "do": "shot",
+   "name": "new-month"
+  }
+ ]
+}

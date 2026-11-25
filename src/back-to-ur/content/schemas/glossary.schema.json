@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "glossary",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["term", "gloss", "source"],
+    "additionalProperties": false,
+    "properties": {
+      "term": { "type": "string", "pattern": "^\\S(.*\\S)?$" },
+      "gloss": { "type": "string", "pattern": "^\\S.{0,59}$" },
+      "source": { "type": "string", "pattern": "\\S" }
+    }
+  }
+}

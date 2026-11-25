@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "events",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/entity"
+  },
+  "$defs": {
+    "mark": {
+      "enum": [
+        "attested",
+        "inferred",
+        "invented"
+      ]
+    },
+    "watch": {
+      "enum": [
+        "dawn",
+        "morning",
+        "midday",
+        "afternoon",
+        "evening",
+        "night"
+      ]
+    },
+    "date": {
+      "type": "object",
+      "properties": {
+        "yearname": {
+          "type": "string",
+          "pattern": "^(yearname)\\.[a-z0-9_]{1,47}$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "yearname",
+        "month",
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "sign_token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(sign)\\.[a-z0-9_]{1,47}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unlisted": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "unlisted"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "place_kind": {
+      "enum": [
+        "house",
+        "workshop",
+        "shop",
+        "tavern",
+        "office",
+        "temple",
+        "chapel",
+        "court",
+        "storehouse",
+        "market",
+        "landing",
+        "field",
+        "yard",
+        "ruin",
+        "well"
+      ]
+    },
+    "faction": {
+      "enum": [
+        "ward",
+        "merchants",
+        "temple",
+        "garrison"
+      ]
+    },
+    "good_qty": {
+      "type": "object",
+      "properties": {
+        "good": {
+          "type": "string",
+          "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "good",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(event)\\.[a-z0-9_]{1,47}$"
+        },
+        "kind": {
+          "enum": [
+            "fortune",
+            "ambient",
+            "system",
+            "scheduled",
+            "eve"
+          ]
+        },
+        "row": {
+          "enum": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7",
+            "F8",
+            "F9",
+            "N1",
+            "dream_good",
+            "dream_bad"
+          ]
+        },
+        "event_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,47}$"
+        },
+        "months": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "where": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^(place|district)\\.[a-z0-9_]{1,47}$"
+            }
+          ]
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "text": {
+          "type": "string"
+        },
+        "readings": {
+          "type": "object",
+          "properties": {
+            "pious": {
+              "type": "string"
+            },
+            "practical": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pious",
+            "practical"
+          ],
+          "additionalProperties": false
+        },
+        "effect": {
+          "oneOf": [
+            {
+              "enum": [
+                "none",
+                "wall_work"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "close_places": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/place_kind"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "close_places"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "price_shock": {
+                  "type": "object",
+                  "properties": {
+                    "good": {
+                      "type": "string",
+                      "pattern": "^(good|item)\\.[a-z0-9_]{1,47}$"
+                    },
+                    "permille": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 5000
+                    },
+                    "days": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "good",
+                    "permille",
+                    "days"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "price_shock"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "unlock_codex": {
+                  "type": "string",
+                  "pattern": "^(codex)\\.[a-z0-9_]{1,47}$"
+                }
+              },
+              "required": [
+                "unlock_codex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "mark": {
+          "$ref": "#/$defs/mark"
+        },
+        "source": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text",
+        "effect",
+        "mark"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+ "name": "districts-and-credit",
+ "expect_refusals": [
+  "has no need of it"
+ ],
+ "covers": [
+  "client:18"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "the other districts and a temple court"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "district.clergy_quarter"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.district",
+   "equals": "district.clergy_quarter"
+  },
+  {
+   "do": "shot",
+   "name": "clergy-quarter"
+  },
+  {
+   "do": "walk_to",
+   "target": "district.precinct"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.district",
+   "equals": "district.precinct"
+  },
+  {
+   "do": "shot",
+   "name": "precinct"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.nanna_great_court"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.nanna_great_court"
+  },
+  {
+   "do": "expect",
+   "panel": "place"
+  },
+  {
+   "do": "shot",
+   "name": "temple-court"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "the fields"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.sesame_field"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "view": "player.district",
+   "equals": "district.fields"
+  },
+  {
+   "do": "shot",
+   "name": "fields"
+  },
+  {
+   "do": "note",
+   "text": "lend and collect at the lender's house"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.house_of_ili_ippalsam"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "he waits at his door in the street: go out to him"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.house_of_ili_ippalsam"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": null
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ili_ippalsam"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-credit"
+  },
+  {
+   "do": "expect",
+   "panel": "credit"
+  },
+  {
+   "do": "click",
+   "text": "Lend to them"
+  },
+  {
+   "do": "shot",
+   "name": "lend"
+  },
+  {
+   "do": "expect",
+   "text": "Choose two witnesses"
+  },
+  {
+   "do": "check",
+   "within": ".checks",
+   "count": 2
+  },
+  {
+   "do": "click",
+   "act": "lend"
+  },
+  {
+   "do": "expect",
+   "text": "has no need of it",
+   "note": "the engine's own refusal, in words, no Retry (a lender does not borrow); collect is not reached by this script"
+  },
+  {
+   "do": "expect",
+   "no_text": "Try again"
+  },
+  {
+   "do": "shot",
+   "name": "lend-refused"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

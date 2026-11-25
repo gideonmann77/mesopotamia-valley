@@ -1,0 +1,16 @@
+[
+  {
+    "id": "spot.karum.net_yard",
+    "district": "district.karum",
+    "x": 8,
+    "y": 5,
+    "what": "The net yard by the steps"
+  },
+  {
+    "id": "spot.karum.steps",
+    "district": "district.karum",
+    "x": 3,
+    "y": 7,
+    "what": "The fish steps"
+  }
+]

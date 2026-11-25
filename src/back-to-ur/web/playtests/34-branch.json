@@ -1,0 +1,243 @@
+{
+ "name": "branch",
+ "description": "A storyline with two ways (engine §24.5.5, client §5.4): Daqqiya's witness at his marriage taken in one game and declined in another; that midday his friend Apil-ilišu's news tells 'Daqqiya … is married now' only where the merchant stood witness",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:42"
+ ],
+ "max_ms": 600000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "Daqqiya asks a witness at his marriage on 1/VII/Si 11; the merchant stands witness"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.little_square",
+    "watch": "morning",
+    "start_day": 44,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.daqqiya"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "expect",
+   "text": "thanks you before the others"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "click",
+   "text": "Wait",
+   "within": ".panel"
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.purification_priests_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.apil_ilisu"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-news",
+   "until": "Daqqiya son of Ilšu-gāmil is married now",
+   "times": 4
+  },
+  {
+   "do": "expect",
+   "text": "Daqqiya son of Ilšu-gāmil is married now"
+  },
+  {
+   "do": "shot",
+   "name": "branch-take"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "Daqqiya asks a witness at his marriage on 1/VII/Si 11; the merchant declines"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.little_square",
+    "watch": "morning",
+    "start_day": 44,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.daqqiya"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-no"
+  },
+  {
+   "do": "expect",
+   "text": "As you like"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "click",
+   "text": "Wait",
+   "within": ".panel"
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.purification_priests_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.apil_ilisu"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-news",
+   "times": 2
+  },
+  {
+   "do": "expect",
+   "text": "is married now|Uṣelli ate at our table"
+  },
+  {
+   "do": "expect",
+   "no_text": "Daqqiya son of Ilšu-gāmil is married now"
+  },
+  {
+   "do": "shot",
+   "name": "branch-refuse"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

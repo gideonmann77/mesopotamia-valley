@@ -1,0 +1,1533 @@
+{
+ "name": "every-request",
+ "description": "One request of every engine kind in the real client (client §5.4, §5.7): a person found where his hours put him, asked about work, the request shown as a card with what it costs and what it gives, taken, and seen in Commissions (a loan opens the loan form; a job, the commission)",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:42"
+ ],
+ "max_ms": 1200000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "loan: Ḫuzālatum (Lend Annum-pî-Šamaš 2 shekels of silver)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.fish_landing",
+    "watch": "morning",
+    "start_day": 28,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.huzalatum"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "loan-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "note",
+   "text": "job: Ilum-mālik (Hear him out about the work)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.fish_landing",
+    "watch": "morning",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ilum_malik"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "text": "work in this|wants a man for it|Hear me out"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "trade: Adad-tillatī (Buy a string of carnelian beads from him)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.quay_market",
+    "watch": "morning",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.adad_tillati"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "trade-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.adad_tillati_1']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "errand: Gemetum (Carry her word to Ea-rabi)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 16,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.gemetum"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "errand-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.gemetum_2']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "find: Bēja (Find Erra-bāni for him)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.beja"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "find-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.beja_1']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "witness: Ilum-mālik (Stand witness for him)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.fish_landing",
+    "watch": "morning",
+    "start_day": 20,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ilum_malik"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "witness-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.ilum_malik_3']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "quarrel: Aplatum (Speak for her before the elders)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.sesame_field",
+    "watch": "morning",
+    "start_day": 36,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.aplatum"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "quarrel-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.aplatum_3']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "report: Sîn-imnanni (Tell what you know, or keep silent)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.quay_storehouse",
+    "watch": "morning",
+    "start_day": 32,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.sin_imnanni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "report-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.sin_imnanni_3']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "redeem: Abum-waqar (Pay the barley to free Bēja's boy)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "morning",
+    "start_day": 8,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "redeem-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.abum_waqar_2']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "rite: Ilšu-ibni (Make an offering at the chapel)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.ninshubur_chapel",
+    "watch": "morning",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ilsu_ibni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "rite-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.ilsu_ibni_1']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "give: Abi-iddinam (Give him alms)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abi_iddinam"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "give-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.abi_iddinam_1']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "bring: Damu-ēribam (Bring him 2 flat breads)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 8,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000,
+     "goods": [
+      {
+       "good": "item.bread",
+       "qty": 2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.damu_eribam"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "bring-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.damu_eribam_2']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "deliver: Ilum-mālik (Carry 3 dried fish to the house of the General)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.fish_landing",
+    "watch": "morning",
+    "start_day": 8,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ilum_malik"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "deliver-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.ilum_malik_2']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "read: Annum-pî-Šamaš (Read out a boatman's mark for him)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "midday",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    },
+    "known_signs": "tier:6"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.annum_pi_shamash"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "read-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.annum_pi_shamash_1']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "hire: Abum-waqar (Hire men to dig out the wreck)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "morning",
+    "start_day": 32,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_waqar"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "hire-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.abum_waqar_4']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "persuade: Damiq-Ea (Win him over to measure)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 32,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.damiq_ea"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "persuade-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.damiq_ea_3']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "cite: Damiq-Ea (Show him you know the law of rebel dates)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 48,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.damiq_ea"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "cite-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.damiq_ea_4']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "shelter: Ikrub-El (Keep him hidden in your front room)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 12,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.merchants_assembly"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ikrub_el"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "shelter-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.ikrub_el_2']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "vouch: Šamaš-liwwir (Speak for him on the judges' day)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.merchants_assembly",
+    "watch": "morning",
+    "start_day": 28,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.shamash_liwwir"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "vouch-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.shamash_liwwir_3']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "escort: Abum-kīma-ilim (Bring him to the elders to give his word)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.quay_market",
+    "watch": "morning",
+    "start_day": 48,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.abum_kima_ilim"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "escort-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.abum_kima_ilim_4']"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "work: Sîn-imnanni (Work on his barges for a morning)"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.quay_storehouse",
+    "watch": "morning",
+    "start_day": 1,
+    "standing": {
+     "ward": 25,
+     "merchants": 25,
+     "temple": 25,
+     "garrison": 25
+    },
+    "grant": {
+     "silver_grains": 4000
+    }
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.sin_imnanni"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-work"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='talk-request-yes']"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-card']",
+   "el_text": "In return"
+  },
+  {
+   "do": "shot",
+   "name": "work-asked"
+  },
+  {
+   "do": "click",
+   "id": "talk-request-yes"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id='request-hook.sin_imnanni_1']"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

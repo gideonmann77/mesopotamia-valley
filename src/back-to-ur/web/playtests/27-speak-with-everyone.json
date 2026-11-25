@@ -1,0 +1,199 @@
+{
+ "name": "speak-with-everyone",
+ "description": "Everyone is someone (client §2.8, §5.4): day 1 from the quay to the family house, speaking with everyone passed and asking each \"And you?\"; no empty answer, no id, no two the same; only the inspector lit before the toll; the People view lists them after; the Quay at dawn drawn within the frame budget",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:41"
+ ],
+ "max_ms": 600000,
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "new_game",
+   "name": "Nūr-Sîn"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "ack_lessons",
+   "min": 1
+  },
+  {
+   "do": "expect",
+   "prompt": "toll inspector",
+   "note": "the inspector before he is met: his role, not his name"
+  },
+  {
+   "do": "expect",
+   "in_reach_only": "person.ipiq_marduk"
+  },
+  {
+   "do": "walk_to",
+   "target": "person.ipiq_marduk"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-show_pass"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons",
+   "min": 1
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "click",
+   "id": "talk-give_ask"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "give"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "expect",
+   "prompt": "Ipiq-Marduk, the toll inspector",
+   "note": "met: his name and title"
+  },
+  {
+   "do": "expect",
+   "frames_max_ms": 16.7,
+   "note": "the Quay at dawn, its crowd in view, toll paid: the canvas's draw time within the frame budget",
+   "over_ms": 4000
+  },
+  {
+   "do": "walk_to",
+   "target": "leave:place.toll_station",
+   "note": "out from under the reed mat into the quay"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "speak_around",
+   "radius": 7,
+   "max": 7,
+   "min": 5,
+   "note": "the quay: everyone near the toll and the landing"
+  },
+  {
+   "do": "shot",
+   "name": "quay-after"
+  },
+  {
+   "do": "walk_to",
+   "target": "district.rampart"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "speak_around",
+   "radius": 14,
+   "max": 8,
+   "min": 1,
+   "note": "the broken wall"
+  },
+  {
+   "do": "walk_to",
+   "target": "district.old_quarter"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "speak_around",
+   "radius": 14,
+   "max": 10,
+   "min": 2,
+   "note": "the old quarter"
+  },
+  {
+   "do": "walk_to",
+   "target": "place.family_house"
+  },
+  {
+   "do": "interact"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "expect",
+   "view": "player.place",
+   "equals": "place.family_house"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "p"
+  },
+  {
+   "do": "expect",
+   "panel": "people"
+  },
+  {
+   "do": "expect",
+   "el": ".people .pp-row [data-id='info-person.ipiq_marduk']"
+  },
+  {
+   "do": "expect",
+   "el": ".people .sect-h",
+   "el_text": "Quay"
+  },
+  {
+   "do": "shot",
+   "name": "people-view"
+  },
+  {
+   "do": "click",
+   "id": "info-person.ipiq_marduk"
+  },
+  {
+   "do": "expect",
+   "panel": "person"
+  },
+  {
+   "do": "expect",
+   "el": ".person-card .pc-name",
+   "el_text": "Ipiq-Marduk"
+  },
+  {
+   "do": "shot",
+   "name": "info-card"
+  },
+  {
+   "do": "close_panels"
+  }
+ ]
+}

@@ -1,0 +1,2281 @@
+[
+ {
+  "id": "place.toll_station",
+  "name": "The King's Toll",
+  "district": "district.karum",
+  "letter": "A",
+  "kind": "office",
+  "who": [
+   "person.ipiq_marduk"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "petition",
+   "weigh",
+   "read"
+  ],
+  "sign": "balance",
+  "terms": {
+   "standard_weights": true,
+   "fees": {
+    "read": 0
+   }
+  },
+  "mark": "inferred",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The King's Toll. Who: person.ipiq_marduk (toll officer). Townspeople: person.annum_pi_shamash, person.ea_rabi, person.erra_qurrad. Open: dawn–afternoon. Actions: talk, petition, weigh, read (the toll register). Evidence: inferred — R1740: the *miksum* was \"the only known tax on boats\", collected by the royal toll officer, who checked a \"tablet of the king\" and turned back boats without one (AbB 2 84, at Basum; Weszeli pp. 97–98). Its presence at Ur's quay, the building and the rate are invented; the toll rate is silent."
+ },
+ {
+  "id": "place.merchants_assembly",
+  "name": "The House of the Quay",
+  "district": "district.karum",
+  "letter": "B",
+  "kind": "office",
+  "who": [
+   "person.sin_remeni",
+   "person.iddin_amurrum",
+   "person.balmunamhe"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 2,
+  "actions": [
+   "talk",
+   "petition",
+   "write",
+   "read",
+   "lend",
+   "borrow"
+  ],
+  "sign": "balance",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.tin",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.textile",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.wool",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "keeper": "person.sin_remeni",
+   "hire": [
+    "service.scribe_tablet",
+    "service.scribe_reading",
+    "service.witness"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The House of the Quay (*bīt kārim*). Who: person.sin_remeni (buys tin, textiles and wool for the House), person.iddin_amurrum, person.balmunamhe (sometimes), from midday. Townspeople: person.abum_kima_ilim, person.abum_waqar, person.adad_tillati, person.ea_sharrum, person.gimil_nanaya, person.iddin_nanaya, person.kuni, person.lustasim_ili, person.shamash_kinam_ide, person.shamash_liwwir, person.silli_amurrum, person.sin_iddinam_imgurrum, person.sin_imnanni, person.sin_ismeni, person.watar_shamash, person.zimri_hammu. Open: morning–afternoon. Actions: talk, petition (to the merchants), write, read (posted lists of debts owed to the palace), lend, borrow. keeper person.sin_remeni, who buys for the House. Evidence: attested in part — R1740: Ur had several chiefs of merchants at once and the kārum marketed crown produce and collected tax silver (ARCHIBAB 4 pp. 450–456). A building called the House of the Quay, a meeting there, and its routines are invented; the assembly's sanction (\"you will cease to be one of us\") is attested from Old Assyrian letters (RFix, Oppenheim). No chief of merchants after the reconquest is named (silent)."
+ },
+ {
+  "id": "place.tavern_reed_boat",
+  "name": "The Reed Boat",
+  "district": "district.karum",
+  "letter": "C",
+  "kind": "tavern",
+  "who": [
+   "person.beltani",
+   "person.yaskur_el"
+  ],
+  "open": [
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "drink",
+   "eat",
+   "talk",
+   "sleep",
+   "sell"
+  ],
+  "sign": "beer_jar",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.beer",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "item.bread",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.beer_bowl",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.grilled_fish",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.dried_fish",
+     "sells": false,
+     "buys": true
+    }
+   ],
+   "keeper": "person.beltani",
+   "hire": [
+    "service.lodging"
+   ]
+  },
+  "mark": "invented",
+  "note": "Name: The Reed Boat. Who: person.beltani (keeper), person.yaskur_el (often). Townspeople: person.abi_iddinam, person.abum_kima_ilim, person.abum_waqar, person.adad_tillati, person.beja, person.belanum, person.dada, person.damiq_ea, person.ea_rabi, person.erra_bani, person.erra_qurrad, person.gimil_nanaya, person.habil_dadu, person.ipqu_ea, person.ku_nanna, person.shamash_bani, person.shamash_kinam_ide, person.shumma_ilum, person.silli_amurrum, person.sin_abushu, person.sin_asared, person.sin_imgur, person.sirum, person.ubaya, person.warad_marduk, person.watar_shamash. Open: afternoon–night. Actions: buy (beer, bread, fish), drink, eat, talk, sleep (on a mat, for barley), sell (small goods, at a loss). Evidence: invented place. The law of the female tavern-keeper (*sābītum*) is attested: short measure, beer on credit repaid in grain at harvest, the duty to seize outlaws who gather in her house (law only — RFix, LH §§108–111, King). That taverns stood at the port and were watched or used as brothels is uncited interpretation (Pino Cano, per RFix) and is not used as fact; the codex says so."
+ },
+ {
+  "id": "place.house_of_sin_remeni_rival",
+  "name": "House of Sîn-rēmēni",
+  "district": "district.karum",
+  "letter": "D",
+  "kind": "house",
+  "who": [
+   "person.sin_remeni",
+   "person.warad_amurrum"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "talk",
+   "buy",
+   "sell",
+   "lend",
+   "borrow",
+   "write"
+  ],
+  "sign": "house",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.tin",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.textile",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.wool",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.copper",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.bitumen",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.carnelian",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "keeper": "person.sin_remeni",
+   "hire": [
+    "service.scribe_tablet",
+    "service.witness"
+   ]
+  },
+  "mark": "invented",
+  "note": "Name: House of Sîn-rēmēni. Who: person.sin_remeni, person.warad_amurrum (some days, fetching grain). Townspeople: person.gimil_nanaya. Open: morning–afternoon (visitors). Actions: talk, buy, sell, lend, borrow, write. Evidence: invented."
+ },
+ {
+  "id": "place.boat_landing",
+  "name": "The Landing Steps",
+  "district": "district.karum",
+  "letter": "E",
+  "kind": "landing",
+  "who": [
+   "person.sin_remeni"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "hire",
+   "buy",
+   "sell",
+   "talk",
+   "work"
+  ],
+  "sign": null,
+  "terms": {
+   "goods": [
+    {
+     "good": "good.tin",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.textile",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.wool",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.barley",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.bitumen",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "keeper": "person.sin_remeni",
+   "hire": [
+    "service.porter_day",
+    "service.boat_hire",
+    "service.boat_passage",
+    "service.labour_day"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Landing Steps. Who: person.sin_remeni at dawn and in the morning, meeting the boats (buys tin, textiles and wool). Townspeople: person.abum_waqar, person.addu_tayyar, person.beja, person.belanum, person.damu_eribam, person.ea_rabi, person.erra_qurrad, person.ipqu_ea, person.itti_sin_milki, person.shamash_bani, person.shamash_liwwir, person.sin_imnanni. Open: dawn–evening. Actions: hire (boat, porters), buy and sell (bulk goods off boats), talk, work (porterage). keeper person.sin_remeni at dawn and morning, else boatmen. Evidence: attested features — R1740: boats of 10–60 *kurru* worked by one to six men; boat hire about 2 *qû* per *kurru* of cargo a day; 60-*kur* boat ⅙ shekel a day (LH §277, King, law only). Landing steps and their position are invented."
+ },
+ {
+  "id": "place.quay_market",
+  "name": "The Quay Booths",
+  "district": "district.karum",
+  "letter": "F",
+  "kind": "market",
+  "who": [
+   "person.beltani",
+   "person.sin_remeni",
+   "person.warad_amurrum"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "sell",
+   "weigh",
+   "talk"
+  ],
+  "sign": null,
+  "terms": {
+   "goods": [
+    {
+     "good": "good.salt",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.reed_mats",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.dates",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.onions",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.sleeping_mat",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.straw_clay",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.bread",
+     "sells": true,
+     "buys": false,
+     "watches": [
+      "dawn"
+     ]
+    },
+    {
+     "good": "item.beer_bowl",
+     "sells": true,
+     "buys": false,
+     "watches": [
+      "dawn"
+     ]
+    }
+   ],
+   "keeper": "person.beltani",
+   "standard_weights": true
+  },
+  "mark": "inferred",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: The Quay Booths. Who: person.beltani at dawn with bread and beer; person.sin_remeni and person.warad_amurrum in the afternoon. Townspeople: person.abi_iddinam, person.abum_kima_ilim, person.adad_tillati, person.addu_tayyar, person.akatiya, person.amat_tillati, person.baya, person.belessunu, person.damiq_ea, person.ea_rabi, person.gemetum, person.gimil_nanaya, person.huzalatum, person.iddin_ninsikila, person.ipqu_ea, person.itti_sin_milki, person.ku_nanna, person.lummani_ili, person.mannashu, person.muzuse, person.nur_estar, person.shamash_magir, person.shamash_muballit, person.sin_uselli_gimil_ilim, person.uri_liser. Open: dawn–afternoon. Actions: buy, sell, weigh, talk. Evidence: inferred — R1738: loans repayable \"at the quay of Ur, at the market rate\" imply a market at the quay; R1740: \"No market square .. is attested [silent]\". The booths are invented."
+ },
+ {
+  "id": "place.house_of_sin_mustal",
+  "name": "The Sealed House",
+  "district": "district.karum",
+  "letter": "G",
+  "kind": "house",
+  "who": [],
+  "open": [],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "search",
+   "read"
+  ],
+  "sign": "house",
+  "sealed": true,
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Sealed House. Who: nobody lives here. Townspeople: person.ea_sharrum. Open: never (sealed); can be entered only by breaking the seal. Actions: search (unlawful without an order), read (his tablets, if entered). Evidence: attested man, invented house — R1740: Sîn-muštal son of Sîn-magir, chief of Ur's merchants, sealed as \"servant of Samsu-iluna\" (Si 4, 6), rented a house (Si 5), became the rebel's governor of Larsa and then \"disappears from our texts\" (ARCHIBAB 4 p. 456). That his house is at the quay and has been sealed by the Babylonians is invented."
+ },
+ {
+  "id": "place.quay_storehouse",
+  "name": "The Storehouse of the Quay",
+  "district": "district.karum",
+  "letter": "H",
+  "kind": "storehouse",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "rent",
+   "store",
+   "talk"
+  ],
+  "sign": "jars",
+  "terms": {
+   "hire": [
+    "service.storage"
+   ]
+  },
+  "mark": "invented",
+  "note": "Name: The Storehouse of the Quay. Who: no principal. Townspeople: person.abum_kima_ilim, person.addu_tayyar, person.belanum, person.shamash_bani, person.sin_imnanni. Open: dawn–evening. Actions: rent (storage by the month), store, talk. Evidence: invented. The temples kept sealed storehouses (E-kišibba) and the Ganunmah (attested — R1738), which is the model."
+ },
+ {
+  "id": "place.donkey_yard",
+  "name": "The Donkey Yard",
+  "district": "district.karum",
+  "letter": "I",
+  "kind": "yard",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "hire",
+   "buy",
+   "sell",
+   "talk"
+  ],
+  "sign": "halter",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.donkey",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "hire": [
+    "service.donkey_hire",
+    "service.donkey_driver"
+   ],
+   "stall": true
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Donkey Yard. Who: no principal. Townspeople: person.ada, person.gimil_nanaya, person.habil_kinum. Open: dawn–afternoon. Actions: hire (donkey, donkey and driver), buy (donkey), sell (donkey), talk. Evidence: attested prices — R1740: donkey hire at least 10 litres of barley a day; a donkey carried about 75 kg (Weszeli pp. 101–103); LE §10, LH §269. The yard is invented. Open sheds as donkey stalls are attested in the AH lanes (R1740, UE VII p. 16)."
+ },
+ {
+  "id": "place.fish_landing",
+  "name": "The Fish Steps",
+  "district": "district.karum",
+  "letter": "J",
+  "kind": "landing",
+  "who": [
+   "person.ubar_ninazu"
+  ],
+  "open": [
+   "dawn",
+   "morning"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "sell",
+   "talk"
+  ],
+  "sign": null,
+  "terms": {
+   "goods": [
+    {
+     "good": "good.dried_fish",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "item.grilled_fish",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.ubar_ninazu"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: The Fish Steps. Who: person.ubar_ninazu (some days). Townspeople: person.abum_kima_ilim, person.akatiya, person.annum_pi_shamash, person.belanum, person.damu_eribam, person.huzalatum, person.ilum_malik, person.ipqu_ea, person.ku_nanna. Open: dawn–morning. Actions: buy (fresh fish, dried fish), sell (fish), talk. Evidence: attested in part — R1738: the Nanna temple sold fish and paid the silver into the Ganunmah; 4 litres of flour a day were issued for \"the fish of the temple of Sin\" (1741); soldier-fishermen worked the marshes under the generals. The landing is invented."
+ },
+ {
+  "id": "place.uruk_huts",
+  "name": "The Uruk Huts",
+  "district": "district.karum",
+  "letter": "K",
+  "kind": "yard",
+  "who": [
+   "person.ishtar_lamassi"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "hire",
+   "buy",
+   "offer"
+  ],
+  "sign": "halter",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.reed_mats",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.ishtar_lamassi",
+   "hire": [
+    "service.labour_day"
+   ],
+   "remedies": [
+    "remedy.chapel_offering"
+   ]
+  },
+  "mark": "inferred",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Uruk Huts. Who: person.ishtar_lamassi. Townspeople: person.awilatum, person.ikrub_el. Open: all watches. Actions: talk, hire (cheap labour), buy (reed mats), offer (shared bread). Evidence: inferred — R1740: Uruk's wall was destroyed with Ur's, and Uruk was \"not reoccupied\" in year 11 (Charpin 2018–19). That people from Uruk camped at Ur's quay is invented."
+ },
+ {
+  "id": "place.great_gate",
+  "name": "The Great Gate",
+  "district": "district.rampart",
+  "letter": "A",
+  "kind": "ruin",
+  "who": [
+   "person.nergal_hazir"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "work",
+   "search"
+  ],
+  "sign": null,
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Great Gate. Who: person.nergal_hazir (gatekeeper) by day. Townspeople: person.ada, person.gimil_marduk, person.ishum_ibnishu. Open: all watches. Actions: talk, work (demolition labour, months VIII–X), search (the rubble for brick). Evidence: attested — R1740: \"a keeper of the great gate (*awīl abullim*) of Ur\" (1760; ARCHIBAB 4 p. 460); Warad-Sin \"raised the top of its main gate\". Its position and its demolished state are inferred (R1740: demolition of \"gate towers and gateways\" is the physically plausible result)."
+ },
+ {
+  "id": "place.gate_tower_post",
+  "name": "The Tower Post",
+  "district": "district.rampart",
+  "letter": "B",
+  "kind": "office",
+  "who": [
+   "person.marduk_lamassasu",
+   "person.rish_shamash"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "petition",
+   "work"
+  ],
+  "sign": "shield",
+  "mark": "inferred",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: The Tower Post. Who: person.marduk_lamassasu (colonel) some days; person.rish_shamash. Townspeople: person.gimil_marduk, person.habil_dadu, person.ishum_ibnishu. Open: all watches. Actions: talk, petition (complaints against soldiers), work (carrying for soldiers). Evidence: inferred — R1738: a \"substantial military force\" was stationed round Ur under Hammurabi (\"90 soldiers .. in the environs of Ur\"); Abisum had two colonels. The size of any garrison in 1740 is silent; this post is invented."
+ },
+ {
+  "id": "place.masons_yard",
+  "name": "The Mason's Yard",
+  "district": "district.rampart",
+  "letter": "C",
+  "kind": "yard",
+  "who": [
+   "person.ibbi_ilabrat",
+   "person.sin_liwwir",
+   "person.yaskur_el"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "work",
+   "hire",
+   "buy",
+   "talk",
+   "petition"
+  ],
+  "sign": "bricks",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.baked_brick",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.straw_clay",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.ibbi_ilabrat",
+   "hire": [
+    "service.labour_day",
+    "service.plasterer"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: The Mason's Yard. Who: person.ibbi_ilabrat (mornings), person.sin_liwwir, person.yaskur_el (from month IV of Si 11). Townspeople: person.abiisina, person.aham_arshi, person.erra_bani, person.ishum_ibnishu, person.shumma_ilum, person.taribum, person.ubaya. Open: dawn–afternoon. Actions: work (brick-carrying, a day's hire), hire (labourers), buy (baked brick, mudbrick), talk, petition (about corvée). Evidence: attested in part — R1738: the chief mason Ibbi-Ilabrat organised reconstruction after the revolt, and \"demobilised soldiers were hired for the reconstruction works\" (UET 5 268, Si 11). The yard and its kilns are invented."
+ },
+ {
+  "id": "place.gatekeepers_house",
+  "name": "House of the Gatekeeper",
+  "district": "district.rampart",
+  "letter": "D",
+  "kind": "house",
+  "who": [
+   "person.nergal_hazir"
+  ],
+  "open": [
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "rent"
+  ],
+  "sign": "house",
+  "terms": {
+   "hire": [
+    "service.rent_upstairs"
+   ]
+  },
+  "mark": "invented",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: House of the Gatekeeper. Who: person.nergal_hazir. Open: evening. Actions: talk, rent (a room, cheaply, with a view of the gate). Evidence: invented, on the attested gatekeeper (R1740)."
+ },
+ {
+  "id": "place.ningishzida_temple",
+  "name": "Temple of Ningišzida",
+  "district": "district.rampart",
+  "letter": "E",
+  "kind": "temple",
+  "who": [],
+  "open": [
+   "morning",
+   "midday"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "offer",
+   "consult",
+   "talk"
+  ],
+  "sign": "reed_post",
+  "terms": {
+   "remedies": [
+    "remedy.temple_offering"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: Temple of Ningišzida. Who: no principal. Townspeople: person.sin_gimlanni. Open: morning–midday on days 1 and 15. Actions: offer, consult, talk. Evidence: attested — R1738: \"a Ningišzida temple built into the defences\" (UE VII p. 9). Its priest and hours are invented."
+ },
+ {
+  "id": "place.enki_temple",
+  "name": "Temple of Enki",
+  "district": "district.rampart",
+  "letter": "F",
+  "kind": "temple",
+  "who": [
+   "person.eridu_liwwir"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "offer",
+   "consult",
+   "talk",
+   "read"
+  ],
+  "sign": "reed_post",
+  "terms": {
+   "remedies": [
+    "remedy.purification"
+   ],
+   "healer": "ashipu"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: Temple of Enki. Who: person.eridu_liwwir. Townspeople: person.ishtar_ilum, person.sin_liris. Open: dawn–midday. Actions: offer, consult (purification), talk, read (Eridu hymns, if a reader). Evidence: attested — R1740: Rim-Sin I \"built the temple of Enki in Ur\" (year 8, 1815) on the south-east rampart, from which the Eridu ziggurat is visible; Charpin's hypothesis that he moved the last Eridu clergy into it (ARCHIBAB 4 p. 521). Plausibly standing in 1740 (inferred — R1740)."
+ },
+ {
+  "id": "place.south_tower_rubble",
+  "name": "The Brick Heap",
+  "district": "district.rampart",
+  "letter": "G",
+  "kind": "ruin",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "search",
+   "work",
+   "talk"
+  ],
+  "sign": null,
+  "mark": "inferred",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Brick Heap. Who: no principal. Townspeople: person.abiisina, person.aham_arshi, person.dumqi_ishtar, person.habil_dadu, person.lummani_ili, person.shumma_ilum. Open: all watches. Actions: search (for baked bricks), work, talk. Evidence: inferred — R1740: baked brick from gates \"would be carried off\"; robbing baked brick from ruins was normal at Ur (UE VII p. 20; Stone 2021). Whether taking it is theft is unsettled; see jobs.md."
+ },
+ {
+  "id": "place.gate_well",
+  "name": "The Gate Well",
+  "district": "district.rampart",
+  "letter": "H",
+  "kind": "well",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "drink",
+   "talk",
+   "work"
+  ],
+  "sign": null,
+  "terms": {
+   "water": true
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Gate Well. Who: no principal. Townspeople: person.abiisina, person.aham_arshi, person.annum_pi_shamash, person.awat_aya, person.dumqi_ishtar, person.gimil_marduk. Open: all watches. Actions: drink, talk, work (water-carrying). Evidence: attested type — R1740: water came \"from the public wells, from the canals or the river\" (UE VII p. 22). This well is invented."
+ },
+ {
+  "id": "place.family_house",
+  "name": "Your Father's House",
+  "district": "district.old_quarter",
+  "letter": "A",
+  "kind": "house",
+  "who": [
+   "person.amat_ninsun"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "sleep",
+   "store",
+   "offer",
+   "read",
+   "rent",
+   "write"
+  ],
+  "sign": "house",
+  "terms": {
+   "remedies": [
+    "remedy.kispum"
+   ]
+  },
+  "mark": "invented",
+  "source": "Woolley and Mallowan 1976, Ur Excavations VII: The Old Babylonian Period pp. 17–35; published studies of Ur in 1740, summarised for the game",
+  "note": "Name: Your Father's House. Who: the protagonist; person.amat_ninsun (the old slave woman who stayed). Townspeople: person.ahatum, person.ikrub_el. Open: always (to the protagonist). Actions: sleep, store, offer (to the family dead), read (the family's tablets), rent (out, to a tenant), write (from month X). terms: storage of the player's own goods and tablets. Evidence: invented house on the attested type: baked-brick footings, mudbrick walls, porter's lobby, paved court with a central drain, a long main room with the family vault beneath (attested type — R1740, UE VII pp. 17–35). See protagonist.md."
+ },
+ {
+  "id": "place.house_of_ili_ippalsam",
+  "name": "House of Ili-ippalsam",
+  "district": "district.old_quarter",
+  "letter": "B",
+  "kind": "house",
+  "who": [
+   "person.ili_ippalsam",
+   "person.shumi_kum"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "talk",
+   "borrow",
+   "lend",
+   "rent",
+   "write"
+  ],
+  "sign": "house",
+  "terms": {
+   "hire": [
+    "service.rent_house",
+    "service.scribe_tablet",
+    "service.witness"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name: House of Ili-ippalsam. Who: person.ili_ippalsam; from 10/X/Si 10 the front rooms are leased to person.shumi_kum. Townspeople: person.imgur_sin. Open: morning–afternoon. Actions: talk, borrow (small sums of temple silver), lend, rent (from month X, the front rooms are taken), write. Evidence: attested — R1740, R1738: No. 1 Store Street, bought by Enlil-issu in 1818, held by his son Ili-ippalsam, who leased it on 10/X/Si 10 to Šumi-kum (UET 5 202); its vault held his short-term loans and leases of 3–4 years when he fled in 1738 (ARCHIBAB 4 pp. 116–118, 463, 519). That only the front rooms were leased is invented to keep him in the game."
+ },
+ {
+  "id": "place.hendursag_chapel",
+  "name": "Chapel of Hendursag",
+  "district": "district.old_quarter",
+  "letter": "C",
+  "kind": "chapel",
+  "who": [
+   "person.lu_ninshubura"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "offer",
+   "store",
+   "talk"
+  ],
+  "sign": "guardian",
+  "terms": {
+   "remedies": [
+    "remedy.chapel_offering"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name: Chapel of Hendursag. Who: person.lu_ninshubura (chantry priest, days 1 and 15). Townspeople: person.ana_sin_emid, person.beli_iddinam, person.iddin_sin_annum_pi_ningal, person.imguya, person.nabi_shamash, person.nepeset_sin, person.shamash_ili, person.sin_iribam_scribe. Open: dawn–evening (the court); the priest attends in the morning of days 1 and 15. Actions: offer, store (tablets for safe keeping), talk. terms: keeps deposited tablets (store). Evidence: attested — R1740, R1738: a corner chapel with steps up into a paved court, a brick altar, a holy-water stoup carved with men and birds, a water-buffalo skull, the god's statue in its niche, and a 0.61 m terracotta bull-man \"painted bright red with black on the beard and eyes\" by the door (UE VII pp. 30–31, 173); priests paid from the shrine's house rents; families deposited inheritance documents there \"in places perhaps considered safer\" (ARCHIBAB 4 p. 526, earlier). Its fire belongs to the looting of year 12, not to Babylonian troops (Charpin; Woolley corrected)."
+ },
+ {
+  "id": "place.ninshubur_chapel",
+  "name": "Chapel of Ninšubur at the Five Ways",
+  "district": "district.old_quarter",
+  "letter": "D",
+  "kind": "chapel",
+  "who": [
+   "person.lu_ninshubura"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "offer",
+   "talk"
+  ],
+  "sign": "guardian",
+  "terms": {
+   "remedies": [
+    "remedy.chapel_offering"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: Chapel of Ninšubur at the Five Ways. Who: person.lu_ninshubura (days 8 and 22). Open: dawn–evening (the court); the priest attends in the morning of days 8 and 22. Actions: offer, talk. Evidence: attested — R1738: the Nin-šubur chapel at \"Carfax\", with a snake-decorated clay box and the statue thrown down (UE VII pp. 30–32). The brick pedestal at the Five Ways is attested and of unknown purpose (R1740)."
+ },
+ {
+  "id": "place.cook_shop",
+  "name": "The Cook-Shop",
+  "district": "district.old_quarter",
+  "letter": "E",
+  "kind": "shop",
+  "who": [
+   "person.ummi_tabat"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "eat",
+   "drink",
+   "talk"
+  ],
+  "sign": "loaves",
+  "terms": {
+   "goods": [
+    {
+     "good": "item.bread",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.stew",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.grilled_fish",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.beer_bowl",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.beer",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.ummi_tabat"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Cook-Shop. Who: person.ummi_tabat (keeper). Townspeople: person.apil_ilisu_sin_ituram, person.appa, person.baya, person.iddin_nanaya, person.imguya, person.ipqatum, person.kuni, person.lu_nesaga, person.lustasim_ili, person.mutum_ilum, person.muzuse, person.nabi_shamash, person.nur_ilabrat, person.sin_iribam_scribe, person.sin_ismeni, person.uri_liser, person.uselli_ashgab. Open: morning–evening. Actions: buy (bread, stew, grilled fish, beer), eat, drink, talk. Evidence: attested — R1740: \"a cook-shop with a serving hatch about 1 m above the street\" (Woolley's \"restaurant\", No. 14 Paternoster Row; UE VII pp. 32–33). Woolley's plan may be decades older than 1740 (R1738). Keeper and menu invented; the stews follow the Yale culinary tablets' ingredients (attested type, provenance unconfirmed — R1740)."
+ },
+ {
+  "id": "place.lane_of_booths",
+  "name": "The Lane of the Booths",
+  "district": "district.old_quarter",
+  "letter": "F",
+  "kind": "market",
+  "who": [],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "sell",
+   "weigh",
+   "write",
+   "talk"
+  ],
+  "sign": null,
+  "terms": {
+   "goods": [
+    {
+     "good": "item.tunic",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.shawl",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.sandals",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.jar",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.clay_plaque",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.cylinder_seal_cutting",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.amulet_lamma",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.amulet_enki",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.amulet_dead",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.household_figurine",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.textile",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.wool",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.salt",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "hire": [
+    "service.scribe_letter",
+    "service.scribe_reading"
+   ],
+   "standard_weights": true,
+   "remedies": [
+    "remedy.guardian_plaque",
+    "remedy.seal_god"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Lane of the Booths. Who: no principal. Townspeople: person.ahatum, person.akatiya, person.apil_ilisu_sin_ituram, person.halqilum, person.iddin_sin_annum_pi_ningal, person.iltani, person.inanna_dingirmu, person.ipqatum, person.lustasim_ili, person.mattatum, person.muhaditum, person.nabi_shamash, person.nepeset_sin, person.nur_estar, person.sep_sin_balitum, person.sin_uselli_gimil_ilim. Open: morning–afternoon; booths closed and lane gates shut at evening. Actions: buy, sell, weigh, write (short letters and receipts), talk. Evidence: attested — R1740: \"a lane of lock-up booths ('Bazaar Alley') closed at night\" (UE VII pp. 15–16). Goods and keepers invented."
+ },
+ {
+  "id": "place.coppersmith",
+  "name": "The Coppersmith's",
+  "district": "district.old_quarter",
+  "letter": "G",
+  "kind": "workshop",
+  "who": [
+   "person.ili_turam"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "sell",
+   "talk"
+  ],
+  "sign": "copper",
+  "terms": {
+   "goods": [
+    {
+     "good": "item.copper_knife",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.club",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.axe",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.curved_sword",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.scale_weights",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.false_weights",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.copper",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.tin",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "keeper": "person.ili_turam"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Coppersmith's. Who: person.ili_turam. Townspeople: person.nur_ilabrat, person.puzur_ishtar. Open: morning–afternoon. Actions: buy (copper tools, weapons), sell (copper, tin), talk, hire (repairs). verbs listed in places.md without a backing term (not rendered): hire. Evidence: attested — R1740: a coppersmith's workshop with furnaces (No. 1B Baker's Square; UE VII p. 32); tools were wrought copper (UE VII pp. 184–186). Smith invented."
+ },
+ {
+  "id": "place.house_of_abisum",
+  "name": "House of the General",
+  "district": "district.old_quarter",
+  "letter": "H",
+  "kind": "house",
+  "who": [
+   "person.abisum",
+   "person.marduk_lamassasu",
+   "person.shumi_kum"
+  ],
+  "open": [
+   "morning"
+  ],
+  "closed_on_festivals": true,
+  "dress": 2,
+  "actions": [
+   "petition",
+   "talk",
+   "lend",
+   "borrow",
+   "sell"
+  ],
+  "sign": "house",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.dried_fish",
+     "sells": false,
+     "buys": true
+    }
+   ],
+   "keeper": "person.abisum"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name: House of the General. Who: person.abisum; person.marduk_lamassasu; person.shumi_kum (his scribe, lodging here). Townspeople: person.awiliya, person.munawwirum, person.shamash_kinam_ide, person.zimri_hammu. Open: morning (petitioners), from month X. Actions: petition, talk, lend, borrow, sell (fish, on his account), hire (soldiers for escort, rarely). verbs listed in places.md without a backing term (not rendered): hire. Evidence: attested — R1740, R1738: Abisum, UGULA MAR.TU, in Area 3 on AH's north-west edge, 45 tablets, archive resuming in month X of Si 10 and ending in month II of Si 11; fish deliveries from the marsh under his command; a looted vault south-east of the house held a matched set of haematite weights; on abandonment \"the lower parts of reed doors stand ajar, buried by dust\" (Stone et al. 2021). Whether he was at home in months VIII–IX is silent; the game keeps the house shut until month X (invented, following the archive)."
+ },
+ {
+  "id": "place.school_house",
+  "name": "The House of Tablets",
+  "district": "district.old_quarter",
+  "letter": "I",
+  "kind": "house",
+  "who": [
+   "person.awil_ilim"
+  ],
+  "open": [
+   "morning",
+   "midday"
+  ],
+  "closed_on_festivals": true,
+  "dress": 0,
+  "actions": [
+   "learn",
+   "read",
+   "write",
+   "talk"
+  ],
+  "sign": "tablet",
+  "terms": {
+   "hire": [
+    "service.school",
+    "service.tutor",
+    "service.scribe_letter",
+    "service.scribe_tablet",
+    "service.scribe_reading"
+   ],
+   "school": true
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: The House of Tablets (school). Who: person.awil_ilim (teacher). Townspeople: person.iddin_nanaya, person.kubbutija, person.sin_ibnisu. Open: morning–midday. Actions: learn (signs, for silver or barley), read, write (letters, for a fee), talk. Evidence: attested type — R1738: Woolley found \"of sixty-eight houses dug two were schools\"; No. 1 Broad Street held \"nearly two thousand\" school tablets (Charpin: discarded fill, not a library); Ur \"was full of schools\" (UE VII p. 11). This school and its teacher are invented; that Broad Street's school is \"earlier\" than 1740 is attested."
+ },
+ {
+  "id": "place.grain_merchant",
+  "name": "The Grain Merchant's",
+  "district": "district.old_quarter",
+  "letter": "J",
+  "kind": "shop",
+  "who": [
+   "person.iddin_amurrum",
+   "person.warad_amurrum"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "sell",
+   "lend",
+   "borrow",
+   "weigh",
+   "store"
+  ],
+  "sign": "balance",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.barley",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.sesame",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.sesame_oil",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.iddin_amurrum",
+   "hire": [
+    "service.storage"
+   ],
+   "standard_weights": true
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Grain Merchant's. Who: person.iddin_amurrum; person.warad_amurrum (pledged son, working). Open: dawn–afternoon. Actions: buy (barley, flour, sesame), sell (barley, sesame), lend (barley), borrow (barley), weigh, store. Evidence: attested type — R1740: \"a grain merchant's cellars of carbonised grain\" (No. 5 Store Street; UE VII pp. 15–16). Merchant invented."
+ },
+ {
+  "id": "place.widows_house",
+  "name": "House of Lamassāni",
+  "district": "district.old_quarter",
+  "letter": "K",
+  "kind": "house",
+  "who": [
+   "person.lamassani",
+   "person.pirhum"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "buy",
+   "hire"
+  ],
+  "sign": "house",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.wool",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.lamassani",
+   "hire": [
+    "service.labour_day"
+   ]
+  },
+  "mark": "invented",
+  "source": "Van De Mieroop 1992, Society and Enterprise in Old Babylonian Ur; published studies of Ur's last years, summarised for the game",
+  "note": "Name: House of Lamassāni. Who: person.lamassani, the boy person.pirhum. Open: morning–evening. Actions: talk, buy (spun wool, cheap), hire (her for spinning and mending). goods: repairs item.tunic (S at 120). Evidence: invented, on the attested \"linear house\" of 2–4 rooms without a court (R1738, Van De Mieroop)."
+ },
+ {
+  "id": "place.purification_priests_house",
+  "name": "House of the Purifiers",
+  "district": "district.clergy_quarter",
+  "letter": "A",
+  "kind": "house",
+  "who": [
+   "person.enamtisud",
+   "person.lipit_ea_younger"
+  ],
+  "open": [
+   "morning",
+   "midday"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "talk",
+   "learn",
+   "read",
+   "consult",
+   "write"
+  ],
+  "sign": "house",
+  "terms": {
+   "hire": [
+    "service.tutor",
+    "service.scribe_reading"
+   ],
+   "school": true,
+   "remedies": [
+    "remedy.purification"
+   ],
+   "healer": "ashipu"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name: House of the Purifiers. Who: person.enamtisud (old head of house), his grandson person.lipit_ea_younger (student). Townspeople: person.apil_ilisu, person.shumum_libshi, person.sin_ma_ilum. Open: morning–midday. Actions: talk, learn (advanced: Sumerian, royal inscriptions), read (school copies, the Enheduanna disc copy, Rim-Sin hymns, a divination tablet), consult (purification), write. Evidence: attested — R1740, R1738: No. 7 Quiet Street, house of the Nanna finance chiefs and then of the purification priest Ku-Ningal and his sons; school copies of Akkad, Ur III, Isin and Larsa royal inscriptions, Sumerian letters, mathematics, hymns of the Enki purifiers, a copy of Enheduanna's disc inscription with identical line breaks, hymns for Rim-Sin's visits; Kudur-mabuk's letter; a divination tablet (NABU 2019/20); sons attested Si 2 and Si 6; \"destroyed suddenly by fire, in year 12\" (Charpin 2018–19). The grandson is invented."
+ },
+ {
+  "id": "place.house_of_shamash_nasir",
+  "name": "House of the Chief of Stores",
+  "district": "district.clergy_quarter",
+  "letter": "B",
+  "kind": "house",
+  "who": [
+   "person.shamash_nasir",
+   "person.sin_mudammiq"
+  ],
+  "open": [
+   "morning"
+  ],
+  "closed_on_festivals": true,
+  "dress": 2,
+  "actions": [
+   "talk",
+   "petition",
+   "buy",
+   "read"
+  ],
+  "sign": "house",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.ghee",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.dates",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.shamash_nasir"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: House of the Chief of Stores. Who: person.shamash_nasir, person.sin_mudammiq (his man, some days). Open: morning. Actions: talk, petition (about temple debts), buy (temple surplus: ghee, cheese, dates, at his discretion), read (his debt list). Evidence: attested — R1738: No. 5 Quiet Street, Šamaš-naṣir, *kišibgallum* (chief of the temple stores), active to 1741 (UET 5 536, 411), pursuing a fish debt against Ubar-Ninazu through Sîn-mudammiq (UET 5 411, 15/XII/Rim-Sin II). The lot also held the certificate for a lost sealed document of a baker (UET 5 586, about Si 8)."
+ },
+ {
+  "id": "place.house_of_e_igidubi_isilim",
+  "name": "House of E-igidubi-isilim",
+  "district": "district.clergy_quarter",
+  "letter": "C",
+  "kind": "house",
+  "who": [
+   "person.e_igidubi_isilim"
+  ],
+  "open": [
+   "dawn",
+   "evening"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "talk",
+   "consult",
+   "borrow",
+   "lend",
+   "write"
+  ],
+  "sign": "house",
+  "terms": {
+   "hire": [
+    "service.scribe_tablet",
+    "service.witness"
+   ],
+   "remedies": [
+    "remedy.purification"
+   ],
+   "healer": "ashipu"
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name: House of E-igidubi-isilim. Who: person.e_igidubi_isilim. Townspeople: person.shamash_muballit. Open: dawn, evening. Actions: talk, consult (purification, exorcism), borrow, lend, write (he seals as witness). Evidence: attested man — R1740, R1738: abriqqum, son of Nanna-addani, witness in 1769, creditor of Abisum's subordinate, seal on YOS 12 543 (29/II/Si 11). His house's location is invented."
+ },
+ {
+  "id": "place.diviners_house",
+  "name": "House of the Diviner",
+  "district": "district.clergy_quarter",
+  "letter": "D",
+  "kind": "house",
+  "who": [
+   "person.silli_shamash"
+  ],
+  "open": [
+   "dawn",
+   "morning"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "consult",
+   "offer",
+   "talk"
+  ],
+  "sign": "liver",
+  "terms": {
+   "remedies": [
+    "remedy.extispicy",
+    "remedy.oil_omen",
+    "remedy.dream_reading"
+   ]
+  },
+  "mark": "invented",
+  "note": "Name: House of the Diviner. Who: person.silli_shamash. Open: dawn–morning. Actions: consult (extispicy, oil omens, dreams), offer (supply of a lamb), talk. Evidence: invented house and man. A divination tablet was found at No. 7 Quiet Street (attested — R1738, NABU 2019/20); diviners and healers are otherwise silent in the reports."
+ },
+ {
+  "id": "place.house_of_iddin_ningal",
+  "name": "House of Iddin-Ningal",
+  "district": "district.clergy_quarter",
+  "letter": "E",
+  "kind": "house",
+  "who": [
+   "person.urdu",
+   "person.iddin_ningal"
+  ],
+  "open": [
+   "midday",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "talk",
+   "rent"
+  ],
+  "sign": "house",
+  "terms": {
+   "hire": [
+    "service.rent_upstairs"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: House of Iddin-Ningal. Who: person.urdu (tenant), person.iddin_ningal (owner, visits on rent days). Open: midday, evening (when the tenant is home). Actions: talk, rent (a room, from Urdu, without telling the owner). Evidence: attested — R1738: the gudapsûm Urdu (Urdubšenna) leased Iddin-Ningal's house in Si 10 (ARCHIBAB 4 pp. 79–83). Its location is invented."
+ },
+ {
+  "id": "place.house_of_ibbi_ilabrat",
+  "name": "House of the Chief Mason",
+  "district": "district.clergy_quarter",
+  "letter": "F",
+  "kind": "house",
+  "who": [
+   "person.ibbi_ilabrat"
+  ],
+  "open": [
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "petition",
+   "read",
+   "work"
+  ],
+  "sign": "house",
+  "terms": {
+   "hire": [
+    "service.labour_day"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game",
+  "note": "Name: House of the Chief Mason. Who: person.ibbi_ilabrat. Open: evening. Actions: talk, petition (about corvée), read (mathematical exercises), work (be hired as his man). Evidence: attested man — R1740, R1738: chief mason (UGULA ŠITIM), child in 1811, alive and suing in 1739; mathematical exercises done in his house (UET 5 121); his vault LG/153 in the EH area. Location in this quarter invented."
+ },
+ {
+  "id": "place.little_square",
+  "name": "The Little Square",
+  "district": "district.clergy_quarter",
+  "letter": "G",
+  "kind": "well",
+  "who": [
+   "person.lamassani"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "drink",
+   "talk",
+   "work"
+  ],
+  "sign": null,
+  "terms": {
+   "water": true
+  },
+  "mark": "invented",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Little Square. Who: person.lamassani at dawn. Townspeople: person.ah_kalla, person.awiliya, person.daqqiya, person.inbi_ilisu, person.lipit_eshtar, person.shamash_magir, person.shumum_libshi, person.simat_sin, person.sin_ma_ilum, person.uri_liser. Open: all watches. Actions: drink, talk, work (water-carrying). Evidence: invented, on attested public wells (R1740) and Woolley's mounting-block in a lane (UE VII p. 16)."
+ },
+ {
+  "id": "place.ziggurat_terrace",
+  "name": "The Terrace of the Etemenniguru",
+  "district": "district.precinct",
+  "letter": "A",
+  "kind": "temple",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday"
+  ],
+  "closed_on_festivals": false,
+  "dress": 2,
+  "actions": [
+   "offer",
+   "talk"
+  ],
+  "sign": "crescent",
+  "terms": {
+   "remedies": [
+    "remedy.temple_offering"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Terrace of the Etemenniguru. Who: no principal; on festival days the townspeople come. Townspeople: person.munawwirum, person.warad_marduk. Open: festival days, dawn–midday; otherwise only with a priest. Actions: offer, talk. Evidence: attested — R1740: the ziggurat \"essentially that of Ur-Nammu\", terrace refaced and strengthened; its height, finish and summit shrine in 1740 are unknown (UE VII pp. 1, 4). Rim-Sin II's 1741 year name claims foundation work in the Ekišnugal, so unfinished rebel building is a possible detail (speculative — R1740); the game shows a stack of unused baked bricks (invented)."
+ },
+ {
+  "id": "place.dublamah",
+  "name": "The Dublamah",
+  "district": "district.precinct",
+  "letter": "B",
+  "kind": "court",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "swear",
+   "petition",
+   "talk"
+  ],
+  "sign": "reed_post",
+  "terms": {
+   "court": {
+    "venue": "oath",
+    "days": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "watches": [
+     "morning"
+    ]
+   }
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Dublamah. Who: no principal; the oath ritual is run by the Dublamah's prebend-holders, among the townspeople. Townspeople: person.sin_magir_dublamah. Open: dawn–afternoon; oaths are sworn here in the morning of any day (engine venue oath). Actions: swear (oaths ordered by elders or judges), petition, talk. Evidence: attested — R1740: oaths required by judges were sworn in the Dublamah, the old monumental gate of the terrace, walled up in the Isin-Larsa period; it still received bread offerings and hosted judicial and religious activity; a class of prebend-holders ran the ritual round every oath (Charpin 2017–18 p. 194; ARCHIBAB 4 p. 312 n. 9). Court days invented. No named judge of Ur 1763–1738 is known (silent)."
+ },
+ {
+  "id": "place.gate_of_nanna",
+  "name": "The Gate of Nanna",
+  "district": "district.precinct",
+  "letter": "C",
+  "kind": "court",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "petition",
+   "talk",
+   "write"
+  ],
+  "sign": "reed_post",
+  "terms": {
+   "hire": [
+    "service.scribe_tablet",
+    "service.witness"
+   ],
+   "court": {
+    "venue": "elders",
+    "days": [
+     1,
+     3
+    ],
+    "watches": [
+     "morning"
+    ]
+   }
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Gate of Nanna. Who: the elders' court sits on days 1 and 15, morning (engine venue elders); the emblem of Nanna. Townspeople: person.ah_kalla, person.ana_sin_emid, person.apil_ilisu_sin_ituram, person.awiliya, person.halqilum, person.ibbi_lisi, person.iddin_sin_annum_pi_ningal, person.sha_nanaya, person.shamash_magir, person.shamash_mushallim, person.silli_amurrum, person.sin_tappe, person.sin_uselli_wa. Open: dawn–afternoon. Actions: petition (to the elders), talk, write (settlements and tablets of no claim). Evidence: attested elsewhere — R1740: near Larsa (TS 58, 1752) parties went before the city assembly and elders \"at the gate of Nanna\", where the emblem of Nanna and other divine symbols \"took their stand\"; parties frequently settled \"at the gate of the oath\" (Wells, Magdalene & Wunsch). Its identification with the new terrace gate at Ur is inferred."
+ },
+ {
+  "id": "place.ningal_temple",
+  "name": "Temple of Ningal",
+  "district": "district.precinct",
+  "letter": "D",
+  "kind": "temple",
+  "who": [
+   "person.sinni",
+   "person.ba_amu"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "offer",
+   "talk",
+   "work"
+  ],
+  "sign": "crescent",
+  "terms": {
+   "remedies": [
+    "remedy.temple_offering",
+    "remedy.tithe_ningal",
+    "remedy.temple_sleep"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of Ur in 1740, summarised for the game",
+  "note": "Name: Temple of Ningal. Who: person.sinni, person.ba_amu. Townspeople: person.apil_ilisu, person.daqqiya, person.erishti_aya, person.iddin_ninsikila, person.lu_amar_sin, person.munawwirum, person.namti, person.nidnat_sin, person.ninurta_gamil, person.silli_amurrum, person.sin_lidish, person.sin_ma_ilum, person.zinu. Open: morning–afternoon (outer rooms). Actions: offer, talk, work (prebend duty, if one holds a share). Evidence: attested — R1738, R1740: the Ningal temple in the Gipar with paved court and laver, Ningal's \"bed-chamber\", treasury, kitchen with a well, scored butcher's table and bread oven; a diorite statue of Bau in room C20; prebend shifts; the last dated Ur text is a duty rota for porter and sweeper duty there, 3/VIII/Si 12 (UET 5 868)."
+ },
+ {
+  "id": "place.gipar_court_c7",
+  "name": "The Stela Court of the Gipar",
+  "district": "district.precinct",
+  "letter": "E",
+  "kind": "temple",
+  "who": [],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "read",
+   "offer",
+   "talk"
+  ],
+  "sign": "crescent",
+  "terms": {
+   "remedies": [
+    "remedy.temple_offering"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Stela Court of the Gipar. Who: no principal. Townspeople: person.iddin_ninsikila, person.namti, person.sin_eribam, person.sin_tappe, person.ur_dukuga. Open: morning–afternoon. Actions: read (the stela, the Rim-Sin calcite stela fragments, the stela bases' inscriptions), offer, talk. Evidence: attested — R1740: a limestone stand for a metal basin, Hammurabi's diorite stela on a brick platform 2.20 m square and 0.90 m high (UET 1 146; content \"very incompletely preserved\", not known to be the law collection), an altar \"thickly plastered with bitumen\", rows of bitumen-coated stela bases and a bench, fragments of a white calcite stela \"of Rim-Sin (?)\"; Enanedu's stone tablet (UET 1 137) recording her restorations (UE VII pp. 54–55; ARCHIBAB 4 pp. 190, 203)."
+ },
+ {
+  "id": "place.en_cemetery",
+  "name": "The Burial Ground of the En-priestesses",
+  "district": "district.precinct",
+  "letter": "F",
+  "kind": "temple",
+  "who": [],
+  "open": [],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "talk"
+  ],
+  "sign": "crescent",
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Burial Ground of the En-priestesses. Who: no principal. Townspeople: person.simat_sin. Open: closed; entered only by priests at the kispum of month VI. Actions: offer (only in month VI, with a priest), talk (to the watchman at the door). terms: entry only in month VI with a priest. verbs listed in places.md without a backing term (not rendered): offer. Evidence: attested — R1740: Enanedu found the burial ground unwalled and its entrances collapsed, \"no watch .. set up\"; she \"surrounded that collapsed place with a big wall, set there a strong watch, and .. purified that place\", naming the wall \"May the One Who Shows Fear of Me Be Praised\" (CDLI P448444). Five or six corbelled vaults of en-priestesses lay under the residence and received *kispum* (ARCHIBAB 4 p. 202)."
+ },
+ {
+  "id": "place.ganunmah",
+  "name": "The Ganunmah",
+  "district": "district.precinct",
+  "letter": "G",
+  "kind": "storehouse",
+  "who": [
+   "person.annum_pi_sin",
+   "person.sin_ibbisu",
+   "person.sin_semi"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "talk",
+   "petition",
+   "weigh",
+   "borrow",
+   "sell",
+   "buy",
+   "read"
+  ],
+  "sign": "jars",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.dried_fish",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.wool",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.ghee",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.sesame_oil",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.dates",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "keeper": "person.annum_pi_sin",
+   "standard_weights": true,
+   "remedies": [
+    "remedy.ex_voto"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of Ur in 1740, summarised for the game",
+  "note": "Name: The Ganunmah. Who: person.annum_pi_sin (finance chief), person.sin_ibbisu (receiver), person.sin_semi (some days). Townspeople: person.ah_kalla, person.ana_pani_ilim, person.appa, person.daya, person.ea_rim_ili, person.munawwirum, person.nidnat_sin, person.shamash_muballit, person.shep_sin, person.warad_ilishu. Open: morning–afternoon. Actions: talk, petition, weigh (by \"the weight of the temple of Nanna\"), borrow (temple silver, small sums), sell (fish, wool, to the temple), buy (surplus dairy and dates), read (receipts). Evidence: attested — R1738, R1740: a storehouse about 57 m square holding Nanna's silver and precious offerings, oil, butter, cheese, dates and honey; ex-votos inventoried by donor over 150 years (UET 5 544); silver paid \"into the treasury of the Ganunmah\"; loans weighed by \"the weight of the temple of Nanna\" (ARCHIBAB 4 p. 222)."
+ },
+ {
+  "id": "place.ningublaga_temple",
+  "name": "Temple of Ningublaga",
+  "district": "district.precinct",
+  "letter": "H",
+  "kind": "court",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 1,
+  "actions": [
+   "petition",
+   "swear",
+   "talk"
+  ],
+  "sign": "reed_post",
+  "terms": {
+   "hire": [
+    "service.scribe_tablet",
+    "service.witness"
+   ],
+   "court": {
+    "venue": "judges",
+    "days": [
+     2,
+     4
+    ],
+    "watches": [
+     "morning",
+     "midday"
+    ]
+   }
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: Temple of Ningublaga. Who: the judges' court sits on days 8 and 22, morning–midday (engine venue judges); the god's weapon. Townspeople: person.sin_bel_dumqi, person.sin_uselli_kn. Open: dawn–afternoon (the courtyard); the judges sit morning–midday on days 8 and 22. Actions: petition, swear (before the weapon of the god, during a judges' session), talk. terms: the oath venue during a session. Evidence: attested — R1740: in 1761 Uselli cleared himself of a theft accusation by oath \"before the weapon of Ningublaga\" in the temple's courtyard (UET 5 254); a hearing on lost animals in 1756 probably there, witnessed by the mayor, the chief merchant, the governor and the temple head. The god's name may read Nin-ezen or Nin-BÀD (Földi). Location invented."
+ },
+ {
+  "id": "place.inanna_temple",
+  "name": "Temple of Inanna",
+  "district": "district.precinct",
+  "letter": "I",
+  "kind": "temple",
+  "who": [
+   "person.ba_amu"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "offer",
+   "talk"
+  ],
+  "sign": "reed_post",
+  "terms": {
+   "remedies": [
+    "remedy.temple_offering"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: Temple of Inanna. Who: person.ba_amu. Townspeople: person.lipit_eshtar, person.nepeset_sin, person.sin_ismeni, person.sin_uselli_wa. Open: morning–afternoon. Actions: offer, talk. Evidence: attested — R1740: in 1743 two witnesses confirmed a debt \"in the temple of Inanna\" (YOS 12 212). Location invented."
+ },
+ {
+  "id": "place.nanna_great_court",
+  "name": "The Great Court of Nanna",
+  "district": "district.precinct",
+  "letter": "J",
+  "kind": "temple",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 1,
+  "actions": [
+   "offer",
+   "talk",
+   "sell",
+   "read"
+  ],
+  "sign": "crescent",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.lamb",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.sheep",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "remedies": [
+    "remedy.temple_offering"
+   ]
+  },
+  "mark": "attested",
+  "source": "Year name WS 8: \"the large courtyard of the temple of Nanna was built\"; published studies of Ur's last years, summarised for the game",
+  "note": "Name: The Great Court of Nanna. Who: no principal. Townspeople: person.ah_kalla, person.apilsha, person.dada, person.ea_rim_ili, person.ibbi_lisi, person.lu_amar_sin, person.shamash_mushallim, person.sin_eribam, person.sin_imgur, person.sin_ismeni, person.sin_liris, person.sin_tappe, person.sin_uselli_wa, person.sirum. Open: dawn–afternoon. Actions: offer, talk, sell (animals for sacrifice), read (stela bases). Evidence: attested — N:ur_before_the_revolt (year name WS 8: \"the large courtyard of the temple of Nanna was built\"); R1738: flocks were inspected in the Nanna temple courtyard. Layout invented."
+ },
+ {
+  "id": "place.villa_of_balmunamhe",
+  "name": "House of Balmunamhe",
+  "district": "district.fields",
+  "letter": "A",
+  "kind": "house",
+  "who": [
+   "person.balmunamhe",
+   "person.ishtar_ili"
+  ],
+  "open": [
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": true,
+  "dress": 2,
+  "actions": [
+   "talk",
+   "hire",
+   "buy",
+   "lend",
+   "borrow",
+   "write"
+  ],
+  "sign": "house",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.sesame",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.sheep",
+     "sells": true,
+     "buys": true
+    },
+    {
+     "good": "good.carnelian",
+     "sells": true,
+     "buys": true
+    }
+   ],
+   "keeper": "person.balmunamhe",
+   "hire": [
+    "service.labour_day",
+    "service.scribe_tablet",
+    "service.witness"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of Ur in 1740, summarised for the game",
+  "note": "Name: House of Balmunamhe. Who: person.balmunamhe, person.ishtar_ili (his tenant farmer, days). Townspeople: person.abum_kima_ilim. Open: morning–afternoon. Actions: talk, hire (oxen, ploughmen), buy (sesame, sheep), lend, borrow, write. Evidence: attested name and plan type — R1738, R1740: two oxen \"belonging to Balmunamhe\" entrusted to Ištar-ili to grow sesame (YOS 12 334, 9/I/Si 11); a link to the great Larsa entrepreneur's family is plausible but unproven; villas with yards in the southern quarter (Otto & Einwag 2024). That he lives in this villa is invented."
+ },
+ {
+  "id": "place.shut_villa",
+  "name": "The Shut House",
+  "district": "district.fields",
+  "letter": "B",
+  "kind": "house",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "search",
+   "talk",
+   "rent"
+  ],
+  "sign": "house",
+  "terms": {
+   "hire": [
+    "service.rent_house"
+   ]
+  },
+  "mark": "invented",
+  "note": "Name: The Shut House. Who: nobody (its owners left in Si 9). Open: always (empty). Actions: search, talk (to squatters), rent (from whoever can prove title). hire/rent service.rent_house (to whoever proves title). Evidence: invented. Models the attested pattern of houses whose owners' fate is unknown and the silent question of houses abandoned in war (R1740: \"no Ur or Larsa case .. deals with .. confiscated rebel houses\"). Plan follows the Sîn-nādā house (attested — R1740)."
+ },
+ {
+  "id": "place.temple_date_grove",
+  "name": "The Grove of Nanna",
+  "district": "district.fields",
+  "letter": "C",
+  "kind": "field",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "work",
+   "buy",
+   "talk"
+  ],
+  "sign": null,
+  "terms": {
+   "goods": [
+    {
+     "good": "good.dates",
+     "sells": true,
+     "buys": false,
+     "months": [
+      6,
+      7
+     ]
+    }
+   ],
+   "hire": [
+    "service.labour_day"
+   ]
+  },
+  "field": {
+   "yield_sila": 9000
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Grove of Nanna. Who: no principal. Townspeople: person.daqqiya, person.ea_bel_ili, person.ninurta_gamil, person.sep_sin_balitum, person.sin_asared. Open: dawn–afternoon. Actions: work (harvest, months V–VI), buy (dates, at harvest), talk. Evidence: attested type — R1740: palm-groves near the city's gates (UE VII p. 10); the Nanna temple was \"a great landowner of fields, flood-meadows and orchards\" (R1738). This grove is invented."
+ },
+ {
+  "id": "place.threshing_floor",
+  "name": "The Threshing Floor",
+  "district": "district.fields",
+  "letter": "D",
+  "kind": "field",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "work",
+   "buy",
+   "talk"
+  ],
+  "sign": null,
+  "terms": {
+   "goods": [
+    {
+     "good": "good.barley",
+     "sells": true,
+     "buys": false,
+     "months": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "hire": [
+    "service.labour_day"
+   ]
+  },
+  "field": {
+   "yield_sila": 30000
+  },
+  "mark": "inferred",
+  "source": "Published studies of Ur in 1740, summarised for the game",
+  "note": "Name: The Threshing Floor. Who: no principal. Townspeople: person.ea_kuri, person.iddin_sin_annum_pi_ningal, person.sin_iddinam_imgurrum, person.sin_magir_oxen. Open: dawn–afternoon. Actions: work (threshing, winnowing, months I–III), buy (barley at harvest), talk. Evidence: inferred — R1740: barley harvest in months I–III, about a month. Threshing floor invented."
+ },
+ {
+  "id": "place.canal_sluice",
+  "name": "The Sluice",
+  "district": "district.fields",
+  "letter": "E",
+  "kind": "field",
+  "who": [],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "talk",
+   "work",
+   "search"
+  ],
+  "sign": null,
+  "terms": {
+   "water": true
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of Ur before the revolt, summarised for the game",
+  "note": "Name: The Sluice. Who: no principal. Townspeople: person.amri_ilishu, person.enlil_bani. Open: all watches. Actions: talk, work (canal clearing, corvée in winter), search. Evidence: attested context — R1738, N:ur_before_the_revolt: water for Ur and Larsa depended on maintenance at the canal intakes (AbB 4 80); dyke breaches were reported; Karra-Utu's canal head could send water toward Ur's marshes (inference, no deliberate diversion recorded). Sluice invented."
+ },
+ {
+  "id": "place.fishermans_hut",
+  "name": "Ubar-Ninazu's Hut",
+  "district": "district.fields",
+  "letter": "F",
+  "kind": "house",
+  "who": [
+   "person.ubar_ninazu"
+  ],
+  "open": [
+   "dawn",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "hire",
+   "talk"
+  ],
+  "sign": "house",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.dried_fish",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "item.grilled_fish",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "keeper": "person.ubar_ninazu",
+   "hire": [
+    "service.small_boat_hire"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: Ubar-Ninazu's Hut. Who: person.ubar_ninazu. Townspeople: person.huzalatum. Open: dawn, evening. Actions: buy (fish), hire (a reed boat into the marsh), talk. Evidence: attested name and debt, invented hut — R1738: Ubar-Ninazu owed fish to the chief of the temple stores (UET 5 411, 1741)."
+ },
+ {
+  "id": "place.sesame_field",
+  "name": "The Sesame Field",
+  "district": "district.fields",
+  "letter": "G",
+  "kind": "field",
+  "who": [
+   "person.ishtar_ili",
+   "person.ilsu_ibbisu",
+   "person.balmunamhe"
+  ],
+  "open": [
+   "dawn",
+   "morning",
+   "midday",
+   "afternoon"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "work",
+   "talk"
+  ],
+  "sign": null,
+  "terms": {
+   "hire": [
+    "service.labour_day"
+   ]
+  },
+  "field": {
+   "yield_sila": 3000
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: The Sesame Field. Who: person.ishtar_ili (tenant), person.aplatum; the owner person.ishtar_ilum, whose partners in the lease are person.ilsu_ibbisu and person.balmunamhe (Bal'a). Townspeople: person.apil_adad, person.aplatum, person.ishtar_ilum. Open: dawn–afternoon. Actions: work (sowing month II, harvest months V–VI), talk. Evidence: attested — R1738: a sesame field leased \"in partnership\" on 29/II/Si 11, sealed by E-igidubi-isilim (YOS 12 543); oxen entrusted for sesame on 9/I/Si 11. This field's place is invented. Sesame's season follows the general farming year (inferred, see calendar.md)."
+ },
+ {
+  "id": "place.sheepfold",
+  "name": "The Fold",
+  "district": "district.fields",
+  "letter": "H",
+  "kind": "yard",
+  "who": [],
+  "open": [
+   "dawn",
+   "evening"
+  ],
+  "closed_on_festivals": false,
+  "dress": 0,
+  "actions": [
+   "buy",
+   "talk",
+   "hire"
+  ],
+  "sign": "halter",
+  "terms": {
+   "goods": [
+    {
+     "good": "good.sheep",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.lamb",
+     "sells": true,
+     "buys": false
+    },
+    {
+     "good": "good.wool",
+     "sells": true,
+     "buys": false
+    }
+   ],
+   "hire": [
+    "service.labour_day"
+   ]
+  },
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game",
+  "note": "Name: The Fold. Who: no principal. Townspeople: person.dingir_mansum, person.gurudum. Open: dawn, evening. Actions: buy (sheep, lambs, wool after month XII shearing), talk, hire (shepherd's boy). Evidence: attested context — R1738: temple herds placed with herders under contract, shearing in month XII aiming at about 1 kg of wool per animal, hides delivered as proof of death (ARCHIBAB 4 pp. 522–524). Fold invented."
+ }
+]

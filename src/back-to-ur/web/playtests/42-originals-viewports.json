@@ -1,0 +1,284 @@
+{
+ "name": "originals-viewports",
+ "description": "The artifact view (client §5.14) at 1440×754 and 360×740, then at 1212×655 with text at 150 % and reduced motion: reachable by keyboard, nothing cut off, the close control in view, pictures lazy, links out in a new tab",
+ "viewport": [
+  1440,
+  754
+ ],
+ "covers": [
+  "client:originals"
+ ],
+ "max_ms": 240000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "the artifact view from the codex's The originals at three window sizes, then at 150 % text with reduced motion"
+  },
+  {
+   "do": "open"
+  },
+  {
+   "do": "viewport",
+   "width": 1440,
+   "height": 754
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "panel": "codex"
+  },
+  {
+   "do": "tab_to",
+   "text": "^The originals"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=originals] [data-id=original-row]"
+  },
+  {
+   "do": "tab_to",
+   "text": "^UET 5 81\\b",
+   "max": 200
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] .original-title",
+   "el_text": "UET 5 81"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] img.original-img[loading=lazy]",
+   "note": "pictures load lazily, from the game's own server"
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id=original-close]"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] [data-id=original-view]",
+   "note": "a row of views by thumbnail"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] .original-links a[target=_blank][rel~=noopener]"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "1440x754"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "no_el": "[data-id=original]"
+  },
+  {
+   "do": "expect",
+   "focus": "^UET 5 81"
+  },
+  {
+   "do": "viewport",
+   "width": 360,
+   "height": 740
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "place": "place.boat_landing",
+    "watch": "dawn"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "ack_lessons"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "panel": "codex"
+  },
+  {
+   "do": "tab_to",
+   "text": "^The originals"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=originals] [data-id=original-row]"
+  },
+  {
+   "do": "tab_to",
+   "text": "^UET 5 81\\b",
+   "max": 200
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] .original-title",
+   "el_text": "UET 5 81"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] img.original-img[loading=lazy]",
+   "note": "pictures load lazily, from the game's own server"
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id=original-close]"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] [data-id=original-view]",
+   "note": "a row of views by thumbnail"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] .original-links a[target=_blank][rel~=noopener]"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "360x740"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "no_el": "[data-id=original]"
+  },
+  {
+   "do": "expect",
+   "focus": "^UET 5 81"
+  },
+  {
+   "do": "viewport",
+   "width": 1212,
+   "height": 655
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "panel": "pause"
+  },
+  {
+   "do": "click",
+   "text": "Reduced motion",
+   "within": ".panel"
+  },
+  {
+   "do": "click",
+   "text": "150 %",
+   "within": ".panel"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "panel": "codex"
+  },
+  {
+   "do": "tab_to",
+   "text": "^The originals"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=originals] [data-id=original-row]"
+  },
+  {
+   "do": "tab_to",
+   "text": "^UET 5 81\\b",
+   "max": 200
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] .original-title",
+   "el_text": "UET 5 81"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] img.original-img[loading=lazy]",
+   "note": "pictures load lazily, from the game's own server"
+  },
+  {
+   "do": "expect",
+   "in_view": "[data-id=original-close]"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] [data-id=original-view]",
+   "note": "a row of views by thumbnail"
+  },
+  {
+   "do": "expect",
+   "el": "[data-id=original] .original-links a[target=_blank][rel~=noopener]"
+  },
+  {
+   "do": "expect",
+   "no_overflow": true
+  },
+  {
+   "do": "shot",
+   "name": "1212x655-150-reduced"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "no_el": "[data-id=original]"
+  },
+  {
+   "do": "expect",
+   "focus": "^UET 5 81"
+  }
+ ]
+}

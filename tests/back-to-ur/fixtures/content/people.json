@@ -1,0 +1,207 @@
+[
+  {
+    "id": "person.ipiq_marduk",
+    "name": "Ipiq-Marduk",
+    "name_signs": [
+      "sign.n1",
+      {
+        "unlisted": "ipiq-marduk"
+      }
+    ],
+    "father": null,
+    "sex": "m",
+    "class": "awilum",
+    "role": "toll_inspector",
+    "home": "place.toll_station",
+    "faction": "garrison",
+    "leader": false,
+    "schedule": {
+      "dawn": "place.toll_station",
+      "morning": "place.toll_station",
+      "midday": "place.toll_station",
+      "afternoon": "place.quay_market",
+      "evening": "home",
+      "night": "home"
+    },
+    "schedule_overrides": [],
+    "traits": {
+      "honesty": 13,
+      "piety": 17,
+      "temper": 19
+    },
+    "household": {
+      "income_grains": 900,
+      "expenses_grains": 700,
+      "savings_grains": 2700,
+      "barley_sila": 900,
+      "harvest_income_grains": 0
+    },
+    "seal": {
+      "formula": "servant of Samsu-iluna",
+      "signs": [
+        "sign.n1",
+        {
+          "unlisted": "i-pi-iq"
+        },
+        "sign.arad",
+        "sign.lugal",
+        {
+          "unlisted": "sa-am-su-i-lu-na"
+        }
+      ]
+    },
+    "secrets": [
+      {
+        "id": "ipiq_marduk_secret",
+        "text": "SENTINEL_SECRET_IPIQ_MARDUK",
+        "discover": [
+          "talk"
+        ],
+        "mark": "invented"
+      }
+    ],
+    "weapon": "item.tunic",
+    "flight": "stay",
+    "rebel_associate": false,
+    "aims": "SENTINEL_AIMS_IPIQ_MARDUK",
+    "knows": [
+      {
+        "fact": "f1",
+        "text": "SENTINEL_KNOWS_IPIQ_MARDUK"
+      }
+    ],
+    "public": {
+      "appearance": "A man.",
+      "bio": "Public bio of Ipiq-Marduk."
+    },
+    "mark": "invented"
+  },
+  {
+    "id": "person.beltani",
+    "name": "Beltani",
+    "name_signs": [
+      "sign.sal",
+      {
+        "unlisted": "beltani"
+      }
+    ],
+    "father": null,
+    "sex": "f",
+    "class": "mushkenum",
+    "role": "tavern_keeper",
+    "home": "place.cook_shop",
+    "faction": "none",
+    "leader": false,
+    "schedule": {
+      "dawn": "place.quay_market",
+      "morning": "place.cook_shop",
+      "midday": "place.cook_shop",
+      "afternoon": "place.cook_shop",
+      "evening": "place.cook_shop",
+      "night": "home"
+    },
+    "schedule_overrides": [],
+    "traits": {
+      "honesty": 13,
+      "piety": 17,
+      "temper": 19
+    },
+    "household": {
+      "income_grains": 900,
+      "expenses_grains": 700,
+      "savings_grains": 2700,
+      "barley_sila": 900,
+      "harvest_income_grains": 0
+    },
+    "seal": null,
+    "secrets": [
+      {
+        "id": "beltani_secret",
+        "text": "SENTINEL_SECRET_BELTANI",
+        "discover": [
+          "talk"
+        ],
+        "mark": "invented"
+      }
+    ],
+    "weapon": null,
+    "flight": "stay",
+    "rebel_associate": false,
+    "aims": "SENTINEL_AIMS_BELTANI",
+    "knows": [
+      {
+        "fact": "f1",
+        "text": "SENTINEL_KNOWS_BELTANI"
+      }
+    ],
+    "public": {
+      "appearance": "A man.",
+      "bio": "Public bio of Beltani."
+    },
+    "mark": "invented"
+  },
+  {
+    "id": "person.amat_ninsun",
+    "name": "Amat-Ninsun",
+    "name_signs": [
+      "sign.sal",
+      {
+        "unlisted": "amat-ninsun"
+      }
+    ],
+    "father": null,
+    "sex": "f",
+    "class": "wardum",
+    "role": "slave",
+    "home": "place.family_house",
+    "faction": "ward",
+    "leader": false,
+    "schedule": {
+      "dawn": "home",
+      "morning": "home",
+      "midday": "home",
+      "afternoon": "away",
+      "evening": "home",
+      "night": "home"
+    },
+    "schedule_overrides": [],
+    "traits": {
+      "honesty": 13,
+      "piety": 17,
+      "temper": 19
+    },
+    "household": {
+      "income_grains": 900,
+      "expenses_grains": 700,
+      "savings_grains": 2700,
+      "barley_sila": 900,
+      "harvest_income_grains": 0
+    },
+    "seal": null,
+    "secrets": [
+      {
+        "id": "amat_ninsun_secret",
+        "text": "SENTINEL_SECRET_AMAT_NINSUN",
+        "discover": [
+          "talk"
+        ],
+        "mark": "invented"
+      }
+    ],
+    "weapon": null,
+    "flight": "stay",
+    "rebel_associate": false,
+    "aims": "SENTINEL_AIMS_AMAT_NINSUN",
+    "knows": [
+      {
+        "fact": "f1",
+        "text": "SENTINEL_KNOWS_AMAT_NINSUN"
+      }
+    ],
+    "public": {
+      "appearance": "A man.",
+      "bio": "Public bio of Amat-Ninsun."
+    },
+    "mark": "invented"
+  }
+]

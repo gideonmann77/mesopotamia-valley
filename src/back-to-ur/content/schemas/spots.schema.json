@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "spots",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^spot\\.[a-z0-9_]{1,47}\\.[a-z0-9_]{1,47}$"
+      },
+      "district": {
+        "type": "string",
+        "pattern": "^(district)\\.[a-z0-9_]{1,47}$"
+      },
+      "x": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "y": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "what": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "required": [
+      "id",
+      "district",
+      "x",
+      "y",
+      "what"
+    ],
+    "additionalProperties": false
+  }
+}

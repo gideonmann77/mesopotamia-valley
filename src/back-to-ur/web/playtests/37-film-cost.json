@@ -1,0 +1,12 @@
+{
+ "name": "film-cost",
+ "description": "What the session film costs on the crowded Quay (engine §21.7): frame intervals walking back and forth with the film paused and on, at the operator's window size, and bytes per minute",
+ "viewport": [1440, 685],
+ "steps": [
+  {"do": "open"},
+  {"do": "new_game", "name": "Nūr-Sîn"},
+  {"do": "skip_opening"},
+  {"do": "wait", "ms": 1000},
+  {"do": "frame_times", "ms": 6000, "rounds": 4}
+ ]
+}

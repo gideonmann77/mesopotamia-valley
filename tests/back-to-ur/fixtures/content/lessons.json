@@ -1,0 +1,22 @@
+[
+  {
+    "id": "lesson.kings_tablet",
+    "trigger": "royal_pass_shown",
+    "speaker": "person.ipiq_marduk",
+    "text": "A tablet of the king. Good.",
+    "reminder": "The tablet of the king proves whose man you are.",
+    "codex": [
+      "codex.tablet_of_the_king"
+    ],
+    "mark": "invented"
+  },
+  {
+    "id": "lesson.rain_roof",
+    "trigger": "first_rain",
+    "speaker": "person.amat_ninsun",
+    "text": "The rains are coming.",
+    "reminder": "Mend the roof before the rains.",
+    "codex": [],
+    "mark": "invented"
+  }
+]

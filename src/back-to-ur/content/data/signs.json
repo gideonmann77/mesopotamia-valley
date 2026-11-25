@@ -1,0 +1,1095 @@
+[
+ {
+  "id": "sign.n1",
+  "unicode_names": [
+   "CUNEIFORM SIGN DISH"
+  ],
+  "translit": "diš / aš",
+  "reading": "—; *ištēn*",
+  "meaning": "one (vertical wedge); also the unit mark before personal names",
+  "tier": 1,
+  "order": 1,
+  "numeral": 1,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: every number; before men's names in witness lists. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n2",
+  "unicode_names": [
+   "CUNEIFORM SIGN MIN"
+  ],
+  "translit": "min",
+  "reading": "—; *šina*",
+  "meaning": "two",
+  "tier": 1,
+  "order": 2,
+  "numeral": 2,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n3",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN THREE DISH"
+  ],
+  "translit": "3(diš)",
+  "reading": "—; *šalāš*",
+  "meaning": "three",
+  "tier": 1,
+  "order": 3,
+  "numeral": 3,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n4",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN FOUR DISH"
+  ],
+  "translit": "4(diš)",
+  "reading": "—; *erbe*",
+  "meaning": "four",
+  "tier": 1,
+  "order": 4,
+  "numeral": 4,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n5",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN FIVE DISH"
+  ],
+  "translit": "5(diš)",
+  "reading": "—; *ḫamiš*",
+  "meaning": "five",
+  "tier": 1,
+  "order": 5,
+  "numeral": 5,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n6",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN SIX DISH"
+  ],
+  "translit": "6(diš)",
+  "reading": "—; *šešš*",
+  "meaning": "six",
+  "tier": 1,
+  "order": 6,
+  "numeral": 6,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n7",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN SEVEN DISH"
+  ],
+  "translit": "7(diš)",
+  "reading": "—; *sebe*",
+  "meaning": "seven",
+  "tier": 1,
+  "order": 7,
+  "numeral": 7,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n8",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN EIGHT DISH"
+  ],
+  "translit": "8(diš)",
+  "reading": "—; *samāne*",
+  "meaning": "eight",
+  "tier": 1,
+  "order": 8,
+  "numeral": 8,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n9",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN NINE DISH"
+  ],
+  "translit": "9(diš)",
+  "reading": "—; *tiše*",
+  "meaning": "nine",
+  "tier": 1,
+  "order": 9,
+  "numeral": 9,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n10",
+  "unicode_names": [
+   "CUNEIFORM SIGN U"
+  ],
+  "translit": "u / 10",
+  "reading": "—; *ešer*",
+  "meaning": "ten (corner wedge)",
+  "tier": 1,
+  "order": 10,
+  "numeral": 10,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers; day numbers in dates. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n20",
+  "unicode_names": [
+   "CUNEIFORM SIGN U U"
+  ],
+  "translit": "20 (niš)",
+  "reading": "—; *ešrā*",
+  "meaning": "twenty",
+  "tier": 1,
+  "order": 11,
+  "numeral": 20,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers; day 20–29 of a month. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n30",
+  "unicode_names": [
+   "CUNEIFORM SIGN U U U"
+  ],
+  "translit": "30 (ušu)",
+  "reading": "—; *šalāšā*",
+  "meaning": "thirty",
+  "tier": 1,
+  "order": 12,
+  "numeral": 30,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers; day 30. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n40",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN FOUR U"
+  ],
+  "translit": "40",
+  "reading": "—; *erbeā*",
+  "meaning": "forty",
+  "tier": 1,
+  "order": 13,
+  "numeral": 40,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n50",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN FIVE U"
+  ],
+  "translit": "50",
+  "reading": "—; *ḫanšā*",
+  "meaning": "fifty",
+  "tier": 1,
+  "order": 14,
+  "numeral": 50,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: numbers. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.n60",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN ONE GESH2"
+  ],
+  "translit": "1(geš₂) / 60",
+  "reading": "—; *šūšum*",
+  "meaning": "sixty (a large vertical, written like one; context decides)",
+  "tier": 1,
+  "order": 15,
+  "numeral": 60,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: large sums of grain; minas of silver. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.third",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN ONE THIRD DISH"
+  ],
+  "translit": "⅓",
+  "reading": "—; *šuššān*",
+  "meaning": "one third",
+  "tier": 1,
+  "order": 16,
+  "fraction": "1/3",
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: fractions of a shekel or mina. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.two_thirds",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN TWO THIRDS DISH"
+  ],
+  "translit": "⅔",
+  "reading": "—; *šinipu*",
+  "meaning": "two thirds",
+  "tier": 1,
+  "order": 17,
+  "fraction": "2/3",
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: fractions; the ⅔-shekel weight. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.five_sixths",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN FIVE SIXTHS DISH"
+  ],
+  "translit": "⅚",
+  "reading": "—; *parasrab*",
+  "meaning": "five sixths",
+  "tier": 1,
+  "order": 18,
+  "fraction": "5/6",
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: fractions. Taught: Numbers (taught in lesson.read_a_number)"
+ },
+ {
+  "id": "sign.ku3",
+  "unicode_names": [
+   "CUNEIFORM SIGN KU3"
+  ],
+  "translit": "kù",
+  "reading": "KÙ.BABBAR; *kaspum*",
+  "meaning": "silver (with UD read BABBAR, 'white metal')",
+  "tier": 2,
+  "order": 1,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: KÙ.BABBAR. Where it appears: every price, loan and payment. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer). Compounds: KÙ.BABBAR (ku3 + ud; *kaspum*, silver; standard)"
+ },
+ {
+  "id": "sign.ud",
+  "unicode_names": [
+   "CUNEIFORM SIGN UD"
+  ],
+  "translit": "ud / u₄ / babbar / utu",
+  "reading": "U₄; *ūmum*; BABBAR; ᵈUTU = *Šamaš*",
+  "meaning": "day; white (in KÙ.BABBAR); the sun god",
+  "tier": 2,
+  "order": 2,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: U₄. Where it appears: dates ('day 15'); 'silver'; oaths by Šamaš. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer). Compounds: KÙ.BABBAR (ku3 + ud; *kaspum*, silver; standard); ᵈUTU (an + ud; Šamaš, the sun god, judge; standard); ITI ... U₄ ... MU ... (iti + ud + mu; —, month ..., day ..., year ...; standard date formula)"
+ },
+ {
+  "id": "sign.gin2",
+  "unicode_names": [
+   "CUNEIFORM SIGN DUN3"
+  ],
+  "translit": "gín",
+  "reading": "GÍN; *šiqlum*",
+  "meaning": "shekel (about 8.4 g)",
+  "tier": 2,
+  "order": 3,
+  "unit": "shekel",
+  "unit_seq": [
+   "sign.gin2"
+  ],
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: GÍN. Where it appears: every weight of silver. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer)"
+ },
+ {
+  "id": "sign.ma",
+  "unicode_names": [
+   "CUNEIFORM SIGN MA"
+  ],
+  "translit": "ma",
+  "reading": "MA.NA; *manûm*",
+  "meaning": "first sign of 'mina'; syllable ma",
+  "tier": 2,
+  "order": 4,
+  "unit": "mina",
+  "unit_seq": [
+   "sign.ma",
+   "sign.na"
+  ],
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: MA.NA. Where it appears: '1 mina of silver'; syllabic writing. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer). Compounds: MA.NA (ma + na; *manûm*, mina (60 shekels); standard); ZÚ.LUM.MA (zu + lum + ma; *suluppū*, dates; standard)"
+ },
+ {
+  "id": "sign.na",
+  "unicode_names": [
+   "CUNEIFORM SIGN NA"
+  ],
+  "translit": "na",
+  "reading": "—",
+  "meaning": "second sign of 'mina'; syllable na; NA₄ is a different sign",
+  "tier": 2,
+  "order": 5,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: 'mina'; names; verbs. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer). Compounds: MA.NA (ma + na; *manûm*, mina (60 shekels); standard)"
+ },
+ {
+  "id": "sign.she",
+  "unicode_names": [
+   "CUNEIFORM SIGN SHE"
+  ],
+  "translit": "še",
+  "reading": "ŠE; *uṭṭatum*, *šeʾum*",
+  "meaning": "barley; also the smallest weight, the grain (1/180 shekel)",
+  "tier": 2,
+  "order": 6,
+  "unit": "grain",
+  "unit_seq": [
+   "sign.she"
+  ],
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ŠE. Where it appears: barley loans; 'grains' of silver. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer). Unit: grain (ŠE also writes the word barley, as a word, not a unit). Compounds: ŠE.GIŠ.Ì (she + gish + ni; *šamaššammū*, sesame; standard)"
+ },
+ {
+  "id": "sign.sila3",
+  "unicode_names": [
+   "CUNEIFORM SIGN SILA3"
+  ],
+  "translit": "sila₃",
+  "reading": "SILA₃; *qûm*",
+  "meaning": "the sila, about one litre",
+  "tier": 2,
+  "order": 7,
+  "unit": "sila",
+  "unit_seq": [
+   "sign.sila3"
+  ],
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: SILA₃. Where it appears: measures of grain, oil and beer. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer)"
+ },
+ {
+  "id": "sign.ban2",
+  "unicode_names": [
+   "CUNEIFORM NUMERIC SIGN ONE BAN2"
+  ],
+  "translit": "1(bán)",
+  "reading": "BÁN; *sūtum*",
+  "meaning": "one bán (10 sila)",
+  "tier": 2,
+  "order": 8,
+  "unit": "ban",
+  "unit_seq": [
+   "sign.ban2"
+  ],
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: BÁN. Where it appears: measures of grain and oil. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer). Unit: ban (10 sila)"
+ },
+ {
+  "id": "sign.gur",
+  "unicode_names": [
+   "CUNEIFORM SIGN GUR"
+  ],
+  "translit": "gur",
+  "reading": "GUR; *kurrum*",
+  "meaning": "the gur, about 300 litres",
+  "tier": 2,
+  "order": 9,
+  "unit": "gur",
+  "unit_seq": [
+   "sign.gur"
+  ],
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: GUR. Where it appears: large grain amounts. Taught: Silver, grain and measures (taught in lesson.weigh_silver, lesson.buy_bread_beer). Unit: gur (300 sila)"
+ },
+ {
+  "id": "sign.gish",
+  "unicode_names": [
+   "CUNEIFORM SIGN GISH"
+  ],
+  "translit": "giš",
+  "reading": "GIŠ; *iṣum*",
+  "meaning": "wood, tree; written before wooden things",
+  "tier": 3,
+  "order": 1,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: GIŠ. Where it appears: ŠE.GIŠ.Ì (sesame); GIŠ.TUKUL (weapon); orchards. Taught: Goods (learned from receipts and the scribe-teacher). Compounds: ŠE.GIŠ.Ì (she + gish + ni; *šamaššammū*, sesame; standard); Ì.GIŠ (ni + gish; *šamnum*, (sesame) oil; standard)"
+ },
+ {
+  "id": "sign.ni",
+  "unicode_names": [
+   "CUNEIFORM SIGN NI"
+  ],
+  "translit": "ì / ni",
+  "reading": "Ì; *šamnum*",
+  "meaning": "oil, fat; syllable ni",
+  "tier": 3,
+  "order": 2,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: Ì. Where it appears: ŠE.GIŠ.Ì; Ì.GIŠ (sesame oil); Ì.NUN (ghee). Taught: Goods (learned from receipts and the scribe-teacher). Compounds: ŠE.GIŠ.Ì (she + gish + ni; *šamaššammū*, sesame; standard); Ì.GIŠ (ni + gish; *šamnum*, (sesame) oil; standard); Ì.NUN (ni + nun; *ḫimētum*, ghee; standard)"
+ },
+ {
+  "id": "sign.nun",
+  "unicode_names": [
+   "CUNEIFORM SIGN NUN"
+  ],
+  "translit": "nun",
+  "reading": "NUN",
+  "meaning": "prince, great; in Ì.NUN 'ghee'",
+  "tier": 3,
+  "order": 3,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: NUN. Where it appears: ghee receipts from the Ganunmah. Taught: Goods (learned from receipts and the scribe-teacher). Compounds: Ì.NUN (ni + nun; *ḫimētum*, ghee; standard)"
+ },
+ {
+  "id": "sign.zu",
+  "unicode_names": [
+   "CUNEIFORM SIGN ZU"
+  ],
+  "translit": "zu / zú",
+  "reading": "ZÚ",
+  "meaning": "tooth; first sign of ZÚ.LUM.MA (dates); syllable zu",
+  "tier": 3,
+  "order": 4,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ZÚ. Where it appears: dates; ᵈEN.ZU (Sîn). Taught: Goods (learned from receipts and the scribe-teacher). Compounds: ZÚ.LUM.MA (zu + lum + ma; *suluppū*, dates; standard); ᵈEN.ZU (an + en + zu; Sîn, the moon god (Akkadian); standard)"
+ },
+ {
+  "id": "sign.lum",
+  "unicode_names": [
+   "CUNEIFORM SIGN LUM"
+  ],
+  "translit": "lum",
+  "reading": "—",
+  "meaning": "second sign of ZÚ.LUM.MA (dates)",
+  "tier": 3,
+  "order": 5,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: dates. Taught: Goods (learned from receipts and the scribe-teacher). Compounds: ZÚ.LUM.MA (zu + lum + ma; *suluppū*, dates; standard)"
+ },
+ {
+  "id": "sign.sik2",
+  "unicode_names": [
+   "CUNEIFORM SIGN SIK2"
+  ],
+  "translit": "síg",
+  "reading": "SÍG; *šīpātum*",
+  "meaning": "wool",
+  "tier": 3,
+  "order": 6,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: SÍG. Where it appears: wool deliveries; textiles. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.tug2",
+  "unicode_names": [
+   "CUNEIFORM SIGN TUG2"
+  ],
+  "translit": "túg",
+  "reading": "TÚG; *ṣubātum*",
+  "meaning": "garment, textile",
+  "tier": 3,
+  "order": 7,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: TÚG. Where it appears: textiles; the masons' garments. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.uruda",
+  "unicode_names": [
+   "CUNEIFORM SIGN URUDA"
+  ],
+  "translit": "urudu",
+  "reading": "URUDU; *erûm*",
+  "meaning": "copper",
+  "tier": 3,
+  "order": 8,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: URUDU. Where it appears: copper; tools. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.lu",
+  "unicode_names": [
+   "CUNEIFORM SIGN LU"
+  ],
+  "translit": "lu / udu",
+  "reading": "UDU; *immerum*",
+  "meaning": "sheep; syllable lu",
+  "tier": 3,
+  "order": 9,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: UDU. Where it appears: sheep; offerings. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.gud",
+  "unicode_names": [
+   "CUNEIFORM SIGN GUD"
+  ],
+  "translit": "gu₄",
+  "reading": "GU₄; *alpum*",
+  "meaning": "ox",
+  "tier": 3,
+  "order": 10,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: GU₄. Where it appears: Balmunamhe's oxen; ox hire. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.anshe",
+  "unicode_names": [
+   "CUNEIFORM SIGN ANSHE"
+  ],
+  "translit": "anše",
+  "reading": "ANŠE; *imērum*",
+  "meaning": "donkey",
+  "tier": 3,
+  "order": 11,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ANŠE. Where it appears: donkey hire; caravans. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.gar",
+  "unicode_names": [
+   "CUNEIFORM SIGN GAR"
+  ],
+  "translit": "ninda / gar",
+  "reading": "NINDA; *akalum*",
+  "meaning": "bread; syllable gar",
+  "tier": 3,
+  "order": 12,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: NINDA. Where it appears: bread rations; the baker (KA.NINDA). Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.bi",
+  "unicode_names": [
+   "CUNEIFORM SIGN BI"
+  ],
+  "translit": "bi / kaš",
+  "reading": "KAŠ; *šikarum*",
+  "meaning": "beer; syllable bi",
+  "tier": 3,
+  "order": 13,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: KAŠ. Where it appears: beer rations; tavern debts. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.ha",
+  "unicode_names": [
+   "CUNEIFORM SIGN HA"
+  ],
+  "translit": "ha / ku₆",
+  "reading": "KU₆; *nūnum*",
+  "meaning": "fish; syllable ḫa",
+  "tier": 3,
+  "order": 14,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: KU₆. Where it appears: the fish debt; the fish of the temple. Taught: Goods (learned from receipts and the scribe-teacher)"
+ },
+ {
+  "id": "sign.lu2",
+  "unicode_names": [
+   "CUNEIFORM SIGN LU2"
+  ],
+  "translit": "lú",
+  "reading": "LÚ; *awīlum*",
+  "meaning": "man, person",
+  "tier": 4,
+  "order": 1,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: LÚ. Where it appears: titles; 'man of the great gate'. Taught: People and ranks (learned from witness lists and seals)"
+ },
+ {
+  "id": "sign.sal",
+  "unicode_names": [
+   "CUNEIFORM SIGN SAL"
+  ],
+  "translit": "munus / sal",
+  "reading": "MUNUS; *sinništum*",
+  "meaning": "woman; with KUR = GÉME 'slave woman'",
+  "tier": 4,
+  "order": 2,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: MUNUS. Where it appears: sales of women; GÉME. Taught: People and ranks (learned from witness lists and seals). Compounds: GÉME (sal + kur; *amtum*, slave woman; standard (written as a ligature on real tablets)); DUMU.MUNUS (tur + sal; *mārtum*, daughter; standard)"
+ },
+ {
+  "id": "sign.kur",
+  "unicode_names": [
+   "CUNEIFORM SIGN KUR"
+  ],
+  "translit": "kur",
+  "reading": "KUR; *mātum*",
+  "meaning": "mountain, foreign land; in GÉME ('woman of the mountains')",
+  "tier": 4,
+  "order": 3,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: KUR. Where it appears: GÉME; É.MUD.KUR.RA. Taught: People and ranks (learned from witness lists and seals). Compounds: GÉME (sal + kur; *amtum*, slave woman; standard (written as a ligature on real tablets))"
+ },
+ {
+  "id": "sign.arad",
+  "unicode_names": [
+   "CUNEIFORM SIGN ARAD"
+  ],
+  "translit": "arad / ìr",
+  "reading": "ÌR; *wardum*",
+  "meaning": "slave, servant; also 'servant of (the king)' on seals",
+  "tier": 4,
+  "order": 4,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ÌR. Where it appears: sales of people; seals ('servant of Samsu-iluna'). Taught: People and ranks (learned from witness lists and seals)"
+ },
+ {
+  "id": "sign.tur",
+  "unicode_names": [
+   "CUNEIFORM SIGN TUR"
+  ],
+  "translit": "dumu / tur",
+  "reading": "DUMU; *mārum*",
+  "meaning": "son, child; small",
+  "tier": 4,
+  "order": 5,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: DUMU. Where it appears: 'PN son of PN' in every witness list. Taught: People and ranks (learned from witness lists and seals). Compounds: DUMU.MUNUS (tur + sal; *mārtum*, daughter; standard)"
+ },
+ {
+  "id": "sign.dam",
+  "unicode_names": [
+   "CUNEIFORM SIGN DAM"
+  ],
+  "translit": "dam",
+  "reading": "DAM; *aššatum*",
+  "meaning": "wife; first sign of DAM.GÀR (merchant)",
+  "tier": 4,
+  "order": 6,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: DAM. Where it appears: marriage; 'the merchant'. Taught: People and ranks (learned from witness lists and seals). Compounds: DAM.GÀR (dam + gar3; *tamkārum*, merchant, creditor; attested usage at Ur — R1740 (ARCHIBAB 4 pp. 419–420))"
+ },
+ {
+  "id": "sign.gar3",
+  "unicode_names": [
+   "CUNEIFORM SIGN GAR3"
+  ],
+  "translit": "gàr",
+  "reading": "—",
+  "meaning": "second sign of DAM.GÀR, *tamkārum*, 'merchant, creditor'",
+  "tier": 4,
+  "order": 7,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: every loan: 'from the merchant'. Taught: People and ranks (learned from witness lists and seals). Compounds: DAM.GÀR (dam + gar3; *tamkārum*, merchant, creditor; attested usage at Ur — R1740 (ARCHIBAB 4 pp. 419–420))"
+ },
+ {
+  "id": "sign.lugal",
+  "unicode_names": [
+   "CUNEIFORM SIGN LUGAL"
+  ],
+  "translit": "lugal",
+  "reading": "LUGAL; *šarrum*",
+  "meaning": "king",
+  "tier": 4,
+  "order": 8,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: LUGAL. Where it appears: year names; oaths 'by the king'; 'Rim-Sin LUGAL'. Taught: People and ranks (learned from witness lists and seals). Compounds: MU LUGAL (mu + lugal; *nīš šarrim*, (oath) by the king's name; standard; oaths \"by the god and the king\" attested — R1740)"
+ },
+ {
+  "id": "sign.pa",
+  "unicode_names": [
+   "CUNEIFORM SIGN PA"
+  ],
+  "translit": "pa / ugula",
+  "reading": "UGULA; *waklum*",
+  "meaning": "overseer; syllable pa",
+  "tier": 4,
+  "order": 9,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: UGULA. Where it appears: UGULA MAR.TU (general); UGULA ŠITIM (chief mason). Taught: People and ranks (learned from witness lists and seals). Compounds: UGULA MAR.TU (pa + mar + tu; *wakil amurrim*, general; attested title of Abisum — R1738)"
+ },
+ {
+  "id": "sign.igi",
+  "unicode_names": [
+   "CUNEIFORM SIGN IGI"
+  ],
+  "translit": "igi / ši",
+  "reading": "IGI; *maḫar*",
+  "meaning": "eye; 'before' (a witness)",
+  "tier": 4,
+  "order": 10,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: IGI. Where it appears: IGI PN 'before PN' — every witness line. Taught: People and ranks (learned from witness lists and seals). Compounds: IGI (igi; *maḫar*, before (witness); standard)"
+ },
+ {
+  "id": "sign.e2",
+  "unicode_names": [
+   "CUNEIFORM SIGN E2"
+  ],
+  "translit": "é",
+  "reading": "É; *bītum*",
+  "meaning": "house, temple, household",
+  "tier": 5,
+  "order": 1,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: É. Where it appears: house rentals and sales; temple names. Taught: Contract words (learned from loans, sales and verdicts). Compounds: É.DUB.BA (e2 + dub + ba; *bīt ṭuppim*, school (\"tablet house\"); standard)"
+ },
+ {
+  "id": "sign.ki",
+  "unicode_names": [
+   "CUNEIFORM SIGN KI"
+  ],
+  "translit": "ki",
+  "reading": "KI; *itti*, *erṣetum*",
+  "meaning": "place, earth; 'from' (KI PN 'from PN'); city determinative after names",
+  "tier": 5,
+  "order": 2,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: KI. Where it appears: 'from PN he has borrowed'; ŠEŠ.AB.KI. Taught: Contract words (learned from loans, sales and verdicts). Compounds: ᵈŠEŠ.KI (an + shesh + ki; Nanna, the moon god; standard); ŠEŠ.AB.KI (shesh + ab + ki; Urim, Ur; standard)"
+ },
+ {
+  "id": "sign.shu",
+  "unicode_names": [
+   "CUNEIFORM SIGN SHU"
+  ],
+  "translit": "šu",
+  "reading": "ŠU; *qātum*",
+  "meaning": "hand; syllable šu",
+  "tier": 5,
+  "order": 3,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ŠU. Where it appears: ŠU BA.AN.TI 'he has received'; ŠU.LÁ (qīptum loan). Taught: Contract words (learned from loans, sales and verdicts). Compounds: ŠU BA.AN.TI (shu + ba + an + ti; *ilqe*, he has received (taken a loan); standard formula); ŠU.LÁ (shu + lal; *qīptum*, interest-free credit, penalty on default; attested at Ur — R1738 (Jacquet))"
+ },
+ {
+  "id": "sign.ba",
+  "unicode_names": [
+   "CUNEIFORM SIGN BA"
+  ],
+  "translit": "ba",
+  "reading": "—",
+  "meaning": "syllable ba; verbal prefix",
+  "tier": 5,
+  "order": 4,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: ŠU BA.AN.TI 'he has received'. Taught: Contract words (learned from loans, sales and verdicts). Compounds: ŠU BA.AN.TI (shu + ba + an + ti; *ilqe*, he has received (taken a loan); standard formula); É.DUB.BA (e2 + dub + ba; *bīt ṭuppim*, school (\"tablet house\"); standard)"
+ },
+ {
+  "id": "sign.ti",
+  "unicode_names": [
+   "CUNEIFORM SIGN TI"
+  ],
+  "translit": "ti",
+  "reading": "TI; *balāṭum*",
+  "meaning": "life; syllable ti",
+  "tier": 5,
+  "order": 5,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: TI. Where it appears: ŠU BA.AN.TI; names with 'life'. Taught: Contract words (learned from loans, sales and verdicts). Compounds: ŠU BA.AN.TI (shu + ba + an + ti; *ilqe*, he has received (taken a loan); standard formula)"
+ },
+ {
+  "id": "sign.lal",
+  "unicode_names": [
+   "CUNEIFORM SIGN LAL"
+  ],
+  "translit": "lá",
+  "reading": "LÁ",
+  "meaning": "to weigh, to hang; in ŠU.LÁ (the *qīptum* credit) and Ì.LÁ.E (he will weigh)",
+  "tier": 5,
+  "order": 6,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: LÁ. Where it appears: loans; payments. Taught: Contract words (learned from loans, sales and verdicts). Compounds: ŠU.LÁ (shu + lal; *qīptum*, interest-free credit, penalty on default; attested at Ur — R1738 (Jacquet))"
+ },
+ {
+  "id": "sign.mash",
+  "unicode_names": [
+   "CUNEIFORM SIGN MASH"
+  ],
+  "translit": "maš",
+  "reading": "MÁŠ; *ṣibtum*",
+  "meaning": "interest; goat-kid",
+  "tier": 5,
+  "order": 7,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: MÁŠ. Where it appears: 'with its interest' in silver loans. Taught: Contract words (learned from loans, sales and verdicts). Compounds: MÁŠ (mash; *ṣibtum*, interest; standard)"
+ },
+ {
+  "id": "sign.iti",
+  "unicode_names": [
+   "CUNEIFORM SIGN UD TIMES U PLUS U PLUS U"
+  ],
+  "translit": "iti / itu",
+  "reading": "ITI; *warḫum*",
+  "meaning": "month",
+  "tier": 5,
+  "order": 8,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ITI. Where it appears: every date. Taught: Contract words (learned from loans, sales and verdicts). Compounds: ITI ... U₄ ... MU ... (iti + ud + mu; —, month ..., day ..., year ...; standard date formula)"
+ },
+ {
+  "id": "sign.mu",
+  "unicode_names": [
+   "CUNEIFORM SIGN MU"
+  ],
+  "translit": "mu",
+  "reading": "MU; *šattum*, *šumum*",
+  "meaning": "year; name; oath",
+  "tier": 5,
+  "order": 9,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: MU. Where it appears: 'year: ...' in every date; MU LUGAL 'by the king's name'. Taught: Contract words (learned from loans, sales and verdicts). Compounds: MU LUGAL (mu + lugal; *nīš šarrim*, (oath) by the king's name; standard; oaths \"by the god and the king\" attested — R1740); ITI ... U₄ ... MU ... (iti + ud + mu; —, month ..., day ..., year ...; standard date formula)"
+ },
+ {
+  "id": "sign.dub",
+  "unicode_names": [
+   "CUNEIFORM SIGN DUB"
+  ],
+  "translit": "dub",
+  "reading": "DUB; *ṭuppum*",
+  "meaning": "tablet",
+  "tier": 5,
+  "order": 10,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: DUB. Where it appears: 'his tablet is broken'; lost-tablet certificates. Taught: Contract words (learned from loans, sales and verdicts). Compounds: É.DUB.BA (e2 + dub + ba; *bīt ṭuppim*, school (\"tablet house\"); standard)"
+ },
+ {
+  "id": "sign.in",
+  "unicode_names": [
+   "CUNEIFORM SIGN IN"
+  ],
+  "translit": "in",
+  "reading": "—",
+  "meaning": "syllable in; verbal element",
+  "tier": 5,
+  "order": 11,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: verbs in contracts. Taught: Contract words (learned from loans, sales and verdicts)"
+ },
+ {
+  "id": "sign.di",
+  "unicode_names": [
+   "CUNEIFORM SIGN DI"
+  ],
+  "translit": "di",
+  "reading": "DI; *dīnum*",
+  "meaning": "lawsuit, judgment",
+  "tier": 5,
+  "order": 12,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: DI. Where it appears: verdicts; 'tablet of no claim'. Taught: Contract words (learned from loans, sales and verdicts)"
+ },
+ {
+  "id": "sign.tab",
+  "unicode_names": [
+   "CUNEIFORM SIGN TAB"
+  ],
+  "translit": "tab",
+  "reading": "TAB.BA; *tappûtum*",
+  "meaning": "partnership; companion",
+  "tier": 5,
+  "order": 13,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: TAB.BA. Where it appears: partnership contracts. Taught: Contract words (learned from loans, sales and verdicts)"
+ },
+ {
+  "id": "sign.kaskal",
+  "unicode_names": [
+   "CUNEIFORM SIGN KASKAL"
+  ],
+  "translit": "kaskal",
+  "reading": "KASKAL; *ḫarrānum*",
+  "meaning": "road, journey, trading venture",
+  "tier": 5,
+  "order": 14,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: KASKAL. Where it appears: trading ventures; the procession to Eridu. Taught: Contract words (learned from loans, sales and verdicts)"
+ },
+ {
+  "id": "sign.ezen",
+  "unicode_names": [
+   "CUNEIFORM SIGN EZEN"
+  ],
+  "translit": "ezen",
+  "reading": "EZEN; *isinnum*",
+  "meaning": "festival",
+  "tier": 5,
+  "order": 15,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: EZEN. Where it appears: festival receipts. Taught: Contract words (learned from loans, sales and verdicts)"
+ },
+ {
+  "id": "sign.an",
+  "unicode_names": [
+   "CUNEIFORM SIGN AN"
+  ],
+  "translit": "an / dingir",
+  "reading": "DINGIR; *ilum*; written before gods' names",
+  "meaning": "god; sky",
+  "tier": 6,
+  "order": 1,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: DINGIR. Where it appears: every god's name. Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ŠU BA.AN.TI (shu + ba + an + ti; *ilqe*, he has received (taken a loan); standard formula); ᵈŠEŠ.KI (an + shesh + ki; Nanna, the moon god; standard); ᵈEN.ZU (an + en + zu; Sîn, the moon god (Akkadian); standard); ᵈNIN.GAL (an + nin + gal; Ningal, Nanna's consort; standard); ᵈUTU (an + ud; Šamaš, the sun god, judge; standard); ᵈMAR.TU (an + mar + tu; Amurrum, the god of the Amorites; attested in \"the street of Amurrum\" — R1738)"
+ },
+ {
+  "id": "sign.shesh",
+  "unicode_names": [
+   "CUNEIFORM SIGN SHESH"
+  ],
+  "translit": "šeš",
+  "reading": "ŠEŠ; *aḫum*",
+  "meaning": "brother; with KI, the moon god Nanna (ᵈŠEŠ.KI)",
+  "tier": 6,
+  "order": 2,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ŠEŠ. Where it appears: Nanna; Ur (ŠEŠ.AB.KI). Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ᵈŠEŠ.KI (an + shesh + ki; Nanna, the moon god; standard); ŠEŠ.AB.KI (shesh + ab + ki; Urim, Ur; standard)"
+ },
+ {
+  "id": "sign.ab",
+  "unicode_names": [
+   "CUNEIFORM SIGN AB"
+  ],
+  "translit": "ab",
+  "reading": "AB",
+  "meaning": "second sign of Ur, ŠEŠ.AB.KI (Urim)",
+  "tier": 6,
+  "order": 3,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: AB. Where it appears: 'Ur'. Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ŠEŠ.AB.KI (shesh + ab + ki; Urim, Ur; standard)"
+ },
+ {
+  "id": "sign.en",
+  "unicode_names": [
+   "CUNEIFORM SIGN EN"
+  ],
+  "translit": "en",
+  "reading": "EN; *bēlum*",
+  "meaning": "lord; with ZU, Sîn (ᵈEN.ZU)",
+  "tier": 6,
+  "order": 4,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: EN. Where it appears: Sîn in names: Sîn-muštal, Sîn-liwwir. Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ᵈEN.ZU (an + en + zu; Sîn, the moon god (Akkadian); standard)"
+ },
+ {
+  "id": "sign.nin",
+  "unicode_names": [
+   "CUNEIFORM SIGN NIN"
+  ],
+  "translit": "nin",
+  "reading": "NIN; *bēltum*",
+  "meaning": "lady; first sign of Ningal, Ninšubur",
+  "tier": 6,
+  "order": 5,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: NIN. Where it appears: Ningal; Ninšubur; Ninazu. Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ᵈNIN.GAL (an + nin + gal; Ningal, Nanna's consort; standard)"
+ },
+ {
+  "id": "sign.gal",
+  "unicode_names": [
+   "CUNEIFORM SIGN GAL"
+  ],
+  "translit": "gal",
+  "reading": "GAL; *rabûm*",
+  "meaning": "great",
+  "tier": 6,
+  "order": 6,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: GAL. Where it appears: Ningal; 'chief' in titles (KIŠIB.GAL). Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ᵈNIN.GAL (an + nin + gal; Ningal, Nanna's consort; standard)"
+ },
+ {
+  "id": "sign.mar",
+  "unicode_names": [
+   "CUNEIFORM SIGN MAR"
+  ],
+  "translit": "mar",
+  "reading": "—",
+  "meaning": "first sign of ᵈMAR.TU, Amurrum",
+  "tier": 6,
+  "order": 7,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: Amurrum; 'the street of Amurrum'. Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ᵈMAR.TU (an + mar + tu; Amurrum, the god of the Amorites; attested in \"the street of Amurrum\" — R1738); UGULA MAR.TU (pa + mar + tu; *wakil amurrim*, general; attested title of Abisum — R1738)"
+ },
+ {
+  "id": "sign.tu",
+  "unicode_names": [
+   "CUNEIFORM SIGN TU"
+  ],
+  "translit": "tu",
+  "reading": "—",
+  "meaning": "second sign of MAR.TU",
+  "tier": 6,
+  "order": 8,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: —. Where it appears: Amurrum; UGULA MAR.TU. Taught: Gods and the city (learned from oaths, names and the stela). Compounds: ᵈMAR.TU (an + mar + tu; Amurrum, the god of the Amorites; attested in \"the street of Amurrum\" — R1738); UGULA MAR.TU (pa + mar + tu; *wakil amurrim*, general; attested title of Abisum — R1738)"
+ },
+ {
+  "id": "sign.mush3",
+  "unicode_names": [
+   "CUNEIFORM SIGN MUSH3"
+  ],
+  "translit": "inanna",
+  "reading": "ᵈINANNA; *Ištar*",
+  "meaning": "the goddess Inanna/Ištar",
+  "tier": 6,
+  "order": 9,
+  "mark": "inferred",
+  "source": "Sign names from Unicode 16.0; readings and meanings are the standard Old Babylonian values of Assyriology",
+  "note": "Logogram: ᵈINANNA. Where it appears: Inanna temple; names with Ištar. Taught: Gods and the city (learned from oaths, names and the stela)"
+ }
+]

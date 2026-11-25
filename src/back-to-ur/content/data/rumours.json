@@ -1,0 +1,1020 @@
+[
+ {
+  "id": "rumour.sin_mustal_chains",
+  "text": "Sîn-muštal was taken to Babylon in chains.",
+  "readings": {
+   "pious": "Nanna has punished the oath-breaker.",
+   "practical": "Then his debts belong to the palace now."
+  },
+  "about": "person.sin_mustal",
+  "true": false,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 2,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing",
+   "temple"
+  ],
+  "mark": "invented",
+  "source": "events.md: unknown — his fate is silent (R1740)",
+  "note": "Status in the record: unknown — his fate is silent (R1740)"
+ },
+ {
+  "id": "rumour.sin_mustal_eshnunna",
+  "text": "Sîn-muštal is in Eshnunna with gold.",
+  "readings": {
+   "practical": "Then he will never pay what he owes."
+  },
+  "about": "person.sin_mustal",
+  "true": false,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 11,
+   "day": 1
+  },
+  "weight": 2,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: unknown",
+  "note": "Status in the record: unknown"
+ },
+ {
+  "id": "rumour.wall_order",
+  "text": "The king has ordered the walls pulled down, but not the houses.",
+  "readings": {
+   "pious": "The god's city is humbled.",
+   "practical": "Now no one can defend us, or no one needs to."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing",
+   "temple"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (year-11 name; \"did not touch the dwellings\")",
+  "note": "Status in the record: attested (year-11 name; \"did not touch the dwellings\")"
+ },
+ {
+  "id": "rumour.edict_coming",
+  "text": "A new king's decree will break all debts.",
+  "readings": {
+   "pious": "The king does justice.",
+   "practical": "Borrow now, and you will never have to pay."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: no post-revolt edict recorded (silent — R1740)",
+  "note": "Status in the record: no post-revolt edict recorded (silent — R1740)"
+ },
+ {
+  "id": "rumour.rebel_list",
+  "text": "The general has a list of everyone who sealed for Rim-Sin.",
+  "readings": {
+   "practical": "Then get yourself a new seal."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented in the game (Šumi-kum); recutting seals attested",
+  "note": "Status in the record: invented in the game (Šumi-kum); recutting seals attested"
+ },
+ {
+  "id": "rumour.uruk_empty",
+  "text": "Uruk is empty. Its wall is down and nobody lives there.",
+  "readings": {
+   "pious": "Uruk's gods have left it.",
+   "practical": "Then Uruk's trade will come here."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 9,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing",
+   "temple"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (not reoccupied in year 11 — R1740)",
+  "note": "Status in the record: attested (not reoccupied in year 11 — R1740)"
+ },
+ {
+  "id": "rumour.gate_doors",
+  "text": "The gate's cedar doors were sold, not burned.",
+  "readings": {
+   "practical": "Then someone is rich."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 9,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented (Nergal-ḫāzir's secret)",
+  "note": "Status in the record: invented (Nergal-ḫāzir's secret)"
+ },
+ {
+  "id": "rumour.brick_robbers",
+  "text": "Men take the king's bricks by night.",
+  "readings": {
+   "practical": "That is why bricks are cheap at the Reed Boat."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 9,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "Status in the record: invented"
+ },
+ {
+  "id": "rumour.abisum_list",
+  "text": "Abisum is listing houses whose owners fled.",
+  "readings": {
+   "practical": "Then buy now, before he does."
+  },
+  "about": "person.abisum",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 10,
+   "day": 1
+  },
+  "weight": 2,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "Status in the record: invented"
+ },
+ {
+  "id": "rumour.houses_confiscated",
+  "text": "Rebels' houses will be given to soldiers.",
+  "readings": {
+   "practical": "Someone will get a house for a song."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 10,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: silent (no confiscations recorded — R1740)",
+  "note": "Status in the record: silent (no confiscations recorded — R1740)"
+ },
+ {
+  "id": "rumour.nippur_selling",
+  "text": "At Nippur people sell their prebends for anything.",
+  "readings": {
+   "practical": "Then buy prebends cheap."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 10,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (panic selling at Nippur — R1740)",
+  "note": "Status in the record: attested (panic selling at Nippur — R1740)"
+ },
+ {
+  "id": "rumour.arrears_babylon",
+  "text": "Babylon wants the merchants' old arrears in silver.",
+  "readings": {
+   "practical": "Then hide your silver."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 11,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "inferred",
+  "source": "events.md: inferred (palace arrears through chiefs of merchants — R1740)",
+  "note": "Status in the record: inferred (palace arrears through chiefs of merchants — R1740)"
+ },
+ {
+  "id": "rumour.kassites",
+  "text": "Kassites came down from the mountains last year.",
+  "readings": {
+   "pious": "A people sent to punish us.",
+   "practical": "Then the roads are not safe."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 11,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (year-9 name — R1738)",
+  "note": "Status in the record: attested (year-9 name — R1738)"
+ },
+ {
+  "id": "rumour.prebends_review",
+  "text": "Prebends bought under the rebel will be taken back.",
+  "readings": {
+   "practical": "Sell yours now, then."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 12,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "inferred",
+  "source": "events.md: inferred as the likeliest target (R1740)",
+  "note": "Status in the record: inferred as the likeliest target (R1740)"
+ },
+ {
+  "id": "rumour.wet_nurse_child",
+  "text": "A priest's daughter is being raised in a merchant's house.",
+  "readings": {
+   "practical": "There will be a lawsuit over that."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 12,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented (job.daughter_wet_nurse)",
+  "note": "Status in the record: invented (job.daughter_wet_nurse)"
+ },
+ {
+  "id": "rumour.year_name_walls",
+  "text": "The year is named for destroying our walls.",
+  "readings": {
+   "pious": "Nanna is shamed.",
+   "practical": "The king wants us to remember it every time we date a tablet."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 1,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing",
+   "temple"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (year-11 name)",
+  "note": "Status in the record: attested (year-11 name)"
+ },
+ {
+  "id": "rumour.harvest_good",
+  "text": "The harvest is good this year.",
+  "readings": {
+   "pious": "The akītu was well kept.",
+   "practical": "Then barley will be cheap."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 1,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "Status in the record: invented"
+ },
+ {
+  "id": "rumour.abisum_recalled",
+  "text": "Abisum is being called back to Babylon.",
+  "readings": {
+   "practical": "Then who will look after the quay?"
+  },
+  "about": "person.abisum",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 2,
+   "day": 1
+  },
+  "weight": 2,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented; his archive ends in month II of Si 11 (attested)",
+  "note": "Status in the record: invented; his archive ends in month II of Si 11 (attested)"
+ },
+ {
+  "id": "rumour.uruk_squatters",
+  "text": "Uruk people have moved into the shut house.",
+  "readings": {
+   "practical": "A claim on the house will follow."
+  },
+  "about": "place.shut_villa",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 2,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "Status in the record: invented"
+ },
+ {
+  "id": "rumour.corvee_karra_utu",
+  "text": "The chief mason is suing men for the corvée at Karra-Utu.",
+  "readings": {
+   "practical": "Pay a man to dig in your place, if you have the silver."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 3,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (UET 5 268)",
+  "note": "Status in the record: attested (UET 5 268)"
+ },
+ {
+  "id": "rumour.soldiers_unpaid",
+  "text": "The soldiers have not been paid since winter.",
+  "readings": {
+   "practical": "Then they will take what they want."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 4,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "Status in the record: invented"
+ },
+ {
+  "id": "rumour.water_failing",
+  "text": "The river is moving away from the city. The canals will dry.",
+  "readings": {
+   "pious": "The god is leaving us.",
+   "practical": "Buy land upriver."
+  },
+  "about": null,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 5,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing",
+   "temple"
+  ],
+  "mark": "inferred",
+  "source": "events.md: inferred (water loss in the southern branches as a cause of abandonment — R1740, Cole & Gasche)",
+  "note": "Status in the record: inferred (water loss in the southern branches as a cause of abandonment — R1740, Cole & Gasche)"
+ },
+ {
+  "id": "rumour.en_priestess_ghosts",
+  "text": "There are lights in the priestesses' burial ground.",
+  "readings": {
+   "pious": "The dead are restless; there has been no en-priestess to feed them.",
+   "practical": "Thieves with lamps."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 6,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented (report.priestess_ghosts)",
+  "note": "Status in the record: invented (report.priestess_ghosts)"
+ },
+ {
+  "id": "rumour.nippur_redemptions",
+  "text": "At Nippur, people are buying back what they sold.",
+  "readings": {
+   "practical": "Then a decree must have come."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 7,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (redemptions cluster VIII–IX/Si 11 at Nippur, no secure edict — R1740)",
+  "note": "Status in the record: attested (redemptions cluster VIII–IX/Si 11 at Nippur, no secure edict — R1740)"
+ },
+ {
+  "id": "rumour.families_moving_north",
+  "text": "Families are sending tablets and silver north to kin.",
+  "readings": {
+   "practical": "Then prices will fall."
+  },
+  "about": null,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "inferred",
+  "source": "events.md: inferred (exiles carried tablets north — R1740)",
+  "note": "Status in the record: inferred (exiles carried tablets north — R1740)"
+ },
+ {
+  "id": "rumour.vaults_dug",
+  "text": "People are hiding silver in their vaults.",
+  "readings": {
+   "pious": "The dead will keep it safe.",
+   "practical": "Robbers know it too."
+  },
+  "about": null,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 9,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "inferred",
+  "source": "events.md: inferred (looters went for vaults — R1740)",
+  "note": "Status in the record: inferred (looters went for vaults — R1740)"
+ },
+ {
+  "id": "rumour.kisurra",
+  "text": "There is trouble at Kisurra.",
+  "readings": {
+   "practical": "Then the roads will close."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 9,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (Kisurra in the year-13/14 names — R1740; dated a little later)",
+  "note": "Status in the record: attested (Kisurra in the year-13/14 names — R1740; dated a little later)"
+ },
+ {
+  "id": "rumour.renewed_revolt",
+  "text": "The south will rise again.",
+  "readings": {
+   "pious": "The gods are angry with the king.",
+   "practical": "Leave while you can."
+  },
+  "about": null,
+  "true": true,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 10,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing",
+   "temple"
+  ],
+  "mark": "attested",
+  "source": "events.md: attested (year-12: lands \"again become hostile\"; \"a new revolt broke out\" — R1740)",
+  "note": "Status in the record: attested (year-12: lands \"again become hostile\"; \"a new revolt broke out\" — R1740)"
+ },
+ {
+  "id": "rumour.babylon_troops",
+  "text": "The king's army is coming south again.",
+  "readings": {
+   "practical": "Soldiers take everything."
+  },
+  "about": null,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 10,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "inferred",
+  "source": "events.md: inferred (year-12 name — R1740)",
+  "note": "Status in the record: inferred (year-12 name — R1740)"
+ },
+ {
+  "id": "rumour.sell_rooms",
+  "text": "Two families in the old quarter are selling rooms for barley.",
+  "readings": {
+   "practical": "Buy a room cheap, then."
+  },
+  "about": null,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 11,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "Status in the record: invented"
+ },
+ {
+  "id": "rumour.sealand",
+  "text": "There are men in the marshes who answer to no king.",
+  "readings": {
+   "practical": "Then smuggling pays."
+  },
+  "about": null,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 11,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "inferred",
+  "source": "events.md: inferred (later Sealand control; Tell Khaiber — R1740); unattested for 1738",
+  "note": "Status in the record: inferred (later Sealand control; Tell Khaiber — R1740); unattested for 1738"
+ },
+ {
+  "id": "rumour.road_north_open",
+  "text": "The road north is still open, for now.",
+  "readings": {
+   "practical": "Then go now."
+  },
+  "about": null,
+  "foreshadow": true,
+  "from": {
+   "yearname": "yearname.si12",
+   "month": 1,
+   "day": 1
+  },
+  "weight": 3,
+  "heard_at": [
+   "tavern",
+   "well",
+   "market",
+   "landing"
+  ],
+  "mark": "invented",
+  "source": "events.md: invented",
+  "note": "Status in the record: invented"
+ },
+ {
+  "id": "report.priestess_ghosts",
+  "text": "At night there are lights and singing in the walled burial ground of the en-priestesses, most of all in month VI.",
+  "readings": {
+   "pious": "The dead priestesses are restless; no en-priestess has made their offerings for sixty years.",
+   "practical": "Thieves with lamps, testing the wall; and the watchman drinks."
+  },
+  "about": "place.en_cemetery",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si11",
+   "month": 6,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "temple"
+  ],
+  "mark": "attested",
+  "source": "heavens.md: attested (cemetery, its wall and watch; no en-priestess since 1802) — R1740; report invented",
+  "note": "Who reports it: The Gipar's watchman"
+ },
+ {
+  "id": "report.vault_knocking",
+  "text": "Something knocks under the floor of the main room in a house whose family has fled.",
+  "readings": {
+   "pious": "The dead of that house are hungry; no one pours water for them.",
+   "practical": "Rats, or a squatter, or someone digging for the vault."
+  },
+  "about": "place.shut_villa",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "house"
+  ],
+  "mark": "attested",
+  "source": "heavens.md: attested (vaults; looters went straight to vaults in 1738) — R1740; report invented",
+  "note": "Who reports it: Neighbours of the shut villa (no usual place in places.md; heard where the report is set)"
+ },
+ {
+  "id": "report.breach_demon",
+  "text": "At dusk a face with coiled features looked out of the breach by the south tower.",
+  "readings": {
+   "pious": "A demon came in where the wall was opened.",
+   "practical": "A broken Humbaba plaque on the rubble, seen in bad light."
+  },
+  "about": "place.south_tower_rubble",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "ruin"
+  ],
+  "mark": "invented",
+  "source": "heavens.md: invented (Humbaba-type faces attested — R1740)",
+  "note": "Who reports it: Brick robbers"
+ },
+ {
+  "id": "report.bull_man_eyes",
+  "text": "The red bull-man at Hendursag's chapel turned his eyes on a man who had sworn falsely.",
+  "readings": {
+   "pious": "The guardian sees perjury.",
+   "practical": "Someone has painted fresh eyes on him, and the man had a guilty conscience."
+  },
+  "about": "place.hendursag_chapel",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "shop"
+  ],
+  "mark": "attested",
+  "source": "heavens.md: attested statue — R1740; report invented",
+  "note": "Who reports it: Ummī-ṭābat"
+ },
+ {
+  "id": "report.child_stealer",
+  "text": "A demoness is taking infants; the mothers hang charms over the cradles.",
+  "readings": {
+   "pious": "A demon takes the infants.",
+   "practical": "So many infants die, and nobody can say why."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "yard"
+  ],
+  "mark": "invented",
+  "source": "heavens.md: demon belief inferred (general, not in the reports); infant burials attested",
+  "note": "Who reports it: Mothers in the Uruk huts"
+ },
+ {
+  "id": "report.marsh_lights",
+  "text": "Lights move in the reeds at night.",
+  "readings": {
+   "pious": "Spirits of the drowned.",
+   "practical": "Smugglers' boats avoiding the toll."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "landing",
+   "house"
+  ],
+  "mark": "invented",
+  "source": "heavens.md: invented",
+  "note": "Who reports it: Ubar-Ninazu"
+ },
+ {
+  "id": "report.moon_halo",
+  "text": "There was a ring around the moon on the night it was full.",
+  "readings": {
+   "pious": "The moon god warns of a siege.",
+   "practical": "A ring around the moon means rain."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "house"
+  ],
+  "mark": "invented",
+  "source": "heavens.md: invented",
+  "note": "Who reports it: Ṣilli-Šamaš"
+ },
+ {
+  "id": "report.boat_of_light",
+  "text": "Nanna's boat was seen on the canal with its lamps lit, out of season.",
+  "readings": {
+   "pious": "The god is leaving the city.",
+   "practical": "They were only moving the boat to dry storage."
+  },
+  "about": null,
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "ruin"
+  ],
+  "mark": "attested",
+  "source": "heavens.md: attested festival — R1738; report invented",
+  "note": "Who reports it: Children"
+ },
+ {
+  "id": "report.eridu_voices",
+  "text": "Singing comes from the Enki temple at night, toward ruined Eridu.",
+  "readings": {
+   "pious": "Eridu's god mourns his city.",
+   "practical": "That is only Eridu-liwwir, singing at night."
+  },
+  "about": "place.enki_temple",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "office"
+  ],
+  "mark": "attested",
+  "source": "heavens.md: attested (Eridu tradition) — N:ur_before_the_revolt; report invented",
+  "note": "Who reports it: Soldiers at the tower post"
+ },
+ {
+  "id": "report.dead_soldier",
+  "text": "A soldier killed when the king took the city back has been seen walking at the gate.",
+  "readings": {
+   "pious": "The spirit of an unburied man roams.",
+   "practical": "It was a living soldier who looks like him."
+  },
+  "about": "place.great_gate",
+  "foreshadow": false,
+  "from": {
+   "yearname": "yearname.si10",
+   "month": 8,
+   "day": 1
+  },
+  "weight": 1,
+  "heard_at": [
+   "ruin",
+   "house"
+  ],
+  "mark": "invented",
+  "source": "heavens.md: invented, on the attested belief about the unburied — N:moral_world",
+  "note": "Who reports it: The gatekeeper"
+ }
+]

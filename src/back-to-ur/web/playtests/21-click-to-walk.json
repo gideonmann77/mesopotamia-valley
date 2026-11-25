@@ -1,0 +1,51 @@
+{
+ "name": "click-to-walk",
+ "description": "Walking by pointer: a click on a distant door walks a sensible path round the walls; a click on a person walks next to them and opens the interaction",
+ "covers": [
+  "client:19"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 19: click a distant street tile, then a person"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "watch": "morning",
+    "place": "place.lane_of_booths"
+   }
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "click_tile",
+   "street_near": "place.cook_shop",
+   "note": "a street tile across the quarter: the walk goes round the walls"
+  },
+  {
+   "do": "expect",
+   "state": "moving",
+   "equals": false,
+   "timeout": 20000
+  },
+  {
+   "do": "expect",
+   "state": "inside",
+   "equals": null,
+   "note": "in the street, not through a door"
+  },
+  {
+   "do": "click_tile",
+   "target": "person.ili_ippalsam",
+   "note": "clicking a person walks next to them and opens the interaction"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue",
+   "timeout": 20000
+  }
+ ]
+}

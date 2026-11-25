@@ -1,0 +1,13 @@
+[
+  {
+    "id": "rite.new_moon",
+    "name": "Offerings at the new moon",
+    "deity": "power.nanna",
+    "places": [
+      "place.family_house"
+    ],
+    "closes": [],
+    "public": true,
+    "mark": "invented"
+  }
+]

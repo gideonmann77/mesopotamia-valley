@@ -1,0 +1,179 @@
+{
+ "name": "reading-and-commissions",
+ "covers": [
+  "client:20",
+  "client:21",
+  "client:26"
+ ],
+ "steps": [
+  {
+   "do": "note",
+   "text": "validation step 20: reading after learning signs"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "known_signs": "tier:4",
+    "grant": {
+     "tablets": [
+      {
+       "template": "tablet.silver_loan",
+       "slots": {},
+       "condition": "intact",
+       "envelope": {
+        "present": false,
+        "intact": false
+       },
+       "kept": "carried"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "do": "press",
+   "key": "l"
+  },
+  {
+   "do": "expect",
+   "panel": "ledger"
+  },
+  {
+   "do": "click",
+   "text": "Open in the tablet viewer",
+   "within": ".panel"
+  },
+  {
+   "do": "expect",
+   "panel": "tablet"
+  },
+  {
+   "do": "press",
+   "key": "t"
+  },
+  {
+   "do": "press",
+   "key": "f"
+  },
+  {
+   "do": "shot",
+   "name": "tablet-read"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "steps 21-22: commissions, lawful and unlawful"
+  },
+  {
+   "do": "game",
+   "seed": 11,
+   "setup": {
+    "offer_jobs": [
+     "job.sin_mustal_arrears",
+     "job.fish_debt"
+    ],
+    "job_truths": {
+     "job.sin_mustal_arrears": "sound",
+     "job.fish_debt": "void"
+    }
+   }
+  },
+  {
+   "do": "press",
+   "key": "j"
+  },
+  {
+   "do": "expect",
+   "panel": "commissions"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "accept_job"
+  },
+  {
+   "do": "expect",
+   "view": "jobs.0.status",
+   "equals": "accepted"
+  },
+  {
+   "do": "expect",
+   "panel": "commissions",
+   "no_panel": "tablet",
+   "note": "the debt tablet comes as a line, not a view over Tasks (client §7.2)"
+  },
+  {
+   "do": "expect",
+   "panel": "commissions"
+  },
+  {
+   "do": "click",
+   "within": ".panel",
+   "act": "investigate"
+  },
+  {
+   "do": "expect",
+   "view": "jobs.0.dossier",
+   "min": 1
+  },
+  {
+   "do": "shot",
+   "name": "commission-dossier"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "note",
+   "text": "steps 26 and keyboard: codex and map"
+  },
+  {
+   "do": "press",
+   "key": "c"
+  },
+  {
+   "do": "expect",
+   "panel": "codex"
+  },
+  {
+   "do": "expect",
+   "el": ".panel[data-panel=codex] [data-id=about-record]",
+   "note": "the record marks explained at the codex's head"
+  },
+  {
+   "do": "shot",
+   "name": "codex"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "no_panel": "codex"
+  },
+  {
+   "do": "press",
+   "key": "m"
+  },
+  {
+   "do": "expect",
+   "panel": "map"
+  },
+  {
+   "do": "shot",
+   "name": "map"
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "expect",
+   "no_panel": "map"
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+[
+  {
+    "id": "place.toll_station",
+    "name": "The King's Toll",
+    "district": "district.karum",
+    "letter": "A",
+    "kind": "office",
+    "who": [
+      "person.ipiq_marduk"
+    ],
+    "open": [
+      "dawn",
+      "morning",
+      "midday",
+      "afternoon"
+    ],
+    "closed_on_festivals": false,
+    "dress": 0,
+    "actions": [
+      "talk",
+      "weigh",
+      "read"
+    ],
+    "sign": "balance",
+    "terms": {
+      "standard_weights": true,
+      "fees": {
+        "read": 0
+      }
+    },
+    "mark": "inferred",
+    "source": "R1740 (AbB 2 84)"
+  },
+  {
+    "id": "place.quay_market",
+    "name": "The Quay Booths",
+    "district": "district.karum",
+    "letter": "B",
+    "kind": "market",
+    "who": [],
+    "open": [
+      "dawn",
+      "morning",
+      "midday",
+      "afternoon"
+    ],
+    "closed_on_festivals": false,
+    "actions": [
+      "buy",
+      "sell",
+      "weigh",
+      "talk"
+    ],
+    "sign": null,
+    "terms": {
+      "goods": [
+        {
+          "good": "good.barley",
+          "sells": true,
+          "buys": true
+        },
+        {
+          "good": "item.bread",
+          "sells": true,
+          "buys": false
+        }
+      ],
+      "keeper": "person.beltani",
+      "standard_weights": true
+    },
+    "mark": "inferred",
+    "source": "R1738"
+  },
+  {
+    "id": "place.family_house",
+    "name": "Your Father's House",
+    "district": "district.old_quarter",
+    "letter": "A",
+    "kind": "house",
+    "who": [
+      "person.amat_ninsun"
+    ],
+    "open": [
+      "dawn",
+      "morning",
+      "midday",
+      "afternoon",
+      "evening",
+      "night"
+    ],
+    "closed_on_festivals": false,
+    "actions": [
+      "sleep",
+      "store",
+      "offer",
+      "read"
+    ],
+    "sign": "house",
+    "terms": {
+      "remedies": [
+        "remedy.kispum"
+      ]
+    },
+    "mark": "invented"
+  },
+  {
+    "id": "place.cook_shop",
+    "name": "The Cook-Shop",
+    "district": "district.old_quarter",
+    "letter": "C",
+    "kind": "shop",
+    "who": [
+      "person.beltani"
+    ],
+    "open": [
+      "morning",
+      "midday",
+      "afternoon",
+      "evening"
+    ],
+    "closed_on_festivals": false,
+    "actions": [
+      "buy",
+      "eat",
+      "drink",
+      "talk"
+    ],
+    "sign": "balance",
+    "terms": {
+      "goods": [
+        {
+          "good": "item.bread",
+          "sells": true,
+          "buys": false
+        }
+      ]
+    },
+    "mark": "attested",
+    "source": "R1740 (UE VII pp. 32-33)"
+  }
+]

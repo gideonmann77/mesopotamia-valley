@@ -1,0 +1,45 @@
+{
+ "name": "epilogue-people",
+ "description": "The epilogue (client §5.10) after `simulate --save-to`: the line \"Of the people you came to know…\" names townspeople and their fates, in words",
+ "viewport": [
+  1280,
+  800
+ ],
+ "covers": [
+  "client:43"
+ ],
+ "max_ms": 300000,
+ "steps": [
+  {
+   "do": "note",
+   "text": "the epilogue after a whole game played by the bot: its line of the people the player came to know"
+  },
+  {
+   "do": "simulated",
+   "seed": 3
+  },
+  {
+   "do": "expect",
+   "panel": "ending"
+  },
+  {
+   "do": "click",
+   "text": "Next",
+   "within": ".panel",
+   "until": "Of the people you came to know",
+   "times": 30
+  },
+  {
+   "do": "expect",
+   "text": "Of the people you came to know, .+(still in Ur|had gone|had died)"
+  },
+  {
+   "do": "expect",
+   "no_text": "person\\.[a-z_]+"
+  },
+  {
+   "do": "shot",
+   "name": "epilogue-people"
+  }
+ ]
+}

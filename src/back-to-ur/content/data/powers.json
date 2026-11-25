@@ -1,0 +1,156 @@
+[
+ {
+  "id": "power.nanna",
+  "name": "Nanna / Sîn",
+  "kind": "god",
+  "spheres": "The moon god, lord of Ur, owner of its greatest temple, fields, flocks and silver; the god of the oath at his gate",
+  "places": [
+   "place.ziggurat_terrace",
+   "place.nanna_great_court",
+   "place.gate_of_nanna"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game"
+ },
+ {
+  "id": "power.ningal",
+  "name": "Ningal",
+  "kind": "god",
+  "spheres": "Nanna's consort; her temple stands in the Gipar, and prebend-holders keep its duties by a rota",
+  "places": [
+   "place.ningal_temple"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur's last years, summarised for the game"
+ },
+ {
+  "id": "power.shamash",
+  "name": "Šamaš / Utu",
+  "kind": "god",
+  "spheres": "The sun, judge of truth; oaths by \"Nanna, Šamaš and the king\"; letters invoke him with Marduk",
+  "places": [],
+  "mark": "attested",
+  "source": "Oaths, letters; published studies of Ur in 1740, summarised for the game",
+  "note": "Where: everywhere at dawn"
+ },
+ {
+  "id": "power.enki",
+  "name": "Enki / Ea",
+  "kind": "god",
+  "spheres": "Lord of sweet water and wisdom, god of Eridu; his purifiers keep a separate tradition in Ur",
+  "places": [
+   "place.enki_temple"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740 and of Ur before the revolt, summarised for the game"
+ },
+ {
+  "id": "power.ningublaga",
+  "name": "Ningublaga",
+  "kind": "god",
+  "spheres": "A god whose weapon stands in his court for oaths; some scholars take him for Nin-ezen or Nin-BÀD",
+  "places": [
+   "place.ningublaga_temple"
+  ],
+  "mark": "attested",
+  "source": "UET 5 254; Földi"
+ },
+ {
+  "id": "power.inanna",
+  "name": "Inanna / Ištar",
+  "kind": "god",
+  "spheres": "Goddess before whom witnesses confirm debts",
+  "places": [
+   "place.inanna_temple"
+  ],
+  "mark": "attested",
+  "source": "YOS 12 212"
+ },
+ {
+  "id": "power.hendursag",
+  "name": "Hendursag",
+  "kind": "god",
+  "spheres": "A god of the corner chapel with the red bull-man",
+  "places": [
+   "place.hendursag_chapel"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur in 1740, summarised for the game"
+ },
+ {
+  "id": "power.ninshubur",
+  "name": "Ninšubur",
+  "kind": "god",
+  "spheres": "Messenger deity; chapel at the Five Ways",
+  "places": [
+   "place.ninshubur_chapel"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game"
+ },
+ {
+  "id": "power.ningishzida",
+  "name": "Ningišzida",
+  "kind": "god",
+  "spheres": "God with a temple in the defences",
+  "places": [
+   "place.ningishzida_temple"
+  ],
+  "mark": "attested",
+  "source": "Published studies of Ur's last years, summarised for the game"
+ },
+ {
+  "id": "power.ninazu",
+  "name": "Ninazu",
+  "kind": "god",
+  "spheres": "Netherworld god honoured at the festival for the dead priestesses",
+  "places": [
+   "place.en_cemetery"
+  ],
+  "mark": "attested",
+  "source": "Calendar, earlier"
+ },
+ {
+  "id": "power.amurrum",
+  "name": "Amurrum",
+  "kind": "god",
+  "spheres": "God of the Amorites; \"the street of Amurrum\"; names like Ṣilli-Amurrum",
+  "places": [],
+  "mark": "attested",
+  "source": "Published studies of Ur's last years and of Ur in 1740, summarised for the game",
+  "note": "Where: the street of Amurrum"
+ },
+ {
+  "id": "power.marduk",
+  "name": "Marduk",
+  "kind": "god",
+  "spheres": "Babylon's god; soldiers and officials swear by him; his spade was a divine emblem at the gate of Nanna near Larsa",
+  "places": [
+   "place.house_of_abisum"
+  ],
+  "mark": "attested",
+  "source": "TS 58; letters; published studies of Ur in 1740, summarised for the game"
+ },
+ {
+  "id": "power.personal_god",
+  "name": "The personal god",
+  "kind": "god",
+  "spheres": "The god on one's seal who leads one before Nanna, or before Ningal for a woman",
+  "places": [],
+  "mark": "attested",
+  "source": "Seal designs, Woolley and Mallowan 1976, Ur Excavations VII: The Old Babylonian Period pp. 169–171; the belief inferred (general); published studies of Ur in 1740 and of Sumerian moral life, summarised for the game",
+  "note": "Where: the seal; the main room"
+ },
+ {
+  "id": "power.family_dead",
+  "name": "The family dead",
+  "kind": "dead",
+  "spheres": "Bones in the vault, pushed into the corners; the many infants in paired bowls",
+  "places": [
+   "place.family_house"
+  ],
+  "mark": "attested",
+  "source": "Burials; beliefs attested in OB copies of Sumerian literature; published studies of Ur in 1740 and of Sumerian moral life, summarised for the game",
+  "note": "Where: place.family_house and every house"
+ }
+]

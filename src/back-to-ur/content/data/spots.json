@@ -1,0 +1,1773 @@
+[
+ {
+  "id": "spot.karum.quay_road_north",
+  "district": "district.karum",
+  "x": 6,
+  "y": 2,
+  "what": "The Quay Road by the north end; boat-owners' houses"
+ },
+ {
+  "id": "spot.karum.quay_road_north_b",
+  "district": "district.karum",
+  "x": 7,
+  "y": 2,
+  "what": "The Quay Road by the north end; boat-owners' houses"
+ },
+ {
+  "id": "spot.karum.north_mooring",
+  "district": "district.karum",
+  "x": 4,
+  "y": 4,
+  "what": "Mooring posts on the quay edge; boats tied, boatmen asleep"
+ },
+ {
+  "id": "spot.karum.north_mooring_b",
+  "district": "district.karum",
+  "x": 5,
+  "y": 4,
+  "what": "Mooring posts on the quay edge; boats tied, boatmen asleep"
+ },
+ {
+  "id": "spot.karum.assembly_lane",
+  "district": "district.karum",
+  "x": 20,
+  "y": 5,
+  "what": "The lane beside the merchants' assembly"
+ },
+ {
+  "id": "spot.karum.assembly_lane_b",
+  "district": "district.karum",
+  "x": 20,
+  "y": 6,
+  "what": "The lane beside the merchants' assembly"
+ },
+ {
+  "id": "spot.karum.sealed_corner",
+  "district": "district.karum",
+  "x": 20,
+  "y": 3,
+  "what": "The lane corner by Sîn-muštal's sealed house"
+ },
+ {
+  "id": "spot.karum.reed_cutting",
+  "district": "district.karum",
+  "x": 36,
+  "y": 5,
+  "what": "Reed-cutting ground by the Uruk huts"
+ },
+ {
+  "id": "spot.karum.reed_cutting_b",
+  "district": "district.karum",
+  "x": 37,
+  "y": 5,
+  "what": "Reed-cutting ground by the Uruk huts"
+ },
+ {
+  "id": "spot.karum.uruk_fire",
+  "district": "district.karum",
+  "x": 33,
+  "y": 9,
+  "what": "The huts' cooking fire"
+ },
+ {
+  "id": "spot.karum.uruk_fire_b",
+  "district": "district.karum",
+  "x": 34,
+  "y": 9,
+  "what": "The huts' cooking fire"
+ },
+ {
+  "id": "spot.karum.toll_bench",
+  "district": "district.karum",
+  "x": 6,
+  "y": 10,
+  "what": "Bench beside the toll station's door, on the quay"
+ },
+ {
+  "id": "spot.karum.bridge_head",
+  "district": "district.karum",
+  "x": 5,
+  "y": 12,
+  "what": "The head of the bridge; the beggar's place"
+ },
+ {
+  "id": "spot.karum.bridge_head_b",
+  "district": "district.karum",
+  "x": 6,
+  "y": 12,
+  "what": "The head of the bridge; the beggar's place"
+ },
+ {
+  "id": "spot.karum.storehouse_steps",
+  "district": "district.karum",
+  "x": 15,
+  "y": 13,
+  "what": "Beside the steps of the quay storehouse; barley paid out at evening"
+ },
+ {
+  "id": "spot.karum.storehouse_steps_b",
+  "district": "district.karum",
+  "x": 17,
+  "y": 13,
+  "what": "Steps of the quay storehouse; barley paid out at evening"
+ },
+ {
+  "id": "spot.karum.donkey_gate",
+  "district": "district.karum",
+  "x": 26,
+  "y": 13,
+  "what": "Beside the gate of the donkey yard"
+ },
+ {
+  "id": "spot.karum.gate_road_well",
+  "district": "district.karum",
+  "x": 35,
+  "y": 13,
+  "what": "Beside the well on the gate road"
+ },
+ {
+  "id": "spot.karum.porters_post",
+  "district": "district.karum",
+  "x": 5,
+  "y": 15,
+  "what": "Porters' post by the landing"
+ },
+ {
+  "id": "spot.karum.booth_row",
+  "district": "district.karum",
+  "x": 10,
+  "y": 20,
+  "what": "The row of booths at the quay market"
+ },
+ {
+  "id": "spot.karum.palm_shade",
+  "district": "district.karum",
+  "x": 13,
+  "y": 20,
+  "what": "Palm shade behind the booths"
+ },
+ {
+  "id": "spot.karum.palm_shade_b",
+  "district": "district.karum",
+  "x": 14,
+  "y": 20,
+  "what": "Palm shade behind the booths"
+ },
+ {
+  "id": "spot.karum.towpath",
+  "district": "district.karum",
+  "x": 10,
+  "y": 22,
+  "what": "The towpath along the canal"
+ },
+ {
+  "id": "spot.karum.towpath_b",
+  "district": "district.karum",
+  "x": 11,
+  "y": 22,
+  "what": "The towpath along the canal"
+ },
+ {
+  "id": "spot.karum.net_yard",
+  "district": "district.karum",
+  "x": 6,
+  "y": 25,
+  "what": "Net-drying yard by the fish landing"
+ },
+ {
+  "id": "spot.karum.reed_marsh",
+  "district": "district.karum",
+  "x": 37,
+  "y": 24,
+  "what": "The reed marsh, south-east"
+ },
+ {
+  "id": "spot.karum.reed_marsh_b",
+  "district": "district.karum",
+  "x": 38,
+  "y": 24,
+  "what": "The reed marsh, south-east"
+ },
+ {
+  "id": "spot.karum.marsh_camp",
+  "district": "district.karum",
+  "x": 38,
+  "y": 26,
+  "what": "The marsh camps, deep in the reeds at the south-east corner"
+ },
+ {
+  "id": "spot.rampart.wall_street",
+  "district": "district.rampart",
+  "x": 11,
+  "y": 15,
+  "what": "Wall Street; the houses of masons and labourers"
+ },
+ {
+  "id": "spot.rampart.wall_street_b",
+  "district": "district.rampart",
+  "x": 11,
+  "y": 16,
+  "what": "Wall Street; the houses of masons and labourers"
+ },
+ {
+  "id": "spot.rampart.wall_street_c",
+  "district": "district.rampart",
+  "x": 11,
+  "y": 14,
+  "what": "Wall Street; the houses of masons and labourers"
+ },
+ {
+  "id": "spot.rampart.wall_street_d",
+  "district": "district.rampart",
+  "x": 11,
+  "y": 18,
+  "what": "Wall Street; the houses of masons and labourers"
+ },
+ {
+  "id": "spot.rampart.wall_street_e",
+  "district": "district.rampart",
+  "x": 12,
+  "y": 14,
+  "what": "Wall Street; the houses of masons and labourers"
+ },
+ {
+  "id": "spot.rampart.gate_square",
+  "district": "district.rampart",
+  "x": 19,
+  "y": 12,
+  "what": "The square inside the great gate"
+ },
+ {
+  "id": "spot.rampart.gate_square_b",
+  "district": "district.rampart",
+  "x": 20,
+  "y": 12,
+  "what": "The square inside the great gate"
+ },
+ {
+  "id": "spot.rampart.tower_foot",
+  "district": "district.rampart",
+  "x": 25,
+  "y": 11,
+  "what": "Foot of the gate tower"
+ },
+ {
+  "id": "spot.rampart.breach_north",
+  "district": "district.rampart",
+  "x": 27,
+  "y": 4,
+  "what": "The north breach in the slighted wall"
+ },
+ {
+  "id": "spot.rampart.kiln",
+  "district": "district.rampart",
+  "x": 10,
+  "y": 18,
+  "what": "Outside the mason's yard, under the kiln smoke"
+ },
+ {
+  "id": "spot.rampart.kiln_b",
+  "district": "district.rampart",
+  "x": 11,
+  "y": 19,
+  "what": "Outside the mason's yard, under the kiln smoke"
+ },
+ {
+  "id": "spot.rampart.kiln_c",
+  "district": "district.rampart",
+  "x": 9,
+  "y": 18,
+  "what": "Outside the mason's yard, under the kiln smoke"
+ },
+ {
+  "id": "spot.rampart.heap_edge",
+  "district": "district.rampart",
+  "x": 22,
+  "y": 15,
+  "what": "Edge of the brick heap from the south tower"
+ },
+ {
+  "id": "spot.rampart.heap_edge_b",
+  "district": "district.rampart",
+  "x": 23,
+  "y": 15,
+  "what": "Edge of the brick heap from the south tower"
+ },
+ {
+  "id": "spot.fields.broad_street",
+  "district": "district.fields",
+  "x": 13,
+  "y": 6,
+  "what": "Broad Street, villa-side houses"
+ },
+ {
+  "id": "spot.fields.villa_lane",
+  "district": "district.fields",
+  "x": 7,
+  "y": 6,
+  "what": "The lane by Balmunamhe's villa gate"
+ },
+ {
+  "id": "spot.fields.third_villa",
+  "district": "district.fields",
+  "x": 34,
+  "y": 6,
+  "what": "Before the third villa's door, the squatters' side"
+ },
+ {
+  "id": "spot.fields.main_breach",
+  "district": "district.fields",
+  "x": 15,
+  "y": 9,
+  "what": "The main breach in the city wall onto the fields"
+ },
+ {
+  "id": "spot.fields.wall_foot",
+  "district": "district.fields",
+  "x": 6,
+  "y": 11,
+  "what": "Houses against the wall's foot"
+ },
+ {
+  "id": "spot.fields.flood_strip",
+  "district": "district.fields",
+  "x": 14,
+  "y": 14,
+  "what": "Ploughed strip by the river"
+ },
+ {
+  "id": "spot.fields.flood_strip_b",
+  "district": "district.fields",
+  "x": 15,
+  "y": 14,
+  "what": "Ploughed strip by the river"
+ },
+ {
+  "id": "spot.fields.flood_strip_c",
+  "district": "district.fields",
+  "x": 13,
+  "y": 14,
+  "what": "Ploughed strip by the river"
+ },
+ {
+  "id": "spot.fields.flood_strip_d",
+  "district": "district.fields",
+  "x": 14,
+  "y": 15,
+  "what": "Ploughed strip by the river"
+ },
+ {
+  "id": "spot.fields.threshing_edge",
+  "district": "district.fields",
+  "x": 29,
+  "y": 14,
+  "what": "Field edge by the threshing floor"
+ },
+ {
+  "id": "spot.fields.field_path",
+  "district": "district.fields",
+  "x": 16,
+  "y": 15,
+  "what": "The path between the strips"
+ },
+ {
+  "id": "spot.fields.grove_ladder",
+  "district": "district.fields",
+  "x": 3,
+  "y": 15,
+  "what": "Palm ladder in the temple grove"
+ },
+ {
+  "id": "spot.fields.grove_ladder_b",
+  "district": "district.fields",
+  "x": 4,
+  "y": 15,
+  "what": "Palm ladder in the temple grove"
+ },
+ {
+  "id": "spot.fields.date_shed",
+  "district": "district.fields",
+  "x": 11,
+  "y": 16,
+  "what": "The date shed in the grove"
+ },
+ {
+  "id": "spot.fields.date_shed_b",
+  "district": "district.fields",
+  "x": 12,
+  "y": 16,
+  "what": "The date shed in the grove"
+ },
+ {
+  "id": "spot.fields.date_shed_c",
+  "district": "district.fields",
+  "x": 10,
+  "y": 16,
+  "what": "The date shed in the grove"
+ },
+ {
+  "id": "spot.fields.plank_bridge",
+  "district": "district.fields",
+  "x": 16,
+  "y": 19,
+  "what": "The plank bridge over the canal"
+ },
+ {
+  "id": "spot.fields.canal_bank",
+  "district": "district.fields",
+  "x": 8,
+  "y": 20,
+  "what": "Canal bank; water-drawing and offerings"
+ },
+ {
+  "id": "spot.fields.canal_bank_b",
+  "district": "district.fields",
+  "x": 9,
+  "y": 20,
+  "what": "Canal bank; water-drawing and offerings"
+ },
+ {
+  "id": "spot.fields.canal_bank_c",
+  "district": "district.fields",
+  "x": 7,
+  "y": 20,
+  "what": "Canal bank; water-drawing and offerings"
+ },
+ {
+  "id": "spot.fields.east_canal",
+  "district": "district.fields",
+  "x": 30,
+  "y": 20,
+  "what": "The east canal bank; farmsteads"
+ },
+ {
+  "id": "spot.fields.east_canal_b",
+  "district": "district.fields",
+  "x": 31,
+  "y": 20,
+  "what": "The east canal bank; farmsteads"
+ },
+ {
+  "id": "spot.fields.reed_bed",
+  "district": "district.fields",
+  "x": 20,
+  "y": 22,
+  "what": "The reed bed beyond the fields"
+ },
+ {
+  "id": "spot.fields.reed_bed_b",
+  "district": "district.fields",
+  "x": 21,
+  "y": 22,
+  "what": "The reed bed beyond the fields"
+ },
+ {
+  "id": "spot.fields.sesame_edge",
+  "district": "district.fields",
+  "x": 12,
+  "y": 23,
+  "what": "Edge of the sesame field"
+ },
+ {
+  "id": "spot.fields.fold_back",
+  "district": "district.fields",
+  "x": 38,
+  "y": 23,
+  "what": "Grazing behind the fold"
+ },
+ {
+  "id": "spot.fields.fold_back_b",
+  "district": "district.fields",
+  "x": 39,
+  "y": 23,
+  "what": "Grazing behind the fold"
+ },
+ {
+  "id": "spot.fields.flood_field",
+  "district": "district.fields",
+  "x": 3,
+  "y": 25,
+  "what": "The flood field and its huts"
+ },
+ {
+  "id": "spot.fields.flood_field_b",
+  "district": "district.fields",
+  "x": 4,
+  "y": 25,
+  "what": "The flood field and its huts"
+ },
+ {
+  "id": "spot.fields.flood_field_c",
+  "district": "district.fields",
+  "x": 2,
+  "y": 25,
+  "what": "The flood field and its huts"
+ },
+ {
+  "id": "spot.fields.flood_field_d",
+  "district": "district.fields",
+  "x": 3,
+  "y": 26,
+  "what": "The flood field and its huts"
+ },
+ {
+  "id": "spot.fields.east_grove",
+  "district": "district.fields",
+  "x": 34,
+  "y": 26,
+  "what": "The eastern orchards"
+ },
+ {
+  "id": "spot.old_quarter.five_ways",
+  "district": "district.old_quarter",
+  "x": 13,
+  "y": 13,
+  "what": "The Five Ways, beside the pedestal: the elders' corner"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well",
+  "district": "district.old_quarter",
+  "x": 16,
+  "y": 14,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_b",
+  "district": "district.old_quarter",
+  "x": 17,
+  "y": 14,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_c",
+  "district": "district.old_quarter",
+  "x": 16,
+  "y": 13,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_d",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 14,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_e",
+  "district": "district.old_quarter",
+  "x": 17,
+  "y": 13,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_f",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 15,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_g",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 13,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_h",
+  "district": "district.old_quarter",
+  "x": 17,
+  "y": 12,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_i",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 16,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_well_j",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 12,
+  "what": "The edge of the well at the Five Ways"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_b",
+  "district": "district.old_quarter",
+  "x": 12,
+  "y": 13,
+  "what": "The Five Ways, beside the pedestal: the elders' corner"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_c",
+  "district": "district.old_quarter",
+  "x": 13,
+  "y": 14,
+  "what": "The Five Ways, beside the pedestal: the elders' corner"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_d",
+  "district": "district.old_quarter",
+  "x": 15,
+  "y": 13,
+  "what": "The Five Ways, beside the pedestal: the elders' corner"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_e",
+  "district": "district.old_quarter",
+  "x": 12,
+  "y": 12,
+  "what": "The Five Ways, beside the pedestal: the elders' corner"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_f",
+  "district": "district.old_quarter",
+  "x": 11,
+  "y": 13,
+  "what": "The Five Ways, beside the pedestal: the elders' corner"
+ },
+ {
+  "id": "spot.old_quarter.five_ways_g",
+  "district": "district.old_quarter",
+  "x": 12,
+  "y": 14,
+  "what": "The Five Ways, beside the pedestal: the elders' corner"
+ },
+ {
+  "id": "spot.old_quarter.barbers_wall",
+  "district": "district.old_quarter",
+  "x": 14,
+  "y": 12,
+  "what": "Shade wall on the north side of the Five Ways: the barber's stool"
+ },
+ {
+  "id": "spot.old_quarter.barbers_wall_b",
+  "district": "district.old_quarter",
+  "x": 15,
+  "y": 12,
+  "what": "Shade wall on the north side of the Five Ways: the barber's stool"
+ },
+ {
+  "id": "spot.old_quarter.barbers_wall_c",
+  "district": "district.old_quarter",
+  "x": 14,
+  "y": 13,
+  "what": "Shade wall on the north side of the Five Ways: the barber's stool"
+ },
+ {
+  "id": "spot.old_quarter.barbers_wall_d",
+  "district": "district.old_quarter",
+  "x": 16,
+  "y": 12,
+  "what": "Shade wall on the north side of the Five Ways: the barber's stool"
+ },
+ {
+  "id": "spot.old_quarter.chapel_steps",
+  "district": "district.old_quarter",
+  "x": 19,
+  "y": 11,
+  "what": "The street of Amurrum below the Hendursag chapel's steps: the beggar's place, the old men's sun"
+ },
+ {
+  "id": "spot.old_quarter.chapel_steps_b",
+  "district": "district.old_quarter",
+  "x": 21,
+  "y": 11,
+  "what": "The street of Amurrum below the Hendursag chapel's steps: the beggar's place, the old men's sun"
+ },
+ {
+  "id": "spot.old_quarter.fullers_vat",
+  "district": "district.old_quarter",
+  "x": 2,
+  "y": 13,
+  "what": "The fuller's vat and drying lines at the west end of the Lane of Ninšubur"
+ },
+ {
+  "id": "spot.old_quarter.fullers_vat_b",
+  "district": "district.old_quarter",
+  "x": 3,
+  "y": 13,
+  "what": "The fuller's vat and drying lines at the west end of the Lane of Ninšubur"
+ },
+ {
+  "id": "spot.old_quarter.house_of_uselli",
+  "district": "district.old_quarter",
+  "x": 5,
+  "y": 13,
+  "what": "Lane of Ninšubur, before the leatherworker's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_lummani_ili",
+  "district": "district.old_quarter",
+  "x": 7,
+  "y": 13,
+  "what": "Lane of Ninšubur, before the porter's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_wise_woman",
+  "district": "district.old_quarter",
+  "x": 10,
+  "y": 13,
+  "what": "Lane of Ninšubur, before Nīši-īnīšu's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_iddin_sin",
+  "district": "district.old_quarter",
+  "x": 2,
+  "y": 8,
+  "what": "Lane of Abisum, before Iddin-Sîn's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_apil_ilisu",
+  "district": "district.old_quarter",
+  "x": 8,
+  "y": 8,
+  "what": "Lane of Abisum, before Apil-ilišu's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_uri_liser",
+  "district": "district.old_quarter",
+  "x": 12,
+  "y": 8,
+  "what": "Lane of Abisum, before Uri-lišer's door, where he lends"
+ },
+ {
+  "id": "spot.old_quarter.house_of_balitum",
+  "district": "district.old_quarter",
+  "x": 4,
+  "y": 8,
+  "what": "Before the door of the house: Baliṭum's sons"
+ },
+ {
+  "id": "spot.old_quarter.house_of_balitum_b",
+  "district": "district.old_quarter",
+  "x": 5,
+  "y": 8,
+  "what": "Before the door of the house: Baliṭum's sons"
+ },
+ {
+  "id": "spot.old_quarter.house_of_beli_iddinam",
+  "district": "district.old_quarter",
+  "x": 9,
+  "y": 8,
+  "what": "Before the door of the house: Bēlī-iddinam's household"
+ },
+ {
+  "id": "spot.old_quarter.house_of_beli_iddinam_b",
+  "district": "district.old_quarter",
+  "x": 10,
+  "y": 8,
+  "what": "Before the door of the house: Bēlī-iddinam's household"
+ },
+ {
+  "id": "spot.old_quarter.house_of_nur_kabta",
+  "district": "district.old_quarter",
+  "x": 4,
+  "y": 13,
+  "what": "Before the door of the house: Nūr-Kabta's half"
+ },
+ {
+  "id": "spot.old_quarter.house_of_inanna_dingirmu",
+  "district": "district.old_quarter",
+  "x": 9,
+  "y": 13,
+  "what": "Before the door of the house: Inanna-dingirmu's half, across the party wall"
+ },
+ {
+  "id": "spot.old_quarter.surveyors_door",
+  "district": "district.old_quarter",
+  "x": 15,
+  "y": 8,
+  "what": "Before the door of the narrow house: Ana-Sîn-ēmid"
+ },
+ {
+  "id": "spot.old_quarter.house_of_nabi_shamash",
+  "district": "district.old_quarter",
+  "x": 26,
+  "y": 6,
+  "what": "Smiths' Alley, before the collector's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_sin_iribam",
+  "district": "district.old_quarter",
+  "x": 31,
+  "y": 6,
+  "what": "Smiths' Alley, before the scribe's house"
+ },
+ {
+  "id": "spot.old_quarter.jewellers_bench",
+  "district": "district.old_quarter",
+  "x": 34,
+  "y": 6,
+  "what": "Smiths' Alley: the jeweller's bench under an awning"
+ },
+ {
+  "id": "spot.old_quarter.jewellers_bench_b",
+  "district": "district.old_quarter",
+  "x": 33,
+  "y": 6,
+  "what": "Smiths' Alley: the jeweller's bench under an awning"
+ },
+ {
+  "id": "spot.old_quarter.smiths_alley_end",
+  "district": "district.old_quarter",
+  "x": 36,
+  "y": 6,
+  "what": "Before the door of rooms: the jeweller's house and strongbox"
+ },
+ {
+  "id": "spot.old_quarter.smiths_alley_end_b",
+  "district": "district.old_quarter",
+  "x": 37,
+  "y": 6,
+  "what": "Before the door of rooms: the jeweller's house and strongbox"
+ },
+ {
+  "id": "spot.old_quarter.carpenters_door",
+  "district": "district.old_quarter",
+  "x": 35,
+  "y": 6,
+  "what": "Before the door of the house: the carpenter's yard"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ahum",
+  "district": "district.old_quarter",
+  "x": 28,
+  "y": 11,
+  "what": "Before the door of the house: Ahum and Muhaditum"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ahum_b",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 11,
+  "what": "Before the door of the house: Ahum and Muhaditum"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ahum_c",
+  "district": "district.old_quarter",
+  "x": 27,
+  "y": 11,
+  "what": "Before the door of the house: Ahum and Muhaditum"
+ },
+ {
+  "id": "spot.old_quarter.house_of_shamash_ili",
+  "district": "district.old_quarter",
+  "x": 22,
+  "y": 11,
+  "what": "Street of Amurrum, before the seal-cutter's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_kuni",
+  "district": "district.old_quarter",
+  "x": 25,
+  "y": 11,
+  "what": "Street of Amurrum, before Kunî's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_kuni_b",
+  "district": "district.old_quarter",
+  "x": 26,
+  "y": 11,
+  "what": "Street of Amurrum, before Kunî's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_nepeset_sin",
+  "district": "district.old_quarter",
+  "x": 30,
+  "y": 11,
+  "what": "Street of Amurrum, before Nēpešet-Sîn's son's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_imgur_sin",
+  "district": "district.old_quarter",
+  "x": 35,
+  "y": 11,
+  "what": "Street of Amurrum, before the old uncle's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ili_remanni",
+  "district": "district.old_quarter",
+  "x": 37,
+  "y": 11,
+  "what": "Street of Amurrum, before the watchman's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_sin_ismeni",
+  "district": "district.old_quarter",
+  "x": 38,
+  "y": 11,
+  "what": "Before the door of the narrow house: Sîn-išmeni's own house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_immertum",
+  "district": "district.old_quarter",
+  "x": 1,
+  "y": 18,
+  "what": "West end of the Lane of the Ovens: the widow's house"
+ },
+ {
+  "id": "spot.old_quarter.beer_house",
+  "district": "district.old_quarter",
+  "x": 3,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_b",
+  "district": "district.old_quarter",
+  "x": 4,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_c",
+  "district": "district.old_quarter",
+  "x": 2,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_d",
+  "district": "district.old_quarter",
+  "x": 5,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_e",
+  "district": "district.old_quarter",
+  "x": 9,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_f",
+  "district": "district.old_quarter",
+  "x": 10,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_g",
+  "district": "district.old_quarter",
+  "x": 16,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_h",
+  "district": "district.old_quarter",
+  "x": 17,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_i",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_j",
+  "district": "district.old_quarter",
+  "x": 19,
+  "y": 18,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_k",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 19,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.beer_house_l",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 17,
+  "what": "Lane of the Ovens before the door of the house: Lamassī's beer jars and bench"
+ },
+ {
+  "id": "spot.old_quarter.house_of_nur_estar",
+  "district": "district.old_quarter",
+  "x": 6,
+  "y": 18,
+  "what": "Lane of the Ovens, before Nūr-Eštar's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_nur_estar_b",
+  "district": "district.old_quarter",
+  "x": 7,
+  "y": 18,
+  "what": "Lane of the Ovens, before Nūr-Eštar's house"
+ },
+ {
+  "id": "spot.old_quarter.reed_pitch",
+  "district": "district.old_quarter",
+  "x": 8,
+  "y": 18,
+  "what": "Lane of the Ovens: Mannašu's reed lean-to and stacked mats"
+ },
+ {
+  "id": "spot.old_quarter.house_of_baya",
+  "district": "district.old_quarter",
+  "x": 11,
+  "y": 18,
+  "what": "Lane of the Ovens, before the cook's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ea_rim_ili",
+  "district": "district.old_quarter",
+  "x": 14,
+  "y": 18,
+  "what": "Lane of the Ovens: the bakery and its ovens"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ea_rim_ili_b",
+  "district": "district.old_quarter",
+  "x": 15,
+  "y": 18,
+  "what": "Lane of the Ovens: the bakery and its ovens"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ea_rim_ili_c",
+  "district": "district.old_quarter",
+  "x": 13,
+  "y": 18,
+  "what": "Lane of the Ovens: the bakery and its ovens"
+ },
+ {
+  "id": "spot.old_quarter.house_of_elmesum",
+  "district": "district.old_quarter",
+  "x": 20,
+  "y": 18,
+  "what": "Lane of the Ovens, before the barber's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_elmesum_b",
+  "district": "district.old_quarter",
+  "x": 21,
+  "y": 18,
+  "what": "Lane of the Ovens, before the barber's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_lustasim_ili",
+  "district": "district.old_quarter",
+  "x": 25,
+  "y": 18,
+  "what": "Lane of the Ovens, before Luštašim-ilī's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_sha_nanaya",
+  "district": "district.old_quarter",
+  "x": 27,
+  "y": 18,
+  "what": "Lane of the Ovens, before Mattû's house, near the family house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ningal_ummi",
+  "district": "district.old_quarter",
+  "x": 31,
+  "y": 18,
+  "what": "Lane of the Ovens, before the midwife's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_ningal_ummi_b",
+  "district": "district.old_quarter",
+  "x": 30,
+  "y": 18,
+  "what": "Lane of the Ovens, before the midwife's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_sin_uselli",
+  "district": "district.old_quarter",
+  "x": 34,
+  "y": 18,
+  "what": "Lane of the Ovens, before Sîn-uṣelli's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_sin_uselli_b",
+  "district": "district.old_quarter",
+  "x": 35,
+  "y": 18,
+  "what": "Lane of the Ovens, before Sîn-uṣelli's house"
+ },
+ {
+  "id": "spot.old_quarter.potters_pitch",
+  "district": "district.old_quarter",
+  "x": 36,
+  "y": 18,
+  "what": "Lane of the Ovens: the potter's wheel and drying jars"
+ },
+ {
+  "id": "spot.old_quarter.potters_pitch_b",
+  "district": "district.old_quarter",
+  "x": 37,
+  "y": 18,
+  "what": "Lane of the Ovens: the potter's wheel and drying jars"
+ },
+ {
+  "id": "spot.old_quarter.potters_door",
+  "district": "district.old_quarter",
+  "x": 38,
+  "y": 18,
+  "what": "Before the door of the narrow house: the potter's house and kiln"
+ },
+ {
+  "id": "spot.old_quarter.potters_door_b",
+  "district": "district.old_quarter",
+  "x": 39,
+  "y": 18,
+  "what": "Before the door of the narrow house: the potter's house and kiln"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 21,
+  "what": "The blind alley beside the family house: where children and young men gather"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane_house",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 25,
+  "what": "Before the door of the house off the blind alley: Iddin-Nanaya's household"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane_house_b",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 26,
+  "what": "Before the door of the house off the blind alley: Iddin-Nanaya's household"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane_house_c",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 24,
+  "what": "Before the door of the house off the blind alley: Iddin-Nanaya's household"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane_b",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 22,
+  "what": "The blind alley beside the family house: where children and young men gather"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane_c",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 20,
+  "what": "The blind alley beside the family house: where children and young men gather"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane_d",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 23,
+  "what": "The blind alley beside the family house: where children and young men gather"
+ },
+ {
+  "id": "spot.old_quarter.blind_lane_e",
+  "district": "district.old_quarter",
+  "x": 29,
+  "y": 19,
+  "what": "The blind alley beside the family house: where children and young men gather"
+ },
+ {
+  "id": "spot.old_quarter.south_lane",
+  "district": "district.old_quarter",
+  "x": 18,
+  "y": 25,
+  "what": "South end of the Lane of Hendursag: the watchman's turn"
+ },
+ {
+  "id": "spot.old_quarter.seal_booth",
+  "district": "district.old_quarter",
+  "x": 6,
+  "y": 24,
+  "what": "Lane of the Booths: the seal-cutter's booth"
+ },
+ {
+  "id": "spot.old_quarter.leather_booth",
+  "district": "district.old_quarter",
+  "x": 13,
+  "y": 24,
+  "what": "Lane of the Booths: the leatherworker's booth"
+ },
+ {
+  "id": "spot.old_quarter.scribe_booth",
+  "district": "district.old_quarter",
+  "x": 15,
+  "y": 24,
+  "what": "Lane of the Booths: Sîn-iribam's writing booth"
+ },
+ {
+  "id": "spot.old_quarter.house_of_halqilum",
+  "district": "district.old_quarter",
+  "x": 20,
+  "y": 6,
+  "what": "Smiths' Alley, west end: Halqilum's house"
+ },
+ {
+  "id": "spot.old_quarter.house_of_imguya",
+  "district": "district.old_quarter",
+  "x": 33,
+  "y": 11,
+  "what": "Beside the door of Imguya's house, Street of Amurrum"
+ },
+ {
+  "id": "spot.old_quarter.house_of_muzuse",
+  "district": "district.old_quarter",
+  "x": 24,
+  "y": 18,
+  "what": "Beside the door of Muzuše's house, Lane of the Ovens"
+ },
+ {
+  "id": "spot.old_quarter.house_of_appa",
+  "district": "district.old_quarter",
+  "x": 22,
+  "y": 18,
+  "what": "Before Appa's house, Lane of the Ovens"
+ },
+ {
+  "id": "spot.clergy_quarter.well",
+  "district": "district.clergy_quarter",
+  "x": 5,
+  "y": 9,
+  "what": "Beside the well of the Little Square: water-jars, the evening meeting place"
+ },
+ {
+  "id": "spot.clergy_quarter.well_b",
+  "district": "district.clergy_quarter",
+  "x": 6,
+  "y": 9,
+  "what": "Beside the well of the Little Square: water-jars, the evening meeting place"
+ },
+ {
+  "id": "spot.clergy_quarter.well_c",
+  "district": "district.clergy_quarter",
+  "x": 5,
+  "y": 8,
+  "what": "Beside the well of the Little Square: water-jars, the evening meeting place"
+ },
+ {
+  "id": "spot.clergy_quarter.enki_street",
+  "district": "district.clergy_quarter",
+  "x": 22,
+  "y": 8,
+  "what": "The street of Enki, middle: house fronts, a bench in the shade"
+ },
+ {
+  "id": "spot.clergy_quarter.enki_street_b",
+  "district": "district.clergy_quarter",
+  "x": 23,
+  "y": 8,
+  "what": "The street of Enki, middle: house fronts, a bench in the shade"
+ },
+ {
+  "id": "spot.clergy_quarter.enki_street_c",
+  "district": "district.clergy_quarter",
+  "x": 21,
+  "y": 8,
+  "what": "The street of Enki, middle: house fronts, a bench in the shade"
+ },
+ {
+  "id": "spot.clergy_quarter.enki_street_d",
+  "district": "district.clergy_quarter",
+  "x": 20,
+  "y": 8,
+  "what": "The street of Enki, middle: house fronts, a bench in the shade"
+ },
+ {
+  "id": "spot.clergy_quarter.ningal_corner",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 8,
+  "what": "Where the street of Enki meets the street of Ningal"
+ },
+ {
+  "id": "spot.clergy_quarter.ningal_corner_b",
+  "district": "district.clergy_quarter",
+  "x": 31,
+  "y": 8,
+  "what": "Where the street of Enki meets the street of Ningal"
+ },
+ {
+  "id": "spot.clergy_quarter.ningal_corner_c",
+  "district": "district.clergy_quarter",
+  "x": 29,
+  "y": 8,
+  "what": "Where the street of Enki meets the street of Ningal"
+ },
+ {
+  "id": "spot.clergy_quarter.ningal_street_top",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 2,
+  "what": "The top of the street of Ningal, below the way up to the precinct"
+ },
+ {
+  "id": "spot.clergy_quarter.ningal_street_top_b",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 3,
+  "what": "The top of the street of Ningal, below the way up to the precinct"
+ },
+ {
+  "id": "spot.clergy_quarter.ningal_street_top_c",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 1,
+  "what": "The top of the street of Ningal, below the way up to the precinct"
+ },
+ {
+  "id": "spot.clergy_quarter.ningal_street_top_d",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 4,
+  "what": "The top of the street of Ningal, below the way up to the precinct"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane",
+  "district": "district.clergy_quarter",
+  "x": 14,
+  "y": 18,
+  "what": "The Lane of the Oven-men, west: the bakehouse and its smoke"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_east",
+  "district": "district.clergy_quarter",
+  "x": 28,
+  "y": 18,
+  "what": "The Lane of the Oven-men, east: doorsteps, knucklebones"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_east_b",
+  "district": "district.clergy_quarter",
+  "x": 29,
+  "y": 18,
+  "what": "The Lane of the Oven-men, east: doorsteps, knucklebones"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_east_c",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 18,
+  "what": "The Lane of the Oven-men, east: doorsteps, knucklebones"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_b",
+  "district": "district.clergy_quarter",
+  "x": 15,
+  "y": 18,
+  "what": "The Lane of the Oven-men, west: the bakehouse and its smoke"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_c",
+  "district": "district.clergy_quarter",
+  "x": 16,
+  "y": 18,
+  "what": "The Lane of the Oven-men, west: the bakehouse and its smoke"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_d",
+  "district": "district.clergy_quarter",
+  "x": 12,
+  "y": 18,
+  "what": "The Lane of the Oven-men, west: the bakehouse and its smoke"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_e",
+  "district": "district.clergy_quarter",
+  "x": 17,
+  "y": 18,
+  "what": "The Lane of the Oven-men, west: the bakehouse and its smoke"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_f",
+  "district": "district.clergy_quarter",
+  "x": 11,
+  "y": 18,
+  "what": "The Lane of the Oven-men, west: the bakehouse and its smoke"
+ },
+ {
+  "id": "spot.clergy_quarter.oven_lane_g",
+  "district": "district.clergy_quarter",
+  "x": 18,
+  "y": 18,
+  "what": "The Lane of the Oven-men, west: the bakehouse and its smoke"
+ },
+ {
+  "id": "spot.clergy_quarter.door_ana_pani_ilim",
+  "district": "district.clergy_quarter",
+  "x": 5,
+  "y": 7,
+  "what": "Before the door of Ana-pāni-ilim's house, north of the Little Square"
+ },
+ {
+  "id": "spot.clergy_quarter.door_sin_ma_ilum",
+  "district": "district.clergy_quarter",
+  "x": 5,
+  "y": 10,
+  "what": "Before the door of Sîn-ma-ilum's house, below the Little Square"
+ },
+ {
+  "id": "spot.clergy_quarter.door_sin_ma_ilum_b",
+  "district": "district.clergy_quarter",
+  "x": 6,
+  "y": 10,
+  "what": "Before the door of Sîn-ma-ilum's house, below the Little Square"
+ },
+ {
+  "id": "spot.clergy_quarter.door_sin_ismeni",
+  "district": "district.clergy_quarter",
+  "x": 5,
+  "y": 18,
+  "what": "Before the door of Sîn-išmeni's house"
+ },
+ {
+  "id": "spot.clergy_quarter.door_inbi_ilisu",
+  "district": "district.clergy_quarter",
+  "x": 13,
+  "y": 18,
+  "what": "Before the door of Inbi-ilišu's house, south side of the Lane of the Oven-men"
+ },
+ {
+  "id": "spot.clergy_quarter.door_uselli",
+  "district": "district.clergy_quarter",
+  "x": 24,
+  "y": 18,
+  "what": "Before the door of the house of Sîn-uṣelli son of Ku-Ningal"
+ },
+ {
+  "id": "spot.clergy_quarter.door_nidnat_sin",
+  "district": "district.clergy_quarter",
+  "x": 25,
+  "y": 8,
+  "what": "Before the door of Nidnat-Sîn's house on the street of Enki"
+ },
+ {
+  "id": "spot.clergy_quarter.door_nidnat_sin_b",
+  "district": "district.clergy_quarter",
+  "x": 27,
+  "y": 8,
+  "what": "Before the door of Nidnat-Sîn's house on the street of Enki"
+ },
+ {
+  "id": "spot.clergy_quarter.door_nidnat_sin_c",
+  "district": "district.clergy_quarter",
+  "x": 24,
+  "y": 8,
+  "what": "Before the door of Nidnat-Sîn's house on the street of Enki"
+ },
+ {
+  "id": "spot.clergy_quarter.door_uri_liser",
+  "district": "district.clergy_quarter",
+  "x": 27,
+  "y": 18,
+  "what": "Before the door of Uri-lišer's house"
+ },
+ {
+  "id": "spot.clergy_quarter.door_ah_kalla",
+  "district": "district.clergy_quarter",
+  "x": 35,
+  "y": 8,
+  "what": "Before the door of Ah-kalla's house"
+ },
+ {
+  "id": "spot.clergy_quarter.door_ah_kalla_b",
+  "district": "district.clergy_quarter",
+  "x": 36,
+  "y": 8,
+  "what": "Before the door of Ah-kalla's house"
+ },
+ {
+  "id": "spot.clergy_quarter.door_iddin_ninsikila",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 24,
+  "what": "Before the door of Iddin-Ninsikila's house, south-east"
+ },
+ {
+  "id": "spot.clergy_quarter.door_daya",
+  "district": "district.clergy_quarter",
+  "x": 30,
+  "y": 25,
+  "what": "Before the door of Daya's house, south-east"
+ },
+ {
+  "id": "spot.precinct.processional_way",
+  "district": "district.precinct",
+  "x": 10,
+  "y": 14,
+  "what": "The Processional Way below the terrace wall; drills, processions"
+ },
+ {
+  "id": "spot.precinct.processional_way_b",
+  "district": "district.precinct",
+  "x": 11,
+  "y": 14,
+  "what": "The Processional Way below the terrace wall; drills, processions"
+ },
+ {
+  "id": "spot.precinct.processional_way_c",
+  "district": "district.precinct",
+  "x": 9,
+  "y": 14,
+  "what": "The Processional Way below the terrace wall; drills, processions"
+ },
+ {
+  "id": "spot.precinct.processional_way_d",
+  "district": "district.precinct",
+  "x": 10,
+  "y": 15,
+  "what": "The Processional Way below the terrace wall; drills, processions"
+ },
+ {
+  "id": "spot.precinct.processional_way_e",
+  "district": "district.precinct",
+  "x": 12,
+  "y": 14,
+  "what": "The Processional Way below the terrace wall; drills, processions"
+ },
+ {
+  "id": "spot.precinct.processional_way_f",
+  "district": "district.precinct",
+  "x": 11,
+  "y": 15,
+  "what": "The Processional Way below the terrace wall; drills, processions"
+ },
+ {
+  "id": "spot.precinct.processional_way_g",
+  "district": "district.precinct",
+  "x": 8,
+  "y": 14,
+  "what": "The Processional Way below the terrace wall; drills, processions"
+ },
+ {
+  "id": "spot.precinct.dublamah_steps",
+  "district": "district.precinct",
+  "x": 23,
+  "y": 14,
+  "what": "The steps before the walled-up Dublamah; the herald's post"
+ },
+ {
+  "id": "spot.precinct.dublamah_steps_b",
+  "district": "district.precinct",
+  "x": 24,
+  "y": 14,
+  "what": "The steps before the walled-up Dublamah; the herald's post"
+ },
+ {
+  "id": "spot.precinct.guard_post",
+  "district": "district.precinct",
+  "x": 21,
+  "y": 15,
+  "what": "The guard's reed screen at the head of the Lane of the Oath"
+ },
+ {
+  "id": "spot.precinct.guard_post_b",
+  "district": "district.precinct",
+  "x": 22,
+  "y": 15,
+  "what": "The guard's reed screen at the head of the Lane of the Oath"
+ },
+ {
+  "id": "spot.precinct.guard_post_c",
+  "district": "district.precinct",
+  "x": 20,
+  "y": 15,
+  "what": "The guard's reed screen at the head of the Lane of the Oath"
+ },
+ {
+  "id": "spot.precinct.guard_post_d",
+  "district": "district.precinct",
+  "x": 21,
+  "y": 16,
+  "what": "The guard's reed screen at the head of the Lane of the Oath"
+ },
+ {
+  "id": "spot.precinct.lane_of_oath",
+  "district": "district.precinct",
+  "x": 21,
+  "y": 21,
+  "what": "The Lane of the Oath between the Ningublaga temple and the Gipar wall"
+ },
+ {
+  "id": "spot.precinct.ganunmah_door",
+  "district": "district.precinct",
+  "x": 7,
+  "y": 14,
+  "what": "Outside the gate of the Ganunmah: the doorkeeper's bench, the tally-man"
+ },
+ {
+  "id": "spot.precinct.ganunmah_door_b",
+  "district": "district.precinct",
+  "x": 8,
+  "y": 15,
+  "what": "Inside the gate of the Ganunmah: the doorkeeper's lodge, the tally-man"
+ },
+ {
+  "id": "spot.precinct.ganunmah_door_c",
+  "district": "district.precinct",
+  "x": 6,
+  "y": 15,
+  "what": "Inside the gate of the Ganunmah: the doorkeeper's lodge, the tally-man"
+ },
+ {
+  "id": "spot.precinct.ganunmah_door_d",
+  "district": "district.precinct",
+  "x": 5,
+  "y": 14,
+  "what": "Outside the gate of the Ganunmah: the tally-man's table on issue days"
+ },
+ {
+  "id": "spot.precinct.ganunmah_yard",
+  "district": "district.precinct",
+  "x": 9,
+  "y": 15,
+  "what": "Outside the Ganunmah wall: porters' mats, the oil-man's jars"
+ },
+ {
+  "id": "spot.precinct.ganunmah_yard_b",
+  "district": "district.precinct",
+  "x": 5,
+  "y": 15,
+  "what": "Outside the Ganunmah wall: porters' mats, the oil-man's jars"
+ },
+ {
+  "id": "spot.precinct.ganunmah_yard_c",
+  "district": "district.precinct",
+  "x": 6,
+  "y": 14,
+  "what": "Outside the Ganunmah wall: porters' mats, the oil-man's jars"
+ },
+ {
+  "id": "spot.precinct.ganunmah_yard_d",
+  "district": "district.precinct",
+  "x": 4,
+  "y": 15,
+  "what": "Outside the Ganunmah wall: porters' mats, the oil-man's jars"
+ },
+ {
+  "id": "spot.precinct.great_court_altar",
+  "district": "district.precinct",
+  "x": 33,
+  "y": 8,
+  "what": "Before the altar of Nanna's great court"
+ },
+ {
+  "id": "spot.precinct.great_court_bases",
+  "district": "district.precinct",
+  "x": 33,
+  "y": 5,
+  "what": "Among the stela bases of the great court"
+ },
+ {
+  "id": "spot.precinct.stela_court",
+  "district": "district.precinct",
+  "x": 29,
+  "y": 17,
+  "what": "Court C7, beside Hammurabi's stela"
+ },
+ {
+  "id": "spot.precinct.stela_court_b",
+  "district": "district.precinct",
+  "x": 30,
+  "y": 17,
+  "what": "Court C7, beside Hammurabi's stela"
+ },
+ {
+  "id": "spot.precinct.gipar_kitchen",
+  "district": "district.precinct",
+  "x": 33,
+  "y": 19,
+  "what": "The Gipar kitchen: ovens, brewing vats, querns"
+ },
+ {
+  "id": "spot.precinct.gipar_kitchen_b",
+  "district": "district.precinct",
+  "x": 34,
+  "y": 19,
+  "what": "The Gipar kitchen: ovens, brewing vats, querns"
+ },
+ {
+  "id": "spot.precinct.gipar_kitchen_c",
+  "district": "district.precinct",
+  "x": 32,
+  "y": 19,
+  "what": "The Gipar kitchen: ovens, brewing vats, querns"
+ },
+ {
+  "id": "spot.precinct.gipar_kitchen_d",
+  "district": "district.precinct",
+  "x": 34,
+  "y": 18,
+  "what": "The Gipar kitchen: ovens, brewing vats, querns"
+ },
+ {
+  "id": "spot.precinct.gipar_kitchen_e",
+  "district": "district.precinct",
+  "x": 31,
+  "y": 19,
+  "what": "The Gipar kitchen: ovens, brewing vats, querns"
+ },
+ {
+  "id": "spot.precinct.gipar_kitchen_f",
+  "district": "district.precinct",
+  "x": 32,
+  "y": 18,
+  "what": "The Gipar kitchen: ovens, brewing vats, querns"
+ },
+ {
+  "id": "spot.precinct.cemetery_door",
+  "district": "district.precinct",
+  "x": 35,
+  "y": 18,
+  "what": "The watchman's lean-to at the door of the en-priestesses' burial ground"
+ },
+ {
+  "id": "spot.precinct.cemetery_door_b",
+  "district": "district.precinct",
+  "x": 36,
+  "y": 19,
+  "what": "The watchman's lean-to at the door of the en-priestesses' burial ground"
+ },
+ {
+  "id": "spot.precinct.ningal_altar",
+  "district": "district.precinct",
+  "x": 28,
+  "y": 19,
+  "what": "Before the door of the Ningal temple, where the altar smoke comes out"
+ },
+ {
+  "id": "spot.precinct.ningal_altar_b",
+  "district": "district.precinct",
+  "x": 26,
+  "y": 19,
+  "what": "Before the door of the Ningal temple"
+ },
+ {
+  "id": "spot.precinct.ningublaga_altar",
+  "district": "district.precinct",
+  "x": 17,
+  "y": 16,
+  "what": "Before the door of the court of Ningublaga"
+ },
+ {
+  "id": "spot.precinct.inanna_lane",
+  "district": "district.precinct",
+  "x": 22,
+  "y": 25,
+  "what": "The lane by the Inanna temple's door"
+ }
+]
