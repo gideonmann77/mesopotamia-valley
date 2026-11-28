@@ -38,7 +38,7 @@ describe("font coverage (§9, §11)", () => {
   const text: string[] = [];
   for (const file of readdirSync(CONTENT_DIR).filter((f) => f.endsWith(".json"))) strings(JSON.parse(readFileSync(join(CONTENT_DIR, file), "utf8")), text);
   // the client's own fixed strings that carry diacritics or signs
-  text.push("Back to Ur", "Ur. Month viii, year 10 of Samsu-iluna.", "Day 8 · month viii (APIN.DU₈.A) · year 10 of Samsu-iluna", "×");
+  text.push("Mesopotamia Valley", "Ur. Month viii, year 10 of Samsu-iluna.", "Day 8 · month viii (APIN.DU₈.A) · year 10 of Samsu-iluna", "×");
 
   it("collects the content strings (sanity)", () => {
     expect(text.length).toBeGreaterThan(500);

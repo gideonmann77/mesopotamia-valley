@@ -364,13 +364,10 @@ async function runStep(page: Page, st: Step, env: Env): Promise<string> {
       await page.waitForFunction(() => !!(window as unknown as { __ur?: Hook }).__ur, undefined, { timeout: 20_000 });
       return "";
     case "new_game": {
-      // through the title screen: New game, the name, Begin
+      // through the title screen: New game (it asks no name, client §7 shot 1)
       const ng = await control(page, "New game");
       if (!ng) throw new Error("no New game button on the title screen");
       await ng.click();
-      await page.getByText("What is your name?").waitFor({ timeout: 5000 });
-      if (s.name) await page.locator("#title label").filter({ hasText: String(s.name) }).first().click();
-      await (await control(page, "Begin"))!.click();
       await page.waitForFunction(() => { const u = (window as unknown as { __ur?: Hook }).__ur; return !!u && !!u.state().game_id && u.state().title === false; }, undefined, { timeout: 20_000 });
       const stt = await state(page);
       env.r.game_id = String(stt.game_id);

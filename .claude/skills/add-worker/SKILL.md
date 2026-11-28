@@ -54,7 +54,7 @@ curl -fsS "$BASE/api/workers" >/dev/null && echo "dashboard reachable" || echo "
 
 | Field | Required | Notes |
 |-------|----------|-------|
-| `name` | yes | Display name on the card, e.g. `Odoo COO`. The host slugifies the id from this (`odoo-coo`). |
+| `name` | yes | Display name on the card, e.g. `Example Worker`. The host slugifies the id from this (`example-worker`). |
 | `repo` | yes | Any form `da run` accepts: `owner/repo`, HTTPS, SSH, or local path. |
 | `description` | yes | Free text shown on the card. |
 | `capabilities` | yes | Free-text summary of what the Worker can do. |
@@ -72,10 +72,10 @@ timestamps):
 ```bash
 BASE="${DA_ORG_DIRECTORY_URL%/api/organization}"
 curl -fsS -X POST "$BASE/api/workers" \
-  -F 'name=Odoo COO' \
-  -F 'repo=gideonmann77/odoo-coo' \
-  -F 'description=Operations chief (COO) Odoo worker ...' \
-  -F 'capabilities=Oversees inventory, purchases, accounting, invoicing, expenses.'
+  -F 'name=Example Worker' \
+  -F 'repo=owner/repo' \
+  -F 'description=What this worker is for ...' \
+  -F 'capabilities=What it can do.'
 ```
 
 A success response is `{"success": true, "worker": { ... }}`. All four text fields

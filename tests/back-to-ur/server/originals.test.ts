@@ -11,7 +11,7 @@ let srv: RunningServer;
 beforeAll(async () => {
   const dataDir = mkdtempSync(join(tmpdir(), "ur-data-"));
   const webDir = mkdtempSync(join(tmpdir(), "ur-web-"));
-  writeFileSync(join(webDir, "index.html"), "<!doctype html><title>Back to Ur</title>");
+  writeFileSync(join(webDir, "index.html"), "<!doctype html><title>Mesopotamia Valley</title>");
   mkdirSync(join(webDir, "artifacts", "x"), { recursive: true });
   writeFileSync(join(webDir, "artifacts", "x", "a.jpg"), Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
   srv = await startServer({ host: "127.0.0.1", port: 0, contentDir: FIXTURE_DIR, dataDir, webDir, logToStderr: false });

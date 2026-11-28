@@ -1,4 +1,4 @@
-# Back to Ur — quickstart
+# Mesopotamia Valley — quickstart
 
 The game lives in `src/back-to-ur/` (engine, content, server, CLI, and the browser client in
 `web/`). `src/email_worker/` is an unrelated template and is not part of the game.

@@ -12,7 +12,7 @@ const servers: RunningServer[] = [];
 async function server(trace: boolean) {
   const dataDir = mkdtempSync(join(tmpdir(), "ur-trace-"));
   const webDir = mkdtempSync(join(tmpdir(), "ur-web-"));
-  writeFileSync(join(webDir, "index.html"), "<!doctype html><title>Back to Ur</title>");
+  writeFileSync(join(webDir, "index.html"), "<!doctype html><title>Mesopotamia Valley</title>");
   const srv = await startServer({ host: "127.0.0.1", port: 0, contentDir: FIXTURE_DIR, dataDir, webDir, logToStderr: false, trace });
   servers.push(srv);
   const api = async (method: string, path: string, body?: unknown) => {

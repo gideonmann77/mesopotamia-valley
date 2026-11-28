@@ -1408,14 +1408,11 @@ shot). Each step names the engine trigger and world lesson that back it.
 
 1. **Title over the river.** Dawn, autumn rain. A skyline strip: date palms,
    suburbs, the long rampart with pale gaps, the dark ziggurat. Text: "Ur. Month
-   viii, year 10 of Samsu-iluna." Buttons: New game, Continue. **New game** first
-   asks the name: a list of the scenario's `player.name` (selected) and
-   `player.names_allowed` from the content bundle, each with its meaning and record mark
-   (world `protagonist.md`); confirming sends `POST /api/games` with `name`. The
-   meaning of an allowed name is `player.names_allowed_meanings[name]`; the default
-   name reads "the name you were given". Badges follow `protagonist.md`: the
-   default name is **invented** (the man is invented), each allowed name is
-   **attested** (attested at Ur).
+   viii, year 10 of Samsu-iluna." Buttons: New game, Continue. The title is the game's
+   name, "Mesopotamia Valley", and nothing else. **New game** asks no name: the player is
+   the scenario's `player.name` (Nūr-Sîn), and New game sends `POST /api/games` with that
+   `name` and goes straight into shot 2 (operator ruling: one name, no choice). The
+   engine still accepts `player.names_allowed`; the client does not offer them.
 2. **The boat.** Top-down: a boat with a reed cabin poled along the canal toward the
    quay in rain; the player stands in the bow with his bundles (he has no donkey).
    Ripples, rain rings, egrets lifting. 4 s.
@@ -1567,7 +1564,7 @@ them directly):
 | `styles/base.css`, `styles/panels.css` | Tokens as custom properties, type scale, panels, focus, narrow layout |
 | `fonts/` | WOFF2 files and OFL texts |
 | `shots.json` | Screenshot manifest (§12; format in engine §2.1) |
-| `src/main.ts` | Boot, title screen and name choice, routing by hash, resume |
+| `src/main.ts` | Boot, title screen, routing by hash, resume |
 | `src/api.ts` | Fetch wrapper, retries, error states; types of the view, events and content (mirroring engine §17) |
 | `src/store.ts` | Content, current view, UI state; emits changes |
 | `src/events.ts` | Event queue; maps event types to presenters (§7.2); unknown types are ignored |

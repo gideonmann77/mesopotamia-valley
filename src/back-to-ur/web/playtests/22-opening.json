@@ -1,6 +1,6 @@
 {
  "name": "opening",
- "description": "The opening watched through without skipping: the name choice with badges, the three shots, control handed over within 60 s with only the inspector's prompt lit",
+ "description": "The opening watched through without skipping: no name asked, the three shots, control handed over within 60 s with only the inspector's prompt lit",
  "covers": [
   "client:13"
  ],
@@ -15,24 +15,6 @@
   {
    "do": "tab_to",
    "text": "New game"
-  },
-  {
-   "do": "expect",
-   "text": "What is your name"
-  },
-  {
-   "do": "expect",
-   "text": "Nūr-Sîn",
-   "note": "the default name"
-  },
-  {
-   "do": "expect",
-   "el": "[data-id=record-mark]",
-   "note": "the names carry record marks, no evidence words"
-  },
-  {
-   "do": "tab_to",
-   "text": "Begin"
   },
   {
    "do": "note",

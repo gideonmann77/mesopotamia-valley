@@ -16,10 +16,6 @@
    "text": "New game"
   },
   {
-   "do": "tab_to",
-   "text": "Begin"
-  },
-  {
    "do": "skip_opening"
   },
   {

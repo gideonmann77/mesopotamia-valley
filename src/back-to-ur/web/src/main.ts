@@ -109,7 +109,7 @@ async function boot() {
     store.setContent(content);
   } catch (e) {
     $("title").hidden = false;
-    $("title").replaceChildren(h("div", { class: "title-card" }, h("h1", { text: "Back to Ur" }), h("p", { class: "sub", text: e instanceof ApiError ? `The scribe cannot reach the city (${e.message}).` : "The scribe cannot reach the city." })));
+    $("title").replaceChildren(h("div", { class: "title-card" }, h("h1", { text: "Mesopotamia Valley" }), h("p", { class: "sub", text: e instanceof ApiError ? `The scribe cannot reach the city (${e.message}).` : "The scribe cannot reach the city." })));
     document.body.dataset.shotReady = "1";
     return;
   }

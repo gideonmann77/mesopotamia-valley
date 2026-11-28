@@ -1,4 +1,4 @@
-/* Back to Ur — base styles (docs/client/README.md §2.2 tokens, §4 typography, §5 UI, §6 focus).
+/* Mesopotamia Valley — base styles (docs/client/README.md §2.2 tokens, §4 typography, §5 UI, §6 focus).
    Colours appear only as the token block below; everything else uses var(--token) or
    color-mix() of tokens. */
 
@@ -279,19 +279,6 @@ body[data-shot] #corner button[data-glow], body[data-shot] #bottombar button[dat
   position: relative; align-self: start; justify-self: center; text-align: center; margin-top: 9vh;
   padding: var(--sp-5) var(--sp-6); color: var(--wool-cream); max-width: calc(100vw - 32px);
 }
-/* the name choice sits on a cloth, like the panels */
-#title .title-card.cloth {
-  margin-top: 6vh; color: var(--ink); text-align: left; width: min(34rem, calc(100vw - 32px));
-  background-color: var(--wool-cream); background-image: var(--weave);
-  border: 2px solid color-mix(in srgb, var(--ink) 70%, transparent); border-radius: 6px;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--bitumen) 40%, transparent);
-  max-height: 84vh; overflow: auto;
-}
-#title .title-card.cloth::before { content: ""; display: block; height: 10px; margin: calc(-1 * var(--sp-5)) calc(-1 * var(--sp-6)) var(--sp-4); background-image: var(--chevrons); background-repeat: repeat-x; background-size: 16px 10px; }
-#title .names-title { font-family: var(--face-ui); font-size: var(--fs-panel-title); margin: 0 0 var(--sp-2); }
-#title .names-help { font-family: var(--face-body); font-size: var(--fs-body); margin: 0 0 var(--sp-2); }
-#title .cloth .buttons { justify-content: flex-end; }
-#title .cloth .sub { color: var(--madder); font-size: var(--fs-ui); text-shadow: none; }
 #title h1 { font-family: var(--face-body); font-weight: 700; font-size: clamp(2.6rem, 7vw, 4.4rem); margin: 0; letter-spacing: 0.02em; text-shadow: 0 2px 0 color-mix(in srgb, var(--night) 60%, transparent); }
 #title .sub { font-family: var(--face-body); font-size: var(--fs-scene-title); margin: var(--sp-2) 0 var(--sp-5); text-shadow: 0 1px 0 color-mix(in srgb, var(--night) 70%, transparent); }
 #title .buttons { display: flex; gap: var(--sp-3); justify-content: center; flex-wrap: wrap; }

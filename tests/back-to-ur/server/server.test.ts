@@ -29,7 +29,7 @@ const api = async (method: string, path: string, body?: unknown, headers: Record
 beforeAll(async () => {
   dataDir = mkdtempSync(join(tmpdir(), "ur-data-"));
   webDir = mkdtempSync(join(tmpdir(), "ur-web-"));
-  writeFileSync(join(webDir, "index.html"), "<!doctype html><title>Back to Ur</title>");
+  writeFileSync(join(webDir, "index.html"), "<!doctype html><title>Mesopotamia Valley</title>");
   writeFileSync(join(webDir, "app.css"), "body{}");
   srv = await startServer({ host: "127.0.0.1", port: 0, contentDir: FIXTURE_DIR, dataDir, webDir, logToStderr: false });
 });
@@ -172,7 +172,7 @@ describe("server: the packaged web/ directory", () => {
     try {
       const r = await fetch(s.url + "/");
       expect(r.status).toBe(200);
-      expect(await r.text()).toContain("Back to Ur");
+      expect(await r.text()).toContain("Mesopotamia Valley");
     } finally {
       await s.close();
     }

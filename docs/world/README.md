@@ -1,4 +1,4 @@
-# World: the content of Back to Ur
+# World: the content of Mesopotamia Valley
 
 This element is the game's content bible: the districts and their maps, the places,
 the people, the goods and prices, the calendar, the cuneiform signs, the tablet

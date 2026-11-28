@@ -253,9 +253,9 @@ function contactSheet(results: ShotResult[]): string {
     const notes = [r.game_id ? `game ${r.game_id}` : "", r.error ? `<b>${esc(r.error)}</b>` : "", r.overflow.length ? `overflow: ${esc(r.overflow.join(", "))}` : "", r.console_errors ? `${r.console_errors} console errors` : "", r.same_pixels_as ? `same pixels as ${r.same_pixels_as.other}: ${r.same_pixels_as.identical}` : "", r.heavens_differ !== undefined ? `heavens differ: ${r.heavens_differ}` : ""].filter(Boolean).join("<br>");
     return `<figure><figcaption>${esc(r.name)}</figcaption>${img}<p>${notes}</p></figure>`;
   }).join("\n");
-  return `<!doctype html><meta charset="utf-8"><title>Back to Ur screenshots</title>
+  return `<!doctype html><meta charset="utf-8"><title>Mesopotamia Valley screenshots</title>
 <style>body{margin:16px;font:14px/1.4 serif;background:#efe3c8;color:#2b231c}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}figure{margin:0}figcaption{font-weight:700}img{width:100%;border:1px solid #2b231c}.none{aspect-ratio:16/10;display:grid;place-items:center;border:1px dashed #2b231c}p{margin:4px 0;font-size:12px;overflow-wrap:anywhere}</style>
-<h1>Back to Ur — screenshots</h1><main>
+<h1>Mesopotamia Valley — screenshots</h1><main>
 ${cards}
 </main>`;
 }

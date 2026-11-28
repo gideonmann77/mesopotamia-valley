@@ -120,10 +120,6 @@
 .settings label { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin-right: var(--sp-4); }
 
 /* Name choice (§7 shot 1) */
-.names { list-style: none; padding: 0; margin: var(--sp-2) 0; display: grid; gap: var(--sp-2); }
-.names label { display: grid; grid-template-columns: auto 1fr auto; gap: var(--sp-1) var(--sp-3); align-items: center; padding: 8px 12px; border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 6px; cursor: pointer; background: color-mix(in srgb, var(--whitewash) 60%, transparent); }
-.names input:checked + .nm { font-weight: 700; }
-.names .meaning { grid-column: 2 / 4; font-family: var(--face-body); font-size: var(--fs-ui); color: color-mix(in srgb, var(--ink) 85%, transparent); }
 .panel-actions { display: flex; gap: var(--sp-3); justify-content: flex-end; padding: var(--sp-3) var(--sp-4); flex: none; border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
 
 

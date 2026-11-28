@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back to Ur command-line entry point (docs/engine/README.md §1, §2).
+# Mesopotamia Valley command-line entry point (docs/engine/README.md §1, §2).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 exec npx --no-install tsx src/back-to-ur/cli/main.ts "$@"

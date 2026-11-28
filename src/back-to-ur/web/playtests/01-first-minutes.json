@@ -1,6 +1,6 @@
 {
  "name": "first-minutes",
- "description": "Title, a new game with a chosen name, the opening, the toll inspector and the king's tablet, the toll, bread and beer, a first sale, the breach",
+ "description": "Title, a new game, the opening, the toll inspector and the king's tablet, the toll, bread and beer, a first sale, the breach",
  "viewport": [
   1280,
   800
@@ -21,7 +21,7 @@
   },
   {
    "do": "expect",
-   "text": "Back to Ur"
+   "text": "Mesopotamia Valley"
   },
   {
    "do": "shot",

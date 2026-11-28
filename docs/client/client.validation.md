@@ -1,6 +1,6 @@
 # Client validation
 
-End-to-end manual validation of Back to Ur. It is the project's end-to-end workflow
+End-to-end manual validation of Mesopotamia Valley. It is the project's end-to-end workflow
 (see [`../README.md`](../README.md)). A fresh agent runs it with only the commands
 that ship with the project (`npm test`, `bin/ur screenshots`, `bin/ur playtest`,
 `bin/ur serve`, `bin/ur simulate`) and a browser. The flags below are exactly those of
@@ -109,9 +109,8 @@ browser; any `FAIL` line is a FAIL of the step it covers.
     **Expected:** the title screen of `01-title` appears with no console errors (check
     the browser console), with New game and Continue.
 
-13. Choose **New game** with the keyboard only (`Tab` to it, `Enter`), then confirm
-    the default name (Nūr-Sîn) in the name choice.
-    **Expected:** the name list shows the default and the allowed names with record marks.
+13. Choose **New game** with the keyboard only (`Tab` to it, `Enter`).
+    **Expected:** no name is asked; the game begins as Nūr-Sîn.
     The opening plays (§7 shots 1–3): rain, the boat on the canal with no donkey, the
     quay. Each shot can be skipped with a key. Control is handed over within 60 s; the
     only lit prompt is the toll inspector's.
