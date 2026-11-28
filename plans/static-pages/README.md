@@ -38,3 +38,16 @@ GitHub places under the operator's user domain. The user site repo is not touche
 ## Validation
 
 `docs/static/static.validation.md` steps 1–7.
+
+## Summary
+
+- **Outcome:** done. The game plays from https://gideonmann77.github.io/mesopotamia-valley/,
+  deployed on every push to `main`, linked from nowhere.
+- **Decisions:** the client is unchanged; the in-page server intercepts `fetch` for `/api/…`.
+  Save rules are shared with the server through `server/save-format.ts`, and static file
+  serving through `server/static.ts`. Saves carry an extra `updated` field (no file times in
+  localStorage). The bundle is minified: `static.js` is 0.8 MB and `content-set.json` 2.2 MB.
+- **Issues encountered:** `check-content` throws on a place with no `actions` instead of
+  reporting it (#75). The static build exposes all hidden state to anyone who reads the
+  files (written into docs/static as an operator ruling; #76 for confirmation).
+- **Validation:** all 7 steps pass (validation-results.md).
