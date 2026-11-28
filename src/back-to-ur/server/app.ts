@@ -3,9 +3,9 @@
 
 import { originalsAfterEnding } from "../content/artifact-index.ts";
 import { randomBytes, randomInt } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, mkdirSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { dirname, extname, join, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildBundle } from "../content/bundle.ts";
 import { loadContent, DEFAULT_CONTENT_DIR } from "../content/loader.ts";
@@ -13,6 +13,8 @@ import { ActionRejected, ENGINE_VERSION, apply, buildIndex, viewOf, type Content
 import type { GameEvent } from "../engine/types/events.ts";
 import { createLogger, type Logger } from "./logs.ts";
 import { GameStore, SaveError } from "./saves.ts";
+import { rejectionStatus } from "./save-format.ts";
+import { sendFile } from "./static.ts";
 import { FilmError, FilmStore, MAX_FILM_BODY } from "./film.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -25,10 +27,7 @@ class HttpError extends Error {
   }
 }
 
-/** HTTP status of an action rejection (§21.2). */
-export function rejectionStatus(code: string): number {
-  return code === "bad_params" || code === "unknown_action" ? 400 : 409;
-}
+export { rejectionStatus } from "./save-format.ts";
 
 export interface ServerOptions {
   host?: string;
@@ -53,12 +52,6 @@ export interface RunningServer {
   close(): Promise<void>;
 }
 
-const MIME: Record<string, string> = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
-  ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf",
-  ".otf": "font/otf", ".ico": "image/x-icon", ".map": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8",
-};
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
   const text = JSON.stringify(body);
@@ -245,22 +238,7 @@ export function createApp(opts: { idx: ContentIndex; dataDir: string; webDir: st
   }
 
   function serveStatic(req: IncomingMessage, res: ServerResponse, path: string) {
-    if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(404, "not_found", "not found");
-    let decoded: string;
-    try {
-      decoded = decodeURIComponent(path);
-    } catch {
-      throw new HttpError(404, "not_found", "not found");
-    }
-    const rel = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
-    const root = resolve(webDir);
-    const file = resolve(root, rel);
-    if (decoded.includes("\0") || !(file === root || file.startsWith(root + sep)) || !existsSync(file) || !statSync(file).isFile()) {
-      throw new HttpError(404, "not_found", "not found");
-    }
-    const data = readFileSync(file);
-    res.writeHead(200, { "content-type": MIME[extname(file).toLowerCase()] ?? "application/octet-stream", "content-length": data.length });
-    res.end(req.method === "HEAD" ? undefined : data);
+    if (!sendFile(req, res, path, webDir)) throw new HttpError(404, "not_found", "not found");
   }
 
   async function handler(req: IncomingMessage, res: ServerResponse) {

@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { basename, join, resolve } from "node:path";
 import { DEFAULT_CONTENT_DIR } from "../content/loader.ts";
 import { startServer } from "../server/app.ts";
+import { startStaticServer } from "../server/static.ts";
 import { auditText } from "../engine/leak.ts";
 import { setup as engineSetup } from "../engine/index.ts";
 import { buildWebIfStale, WEB_DIR } from "./build-web.ts";
@@ -54,6 +55,9 @@ export function loadScript(path: string): Script {
   for (const [i, st] of s.steps.entries()) if (!STEP_KINDS.has(st.do)) throw new UsageError(`${path}: step ${i + 1}: unknown step "${st.do}"`);
   return s;
 }
+
+/** Steps that need the runner's own game server (`bin/ur serve`); refused under --static / --url. */
+export const SERVER_STEPS = new Set(["game", "simulated", "server_stop", "server_start"]);
 
 export const STEP_KINDS = new Set([
   "open", "new_game", "game", "simulated", "skip_opening", "walk_to", "follow_guide", "walk", "interact", "press", "click", "click_tile", "fill", "choose",
@@ -178,6 +182,12 @@ export async function playtestCommand(args: Args, io: Io): Promise<number> {
   // --cpu-slowdown N: Chromium's CPU throttling, to play the scripts as on a loaded machine (#44)
   const slowdown = Number(flag(args, "cpu-slowdown") ?? "1");
   if (!(slowdown >= 1)) throw new UsageError("--cpu-slowdown takes a number of at least 1");
+  // docs/static §4: play against a static build (served here) or a site already running
+  const staticArg = flag(args, "static");
+  const urlArg = flag(args, "url");
+  if (staticArg && urlArg) throw new UsageError("give either --static or --url, not both");
+  if (staticArg && !existsSync(join(resolve(staticArg), "index.html"))) throw new UsageError(`no static build at ${staticArg} (make one with bin/ur build-static --out ${staticArg})`);
+  const noServer = !!(staticArg || urlArg);
   const names = args.positional;
   const all = readdirSync(PLAYTEST_DIR).filter((f) => f.endsWith(".json")).sort();
   // a name from the shipped playtests (with or without its number), or a path to a script file
@@ -207,16 +217,26 @@ export async function playtestCommand(args: Args, io: Io): Promise<number> {
 
   mkdirSync(out, { recursive: true });
   mkdirSync(dataDir, { recursive: true });
-  await buildWebIfStale();
-  const srvOpts = { host: "127.0.0.1", port, contentDir, dataDir, logToStderr: false } as Parameters<typeof startServer>[0];
-  const srv = await startServer(srvOpts);
-  const base = srv.url.replace(/\/$/, "");
-  // server_stop / server_start replace the running server on the same port (client.validation.md step 34)
-  const live = { srv: srv as typeof srv | null, opts: { ...srvOpts, port: Number(new URL(srv.url).port) } };
   const results: ScriptResult[] = [];
   const log: string[] = [];
   const say = (line: string) => { log.push(line); io.out(line); };
-
+  const srvOpts = { host: "127.0.0.1", port, contentDir, dataDir, logToStderr: false } as Parameters<typeof startServer>[0];
+  let srv: Awaited<ReturnType<typeof startServer>> | null = null;
+  let staticSrv: Awaited<ReturnType<typeof startStaticServer>> | null = null;
+  let base: string;
+  if (staticArg) {
+    staticSrv = await startStaticServer({ dir: resolve(staticArg), host: "127.0.0.1", port });
+    base = staticSrv.url;
+  } else if (urlArg) {
+    base = urlArg.replace(/\/+$/, "");
+  } else {
+    await buildWebIfStale();
+    srv = await startServer(srvOpts);
+    base = srv.url.replace(/\/$/, "");
+  }
+  if (noServer) say(`no game server: playing ${staticArg ? `the static build ${resolve(staticArg)} at ${base}` : base}`);
+  // server_stop / server_start replace the running server on the same port (client.validation.md step 34)
+  const live = { srv, opts: { ...srvOpts, port: srv ? Number(new URL(srv.url).port) : port } };
   try {
     for (const sc of scripts) {
       const r: ScriptResult = { name: sc.name, ok: true, steps: [], console_errors: [], shots: [], game_id: null };
@@ -241,7 +261,8 @@ export async function playtestCommand(args: Args, io: Io): Promise<number> {
         let detail = "";
         let ok = true;
         try {
-          detail = await runStep(page, st, { base, srv: live.srv ?? srv, live, out, sc, r, io, contentDir, dataDir });
+          if (noServer && SERVER_STEPS.has(st.do)) throw new Error(`the step "${st.do}" needs bin/ur serve; it cannot run under --static or --url`);
+          detail = await runStep(page, st, { base, srv: (live.srv ?? srv)!, live, out, sc, r, io, contentDir, dataDir });
           const slow = durationProblem(st, Date.now() - t0);
           if (slow) throw new Error(slow);
         } catch (e) {
@@ -284,11 +305,12 @@ export async function playtestCommand(args: Args, io: Io): Promise<number> {
       await page.waitForTimeout(300).catch(() => undefined);
       await ctx.close();
       // a script that stopped the server and failed before restarting it leaves the next one a server
-      if (!live.srv) live.srv = await startServer(live.opts);
+      if (!live.srv && !noServer) live.srv = await startServer(live.opts);
     }
   } finally {
     await browser.close();
     await live.srv?.close();
+    await staticSrv?.close();
   }
 
   // engine §21.5: the session traces the page posted carry no hidden state
@@ -319,7 +341,8 @@ export async function playtestCommand(args: Args, io: Io): Promise<number> {
       }
     }
   }
-  say(`session traces: ${traceRecords} records, films: ${filmFiles} lines and overlays, ${traceFindings.length} hidden-state findings`);
+  if (noServer) say("session traces: none (no game server)");
+  else say(`session traces: ${traceRecords} records, films: ${filmFiles} lines and overlays, ${traceFindings.length} hidden-state findings`);
   if (traceFindings.length) {
     say(`  FAIL trace: ${traceFindings.slice(0, 3).join(" | ")}`);
     results.push({ name: "session-traces", ok: false, steps: [], console_errors: traceFindings.slice(0, 20), shots: [], game_id: null });
@@ -328,7 +351,7 @@ export async function playtestCommand(args: Args, io: Io): Promise<number> {
   writeFileSync(join(out, "report.json"), JSON.stringify({ version: 1, ok: failed.length === 0, scripts: results, trace_records: traceRecords }, null, 2) + "\n");
   writeFileSync(join(out, "log.txt"), log.join("\n") + "\n");
   io.out(`${results.length - failed.length} of ${results.length} playtests passed; log: ${join(out, "log.txt")}; report: ${join(out, "report.json")}`);
-  io.out(`play these games: bin/ur serve --data-dir ${dataDir}`);
+  if (!noServer) io.out(`play these games: bin/ur serve --data-dir ${dataDir}`);
   if (failed.length) {
     io.err(`playtest: ${failed.length} failed: ${failed.map((f) => f.name).join(", ")}`);
     return 8;
@@ -651,6 +674,9 @@ async function runStep(page: Page, st: Step, env: Env): Promise<string> {
       await page.waitForTimeout(Number(s.ms ?? 500));
       return "";
     case "expect":
+      // "$game": the game this script started or opened (as `open` takes it)
+      if (s.equals === "$game") st = { ...st, equals: env.r.game_id } as Step;
+      if (st !== s) return runStep(page, st, env);
       if (s.frames_max_ms !== undefined) { env.r.frames ??= []; s.__r = env.r; }
       if (s.talk_moments_max !== undefined) {
         // client §5.0 rule 6: the script's conversations together take at most this many moments
@@ -1080,7 +1106,8 @@ async function expectStep(page: Page, s: Record<string, any>): Promise<string> {
     let v: unknown;
     for (;;) {
       v = pathGet(await state(page), String(s.state));
-      const ok = "equals" in s ? JSON.stringify(v) === JSON.stringify(s.equals) : "matches" in s ? new RegExp(String(s.matches), "i").test(JSON.stringify(v)) : v !== undefined && v !== null;
+      const ok = "equals" in s ? JSON.stringify(v) === JSON.stringify(s.equals) : "matches" in s ? new RegExp(String(s.matches), "i").test(JSON.stringify(v))
+        : "min" in s ? Number(v) >= Number(s.min) : v !== undefined && v !== null;
       if (ok) break;
       if (Date.now() > deadline) throw new Error(`state ${s.state} is ${JSON.stringify(v)?.slice(0, 200)}`);
       await page.waitForTimeout(100);

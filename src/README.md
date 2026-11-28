@@ -124,6 +124,20 @@ bin/ur session GAME_ID --reconstruct --server http://127.0.0.1:8850 --build DIR 
 Open `index.html` in a browser: click a thumbnail for full size, left/right arrows step,
 Escape closes.
 
+## Static build (GitHub Pages)
+
+The game also runs with no server: the engine runs in the page, and saves go to the
+browser's localStorage (`docs/static/README.md`). Every push to `main` deploys it to
+https://gideonmann77.github.io/mesopotamia-valley/ (`.github/workflows/pages.yml`). That
+address is unlisted: nothing links to it.
+
+```bash
+bin/ur build-static --out var/static          # build the site
+bin/ur serve-static var/static                # play it locally at http://127.0.0.1:8741/
+bin/ur playtest --static var/static --out var/static-playtest 43-saved-in-browser
+bin/ur playtest --url https://gideonmann77.github.io/mesopotamia-valley/ --out var/pages-playtest 43-saved-in-browser
+```
+
 ## Test
 
 ```bash

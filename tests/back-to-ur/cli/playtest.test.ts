@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { durationProblem, loadScript, PLAYTEST_DIR, playtestCommand, STEP_KINDS } from "../../../src/back-to-ur/cli/playtest.ts";
+import { durationProblem, loadScript, PLAYTEST_DIR, playtestCommand, SERVER_STEPS, STEP_KINDS } from "../../../src/back-to-ur/cli/playtest.ts";
 
 const io = { out: () => undefined, err: () => undefined, env: {} } as never;
 
@@ -43,5 +43,11 @@ describe("bin/ur playtest", () => {
     // (client 36–38 are the first day's and 41–43 the townspeople's playtests; 39–40 are judged from screenshots)
     const want = [...Array.from({ length: 24 }, (_, i) => `client:${i + 12}`), "client:41", "client:42", "client:43", "world:6", "world:7", "world:8"];
     expect(want.filter((w) => !covered.has(w))).toEqual([]);
+  });
+  it("--static DIR and --url URL play without a game server (docs/static §4)", async () => {
+    const out = mkdtempSync(join(tmpdir(), "pt-"));
+    await expect(playtestCommand({ positional: ["opening"], flags: { out, static: out, url: "http://x" } } as never, io)).rejects.toThrow(/either --static or --url/);
+    await expect(playtestCommand({ positional: ["opening"], flags: { out, static: "/no/such/dir" } } as never, io)).rejects.toThrow(/no static build at \/no\/such\/dir/);
+    expect([...SERVER_STEPS].sort()).toEqual(["game", "server_start", "server_stop", "simulated"]);
   });
 });

@@ -12,6 +12,7 @@ import { screenshotsCommand } from "./screenshots.ts";
 import { playtestCommand } from "./playtest.ts";
 import { serveCommand } from "./serve.ts";
 import { sessionCommand } from "./session.ts";
+import { buildStaticCommand, serveStaticCommand } from "./build-static.ts";
 import { replayCommand } from "./replay.ts";
 import { simulateCommand } from "./simulate.ts";
 
@@ -74,7 +75,10 @@ subcommands:
   simulate       play whole games with the bot   --seed N | --seeds A-B [--json] [--repeat K] [--save-to DATA_DIR] [--reveal]
   screenshots    capture the screenshot manifest   --out DIR [--shots a,b] [--manifest PATH] [--port N] [--data-dir DIR]
   playtest       play the game in a browser from scripts   [NAME ...] --out DIR [--port N] [--data-dir DIR] [--cpu-slowdown N]
+                 [--static DIR | --url URL]  (no game server: against a static build, docs/static)
   replay         replay a save and compare hashes   SAVEFILE
+  build-static   the game as a static site, engine in the page (docs/static)   --out DIR
+  serve-static   serve a static build's files and nothing else   DIR [--host 127.0.0.1] [--port 8741]
 `;
 
 export async function run(argv: string[], io: Io): Promise<number> {
@@ -106,6 +110,10 @@ export async function run(argv: string[], io: Io): Promise<number> {
         return await playtestCommand(args, io);
       case "replay":
         return replayCommand(args, io);
+      case "build-static":
+        return await buildStaticCommand(args, io);
+      case "serve-static":
+        return await serveStaticCommand(args, io);
       case "session":
         return await sessionCommand(args, io);
       default:

@@ -1,0 +1,93 @@
+{
+ "name": "saved-in-browser",
+ "description": "Needs no game server (docs/static §5): the title, New game, one action, a reload that resumes the same game, and Continue on the title opening it",
+ "covers": [
+  "client:12",
+  "client:13",
+  "client:35"
+ ],
+ "steps": [
+  {
+   "do": "open"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": true,
+   "text": "Mesopotamia Valley"
+  },
+  {
+   "do": "new_game"
+  },
+  {
+   "do": "skip_opening"
+  },
+  {
+   "do": "interact",
+   "note": "walk up to the toll inspector and talk"
+  },
+  {
+   "do": "expect",
+   "panel": "dialogue"
+  },
+  {
+   "do": "close_panels"
+  },
+  {
+   "do": "wait_idle"
+  },
+  {
+   "do": "expect",
+   "state": "seq",
+   "min": 1,
+   "note": "an action was taken and saved"
+  },
+  {
+   "do": "reload"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false,
+   "note": "straight back into the game"
+  },
+  {
+   "do": "expect",
+   "state": "game_id",
+   "equals": "$game"
+  },
+  {
+   "do": "expect",
+   "state": "seq",
+   "min": 1
+  },
+  {
+   "do": "expect",
+   "view": "player.name",
+   "equals": "Nūr-Sîn"
+  },
+  {
+   "do": "open"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": true
+  },
+  {
+   "do": "click",
+   "text": "Continue"
+  },
+  {
+   "do": "expect",
+   "state": "title",
+   "equals": false,
+   "note": "Continue opens the same game"
+  },
+  {
+   "do": "expect",
+   "state": "game_id",
+   "equals": "$game"
+  }
+ ]
+}
