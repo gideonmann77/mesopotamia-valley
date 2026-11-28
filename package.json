@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Mesopotamia Valley: a single-player browser game set in Old Babylonian Ur, 1740-1738 BCE.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
