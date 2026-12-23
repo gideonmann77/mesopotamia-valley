@@ -1,0 +1,19 @@
+{
+"note":"Law-code penalties are written ideals; what courts at Ur in 1740 really imposed is mostly unrecorded. `game` is what the game charges.",
+"penalties":[
+{"id":"theft","crimes":["theft"],"title":"Theft","basis":"value","multiple":3,"law":"The laws demand many times the thing's worth from a thief, and in some cases his life.","ref":"LH 6–8","mark":"attested","gameMark":"invented"},
+{"id":"theft_temple","crimes":["theft"],"owner":"temple","title":"Stealing from the god","basis":"all_silver","labourDays":30,"law":"Whoever steals the goods of a god or of the palace shall die, and so shall the man who receives them.","ref":"LH 6","mark":"attested","gameMark":"invented"},
+{"id":"animal_theft_temple","crimes":["animal_theft","boat_theft"],"owner":"temple","title":"Taking the god's or the palace's animal or boat","basis":"value","multiple":3,"lawMultiple":30,"law":"Thirtyfold, if it belongs to a god or the palace.","ref":"LH 8","mark":"attested","gameMark":"invented"},
+{"id":"animal_theft","crimes":["animal_theft","boat_theft"],"title":"Taking another man's animal or boat","basis":"value","multiple":1,"lawMultiple":10,"law":"Tenfold, if it belongs to a commoner; death if the thief cannot pay.","ref":"LH 8","mark":"attested","gameMark":"invented"},
+{"id":"damage","crimes":["damage"],"title":"Breaking another's goods","basis":"value","multiple":1,"law":"A man who wrecks another's boat, or drowns his field, makes good the loss.","ref":"LH 53–55, 236–240","mark":"attested","gameMark":"invented"},
+{"id":"strike_awilum","crimes":["assault"],"victim":"awilum","title":"Striking a man of standing","basis":"fixed","grains":1800,"lawGrains":10800,"law":"A free man who strikes the cheek of his equal pays one mina of silver.","ref":"LH 203","mark":"attested","gameMark":"invented"},
+{"id":"strike_superior","crimes":["assault"],"victim":"superior","title":"Striking a superior","basis":"fixed","grains":1800,"lashes":60,"healthTo":30,"law":"Sixty lashes with an ox-whip, in public, for striking a man of higher rank.","ref":"LH 202","mark":"attested","gameMark":"invented"},
+{"id":"strike_muskenum","crimes":["assault"],"victim":"muskenum","title":"Striking a commoner","basis":"fixed","grains":900,"lawGrains":1800,"law":"A commoner who strikes a commoner pays ten shekels.","ref":"LH 204","mark":"attested","gameMark":"invented"},
+{"id":"strike_wardum","crimes":["assault"],"victim":"wardum","title":"Striking another man's slave","basis":"fixed","grains":360,"payTo":"owner","law":"For harm to a slave the owner is paid, not the slave.","ref":"LH 199, 213","mark":"attested","gameMark":"invented"},
+{"id":"shove","crimes":["shove"],"title":"Shoving people about","basis":"fixed","grains":30,"law":"No law is known for it.","mark":"invented","gameMark":"invented"},
+{"id":"trespass","crimes":["trespass"],"title":"Entering another man's house","basis":"fixed","grains":900,"law":"A burglar who breaks through a house wall may be killed at the hole.","ref":"LH 21","mark":"attested","gameMark":"invented"},
+{"id":"sacrilege","crimes":["sacrilege"],"title":"Going where only the god's people go","basis":"fixed","grains":1800,"law":"No penalty for trespass in a temple survives; a thief there dies.","ref":"LH 6","mark":"inferred","gameMark":"invented"},
+{"id":"evading","crimes":["evading"],"title":"Running from the watch","basis":"fixed","grains":180,"law":"No law is known for it.","mark":"invented","gameMark":"invented"},
+{"id":"smuggling","crimes":["smuggling"],"title":"Cheating the king's toll","basis":"value","multiple":2,"law":"Inspectors boarded boats and checked each merchant's tablet of the king; what they did to smugglers at Ur is not recorded.","mark":"inferred","gameMark":"invented"}
+]
+}

@@ -1,0 +1,56 @@
+import type { Anchor, CityApi } from '../core/api';
+import { hash32, rng } from '../core/rng';
+import { HULLS, type BoatKind } from './sim';
+
+/** Which boat lies at which mooring: pure and seeded (city.md, bible §5 "Boats"). */
+export interface PlannedBoat { anchor: string; kind: BoatKind; x: number; z: number; yaw: number; district: string; /** Drawn up on the mud, clear of the water. */ beached: boolean; variant: number }
+
+export function kindFor(a: Anchor, city: CityApi): BoatKind {
+  const what = a.what ?? '';
+  if (/cargo|barge|ship/.test(what)) return 'cargo_boat';
+  if (/coracle|quppu/.test(what)) return 'coracle';
+  if (/reed|canoe|fish/.test(what)) return 'reed_boat';
+  const r = rng(hash32(city.plan.seed, 'boat', a.id));
+  const d = city.plan.districts.find((q) => q.id === a.district);
+  const quay = d?.kind === 'quay' || /karum|quay/.test(a.district) || /karum|quay/.test(a.place ?? '');
+  if (quay) return 'cargo_boat';
+  if (/harbour|north_quarter/.test(a.district)) return r.chance(0.35) ? 'cargo_boat' : r.chance(0.6) ? 'reed_boat' : 'coracle';
+  return r.chance(0.6) ? 'reed_boat' : 'coracle';
+}
+
+export function planBoats(city: CityApi): PlannedBoat[] {
+  return city.anchors('mooring').map((a) => {
+    const r = rng(hash32(city.plan.seed, 'moor', a.id));
+    const kind = kindFor(a, city);
+    let x = a.x, z = a.z;
+    const wet = (px: number, pz: number) => !!city.waterAt(px, pz);
+    const beached = !wet(x, z) || a.what === 'beached' || a.what === 'stranded';
+    let yaw = a.rot + (kind === 'coracle' ? r.range(-3, 3) : r.range(-0.06, 0.06));
+    if (!beached && kind !== 'coracle') {
+      // Ease off the quay if the hull would lie on it; turn along the bank if it still does.
+      const h = HULLS[kind];
+      const dry = (px: number, pz: number, y: number) => {
+        let ox = 0, oz = 0, n = 0;
+        for (const l of [-0.5, -0.25, 0, 0.25, 0.5]) for (const s of [-0.5, 0.5]) {
+          const qx = px - Math.sin(y) * l * h.length + Math.cos(y) * s * h.beam, qz = pz - Math.cos(y) * l * h.length - Math.sin(y) * s * h.beam;
+          if (!wet(qx, qz)) { ox += px - qx; oz += pz - qz; n++; }
+        }
+        return { ox, oz, n };
+      };
+      let bestN = 99, best = { x, z, yaw };
+      for (const y of [yaw, yaw + Math.PI / 2]) {
+        let px = a.x, pz = a.z;
+        for (let i = 0; i < 24; i++) {
+          const d = dry(px, pz, y);
+          if (d.n < bestN) { bestN = d.n; best = { x: px, z: pz, yaw: y }; }
+          if (!d.n) break;
+          const l = Math.hypot(d.ox, d.oz) || 1;
+          px += (d.ox / l) * 0.3; pz += (d.oz / l) * 0.3;
+        }
+        if (!bestN) break;
+      }
+      x = best.x; z = best.z; yaw = best.yaw;
+    }
+    return { anchor: a.id, kind, x, z, yaw, district: a.district, beached, variant: r.int(0, 2) };
+  });
+}

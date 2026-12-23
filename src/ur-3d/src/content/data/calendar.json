@@ -1,0 +1,648 @@
+{
+ "watches": [
+  {
+   "watch": "dawn",
+   "from": 5,
+   "to": 8
+  },
+  {
+   "watch": "morning",
+   "from": 8,
+   "to": 11
+  },
+  {
+   "watch": "midday",
+   "from": 11,
+   "to": 14
+  },
+  {
+   "watch": "afternoon",
+   "from": 14,
+   "to": 17
+  },
+  {
+   "watch": "evening",
+   "from": 17,
+   "to": 21
+  },
+  {
+   "watch": "night",
+   "from": 21,
+   "to": 5
+  }
+ ],
+ "months": [
+  {
+   "number": 1,
+   "name": "Nisannu",
+   "written": "BÁR.ZÀ.GAR",
+   "season": "spring",
+   "work": "Barley harvest begins; threshing; oxen hired out",
+   "weather": {
+    "text": "Warm days; the last rains; flies",
+    "rainChance": 0.15,
+    "cold": false,
+    "hot": false,
+    "flood": true,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.first_fruits",
+     "name": "First fruits, when Nanna eats the new barley",
+     "day": 1,
+     "places": [
+      "place.nanna_great_court"
+     ],
+     "public": true,
+     "mark": "attested"
+    },
+    {
+     "id": "rite.akitu_harvest",
+     "name": "Akītu of the harvest, for Nanna",
+     "day": 8,
+     "places": [
+      "place.ziggurat_terrace",
+      "place.nanna_great_court"
+     ],
+     "public": true,
+     "mark": "attested"
+    },
+    {
+     "id": "rite.usag_ningal",
+     "name": "Ú.SAG of Ningal, the laments in the high grass",
+     "day": 15,
+     "places": [
+      "place.ningal_temple",
+      "place.temple_date_grove"
+     ],
+     "public": true,
+     "mark": "attested"
+    },
+    {
+     "id": "rite.procession_eridu",
+     "name": "Procession to Eridu",
+     "day": 15,
+     "places": [
+      "place.great_gate"
+     ],
+     "public": true,
+     "mark": "attested"
+    },
+    {
+     "id": "rite.great_lamentation_i",
+     "name": "Great lamentation, circling the city",
+     "day": 22,
+     "places": [],
+     "public": true,
+     "mark": "attested"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 2,
+   "name": "Ayyaru",
+   "written": "GU₄.SI.SÁ",
+   "season": "spring",
+   "work": "Harvest and threshing; sesame sowing prepared",
+   "weather": {
+    "text": "Hot afternoons; dust",
+    "rainChance": 0.08,
+    "cold": false,
+    "hot": false,
+    "flood": true,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.elunum_ningal",
+     "name": "Elūnum of Ningal",
+     "day": 15,
+     "places": [
+      "place.ningal_temple"
+     ],
+     "public": true,
+     "mark": "attested"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 3,
+   "name": "Simānu",
+   "written": "SIG₄.GA",
+   "season": "summer",
+   "work": "Harvest ends; brick-making season; sesame sown",
+   "weather": {
+    "text": "Hot; dry from now to autumn",
+    "rainChance": 0.02,
+    "cold": false,
+    "hot": true,
+    "flood": false,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 4,
+   "name": "Duʾūzu",
+   "written": "ŠU.NUMUN.A",
+   "season": "summer",
+   "work": "Sesame tended; fields fallow after harvest; canal maintenance",
+   "weather": {
+    "text": "Very hot, too hot to work at midday; hot wind",
+    "rainChance": 0,
+    "cold": false,
+    "hot": true,
+    "flood": false,
+    "dust": true
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.great_lamentation_iv",
+     "name": "Great lamentation, when birds are given to Nanna",
+     "day": 15,
+     "places": [],
+     "public": true,
+     "mark": "attested"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 5,
+   "name": "Abu",
+   "written": "NE.NE.GAR",
+   "season": "summer",
+   "work": "Sesame harvest begins; dates ripening",
+   "weather": {
+    "text": "Hottest month; dust storms",
+    "rainChance": 0,
+    "cold": false,
+    "hot": true,
+    "flood": false,
+    "dust": true
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 6,
+   "name": "Ulūlu",
+   "written": "KIN.ᵈINANNA",
+   "season": "summer",
+   "work": "Date harvest; sesame harvest ends; oil pressing",
+   "weather": {
+    "text": "Hot; nights cooling",
+    "rainChance": 0,
+    "cold": false,
+    "hot": true,
+    "flood": false,
+    "dust": true
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.ninazu_priestesses",
+     "name": "Festival of Ninazu for the dead en-priestesses",
+     "day": 15,
+     "places": [
+      "place.en_cemetery",
+      "place.sheepfold"
+     ],
+     "public": true,
+     "mark": "attested"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 7,
+   "name": "Tašrītu",
+   "written": "DU₆.KÙ",
+   "season": "autumn",
+   "work": "Ploughing begins",
+   "weather": {
+    "text": "Heat breaking",
+    "rainChance": 0.02,
+    "cold": false,
+    "hot": true,
+    "flood": false,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.akitu_sowing",
+     "name": "Akītu of the sowing, with the great lamentation",
+     "day": 8,
+     "places": [
+      "place.ziggurat_terrace"
+     ],
+     "public": true,
+     "mark": "attested"
+    },
+    {
+     "id": "rite.boat_of_light",
+     "name": "Festival of the boat of light, Nanna's boat",
+     "day": 15,
+     "places": [
+      "place.boat_landing"
+     ],
+     "public": true,
+     "mark": "attested"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 8,
+   "name": "Araḫsamnu",
+   "written": "APIN.DU₈.A",
+   "season": "autumn",
+   "work": "Ploughing and barley sowing; reed-cutting in the marshes; the date harvest just past",
+   "weather": {
+    "text": "Daytime heat easing; first rains turn the lanes to mud; cold north winds begin at night",
+    "rainChance": 0.15,
+    "cold": false,
+    "hot": false,
+    "flood": false,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 9,
+   "name": "Kislīmu",
+   "written": "GAN.GAN.È",
+   "season": "winter",
+   "work": "Sowing finishes; first irrigation of the young barley",
+   "weather": {
+    "text": "Rain on two or three days; mud; cold mornings; a sandstorm before the rain",
+    "rainChance": 0.3,
+    "cold": true,
+    "hot": false,
+    "flood": false,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.shuessa",
+     "name": "Festival of ŠU.EŠ.SA",
+     "day": 15,
+     "places": [
+      "place.nanna_great_court"
+     ],
+     "public": true,
+     "mark": "attested"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 10,
+   "name": "Ṭebētu",
+   "written": "AB.È",
+   "season": "winter",
+   "work": "Irrigation; canal clearing by corvée",
+   "weather": {
+    "text": "The coldest month; nights near freezing; the wettest stretch",
+    "rainChance": 0.35,
+    "cold": true,
+    "hot": false,
+    "flood": false,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.ezem_mah",
+     "name": "EZEM MAH, the sublime festival",
+     "day": 15,
+     "places": [
+      "place.ziggurat_terrace",
+      "place.nanna_great_court"
+     ],
+     "public": true,
+     "mark": "attested"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 11,
+   "name": "Šabāṭu",
+   "written": "ZÍZ.A",
+   "season": "winter",
+   "work": "Irrigation; weeding; lambing begins",
+   "weather": {
+    "text": "Cold wind; occasional rain; clear nights",
+    "rainChance": 0.3,
+    "cold": true,
+    "hot": false,
+    "flood": false,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    }
+   ],
+   "mark": "inferred"
+  },
+  {
+   "number": 12,
+   "name": "Addaru",
+   "written": "ŠE.KIN.KU₅",
+   "season": "winter",
+   "work": "Shearing of the temple flocks; barley heading",
+   "weather": {
+    "text": "Mild days; spring winds; a late rain",
+    "rainChance": 0.25,
+    "cold": false,
+    "hot": false,
+    "flood": false,
+    "dust": false
+   },
+   "festivals": [
+    {
+     "id": "rite.new_moon",
+     "name": "New-moon offerings to Nanna",
+     "day": 1,
+     "places": [
+      "place.family_house",
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    },
+    {
+     "id": "rite.full_moon",
+     "name": "Full-moon offerings",
+     "day": 15,
+     "places": [
+      "place.hendursag_chapel",
+      "place.ninshubur_chapel"
+     ],
+     "public": false,
+     "mark": "invented"
+    }
+   ],
+   "mark": "inferred"
+  }
+ ]
+}

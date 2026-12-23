@@ -1,0 +1,293 @@
+import { describe, expect, it } from 'vitest';
+import type { PersonData, SpawnNpc } from '../src/core/api';
+import { NpcSystem } from '../src/npc/mind/system';
+import { fakeGame, nullBodies, person, type FakeGame } from './npc-fakes';
+
+const DT = 1 / 60;
+
+async function world(opts: Parameters<typeof fakeGame>[0] & { fill?: number; guards?: boolean } = {}) {
+  const game = fakeGame(opts);
+  const sys = new NpcSystem({ bodies: nullBodies, fill: opts.fill ?? 0, guards: opts.guards ?? false, placeholder: 0 });
+  await sys.init(game);
+  const step = (n: number, each?: (i: number) => void) => {
+    for (let i = 0; i < n; i++) { each?.(i); game.clock.advance(DT); sys.fixedUpdate(DT); (game as any).tick++; }
+  };
+  return { game, sys, step, npcs: game.npcs };
+}
+const put = (g: FakeGame, x: number, z: number, y = 0) => { Object.assign(g.me.position, { x, y, z }); };
+const actor = (o: Partial<SpawnNpc> = {}): SpawnNpc => ({ role: 'townsperson', position: { x: 0, y: 0, z: 0 }, yaw: 0, pinned: true, scripted: true, ...o });
+const count = (g: FakeGame, type: string) => g.log.filter((l) => l.type === type).length;
+
+const cast = (n: number): PersonData[] => Array.from({ length: n }, (_, i) => person({
+  id: `p${i}`, name: `Person ${i}`,
+  role: (['townsperson', 'porter', 'vendor', 'child', 'scribe', 'boatman'] as const)[i % 6]!,
+  looks: { sex: i % 3 ? 'm' : 'f', age: i % 6 === 3 ? 'child' : 'adult' },
+  home: `place.b${(i * 7) % 100}`, work: `place.b${(i * 13 + 5) % 100}`,
+}));
+
+describe('the living city', () => {
+  it('the same seed and steps give the same positions', async () => {
+    const run = async () => {
+      const w = await world({ people: cast(40), fill: 40, guards: true, hour: 9 });
+      put(w.game, 0, 0);
+      w.step(1500);
+      return w.npcs.all.map((n) => [n.name, n.position.x, n.position.z, n.state]);
+    };
+    expect(await run()).toEqual(await run());
+  });
+
+  it('nobody ever stands inside a wall, with the player running through them', async () => {
+    const w = await world({ people: cast(60), hour: 9 });
+    let worst = 0, moved = 0;
+    const last = new Map<number, { x: number; z: number }>();
+    w.step(4000, (i) => {
+      const t = i * DT * 7;
+      const x = ((t % 160) - 80);
+      put(w.game, x, 0); w.game.me.velocity.x = 7;
+      if (i % 5) return;
+      for (const n of w.npcs.all) {
+        if (!n.active) continue;
+        if (!w.game.city.walkable(n.position.x, n.position.z)) worst++;
+        const l = last.get(n.id);
+        if (l) moved += Math.hypot(n.position.x - l.x, n.position.z - l.z);
+        last.set(n.id, { x: n.position.x, z: n.position.z });
+      }
+    });
+    expect(worst).toBe(0);
+    expect(moved).toBeGreaterThan(500);
+  });
+
+  it('far people move on in the abstract, get to work, and are home and unseen at night', async () => {
+    const p = person({ id: 'v', role: 'scribe', home: 'place.b0', work: 'place.b99', hours: [8, 16] });
+    const w = await world({ people: [p], hour: 7.2 });
+    put(w.game, 1000, 1000);
+    w.step(60 * 150);
+    const n = w.npcs.byPerson('v')!;
+    const work = w.game.city.place('place.b99')!.anchor;
+    expect(n.active).toBe(false);
+    expect(w.game.clock.hour).toBeGreaterThan(9);
+    expect(Math.hypot(n.position.x - work.x, n.position.z - work.z)).toBeLessThan(6);
+    w.game.clock.set(1, 23.5);
+    w.step(10);
+    expect(n.indoors).toBe(true);
+    const home = w.game.city.place('place.b0')!.anchor;
+    expect(Math.hypot(n.position.x - home.x, n.position.z - home.z)).toBeLessThan(3);
+  });
+
+  it('no more than settings.crowd people are active, the nearest first', async () => {
+    const w = await world({ people: cast(90), hour: 10, crowd: 12 });
+    put(w.game, 0, 0);
+    w.step(120);
+    const act = w.npcs.all.filter((n) => n.active);
+    expect(act.length).toBeLessThanOrEqual(12);
+    expect(act.length).toBeGreaterThan(6);
+  });
+});
+
+describe('witnesses', () => {
+  const at = { x: 0, y: 0, z: -8 };
+  it('one who faces the spot raises the cry, exactly once however many see it', async () => {
+    const w = await world();
+    for (const x of [-1, 0, 1]) w.npcs.spawn(actor({ position: { x, y: 0, z: 0 } }));
+    put(w.game, 0, -8);
+    w.step(5);
+    w.game.events.emit('crime', { kind: 'theft', at });
+    w.step(60);
+    expect(count(w.game, 'crime-witnessed')).toBe(1);
+  });
+  it('nobody behind a wall, with his back turned, or too far off sees it', async () => {
+    const w = await world();
+    w.npcs.spawn(actor({ position: { x: 20, y: 0, z: -10 }, yaw: Math.PI / 2 })); // the next street, facing it
+    w.npcs.spawn(actor({ position: { x: 0, y: 0, z: 0 }, yaw: Math.PI }));       // back turned
+    w.npcs.spawn(actor({ position: { x: 0, y: 0, z: 60 }, yaw: 0 }));            // 68 m
+    put(w.game, 0, -8);
+    w.step(5);
+    w.game.events.emit('crime', { kind: 'theft', at });
+    w.step(60);
+    expect(count(w.game, 'crime-witnessed')).toBe(0);
+  });
+  it('a blow is heard close by even with the back turned', async () => {
+    const w = await world();
+    w.npcs.spawn(actor({ position: { x: 0, y: 0, z: -2 }, yaw: Math.PI }));
+    put(w.game, 0, -8);
+    w.step(5);
+    w.game.events.emit('crime', { kind: 'assault', at });
+    expect(count(w.game, 'crime-witnessed')).toBe(1);
+  });
+  it('darkness and hiding shorten the sight', async () => {
+    const w = await world({ hour: 1, day: 28 });
+    const n = w.npcs.spawn(actor());
+    w.step(2);
+    expect(w.npcs.canSee(n.id, { x: 0, y: 0, z: -8 })).toBe(true);
+    expect(w.npcs.canSee(n.id, { x: 0, y: 0, z: -16 })).toBe(false);
+    expect(w.npcs.canSee(n.id, { x: 0, y: 0, z: -8 }, 0.5)).toBe(false);
+    w.game.clock.set(1, 12);
+    expect(w.npcs.canSee(n.id, { x: 0, y: 0, z: -16 })).toBe(true);
+  });
+  it('witnesses think less of the player, and the victim least', async () => {
+    const w = await world();
+    const v = w.npcs.spawn(actor()), b = w.npcs.spawn(actor({ position: { x: 1.5, y: 0, z: 0 } }));
+    put(w.game, 0, -8); w.step(5);
+    w.game.events.emit('crime', { kind: 'theft', at, victim: v.id });
+    expect(v.regard).toBeLessThan(b.regard);
+    expect(b.regard).toBeLessThan(0);
+  });
+});
+
+describe('orders', () => {
+  it('goto arrives, then does what comes next', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor());
+    w.npcs.order(n.id, { kind: 'goto', to: { x: 40, y: 0, z: 20 }, run: true, then: { kind: 'stay', anim: 'pray' } });
+    w.step(60 * 25);
+    expect(Math.hypot(n.position.x - 40, n.position.z - 20)).toBeLessThan(1.5);
+    expect(w.npcs.orderOf!(n.id).kind).toBe('stay');
+  });
+  it('route follows waypoints off the streets, over roofs, at their height', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor());
+    w.npcs.order(n.id, { kind: 'route', points: [{ x: 1.5, y: 0, z: -10 }, { x: 3, y: 3.4, z: -10 }, { x: 16, y: 3.4, z: -10 }], run: true });
+    let top = 0;
+    w.step(60 * 12, () => { top = Math.max(top, n.position.y); });
+    expect(top).toBeCloseTo(3.4, 1);
+    expect(n.position.x).toBeCloseTo(16, 0);
+    expect(n.position.y).toBeCloseTo(3.4, 1);
+  });
+  it('flee puts distance between them', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor());
+    put(w.game, 0, 6);
+    w.npcs.order(n.id, { kind: 'flee', from: 'player', run: true });
+    w.step(60 * 9);
+    expect(Math.hypot(n.position.x, n.position.z - 6)).toBeGreaterThan(30);
+  });
+  it('follow keeps near a moving player', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor());
+    put(w.game, 0, 0);
+    w.npcs.order(n.id, { kind: 'follow', target: 'player', distance: 2, run: true });
+    w.step(60 * 15, (i) => put(w.game, Math.min(60, i * DT * 4), 0));
+    expect(Math.hypot(n.position.x - 60, n.position.z)).toBeLessThan(4);
+  });
+  it('a watchman runs the player down and seizes him after 0.6 s in reach, not before', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor({ role: 'watch' }));
+    put(w.game, 0, -12);
+    w.npcs.order(n.id, { kind: 'chase', target: 'player' });
+    let reach = -1, seized = -1;
+    w.step(60 * 8, (i) => {
+      if (reach < 0 && Math.hypot(n.position.x, n.position.z + 12) < 1.2) reach = i;
+      if (seized < 0 && count(w.game, 'player-seized')) seized = i;
+      if (i === 10) expect(w.npcs.pursuers().map((q) => q.id)).toEqual([n.id]);
+    });
+    expect(reach).toBeGreaterThan(0);
+    expect((seized - reach) * DT).toBeGreaterThan(0.5);
+    expect((seized - reach) * DT).toBeLessThan(1.0);
+  });
+  it('loses him, goes where he was last seen, searches, and gives up', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor({ role: 'watch' }));
+    put(w.game, 0, -20);
+    w.npcs.order(n.id, { kind: 'chase', target: 'player', search: 6 });
+    w.step(40);
+    put(w.game, 200, 200); // gone
+    w.step(60 * 25);
+    const phases = w.game.log.filter((l) => l.type === 'chase-phase').map((l) => l.e.phase);
+    expect(phases).toEqual(['pursue', 'lost', 'search', 'ended']);
+    expect(w.npcs.pursuers()).toEqual([]);
+    expect(w.npcs.orderOf!(n.id).kind).toBe('default');
+  });
+  it('a bystander who saw him points the way', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor({ role: 'watch' }));
+    w.npcs.spawn(actor({ position: { x: 1, y: 0, z: -21 }, yaw: -Math.PI / 2 })); // looks down the side street
+    put(w.game, 0, -20);
+    w.npcs.order(n.id, { kind: 'chase', target: 'player', search: 20 });
+    w.step(60 * 12, (i) => { if (i > 40) put(w.game, Math.min(20 + i / 60, 27), -20); });
+    expect(count(w.game, 'player-pointed-out')).toBeGreaterThan(0);
+  });
+  it('a watchman climbs after him onto a low roof; a soldier waits below', async () => {
+    const w = await world();
+    const a = w.npcs.spawn(actor({ role: 'watch' })), b = w.npcs.spawn(actor({ role: 'soldier', position: { x: 1, y: 0, z: -2 } }));
+    put(w.game, 10, -10, 3.4);
+    w.npcs.order(a.id, { kind: 'chase', target: 'player' });
+    w.npcs.order(b.id, { kind: 'chase', target: 'player' });
+    let topB = 0;
+    w.step(60 * 14, () => { topB = Math.max(topB, b.position.y); });
+    expect(a.position.y).toBeCloseTo(3.4, 1);
+    expect(topB).toBe(0);
+    expect(count(w.game, 'player-seized')).toBeGreaterThan(0);
+  });
+  it('a soldier strikes to stun instead of seizing', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor({ role: 'soldier' }));
+    put(w.game, 0, -4);
+    w.npcs.order(n.id, { kind: 'chase', target: 'player' });
+    w.step(60 * 4);
+    expect(w.game.me.health).toBeLessThan(100);
+    expect(count(w.game, 'player-seized')).toBe(0);
+  });
+  it('a fighter swings about every 1.2 s and misses one who steps back', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor());
+    put(w.game, 0, -1);
+    w.npcs.order(n.id, { kind: 'fight', target: 'player' });
+    w.step(60 * 5);
+    const lost = 100 - w.game.me.health;
+    expect(lost).toBeGreaterThanOrEqual(16);
+    expect(lost).toBeLessThanOrEqual(75);
+  });
+});
+
+describe('being hit', () => {
+  it('a shove moves him, never into a wall, and can knock over the next man', async () => {
+    const w = await world();
+    const a = w.npcs.spawn(actor({ position: { x: 0.5, y: 0, z: -10 } })), b = w.npcs.spawn(actor({ position: { x: 1.3, y: 0, z: -10 } }));
+    w.step(2);
+    w.npcs.shove(a.id, { x: 1, y: 0, z: 0 }, 6);
+    expect(a.state === 'stunned' || a.state === 'down').toBe(true);
+    w.step(40);
+    expect(a.position.x).toBeGreaterThan(0.8);
+    expect(a.position.x).toBeLessThanOrEqual(2);
+    expect(w.game.log.filter((l) => l.type === 'npc-shoved').map((l) => l.e.npc)).toEqual([a.id, b.id]);
+  });
+  it('three blows put a man down for 20 s; he gets up hurt and nobody dies', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor());
+    for (let i = 0; i < 3; i++) { w.npcs.strike(n.id, 34, { x: 0, y: 0, z: 1 }); w.step(30); }
+    expect(n.state).toBe('down');
+    expect(count(w.game, 'npc-down')).toBe(1);
+    w.step(60 * 18);
+    expect(n.state).toBe('down');
+    w.step(60 * 5);
+    expect(n.state).not.toBe('down');
+    expect(n.health).toBeGreaterThan(0);
+  });
+});
+
+describe('speech', () => {
+  it('is heard within 14 m, shouts within 30 m, and names only those met', async () => {
+    const w = await world();
+    const n = w.npcs.spawn(actor({ role: 'porter', name: 'Tarībum' }));
+    put(w.game, 0, -20);
+    w.npcs.say(n.id, 'Quiet word.');
+    expect(w.game.said).toHaveLength(0);
+    w.npcs.say(n.id, 'Loud word!', { shout: true });
+    expect(w.game.said).toEqual([{ who: 'A porter', text: 'Loud word!' }]);
+    n.met = true;
+    put(w.game, 0, -4);
+    w.npcs.say(n.id, 'Again.');
+    expect(w.game.said[1]).toEqual({ who: 'Tarībum', text: 'Again.' });
+    expect(count(w.game, 'npc-spoke')).toBe(3);
+  });
+  it('keeps regard, health and acquaintance in the save', async () => {
+    const w = await world({ people: cast(3) });
+    const n = w.npcs.byPerson('p1')!;
+    n.regard = -30; n.met = true;
+    const saved = JSON.parse(JSON.stringify((w.game.save as any).saves.get('npcs').save()));
+    const v = await world({ people: cast(3) });
+    (v.game.save as any).saves.get('npcs').load(saved);
+    expect(v.npcs.byPerson('p1')!.regard).toBe(-30);
+    expect(v.npcs.byPerson('p1')!.met).toBe(true);
+  });
+});
