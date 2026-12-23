@@ -107,10 +107,14 @@ vec3 urFilm( vec3 x ) {
 }
 vec3 urGrade( vec3 c ) {
 	float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-	c = mix( vec3( l ), c, 1.06 );
+	// Mud in full sun is pale, not yellow: the brightest tones give up some colour, as film does.
+	c = mix( vec3( l ), c, 1.06 - 0.24 * smoothstep( 0.42, 0.85, l ) );
+	// Yellow-greens (stubble, reeds, young barley) toward straw and olive.
+	float top = max( max( c.r, c.g ), 1e-3 ), lime = smoothstep( - 0.10, 0.03, ( c.g - c.r ) / top ) * smoothstep( 0.10, 0.35, ( c.g - c.b ) / top );
+	c = mix( c, vec3( l ) * vec3( 1.10, 1.0, 0.74 ), 0.55 * lime );
 	// Lift the darkest tones toward blue, warm the lights: the print the bible's palette asks for.
 	c += vec3( 0.0010, 0.0022, 0.0060 ) * ( 1.0 - smoothstep( 0.0, 0.18, l ) );
-	c *= mix( vec3( 1.0 ), vec3( 1.025, 1.0, 0.955 ), smoothstep( 0.15, 0.7, l ) );
+	c *= mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.97 ), smoothstep( 0.15, 0.7, l ) );
 	return clamp( c, 0.0, 1.0 );
 }
 `;
@@ -180,11 +184,11 @@ export function patchChunks() {
 		float urF = dot( urN.xz, urAtm[4].xy );                    // 1 = faces the sun's quarter of the sky
 		// A wall in shade looks at walls and ground in the sun: light the colour of mud, strongest where
 		// it faces away from the sun. Nothing is traced; in a city of lanes and courts it is nearly true.
-		float urB = 0.05 + 0.13 * max( - urF, 0.0 ) + 0.05 * max( - urN.y, 0.0 );
+		float urB = 0.05 + 0.13 * max( - urF, 0.0 ) + 0.05 * abs( urN.y );
 		irradiance += urAtm[6].rgb * vec3( 2.05, 1.42, 0.86 ) * urB;
 		// At dawn and dusk one side of the sky does most of the lighting.
 		float urG = max( urF * 0.5 + 0.5, 0.0 );
-		irradiance += urAtm[2].rgb * urAtm[3].w * urG * urG * ( 0.42 - 0.2 * abs( urN.y ) );
+		irradiance += mix( urAtm[2].rgb, vec3( urAtm[2].r * 0.62 ), 0.3 ) * urAtm[3].w * urG * urG * ( 0.36 - 0.12 * abs( urN.y ) );
 	}
 	#endif`);
   // Lamps out of reach cost one distance test, not a BRDF.

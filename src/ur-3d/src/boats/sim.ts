@@ -107,6 +107,23 @@ export function stepBoat(b: BoatBody, push: number, steer: number, w: BoatWater,
   return events;
 }
 
+/** Where a crew means the boat to be this step, and the way it is going there. */
+export interface Aim { x: number; z: number; yaw: number; speed: number }
+
+/** A boat under its own crew: eases toward the aim, which moves along a line in the water, and is set right again after a knock. */
+export function steerBoat(b: BoatBody, aim: Aim, w: BoatWater, dt: number) {
+  const h = HULLS[b.kind], ex = aim.x - b.x, ez = aim.z - b.z, off = Math.hypot(ex, ez), k = off > 0 ? Math.min(2.5, off * 0.8) / off : 0;
+  const tx = -Math.sin(aim.yaw) * aim.speed + ex * k, tz = -Math.cos(aim.yaw) * aim.speed + ez * k, e = Math.min(1, dt / (0.35 + h.gather * 0.2));
+  b.vx += (tx - b.vx) * e; b.vz += (tz - b.vz) * e;
+  const nx = b.x + b.vx * dt, nz = b.z + b.vz * dt;
+  if (w.at(nx, nz) || !w.at(b.x, b.z)) { b.x = nx; b.z = nz; b.aground = false; }
+  else { b.aground = true; b.vx *= 0.5; b.vz *= 0.5; if (w.at(aim.x, aim.z)) { b.x += ex * Math.min(1, dt * 2); b.z += ez * Math.min(1, dt * 2); } }
+  let d = (aim.yaw - b.yaw) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
+  const rate = h.spin + 0.5;
+  b.spin = Math.max(-rate, Math.min(rate, d * 1.6)); b.yaw += b.spin * dt;
+}
+
 /** How many of the hull's points are afloat; the middle counts for all. */
 function wet(x: number, z: number, yaw: number, h: HullSpec, w: BoatWater): number {
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);

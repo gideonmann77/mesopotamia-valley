@@ -34,7 +34,7 @@ export class Casters {
     if (kind === 'mesh' || kind === 'instanced') { if (!g.boundingSphere) g.computeBoundingSphere(); r = g.boundingSphere!.radius; if (kind === 'mesh') r *= o.matrixWorld.getMaxScaleOnAxis() || 1; }
     const reach = reachOf(r, nameOf(o.material), kind);
     this.known.set(o, { reach, r }); o.layers.enable(NEAR_LAYER); this.set(o, true, reach);
-    if (kind === 'instanced' && !o.frustumCulled && inst.instanceMatrix.count <= 128) this.loose.add(inst);
+    if (kind === 'instanced' && !o.frustumCulled && inst.instanceMatrix.count <= 600) this.loose.add(inst);
   }
   private set(o: THREE.Object3D, mid: boolean, reach: Reach) {
     if (mid && reach >= 1) o.layers.enable(MID_LAYER); else o.layers.disable(MID_LAYER);

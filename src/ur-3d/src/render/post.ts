@@ -27,7 +27,7 @@ class FilmEffect extends Effect {
 /** Ambient occlusion → bloom + film curve → edge smoothing. */
 export class Post {
   readonly composer: EffectComposer;
-  private film = new FilmEffect(); private bloom: BloomEffect; readonly ao: any; private air: ShaftPass;
+  private film = new FilmEffect(); private bloom: BloomEffect; readonly ao: any; private air: ShaftPass; private smaa: SMAAEffect | null;
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, high: boolean, lights: Lights) {
     this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0, stencilBuffer: false });
@@ -38,17 +38,23 @@ export class Post {
     const c = this.ao.configuration;
     c.transparencyAware = false; c.gammaCorrection = false; c.halfRes = true; c.depthAwareUpsampling = true;
     this.ao.setQualityMode(high ? 'Medium' : 'Performance');
-    c.aoRadius = 1.7; c.distanceFalloff = 1; c.intensity = high ? 2.6 : 2.3; c.color = new THREE.Color(0x1a0f08);
+    // Wide enough that the foot of a wall and the corner of a lane go dark, not only the crack between bricks.
+    c.aoRadius = 2.3; c.distanceFalloff = 1; c.intensity = high ? 3.1 : 2.8; c.color = new THREE.Color(0x1a0f08);
     this.composer.addPass(this.ao);
     this.composer.addPass(this.air);
     this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.95, luminanceSmoothing: 0.35, intensity: 0.5, radius: 0.72, levels: high ? 7 : 6, kernelSize: KernelSize.MEDIUM, blendFunction: BlendFunction.ADD });
     const grade = new EffectPass(camera, this.bloom, this.film);
     this.composer.addPass(grade);
-    const aa = new EffectPass(camera, high ? new SMAAEffect({ preset: SMAAPreset.MEDIUM }) : new FXAAEffect());
+    this.smaa = high ? new SMAAEffect({ preset: SMAAPreset.MEDIUM }) : null;
+    const aa = new EffectPass(camera, this.smaa ?? new FXAAEffect());
     aa.dithering = true;
     this.composer.addPass(aa);
   }
   setSize(w: number, h: number) { this.composer.setSize(w, h, false); }
   render(dt: number, exposure: number, bloom: number, dust: number) { this.air.strength = dust; this.film.shafts(this.air.target); this.film.exposure = exposure; this.bloom.intensity = bloom; this.composer.render(dt); }
-  dispose() { this.composer.dispose(); }
+  dispose() {
+    // SMAA forgets its two look-up tables.
+    const u = this.smaa?.weightsMaterial.uniforms; for (const k of ['areaTexture', 'searchTexture']) (u?.[k]?.value as THREE.Texture | undefined)?.dispose();
+    this.composer.dispose();
+  }
 }

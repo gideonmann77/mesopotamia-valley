@@ -8,7 +8,19 @@ export interface PlannedBoat { anchor: string; kind: BoatKind; x: number; z: num
 /** Level of the water at a point with room under a keel, or null: the bank and the mudbanks count as land. */
 export function afloat(city: CityApi, x: number, z: number, draught = 0.22): number | null {
   const w = city.waterAt(x, z);
-  return w && city.heightAt(x, z) < w.level - draught ? w.level : null;
+  return w && bedAt(city, x, z) < w.level - draught ? w.level : null;
+}
+
+/** The bottom under the water. Under a bridge heightAt answers with the deck: then it is the bed beside it that counts. */
+export function bedAt(city: CityApi, x: number, z: number): number {
+  for (const b of city.bridges ?? []) {
+    const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+    const t = (x - b.a.x) * ux + (z - b.a.z) * uz, o = (z - b.a.z) * ux - (x - b.a.x) * uz, half = b.width / 2 + 0.3;
+    if (t < 0 || t > L || Math.abs(o) > half) continue;
+    const at = (s: number) => city.heightAt(b.a.x + ux * t - uz * s, b.a.z + uz * t + ux * s);
+    return Math.max(at(half + 0.4), at(-half - 0.4));
+  }
+  return city.heightAt(x, z);
 }
 
 export function kindFor(a: Anchor, city: CityApi): BoatKind {

@@ -85,6 +85,10 @@ export async function run(ctx) {
   ctx.check(away === 'clear', 'he outruns them, hides, and heat falls to 0', { away, ...got, legs, trail });
   await ctx.release();
 
+  // If they had him, let the judging be over before the second crime (the fade runs on real time).
+  for (let i = 0; i < 60 && away !== 'clear' && !(await ctx.ur(() => __ur.game.player.mode === 'foot' && pt.count('player-arrested') > 0)); i++) { await ctx.seconds(1); await ctx.page.waitForTimeout(100); }
+  await ctx.page.waitForTimeout(1500); await ctx.seconds(1);
+
   const s1 = await ctx.ur(() => pt.scene());
   ctx.expect(s1.level === 2, 'heat 2 again', s1);
   let caught = false, sec = 0; for (; sec < 120 && !caught; sec += 1) { await ctx.seconds(1); await ctx.page.waitForTimeout(30); caught = await ctx.ur(() => pt.count('player-arrested') > 0); }

@@ -15,7 +15,10 @@ tone mapping or their own sky.
   houses 0.85–1.1 with a slight hue shift; ×0.7–0.8 on the bottom vertices of a wall for the
   damp, scuffed foot; ×0.6 under gutters and round doors; soot ×0.3. A wall needs a row of
   vertices ~0.5 m up for the foot to stay at the foot.
-- Large-scale variation (drift, runnels, replastered patches) is already in the shader.
+- Large-scale variation is already in the shader: drift and runnels on walls, replastered patches, spots
+  where the plaster has come off the brick (within 34 m); fresh and old mud and drain stains on `roof`;
+  blown-dust drifts and slops on `dust`. Ground tiles turn in patches so that the repeat is not seen.
+- Walls above 13 m and beyond 130 m go to plum and rust: that is the ziggurat, the city's compass.
 - Correct outward **normals** matter: they choose the projection. Use flat normals on flat walls.
 - Merge freely, share the material, do not change its fields. To vary one, `clone()` it (the
   clone keeps the shader, but costs another draw state).
@@ -44,7 +47,9 @@ tone mapping or their own sky.
 
 ## The rest of `game.look`
 
-- `shadows(obj, cast, receive)` on every mesh or group you add. Ground: `(false, true)`.
+- `shadows(obj, cast, receive)` on every mesh or group you add. Ground: `(false, true)`. It also settles,
+  by size and material, which of the shadow maps the thing goes into (`casters.ts`, layers 28–30: leave
+  them alone). A caster nobody registered is found within half a second.
 - `addLamp(at, { color, intensity, radius, flicker })`: saucer lamp by default (radius 3 m);
   a torch is about `{ radius: 7, intensity: 2 }`. Hundreds are fine: each is a glow, only the
   nearest few light the walls. Lamps cast no shadows, so keep them 0.2 m off the wall.
@@ -64,6 +69,22 @@ three cascades (`lights.ts`), and defines the film curve used both inline (low q
 Boots before the city (order 15). Anything built earlier wears stand-in materials, which
 `adoptScene()` swaps; directional and hemisphere lights added by others are removed. Call
 `await game.look.prewarm()` while the loading screen is up; if nobody does, the first update does.
+
+**Haze** (`hazeAmount`): lies low (e-fold 28 m) and counts for little within 900 m, so the city is clear and
+the country beyond it is not. **Shade** gets two untraced fills in `chunks.ts`: light off sunlit mud, and
+the afterglow from its side of the sky.
+
+**Shadow maps.** High: 30 m across every frame; 116 m at most every 3rd; 380 m at most every 8th, big things
+only; the wide two never in one frame. Medium: one, 68 m across. Beyond the last map: lit.
+
+**Low** has no post and no shadows, and its materials (`#ifdef TONE_MAPPING`, set only when drawing straight
+to the screen) skip normal maps and use a one-colour haze.
+
+**Slow machines** (`governor.ts`): over 28 ms a frame for 3 s gives up resolution in three steps, then one
+tier, once, with a toast. Comes back one step at most, once. Not stored in the settings.
+
+Tools: `render-audit.mjs` (views × hours of the real city), `render-sheet.mjs` (contact sheets),
+`render-cost.mjs` (triangles and calls by pass over a run), `render-pace.mjs` (forces the fallback).
 
 Textures: `tools/bake-textures.mjs`. Looking: `node tools/render-shots.mjs` (demo scene
 `?render_demo=1&only=render`).

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import type { Animal, AnimalKind, NpcId, Vec3 } from '../core/api';
+import type { Animal, AnimalKind, NpcId, PackKind, Vec3 } from '../core/api';
 import { mulberry32 } from '../core/rng';
 import type { FlockMember } from './flock';
 import type { Follow } from './follow';
 import { AnimState } from './vat';
 
-export type Doing = 'stand' | 'wander' | 'bolt' | 'follow' | 'wait' | 'bark' | 'lie' | 'plough' | 'ridden';
+export type Doing = 'stand' | 'wander' | 'bolt' | 'follow' | 'wait' | 'bark' | 'lie' | 'plough' | 'ridden' | 'led';
 
 /** How each kind goes about: walking and fleeing speed, how far it strays, how near it lets a man come. */
 export const HABITS: Record<AnimalKind, { walk: number; run: number; stray: number; shy: number; voice: string | null; size: number }> = {
@@ -62,6 +62,12 @@ export class Beast implements Animal, FlockMember {
   asked = false;
   /** Carries a trader's baskets though nobody loaded them. */
   packed = false;
+  /** What a train or a gang has loaded on it. */
+  pack: PackKind | null = null;
+  /** It was in hand and broke away; lead(id, null) forgets it. */
+  loose = false;
+  /** Speed at which it was sent somewhere, m/s. */
+  pace = 1.7;
   readonly loads: string[] = [];
   /** Off home once left alone this long. */
   alone = 0;

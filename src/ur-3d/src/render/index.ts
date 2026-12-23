@@ -4,6 +4,8 @@ import { atm, HAZE_GLSL, patchChunks } from './chunks';
 import { dayAngle, skyState } from './ephemeris';
 import { gradeAt, HAZE, makeGrade, STORM } from './grades';
 import { Casters } from './casters';
+import { Governor } from './governor';
+import { QUALITY } from '../core/settings';
 import { createLibrary, type Library } from './materials';
 import { Sky } from './sky';
 import { Lights } from './lights';
@@ -37,7 +39,9 @@ export class RenderSystem implements System, LookApi {
   private fwd = new THREE.Vector3(); private c = new THREE.Color(); private v2 = new THREE.Vector2(); private size = new THREE.Vector2(-1, -1);
   private pmrem!: THREE.PMREMGenerator; private envScene = new THREE.Scene(); private env: THREE.WebGLRenderTarget | null = null; private envAlt = 1e9; private envAge = 0;
   private tool = false; private warmed = false; private warming: Promise<void> | null = null; private frames = 0;
-  private scale = 1; private slow = 0; private fast = 0; private lastDraw = 0;
+  private pacer = new Governor(); private lastDraw = 0; private configured = '';
+  /** How long `prewarm` took, ms. */
+  warmMs = 0;
   private casters = new Casters(); private scanIn = 0;
 
   async init(game: Game) {
@@ -79,15 +83,32 @@ export class RenderSystem implements System, LookApi {
   addSmoke(at: Vec3, opts?: { color?: number; size?: number; rise?: number; density?: number }) { return this.particles.addSmoke(at, opts); }
   setStorm(a: number) { this.stormWant = Math.max(0, Math.min(1, a)); }
 
-  /** Best called while the loading screen is still up; otherwise it runs at the first update. */
+  /**
+   * Best called while the loading screen is still up; otherwise it runs at the first update. Compiles
+   * what is in the scene, then draws real frames, small, looking four ways from where play begins and
+   * once down from above: that is what builds the shadow and post programs and sends textures and
+   * geometry to the GPU.
+   */
   prewarm(): Promise<void> {
     this.warmed = true;
     return (this.warming ??= (async () => {
-      const g = this.game;
-      g.camera.updateMatrixWorld();
+      const g = this.game, r = g.renderer, cam = g.camera, t0 = performance.now(), at = cam.position.clone(), turn = cam.rotation.clone(), ratio = r.getPixelRatio();
+      cam.updateMatrixWorld();
       this.solve(0); this.beforeDraw(1 / 60);
-      await g.renderer.compileAsync(g.scene, g.camera);
-      this.draw(); // shadow maps, textures and post passes reach the GPU too
+      // A program is made for the kind of target it draws to, so compile as for the one it will.
+      if (this.post) r.setRenderTarget(this.post.composer.inputBuffer);
+      const compiled = r.compileAsync(g.scene, cam); r.setRenderTarget(null);
+      await compiled;
+      const small = Math.min(ratio, 0.3), pause = () => new Promise((ok) => setTimeout(ok, 0));
+      try {
+        r.setPixelRatio(small);
+        for (const [lift, pitch, yaw] of [[0, 0, 0], [0, 0, 1.57], [0, 0, 3.14], [0, 0, 4.71], [25, -0.6, 0.8]] as const) {
+          cam.position.set(at.x, at.y + lift, at.z); cam.rotation.set(pitch, turn.y + yaw, 0); this.jump = true;
+          this.render(1 / 60); await pause();
+        }
+      } finally { cam.position.copy(at); cam.rotation.copy(turn); r.setPixelRatio(ratio); this.jump = true; }
+      this.warmMs = performance.now() - t0;
+      console.info(`[render] warm in ${this.warmMs.toFixed(0)} ms, ${r.info.programs?.length ?? 0} programs`);
     })());
   }
 
@@ -124,15 +145,20 @@ export class RenderSystem implements System, LookApi {
     for (const o of drop) { console.warn('render: removed a light that belongs to another module: ' + (o.name || o.type)); o.removeFromParent(); }
   }
 
+  /** Fit lights, lamps and post to the settings; nothing is touched unless one of ours has changed. */
   private configure() {
-    const { quality, shadows, post } = this.game.settings, g = this.game;
-    this.lights.configure(!shadows ? 'none' : quality === 'high' ? 'cascades' : quality === 'medium' ? 'near' : 'none');
+    const { quality, shadows, post, resolution } = this.game.settings, g = this.game, want = `${quality} ${shadows} ${post}`;
+    if (this.resolution !== resolution || want !== this.configured) { this.resolution = resolution; this.pacer.reset(this.ourDrop); }
+    if (want === this.configured) return;
+    this.configured = want;
+    this.lights.configure(!shadows || quality === 'low' ? 'none' : quality === 'high' ? 'cascades' : 'near');
     this.lamps.setPool(quality === 'high' ? 8 : quality === 'medium' ? 6 : 3);
     this.post?.dispose(); this.post = null; this.size.set(-1, -1);
     if (post && quality !== 'low') { this.post = new Post(g.renderer, g.scene, g.camera, quality === 'high', this.lights); g.renderer.toneMapping = THREE.NoToneMapping; }
     else g.renderer.toneMapping = THREE.CustomToneMapping;
-    this.jump = true; this.envAlt = 1e9; this.scale = 1;
+    this.jump = true; this.envAlt = 1e9;
   }
+  private resolution = -1; private ourDrop = false;
 
   // ── per frame ──
   update(dt: number) {
@@ -184,7 +210,8 @@ export class RenderSystem implements System, LookApi {
     put(4, hx / hl, hz / hl, belt, this.time);
     put(5, s.moon.dir.x, s.moon.dir.y, s.moon.dir.z, moonK);
     put(6, this.keyCol.r * this.keyI / Math.PI, this.keyCol.g * this.keyI / Math.PI, this.keyCol.b * this.keyI / Math.PI, wind);
-    const ambI = G.ambI + moonK * 0.30;
+    // Eyes grow used to the dark: with no moon the starlit fill is turned up, so that a wall is still seen at 6–8 m.
+    const ambI = G.ambI + moonK * 0.25 + 0.75 * dark * dark * (1 - moonK) * (1 - this.day);
     put(7, G.ambSky.r * ambI, G.ambSky.g * ambI, G.ambSky.b * ambI, st);
     this.haze.copy(G.horizon).lerp(G.glow, 0.15);
 
@@ -227,10 +254,19 @@ export class RenderSystem implements System, LookApi {
   }
 
   private draw() {
-    const g = this.game, r = g.renderer, now = performance.now(), dt = Math.min(0.1, (now - this.lastDraw) / 1000);
+    const g = this.game, r = g.renderer, now = performance.now(), ms = now - this.lastDraw;
     this.lastDraw = now;
-    if (!this.tool) this.adapt(dt);
+    if (!this.tool) {
+      this.pace(ms);
+      const want = Math.min(window.devicePixelRatio, 2) * g.settings.resolution * this.pacer.scale;
+      if (Math.abs(r.getPixelRatio() - want) > 0.001) r.setPixelRatio(want);
+    }
     r.info.reset();
+    this.render(Math.min(0.1, ms / 1000));
+  }
+
+  private render(dt: number) {
+    const g = this.game, r = g.renderer;
     this.beforeDraw(dt);
     if (this.post) {
       r.getDrawingBufferSize(this.v2);
@@ -239,13 +275,19 @@ export class RenderSystem implements System, LookApi {
     } else { r.toneMappingExposure = this.grade.exposure; r.render(g.scene, g.camera); }
   }
 
-  /** If the machine cannot hold the frame rate, give up resolution in steps before anything else. */
-  private adapt(dt: number) {
-    const r = this.game.renderer, base = Math.min(window.devicePixelRatio, 2) * this.game.settings.resolution;
-    if (dt > 0.0215 && dt < 0.099) { this.slow += dt; this.fast = 0; } else if (dt < 0.0175) { this.fast += dt; this.slow = Math.max(0, this.slow - dt * 2); }
-    if (this.slow > 2.5 && this.scale > 0.65) { this.scale -= 0.12; this.slow = 0; }
-    else if (this.fast > 25 && this.scale < 1) { this.scale = Math.min(1, this.scale + 0.12); this.fast = -30; }
-    const want = base * this.scale;
-    if (Math.abs(r.getPixelRatio() - want) > 0.001) r.setPixelRatio(want);
+  /**
+   * One frame took `ms`. If the machine cannot keep up, give up resolution in steps, then one quality
+   * tier, and say so (governor.ts). Public so that a tool can pretend to be slow (tools/render-pace.mjs).
+   */
+  pace(ms: number) {
+    const s = this.game.settings, act = this.pacer.feed(ms, s.quality === 'low');
+    if (act !== 'tier') return;
+    const next = s.quality === 'high' ? 'medium' : 'low';
+    // Not stored: another day, another machine or fewer windows open, and his own choice stands.
+    Object.assign(s, QUALITY[next], { quality: next });
+    this.ourDrop = true;
+    try { this.game.events.emit('settings-changed', {}); } finally { this.ourDrop = false; }
+    this.game.ui?.toast?.(`Graphics set to ${next} for speed`, 'info');
   }
+  get paceScale() { return this.pacer.scale; }
 }

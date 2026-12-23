@@ -31,7 +31,10 @@ export const donkeys: JobDef = {
     stake: press({ on: 'master', objective: 'Put your shekel in the bowl', prompt: 'Put in your stake', cost: 180, why: 'a stake', then: lend, next: 'race' }),
     race: race({
       course: (c) => course(c.game), rivals: ['ada', 'itti'], enter: lend, gates: 8, codex: ['codex.donkeys_and_boats'],
-      say: [['master', '!Up! Up on them! At the shout!']], won: 'won', lost: { fail: 'Beaten by a man on a pack-saddle. Your shekel is his' },
+      say: [['master', '!Up! Up on them! At the shout!']], won: 'won', 
+      // A race has always cost somebody a basket: while he is in the saddle a few knocks bring nobody running.
+      during: (c) => { if (c.game.player.mount !== null && c.game.heat.level > 0 && c.game.heat.level < 3) c.game.heat.clear(); },
+      lost: { fail: 'Beaten by a man on a pack-saddle. Your shekel is his' },
     }),
     won: scene({ objective: 'Three shekels in the bowl', at: YARD, r: 30, say: [['ada', 'Your donkey is a wild ass. I say it before Nanna.'], ['master', 'Pay him! Pay him! Next time I ride myself.']], next: { done: 'First home' }, timeout: 60, late: { done: 'First home' } }),
   },

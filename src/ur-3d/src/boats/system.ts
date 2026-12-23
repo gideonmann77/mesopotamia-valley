@@ -3,7 +3,7 @@ import { Layer, type Boat, type BoatsApi, type Game, type NpcId, type System, ty
 import { hash32 } from '../core/rng';
 import { BoatViews, Wake } from './models';
 import { afloat, planBoats } from './placement';
-import { bumpBoats, HULLS, landing, newBoat, stepBoat, type BoatBody, type BoatKind, type BoatWater } from './sim';
+import { bumpBoats, HULLS, landing, newBoat, steerBoat, stepBoat, type Aim, type BoatBody, type BoatKind, type BoatWater } from './sim';
 
 /** Boats on the water, and poling them (docs/v2/play.md §4). */
 const LOADS = 6, STROKE = 1.7;
@@ -19,6 +19,8 @@ class Hull implements Boat {
   readonly loads: string[] = [];
   berth: { x: number; z: number; yaw: number };
   roll = 0; pitch = 0; heave = 0; dist = 1e9;
+  /** Under way with its crew: where they mean it to be. */
+  aim: Aim | null = null;
   deck: { handles: number[]; x: number; z: number; yaw: number; y: number } | null = null;
   constructor(readonly kind: BoatKind, p: Vec3, yaw: number, readonly variant: number) {
     this.body = newBoat(kind, p.x, p.z, yaw); this.position = { ...p }; this.berth = { x: p.x, z: p.z, yaw };
@@ -34,6 +36,8 @@ export class BoatsSystem implements System, BoatsApi {
   private game!: Game;
   private views: BoatViews | null = null;
   private wake: Wake | null = null;
+  /** Wakes of the nearest boats under way. */
+  private wakes: { w: Wake; b: Hull | null }[] = [];
   private aboard: Hull | null = null;
   private push = 0; private stroke = 0; private idle = 0; private t = 0;
   private offered = new Set<string>();
@@ -54,9 +58,10 @@ export class BoatsSystem implements System, BoatsApi {
       for (const s of d?.mine ?? []) { const b = this.spawn(s.kind, s, s.yaw, { moored: true }) as Hull; b.mine = true; b.loads.push(...(s.loads ?? []).slice(0, LOADS)); }
     });
     if (typeof document === 'undefined') return;
-    const n = (k: BoatKind) => this.all.filter((b) => b.kind === k).length + 8;
+    const n = (k: BoatKind) => this.all.filter((b) => b.kind === k).length + 14;
     this.views = new BoatViews(game, { coracle: n('coracle'), reed_boat: n('reed_boat'), cargo_boat: n('cargo_boat') });
     this.wake = new Wake(); game.scene.add(this.wake.mesh);
+    for (let i = 0; i < 3; i++) { const w = new Wake(); game.scene.add(w.mesh); this.wakes.push({ w, b: null }); }
   }
   private make(kind: BoatKind, p: Vec3, yaw: number, variant: number): Hull {
     const h = new Hull(kind, p, yaw, variant);
@@ -96,10 +101,34 @@ export class BoatsSystem implements System, BoatsApi {
     return i < 0 ? null : b.loads.splice(i, 1)[0]!;
   }
 
+  pilot(id: number, at: Aim | null): boolean {
+    const b = this.byId.get(id);
+    if (!b || b === this.aboard || b.beached) return false;
+    if (!at) { if (b.aim) { b.aim = null; b.berth = { x: b.body.x, z: b.body.z, yaw: b.yaw }; } return true; }
+    b.moored = false;
+    if (b.aim) { b.aim.x = at.x; b.aim.z = at.z; b.aim.yaw = at.yaw; b.aim.speed = at.speed; } else { b.aim = { ...at }; this.dropDeck(b); }
+    return true;
+  }
+  crewSpot(id: number, who: 'pole' | 'stern' | 'bow' | 'side', out: Vec3): Vec3 {
+    const b = this.byId.get(id);
+    if (!b) return out;
+    const L = HULLS[b.kind].length, c = b.kind === 'coracle';
+    const back = who === 'bow' ? (c ? -0.35 : -L * 0.36) : who === 'side' ? -L * 0.1 : c ? 0.05 : b.kind === 'reed_boat' ? (who === 'stern' ? 1.7 : 0.9) : L * 0.42;
+    const right = who === 'side' ? HULLS[b.kind].beam * 0.3 : 0;
+    out.x = b.body.x + Math.sin(b.yaw) * back + Math.cos(b.yaw) * right; out.z = b.body.z + Math.cos(b.yaw) * back - Math.sin(b.yaw) * right;
+    out.y = b.position.y + b.heave + HULLS[b.kind].deck - Math.sin(b.pitch) * back;
+    return out;
+  }
+  castOff(id: number, off: boolean) {
+    const b = this.byId.get(id);
+    if (!b || b === this.aboard) return;
+    b.aim = null; b.moored = !off; b.berth = { x: b.body.x, z: b.body.z, yaw: b.yaw };
+  }
+
   board(id: number): boolean {
     const b = this.byId.get(id);
     if (!b || b.beached || this.aboard) return false;
-    this.aboard = b; b.moored = false; this.idle = 0; this.stroke = 0; this.push = 0;
+    this.aboard = b; b.aim = null; b.moored = false; this.idle = 0; this.stroke = 0; this.push = 0;
     this.dropDeck(b);
     if (!b.mine && !b.stolen) {
       b.stolen = true; this.findOwner(b);
@@ -157,9 +186,16 @@ export class BoatsSystem implements System, BoatsApi {
     if (this.aboard && ++this.idle > 30) this.leave();
     if (tick % 10 === 1) for (const b of this.all) b.dist = Math.hypot(b.body.x - me.x, b.body.z - me.z);
     for (const b of this.all) {
-      if (b.dist > 140 || b.beached || b === this.aboard) continue;
+      if (b.beached || b === this.aboard) continue;
       const o = b.body;
-      if (b.moored) {
+      if (b.dist > 140) {
+        if (b.aim) { o.x = b.position.x = b.aim.x; o.z = b.position.z = b.aim.z; o.yaw = b.aim.yaw; o.vx = o.vz = o.spin = 0; }
+        continue;
+      }
+      if (b.aim) {
+        steerBoat(o, b.aim, this.water, dt);
+        if (b.dist < 60 && tick % 2 === b.id % 2) this.collide(b);
+      } else if (b.moored) {
         // On its rope: pushed off, it swings back.
         const dx = b.berth.x - o.x, dz = b.berth.z - o.z;
         if (Math.abs(dx) + Math.abs(dz) + Math.abs(o.vx) + Math.abs(o.vz) > 0.004) {
@@ -170,14 +206,30 @@ export class BoatsSystem implements System, BoatsApi {
       const calm = b.kind === 'cargo_boat' ? 0.3 : 1;
       b.roll = Math.sin(this.t * 0.9 + b.phase) * 0.028 * calm; b.pitch = Math.sin(this.t * 0.7 + b.phase * 2) * 0.012 * calm;
       this.settle(b);
-      if (tick % 20 === b.id % 20) this.keepDeck(b);
+      if (!b.aim && tick % 20 === b.id % 20) this.keepDeck(b);
     }
+    this.trails(dt);
     if (tick % 12 === 5) this.offer(me);
     const a = this.aboard;
     if (a) {
       const st = HULLS[a.kind].length * 0.42, w = this.water.at(a.body.x, a.body.z);
       this.wake?.step(dt, { x: a.body.x + Math.sin(a.yaw) * st, z: a.body.z + Math.cos(a.yaw) * st, y: w?.level ?? a.position.y, yaw: a.yaw, speed: Math.hypot(a.body.vx - (w?.fx ?? 0), a.body.vz - (w?.fz ?? 0)) });
     } else if (this.wake?.mesh.visible) this.wake.step(dt, null);
+  }
+  /** The three nearest boats under way draw a wake too. */
+  private trails(dt: number) {
+    if (!this.wakes.length) return;
+    if (this.game.tick % 30 === 11) {
+      const near = this.all.filter((b) => b.aim && b.dist < 70).sort((a, b) => a.dist - b.dist).slice(0, this.wakes.length);
+      for (const k of this.wakes) if (k.b && !near.includes(k.b)) k.b = null;
+      for (const b of near) if (!this.wakes.some((k) => k.b === b)) { const free = this.wakes.find((k) => !k.b && !k.w.mesh.visible); if (free) free.b = b; }
+    }
+    for (const k of this.wakes) {
+      const b = k.b;
+      if (!b) { if (k.w.mesh.visible) k.w.step(dt, null); continue; }
+      const st = HULLS[b.kind].length * 0.42;
+      k.w.step(dt, { x: b.body.x + Math.sin(b.yaw) * st, z: b.body.z + Math.cos(b.yaw) * st, y: b.position.y, yaw: b.yaw, speed: Math.hypot(b.body.vx, b.body.vz) });
+    }
   }
   private settle(b: Hull) {
     const w = this.water.at(b.body.x, b.body.z);

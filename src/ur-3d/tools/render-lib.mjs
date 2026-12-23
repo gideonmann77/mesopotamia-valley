@@ -39,7 +39,7 @@ export function auditViews() {
   return {
     home: { ...st, yaw: yaw(st, zig), pitch: 1 }, lane, market: v['great-way'], stair: { ...foot, y: c.topAt(foot.x, foot.z), yaw: yaw(foot, zig), pitch: 13 }, harbour: quay, night: v['lane-night'],
     fields: { x: f.x, y: c.heightAt(f.x, f.z), z: f.z, yaw: yaw(f, zig), pitch: 2 },
-    roofs: { x: roof.x, y: R.y + 3, z: roof.z, yaw: yaw(roof, zig) + 60, pitch: -9, hang: true }, roof: { ...st, yaw: yaw(st, zig) + 25, pitch: -28 },
+    roofs: { x: roof.x, y: R.y + 7, z: roof.z, yaw: yaw(roof, zig) + 60, pitch: -9, hang: true }, roof: { ...st, yaw: yaw(st, zig) + 25, pitch: -28 },
     wall: { ...lane, yaw: lane.yaw + 62, pitch: 0 }, karum: kar, quaydown: { ...kar, pitch: -16 },
     bridge: bm && { ...bm, y: bm.y + 0.1, yaw: along + 90, pitch: -7 }, breach: v['rampart-breach'], marsh: v.marsh, carfax: v.carfax,
   };

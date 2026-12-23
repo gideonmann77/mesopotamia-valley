@@ -34,7 +34,7 @@ export function viewHelpers() {
     const gw = way.flatMap((s) => [s, { ...s, a: s.b, b: s.a, u: { x: -s.u.x, z: -s.u.z } }]).map((s) => { const p = { x: s.a.x + s.u.x, z: s.a.z + s.u.z }; return { s, p, n: stalls.filter((a) => { const f = (a.x - p.x) * s.u.x + (a.z - p.z) * s.u.z, o = Math.abs((a.x - p.x) * s.u.z - (a.z - p.z) * s.u.x); return f > 2 && f < 34 && o < 7; }).length, d: open(p, s.u, 40) }; }).sort((a, b) => b.n + b.d / 10 - a.n - a.d / 10)[0];
     add('great-way', 'the great way with its stalls and crowd, mid-morning', 9.5, from(gw.p, gw.s.b));
 
-    const foot = pt.toWorld(z, 6, -68); add('ziggurat-stair', 'the foot of the ziggurat stair', 8.5, { ...from(foot, pt.toWorld(z, 0, -20)), pitch: 14 });
+    const foot = pt.toWorld(z, 3, -57); add('ziggurat-stair', 'the foot of the ziggurat stair', 8.5, { ...from(foot, pt.toWorld(z, 0, -20)), pitch: 14 });
 
     const gi = place('place.ningal_temple'), k = gi.court ?? { ox: 0, oz: 0, hx: 6, hz: 6 }, ga = pt.toWorld(gi, k.ox - k.hx * 0.7, k.oz - k.hz * 0.7);
     add('giparu-court', 'the stela court of the Giparu', 10.5, { ...from(ga, pt.toWorld(gi, k.ox + k.hx * 0.6, k.oz + k.hz * 0.6), { y: gi.baseY + 0.3 }), pitch: 2 });

@@ -7,12 +7,14 @@ export interface FlockEnv {
   goal: { x: number; z: number } | null;
   pressure: readonly Pressure[];
   walkable: (x: number, z: number) => boolean;
+  /** Walking speed toward the goal when driven, m/s. */
+  pace?: number;
 }
 
 const APART = 1.15, WALK = 0.9, TROT = 2.6, BOLT = 5.6;
 
 export function flockStep(m: readonly FlockMember[], env: FlockEnv, dt: number) {
-  const n = m.length;
+  const n = m.length, walk = env.pace ?? WALK;
   if (!n) return;
   let cx = 0, cz = 0;
   for (const a of m) { cx += a.x; cz += a.z; }
@@ -37,7 +39,7 @@ export function flockStep(m: readonly FlockMember[], env: FlockEnv, dt: number) 
     let top = WALK * 0.35;
     if (env.goal) {
       const gx = env.goal.x - a.x, gz = env.goal.z - a.z, g = Math.hypot(gx, gz) || 1;
-      if (g > spread * 0.8) { ax += (gx / g) * 1.3; az += (gz / g) * 1.3; top = WALK; }
+      if (g > spread * 0.8) { const k = env.pace ? 2.6 : 1.3; ax += (gx / g) * k; az += (gz / g) * k; top = walk; }
     }
     if (td > spread * 1.5) top = Math.max(top, TROT * 0.8);
     // Away from whoever walks at them.

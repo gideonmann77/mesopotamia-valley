@@ -48,3 +48,25 @@ export function packs(): Extra[] {
   tint(strap, 0x5b4630); out.push(strap);
   return out.map((geometry) => ({ geometry, bone: 'Torso' }));
 }
+
+/** The loads of a donkey train (bible §5 "Transport": about 75 kg), slung either side. */
+export function trainLoad(what: 'jars' | 'reeds' | 'bricks' | 'sacks'): Extra[] {
+  const out: THREE.BufferGeometry[] = [];
+  const cords = (r: number, zs: number[]) => { for (const z of zs) out.push(tint(new THREE.TorusGeometry(r, 0.013, 5, 16, Math.PI).scale(1, 1.05, 1).translate(0, MID + 0.02, SEAT_Z + z), 0x5b4630)); };
+  for (const m of [-1, 1]) {
+    if (what === 'jars') for (const z of [-0.2, 0.22]) {
+      const pts = [[0, 0], [0.06, 0.02], [0.135, 0.16], [0.15, 0.28], [0.11, 0.4], [0.055, 0.45], [0.07, 0.5], [0.05, 0.5]].map(([x, y]) => new THREE.Vector2(x, y));
+      out.push(tint(new THREE.LatheGeometry(pts, 12).rotateZ(-m * 0.12).translate(m * 0.35, 0.6, SEAT_Z + z), (_x, y) => new THREE.Color(y > 1.02 ? 0x2a211a : 0xb98a5c).multiplyScalar(0.85 + 0.25 * (y - 0.6))));
+    } else if (what === 'reeds') for (let k = 0; k < 4; k++) {
+      const a = k * 1.6, r = 0.085;
+      out.push(tint(new THREE.CylinderGeometry(r, r * 0.85, 1.7, 8, 3).rotateX(Math.PI / 2).rotateY(m * 0.05).translate(m * (0.33 + 0.09 * Math.cos(a)), 0.86 + 0.11 * Math.sin(a), SEAT_Z + (k % 2) * 0.12), (x, y, z) => new THREE.Color(0xb9a45e).multiplyScalar(0.72 + 0.3 * Math.abs(Math.sin(x * 90 + y * 70)) + 0.06 * Math.sin(z * 9))));
+    } else if (what === 'bricks') {
+      const net = new THREE.BoxGeometry(0.27, 0.05, 0.66).translate(m * 0.37, 0.6, SEAT_Z); out.push(tint(net, 0x6f5236));
+      for (let k = 0; k < 8; k++) out.push(tint(new THREE.BoxGeometry(0.24, 0.075, 0.285).rotateY(((k * 7) % 5) * 0.02 - 0.04).translate(m * 0.37, 0.665 + (k >> 1) * 0.082, SEAT_Z + (k % 2 ? 0.155 : -0.155)), [0xa4643f, 0x9a5a3a, 0xb0724a][k % 3]!));
+    } else {
+      out.push(tint(new THREE.SphereGeometry(0.2, 12, 9).scale(0.82, 1.25, 1.75).translate(m * 0.34, 0.86, SEAT_Z), (_x, y, z) => new THREE.Color(0xb9a27c).multiplyScalar(0.82 + 0.2 * Math.sin(y * 60) * Math.sin(z * 60) * 0.4 + 0.15 * (y - 0.6))));
+    }
+  }
+  cords(what === 'reeds' ? 0.3 : 0.27, what === 'reeds' ? [-0.4, 0.45] : [-0.22, 0.22]);
+  return out.map((geometry) => ({ geometry, bone: 'Torso' }));
+}

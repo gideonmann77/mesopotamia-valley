@@ -1,5 +1,5 @@
 // Jobs playtest (docs/v2/play.md §7): drives the real game in headless Chromium.
-//   node tools/playtest-jobs.mjs [--url http://localhost:5180/] [--shots] [--only opening,carry,start,play,offer] [--skip a,b]
+//   node tools/playtest-jobs.mjs [--url http://localhost:5180/] [--shots] [--only opening,offer,carry,start,play,ride,scenes] [--skip a,b]
 // The opening and the oil jar are played by real input (look, walk, sprint, jump, E); the other jobs
 // by the jobs module's own autopilot, which teleports between goals and acts there.
 // Exit code 0 only if every check passes.
@@ -42,12 +42,23 @@ async function boot(params) {
       toward(q, run, gaps) {
         const P = g.player, p = P.position, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1;
         T.n = (T.n ?? 0) + 1;
+        if (P.mount !== null) {
+          // A donkey is steered with left and right, whatever the rider looks at.
+          const b = g.animals.all.find((q) => q.id === P.mount); let e = (Math.atan2(-dx, -dz) - b.yaw) % (2 * Math.PI);
+          if (e > Math.PI) e -= 2 * Math.PI; else if (e < -Math.PI) e += 2 * Math.PI;
+          u.hold('left', e > 0.12); u.hold('right', e < -0.12); u.hold('forward', true); u.hold('sprint', Math.abs(e) < 0.6);
+          // Nose against something: back off and come at it from the other side.
+          T.balk = Math.abs(b.speed) < 0.4 ? (T.balk ?? 0) + 1 : 0;
+          if (T.balk > 40 && !(T.back > 0)) { T.back = 70; T.sway = T.sway === 'left' ? 'right' : 'left'; }
+          if (T.back > 0) { T.back--; T.balk = 0; u.hold('sprint', false); u.hold('forward', false); u.hold('back', true); u.hold('left', T.sway === 'left'); u.hold('right', T.sway === 'right'); if (!T.back) u.hold('back', false); }
+          u.step(1); return;
+        }
         T.face({ x: q.x, y: P.eye.y, z: q.z });
         u.hold('forward', true); u.hold('sprint', !!run);
         if (gaps && P.grounded && T.floor(p.x + (dx / d) * 0.55, p.y, p.z + (dz / d) * 0.55) < p.y - 1.2 && d > 1.2) { u.press('jump'); T.stats.jumps++; }
-        if (P.grounded && T.n - (T.hopAt ?? -99) > 25 && g.physics.raycast({ x: p.x, y: p.y + 0.35, z: p.z }, { x: dx / d, y: 0, z: dz / d }, 0.75, 1) && !g.physics.raycast({ x: p.x, y: p.y + 1.7, z: p.z }, { x: dx / d, y: 0, z: dz / d }, 0.9, 1)) { T.hopAt = T.n; u.press('jump'); T.stats.jumps++; }
+        if (P.mount === null && P.grounded && T.n - (T.hopAt ?? -99) > 25 && g.physics.raycast({ x: p.x, y: p.y + 0.35, z: p.z }, { x: dx / d, y: 0, z: dz / d }, 0.75, 1) && !g.physics.raycast({ x: p.x, y: p.y + 1.7, z: p.z }, { x: dx / d, y: 0, z: dz / d }, 0.9, 1)) { T.hopAt = T.n; u.press('jump'); T.stats.jumps++; }
         if (T.n % 45 === 0) {
-          if (T.was && Math.hypot(T.was.x - p.x, T.was.z - p.z) < 0.35) { T.stats.stuck++; T.side = T.stats.stuck % 2 ? 'left' : 'right'; T.sideN = 40; u.press('jump'); }
+          if (T.was && Math.hypot(T.was.x - p.x, T.was.z - p.z) < 0.35) { T.stats.stuck++; T.side = T.stats.stuck % 2 ? 'left' : 'right'; T.sideN = 40; if (P.mount === null) u.press('jump'); }
           T.was = { ...p };
         }
         if (T.sideN > 0) { T.sideN--; u.hold(T.side, true); if (!T.sideN) { u.hold('left', false); u.hold('right', false); } }
@@ -242,6 +253,18 @@ if (want('play')) {
     check(`${id} played to its end`, r.end === `job-completed ${id}`, r);
     if (id === 'job.tavern_debt') await shot(page, 'banner');
   }
+}
+if (want('ride')) {
+  // The race ridden by real input: up on the lent donkey and round, against the other two.
+  const ev = async (f, a) => (await main()).evaluate(f, a);
+  await ev(() => { __ur.time(9, 4); __ur.step(60); __ur.game.wallet.add(400, 'tool'); __ur.game.player.health = 100; __ur.game.heat.clear(); __urJobs.start('job.donkey_race'); for (let i = 0; i < 600 && __urJobs.step() === 'stake'; i++) { __urJobs.autopilot('next'); __ur.step(1); } __urJobs.system.run.auto = false; });
+  let r = await ev(() => { const g = __ur.game, b = g.animals.all.find((a) => a.id === __urJobs.vars().donkey); __ur.tp(b.position.x + 1, b.position.y + 0.1, b.position.z, 0, 0); __ur.step(5); const up = g.player.ride?.(b.id); __ur.step(60); return { up, mount: g.player.mount, ...T.now() }; });
+  check('up on the lent donkey', r.mount !== null, r);
+  const lap = (steps) => ev((n) => { const L = __urJobs.system.run?.local; if (!L?.path) return T.log.at(-1); const got = T.follow(L.path, { run: true, r: 3, steps: n, stop: () => __urJobs.step() !== 'race' }); return { got, gate: L.gate, mine: Math.round(L.mine), them: L.s?.map(Math.round), ...T.now(), log: T.log.at(-1) }; }, steps);
+  r = await lap(900); console.log('  ' + JSON.stringify(r)); await shot(page, 'race-ridden');
+  r = await ev(() => { const g = __ur.game, L = __urJobs.system.run?.local; if (!L?.path) return T.log.at(-1); const i = L.path.findIndex((q) => T.d(q) < 14), t = L.t; void t; const got = T.follow(L.path.slice(Math.max(0, i + 1)), { run: true, r: 3, steps: 14000, stop: () => __urJobs.step() !== 'race' }); return { got, gate: L.gate, them: L.s?.map(Math.round), length: Math.round(L.length ?? 0), mount: g.player.mount, log: T.log.at(-1), ...T.now() }; });
+  check('the race is run to its end', /won|failed/.test(r.log ?? ''), r);
+  await ev(() => { __ur.game.jobs.abandon(); __ur.step(60); });
 }
 if (want('scenes') && shots) {
   // Pictures of moments in the middle of jobs.

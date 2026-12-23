@@ -28,7 +28,7 @@ interface Def {
   /** How far the colour ratio in the texture is applied (1 = as baked). */
   detail?: number;
   /** Extra GLSL switches. */
-  flags?: ('BRICK' | 'WALL' | 'GROUND' | 'LEAF' | 'THROWN')[];
+  flags?: ('BRICK' | 'WALL' | 'GROUND' | 'LEAF' | 'THROWN' | 'MUDROOF' | 'STREET')[];
 }
 
 const DEFS: Partial<Record<MaterialName, Def>> = {
@@ -37,8 +37,8 @@ const DEFS: Partial<Record<MaterialName, Def>> = {
   mudbrick:      { tex: 'mudbrick', color: '#a98d66', size: [2.16, 2.0], space: 'world', rough: 0.96, bump: 1, macro: 0.5, flags: ['BRICK', 'WALL'] },
   bakedbrick:    { tex: 'bakedbrick', color: '#a5795a', size: [2.4, 2.4], space: 'world', rough: 0.86, bump: 1, macro: 0.5, flags: ['BRICK', 'WALL'] },
   bitumen:       { tex: 'smear', color: '#1f1b19', size: [1.6, 1.6], space: 'world', rough: 0.42, bump: 1.2, macro: 0.7 },
-  roof:          { tex: 'crackle', color: '#b39a72', size: [2.6, 2.6], space: 'world', rough: 0.97, bump: 0.9, macro: 0.5, flags: ['GROUND'] },
-  dust:          { tex: 'dust', color: '#ab9069', size: [3.2, 3.2], space: 'world', rough: 0.97, bump: 0.9, macro: 0.6, flags: ['GROUND'] },
+  roof:          { tex: 'crackle', color: '#b39a72', size: [2.6, 2.6], space: 'world', rough: 0.97, bump: 0.9, macro: 0.5, flags: ['GROUND', 'MUDROOF'] },
+  dust:          { tex: 'dust', color: '#ab9069', size: [3.2, 3.2], space: 'world', rough: 0.97, bump: 0.9, macro: 0.6, flags: ['GROUND', 'STREET'] },
   field:         { tex: 'clods', color: '#8a7050', size: [3, 3], space: 'world', rough: 0.98, bump: 1, macro: 0.6, detail: 0.85, flags: ['GROUND'] },
   field_green:   { tex: 'grass', color: '#77883f', size: [2, 2], space: 'world', rough: 0.95, bump: 1, macro: 0.7, flags: ['GROUND'] },
   grass:         { tex: 'grass', color: '#8b8448', size: [2, 2], space: 'world', rough: 0.95, bump: 1, macro: 0.8, flags: ['GROUND'] },
@@ -48,7 +48,7 @@ const DEFS: Partial<Record<MaterialName, Def>> = {
   rubble:        { tex: 'rubble', color: '#a08663', size: [1.8, 1.8], space: 'world', rough: 0.97, bump: 1, macro: 0.4 },
   reed:          { tex: 'reed', color: '#b9a267', size: [0.6, 1.2], space: 'local', rough: 0.78, bump: 0.9, macro: 0.3, double: true },
   reed_mat:      { tex: 'mat', color: '#bda566', size: [0.48, 0.48], space: 'local', rough: 0.8, bump: 0.8, macro: 0.35, double: true },
-  wood:          { tex: 'wood', color: '#7f6140', size: [0.7, 1.4], space: 'local', rough: 0.8, bump: 1, macro: 0.35 },
+  wood:          { tex: 'wood', color: '#7f6140', size: [0.7, 1.4], space: 'local', rough: 0.8, bump: 1, macro: 0.35, detail: 0.75 },
   palm_trunk:    { tex: 'palm', color: '#7a5e3e', size: [0.72, 0.8], space: 'local', rough: 0.95, bump: 1, macro: 0.4 },
   palm_leaf:     { color: '#5a7338', space: 'local', rough: 0.62, macro: 0.6, double: true, flags: ['LEAF'] },
   foliage:       { color: '#55703a', space: 'local', rough: 0.7, macro: 0.7, double: true, flags: ['LEAF'] },
@@ -93,14 +93,28 @@ const SURFACE = /* glsl */`
 	#endif
 	vec3 P = vUrPos, Px = dFdx( P ), Py = dFdy( P );
 	vec3 col = vec3( 0.0 ); float ro = 0.0;
-	float fine = urTile.z * ( 1.0 - smoothstep( 45.0, 90.0, vViewPosition.z ) );
+	#ifdef TONE_MAPPING
+		float fine = 0.0; // low setting: colour only, half the texture reads
+	#else
+		float fine = urTile.z * ( 1.0 - smoothstep( 45.0, 90.0, vViewPosition.z ) );
+	#endif
 	#ifdef UR_LOCAL
 		float top = step( max( abs( N.x ), abs( N.z ) ), abs( N.y ) );
 	#else
 		float top = smoothstep( 0.55, 0.75, abs( N.y ) );
 	#endif
 	#ifdef UR_TEX
+	#ifdef UR_GROUND
+		// The tile lies one way here and another way there, in patches a few metres wide, so that it is
+		// not seen to repeat. Only along the seams are both read.
+		vec4 n3 = texture2D( urNoise, P.zx * 0.053 );
+		float turn = smoothstep( 0.46, 0.54, n3.r );
+		if ( turn < 0.99 ) urTap( vec2( P.x, - P.z ), vec2( Px.x, - Px.z ), vec2( Py.x, - Py.z ), vec3( 1.0, 0.0, 0.0 ), vec3( 0.0, 0.0, - 1.0 ), 1.0 - turn, fine, col, ro );
+		if ( turn > 0.01 ) urTap( P.zx * 0.87 + 0.37, Px.zx * 0.87, Py.zx * 0.87, vec3( 0.0, 0.0, 1.0 ), vec3( 1.0, 0.0, 0.0 ), turn, fine, col, ro );
+		top = 1.0;
+	#else
 	if ( top > 0.004 ) urTap( vec2( P.x, - P.z ), vec2( Px.x, - Px.z ), vec2( Py.x, - Py.z ), vec3( 1.0, 0.0, 0.0 ), vec3( 0.0, 0.0, - 1.0 ), top, fine, col, ro );
+	#endif
 	#ifndef UR_LOCAL
 	// From a roof or the rampart the eye finds the repeat of a tile at once: with distance, share
 	// the pattern with a larger, turned copy of itself.
@@ -134,6 +148,30 @@ const SURFACE = /* glsl */`
 	col = vec3( 1.0 ); ro = 1.0;
 	#endif
 
+	#ifdef UR_MUDROOF
+		// A roof is rolled again piece by piece: here fresh mud, smooth and pale, there an old crust,
+		// cracked and grey; and where rain stands and drains, a dark stain with a tide mark.
+		vec4 n4 = texture2D( urNoise, P.xz * 0.147 + 0.21 );
+		float fresh = smoothstep( 0.565, 0.59, n3.a * 0.72 + n4.r * 0.28 ), old = smoothstep( 0.52, 0.70, n3.g * 0.7 + n4.g * 0.3 );
+		float damp = smoothstep( 0.60, 0.66, n3.b * 0.65 + n4.b * 0.35 );
+		col = mix( col, vec3( 0.96 + 0.08 * n4.a ), fresh * 0.72 );
+		urBump *= ( 1.0 - 0.7 * fresh ) * ( 1.0 + 0.35 * old );
+		col *= 1.0 + 0.13 * fresh;
+		col *= mix( vec3( 1.0 ), vec3( 0.84, 0.86, 0.88 ), old * ( 1.0 - fresh ) );
+		col *= mix( vec3( 1.0 ), vec3( 0.76, 0.72, 0.68 ), damp * 0.8 );
+		col *= 1.0 + 0.16 * smoothstep( 0.03, 0.0, abs( n3.b * 0.65 + n4.b * 0.35 - 0.60 ) );
+		ro *= 1.0 - 0.10 * damp;
+	#endif
+	#ifdef UR_STREET
+		// Blown dust lies in pale smooth drifts over the trodden, stony ground; feet and slops darken the rest.
+		vec4 n4 = texture2D( urNoise, P.xz * 0.137 );
+		float drift = smoothstep( 0.50, 0.68, n3.b * 0.62 + n4.a * 0.38 ), slop = smoothstep( 0.60, 0.76, n3.a * 0.55 + n4.g * 0.45 ) * ( 1.0 - drift );
+		col = mix( col, vec3( 1.10, 1.07, 1.0 ) * ( 0.96 + 0.1 * n4.b ), drift * 0.66 );
+		urBump *= 1.0 - 0.65 * drift;
+		col *= mix( vec3( 1.0 ), vec3( 0.74, 0.70, 0.66 ), slop * 0.75 );
+		ro *= 1.0 - 0.16 * slop;
+	#endif
+
 	// Slow drift, so no two stretches of wall or ground are one colour.
 	float m = urVary.x;
 	#ifdef UR_WALL
@@ -149,7 +187,22 @@ const SURFACE = /* glsl */`
 			// Replastered patches: a shade lighter, with an edge.
 			float patchy = smoothstep( 0.585, 0.60, n3.a * 0.7 + n1.b * 0.3 );
 			col *= 1.0 + patchy * m * 0.24;
+			// Close to: here and there a place where the plaster has come away from the brick.
+			float near = 1.0 - smoothstep( 16.0, 34.0, vViewPosition.z );
+			if ( near * wall > 0.01 ) {
+				vec2 q = vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y ); // not along the normal: far from the origin its least waver would sweep the pattern
+				vec4 n4 = textureLod( urNoise, q * vec2( 0.115, 0.085 ), 0.0 );
+				float gone = smoothstep( 0.725, 0.735, n3.a * 0.62 + n4.b * 0.38 ) * near;
+				if ( gone > 0.0 ) {
+					float row = floor( q.y / 0.10 ); vec2 b = abs( fract( vec2( q.x / 0.24 + mod( row, 2.0 ) * 0.5, q.y / 0.10 ) ) - 0.5 );
+					float joint = max( smoothstep( 0.44, 0.49, b.x ), smoothstep( 0.36, 0.47, b.y ) );
+					col = mix( col, vec3( 0.80, 0.73, 0.64 ) * ( 1.0 - 0.36 * joint ) * ( 0.9 + 0.2 * n1.a ), gone );
+				}
+			}
 		#endif
+		// Seen from across the city, what stands over the roofs is kiln brick, plum and rust, against the pale
+		// air at the horizon: the ziggurat is the player's compass and must read as itself at half a kilometre.
+		col *= mix( vec3( 1.0 ), vec3( 0.74, 0.50, 0.41 ), smoothstep( 130.0, 340.0, length( vViewPosition ) ) * smoothstep( 13.0, 16.0, P.y ) );
 	#elif defined( UR_LOCAL )
 		vec4 n1 = texture2D( urNoise, vec2( P.x + P.z * 0.7, P.y + P.z * 0.4 ) * 0.17 );
 		col *= 1.0 + m * ( ( n1.r - 0.5 ) * 0.9 );
@@ -160,7 +213,9 @@ const SURFACE = /* glsl */`
 		#endif
 	#else
 		vec4 n1 = texture2D( urNoise, P.xz * 0.0071 + P.y * 0.01 );
-		vec4 n3 = texture2D( urNoise, P.zx * 0.053 );
+		#ifndef UR_GROUND
+			vec4 n3 = texture2D( urNoise, P.zx * 0.053 );
+		#endif
 		col *= 1.0 + m * ( ( n1.r - 0.5 ) * 0.75 + ( n3.g - 0.5 ) * 0.55 );
 		col *= mix( vec3( 1.0 ), vec3( 1.05, 0.985, 0.88 ), ( n1.g - 0.4 ) * m );
 		#ifdef UR_GROUND
@@ -280,7 +335,16 @@ function water(): UrMaterial {
   m.urInject = (s) => {
     s.vertexShader = 'varying vec3 vUrPos;\n' + swap(s.vertexShader, '#include <project_vertex>', 'vUrPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\n#include <project_vertex>');
     let f = swap(s.fragmentShader, '#include <map_pars_fragment>', SKY_GLSL + 'varying vec3 vUrPos;\nuniform sampler2D urWaves;\nuniform sampler2D urNoise;\n');
-    f = swap(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( roughness + vViewPosition.z * 0.0011, 0.0, 0.42 );');
+    // The body of the water by its depth, which the vertex colours carry (1.35 at the edge → 1 where it is deep):
+    // at the edge thin and brown over dark wet mud, then a silty green, then nearly black.
+    f = swap(f, '#include <map_fragment>', /* glsl */`
+      float edge = clamp( ( vColor.r - 1.0 ) / 0.35, 0.0, 1.0 );
+      vec4 silt = texture2D( urNoise, vUrPos.xz * 0.013 + urAtm[4].w * 0.0008 );
+      edge = clamp( edge + ( silt.g - 0.5 ) * 0.35 * smoothstep( 0.05, 0.5, edge ), 0.0, 1.0 );
+      diffuseColor.rgb *= mix( vec3( 0.62, 0.72, 0.74 ), vec3( 0.92, 0.80, 0.66 ), smoothstep( 0.1, 0.75, edge ) ) * ( 0.84 + 0.34 * silt.r );
+      diffuseColor.rgb *= 1.0 - 0.35 * smoothstep( 0.72, 1.0, edge );
+      diffuseColor.a = mix( 0.97, 0.42, smoothstep( 0.62, 1.0, edge ) );`);
+    f = swap(f, '#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( roughness + vViewPosition.z * 0.0009, 0.0, 0.36 );');
     f = swap(f, '#include <normal_fragment_maps>', /* glsl */`
       vec2 wp = vUrPos.xz; float wt = urAtm[4].w;
       vec4 big = texture2D( urNoise, wp * 0.006 + wt * 0.0011 );
@@ -289,7 +353,7 @@ function water(): UrMaterial {
       vec2 r3 = texture2D( urWaves, wp * 0.029 + vec2( wt * 0.006, - wt * 0.009 ) ).xy - 0.502;
       vec2 r0 = texture2D( urWaves, wp * 1.07 + wp.yx * 0.31 + vec2( - wt * 0.11, wt * 0.09 ) ).xy - 0.502;
       // Cat's-paws: still glassy reaches beside ruffled ones.
-      float ruffle = 0.10 + 0.50 * smoothstep( 0.35, 0.75, big.r );
+      float ruffle = 0.12 + 0.62 * smoothstep( 0.35, 0.75, big.r );
       vec2 rip = ( r0 * 0.7 * ( 1.0 - smoothstep( 4.0, 22.0, vViewPosition.z ) ) + r1 * 0.65 + r2 * 0.8 + r3 * 0.45 ) * ruffle / ( 1.0 + vViewPosition.z * 0.012 );
       vec3 wn = normalize( vec3( rip.x, 1.0, rip.y ) );
       normal = normalize( ( viewMatrix * vec4( wn, 0.0 ) ).xyz ) * faceDirection;`);
@@ -303,6 +367,9 @@ function water(): UrMaterial {
         // The far bank, never quite absent from a canal: a broken dark band low in the reflection.
         float bank = 1.0 - smoothstep( 0.02, 0.10 + 0.10 * big.g, R.y );
         sky = mix( sky, urAtm[1].rgb * vec3( 0.42, 0.36, 0.27 ), bank * 0.55 );
+        // The path of the sun or moon breaks into sparks; the moon's is a thin one.
+        float spark = smoothstep( - 0.10, 0.30, r1.x + r2.y + r0.y * ( 1.0 - smoothstep( 6.0, 30.0, vViewPosition.z ) ) + ( silt.b - 0.5 ) * 0.2 );
+        reflectedLight.directSpecular *= ( 0.22 + 2.1 * spark * spark ) * mix( 1.0, 0.30, clamp( urAtm[5].w * 2.0, 0.0, 1.0 ) );
         reflectedLight.indirectSpecular += sky * F;
         reflectedLight.indirectDiffuse *= 0.8 * ( 1.0 - F ); reflectedLight.directDiffuse *= 0.6 * ( 1.0 - F );
         diffuseColor.a = mix( diffuseColor.a, 1.0, F );

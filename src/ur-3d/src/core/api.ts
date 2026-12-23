@@ -101,6 +101,10 @@ export interface GameEvents {
   'item-changed': { item: string; qty: number; delta: number };
   'hour': { hour: number; day: number };
   'day-started': { day: number };
+  /** The weather of the day, told at dawn: rain leaves the lanes muddy until evening. */
+  'weather': { rain: boolean; mud: boolean };
+  /** Something began or ended in the street without the player's doing (src/happenings). `outcome`: 'done', 'joined', 'left', 'late'. */
+  'happening': { id: string; phase: 'began' | 'ended'; at: Vec3; outcome?: string };
   'night-fell': { day: number };
   'slept': { day: number };
   'footstep': { at: Vec3; surface: Surface; loud: number };
@@ -108,6 +112,8 @@ export interface GameEvents {
   'game-saved': Record<string, never>;
   'game-loaded': Record<string, never>;
   'paused': { paused: boolean };
+  /** From a high place he has seen how the land lies: the map may show this much of it. */
+  'map-revealed': { x: number; z: number; radius: number };
   'settings-changed': Record<string, never>;
 }
 
@@ -759,7 +765,7 @@ export interface Animal {
 export interface AnimalsApi {
   readonly all: readonly Animal[];
   near(p: Vec3, radius: number, kind?: AnimalKind): Animal[];
-  spawn(kind: AnimalKind, position: Vec3, opts?: { owner?: NpcId | null; tethered?: boolean; mine?: boolean }): Animal;
+  spawn(kind: AnimalKind, position: Vec3, opts?: { owner?: NpcId | null; tethered?: boolean; mine?: boolean; yaw?: number }): Animal;
   /** Frighten animals within radius: they bolt away from `from`. */
   startle(from: Vec3, radius: number): void;
   loose(id: number): void;
@@ -776,7 +782,23 @@ export interface AnimalsApi {
   remove?(id: number): void;
   /** Breath left in the ridden donkey, 0..1. */
   readonly wind?: number;
+  /** The animal of this id, while there is one. */
+  get?(id: number): Animal | null;
+  /**
+   * Led on a halter or driven in line: the caller says each fixed step where it goes and how fast it walks there.
+   * False once it is no longer in hand (frightened loose, ridden off, gone); null lets it go to its own devices.
+   */
+  lead?(id: number, at: { x: number; z: number; yaw: number; speed: number } | null): boolean;
+  /** What it visibly carries (not the player's `loads`); null for nothing. */
+  pack?(id: number, what: PackKind | null): void;
+  /** Bolt: at the gallop along a heading for so many seconds, whatever frightened it. */
+  bolt?(id: number, heading: number, seconds: number): void;
+  /** Walk there by the streets at a pace, m/s, and wait. */
+  send?(id: number, to: Vec3, pace?: number): void;
+  /** Make one flock of these, to be driven; `drive` moves its goal and says where its middle is. A flock ends with its last beast. */
+  flock?(ids: readonly number[]): { drive(goal: Vec2 | null, pace?: number): Vec2 | null };
 }
+export type PackKind = 'panniers' | 'jars' | 'reeds' | 'bricks' | 'sacks';
 
 export interface Boat {
   readonly id: number;
@@ -804,6 +826,15 @@ export interface BoatsApi {
   load?(id: number, what: string): boolean;
   unload?(id: number, what?: string): string | null;
   remove?(id: number): void;
+  /**
+   * Under way with a crew aboard: the caller says each fixed step where it should be; near the player the hull
+   * eases there, gives way to other hulls and makes a wake. False once the player has taken it; null lets it drift.
+   */
+  pilot?(id: number, at: { x: number; z: number; yaw: number; speed: number } | null): boolean;
+  /** Where a man stands in it: the poler, one at the stern oar, one in the bow. `y` is his feet. */
+  crewSpot?(id: number, who: 'pole' | 'stern' | 'bow' | 'side', out: Vec3): Vec3;
+  /** Let fall the mooring rope (true) or make fast where it lies (false). */
+  castOff?(id: number, off: boolean): void;
 }
 
 // ───────────────────────────── rules of play ─────────────────────────────
@@ -901,6 +932,8 @@ export interface CodexApi {
   entry(id: string): CodexEntry | null;
   /** v1 person ids the player has met (they have spoken near him). */
   readonly met?: ReadonlySet<string>;
+  /** Put in an entry that is not version 1's (the lost things he finds), already found. Idempotent; no notice; not counted in `total`. */
+  addEntry?(e: CodexEntry): void;
 }
 
 // ───────────────────────────── screen and sound ─────────────────────────────

@@ -491,6 +491,6 @@ function seat(c: Run, rivals: string[], dt: number) {
       b.position.x = x; b.position.y = y; b.position.z = z; b.yaw += turn * Math.min(1, 7 * dt); b.speed = Math.min(9, v);
       L[`x${i}`] = { x, y, z };
     }
-    if (n) { n.position.x = x; n.position.z = z; n.position.y = y + (b ? 0.72 : 0); if (b) n.yaw = b.yaw; }
+    if (n) { n.position.x = x; n.position.z = z; n.position.y = y - (b ? 0.05 : 0); if (b) n.yaw = b.yaw; }
   });
 }

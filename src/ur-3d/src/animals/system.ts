@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Layer, type Animal, type AnimalKind, type AnimalsApi, type Anchor, type Game, type Npc, type NpcId, type System, type Vec3 } from '../core/api';
+import { Layer, type Animal, type AnimalKind, type AnimalsApi, type Anchor, type Game, type Npc, type NpcId, type PackKind, type System, type Vec2, type Vec3 } from '../core/api';
 import { hash32 } from '../core/rng';
 import { Beast, HABITS } from './beast';
 import { Doves } from './doves';
@@ -18,9 +18,10 @@ import { ploughGeometry, postGeometry, ropeGeometry } from './tackle';
 const ACTIVE = 40, WAKE = 75, SIGHT = 230, SEAT = 1.04, LOADS = 2;
 const FLOCKING = new Set<AnimalKind>(['sheep', 'goat', 'goose']);
 
-interface Flock { id: string; members: Beast[]; goal: { x: number; z: number } | null; home: { x: number; z: number }; range: number; next: number; herder: NpcId | null; herd: number; wantsHerder: boolean }
+interface Flock { id: string; members: Beast[]; goal: { x: number; z: number } | null; home: { x: number; z: number }; range: number; next: number; herder: NpcId | null; herd: number; wantsHerder: boolean; /** Driven by the caller of flock(). */ driven?: boolean; pace?: number }
 interface Yoke { beasts: Beast[]; x: number; z: number; yaw: number; length: number; gone: number; turn: number; row: number; man: NpcId | null; ordered: number }
 
+let nextFlock = 1;
 export class AnimalsSystem implements System, AnimalsApi {
   readonly name = 'animals';
   readonly all: Beast[] = [];
@@ -61,13 +62,13 @@ export class AnimalsSystem implements System, AnimalsApi {
     game.events.on('prop-broken', (e) => this.startle(e.at, 5));
     game.events.on('npc-struck', (e) => { const n = this.game.npcs.get(e.npc); if (n) this.doves.startle(n.position, 6); });
     game.events.on('noise', (e) => { if (e.radius >= 18 && e.kind !== 'dog_bark' && e.kind !== 'gallop') this.doves.startle(e.at, Math.min(14, e.radius * 0.4)); });
-    game.events.on('hour', () => { for (const f of this.flocks.values()) f.next = 0; });
+    game.events.on('hour', () => { for (const f of this.flocks.values()) if (!f.driven) f.next = 0; });
     if (typeof document === 'undefined') return;
     this.views = await loadViews();
     console.info(`[animals] ${this.all.length} beasts placed in ${(t1 - t0).toFixed(0)} ms, models ${(performance.now() - t1).toFixed(0)} ms`);
     const add = (o: THREE.Object3D, cast = true) => { game.scene.add(o); game.look.shadows?.(o, cast, true); };
     for (const k of Object.values(this.views.kinds)) { add(k.near.mesh); if (k.far) add(k.far.mesh, false); }
-    add(this.views.blanket.mesh); add(this.views.packs.mesh);
+    add(this.views.blanket.mesh); add(this.views.packs.mesh); for (const l of Object.values(this.views.loads)) add(l.mesh);
     this.ropes = new THREE.InstancedMesh(ropeGeometry(), new THREE.MeshStandardMaterial({ color: 0x9a8258, roughness: 1 }), 48);
     this.ploughs = new THREE.InstancedMesh(ploughGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), 8);
     // A post at every tether (they stay put when the donkey is gone).
@@ -121,13 +122,14 @@ export class AnimalsSystem implements System, AnimalsApi {
     }
     return out;
   }
-  spawn(kind: AnimalKind, position: Vec3, opts: { owner?: NpcId | null; tethered?: boolean; mine?: boolean } = {}): Animal {
-    const b = this.make(kind, position, 0, hash32(this.game.city.plan.seed, 'spawn', this.all.length, Math.round(position.x * 10), Math.round(position.z * 10)));
+  spawn(kind: AnimalKind, position: Vec3, opts: { owner?: NpcId | null; tethered?: boolean; mine?: boolean; yaw?: number } = {}): Animal {
+    const b = this.make(kind, position, opts.yaw ?? 0, hash32(this.game.city.plan.seed, 'spawn', this.all.length, Math.round(position.x * 10), Math.round(position.z * 10)));
     b.owner = opts.owner ?? null; b.mine = !!opts.mine; b.tethered = !!opts.tethered;
     b.asked = opts.owner !== undefined;
     if (b.tethered) b.tether = { x: position.x, y: position.y, z: position.z - 1.7 };
     return b;
   }
+  get(id: number): Animal | null { return this.byId.get(id) ?? null; }
   /** Take one out of the world (sold, handed over). */
   remove(id: number) {
     const b = this.byId.get(id);
@@ -135,7 +137,7 @@ export class AnimalsSystem implements System, AnimalsApi {
     if (b === this.rideOf) this.dismount();
     this.all.splice(this.all.indexOf(b), 1); this.byId.delete(id);
     this.awake = this.awake.filter((a) => a !== b);
-    for (const f of this.flocks.values()) { const i = f.members.indexOf(b); if (i >= 0) f.members.splice(i, 1); }
+    for (const f of this.flocks.values()) { const i = f.members.indexOf(b); if (i >= 0) { f.members.splice(i, 1); if (f.driven && !f.members.length) this.flocks.delete(f.id); } }
   }
   loads(id: number): readonly string[] { return this.byId.get(id)?.loads ?? []; }
   load(id: number, what: string): boolean {
@@ -150,6 +152,61 @@ export class AnimalsSystem implements System, AnimalsApi {
     return i < 0 ? null : b.loads.splice(i, 1)[0]!;
   }
 
+  // ── in other people's hands: trains, herds, runaways ──
+
+  lead(id: number, at: { x: number; z: number; yaw: number; speed: number } | null): boolean {
+    const b = this.byId.get(id);
+    if (!b || b.ridden) return false;
+    if (!at) {
+      if (b.doing === 'led') { b.doing = 'stand'; b.left = 2; }
+      b.speed = 0; b.loose = false; b.home.x = b.position.x; b.home.y = b.position.y; b.home.z = b.position.z;
+      return true;
+    }
+    if (b.loose) return false;
+    b.doing = 'led'; b.path = null; b.to = null; b.tethered = false; b.tether = null;
+    const p = b.position, dx = at.x - p.x, dz = at.z - p.z, d = Math.hypot(dx, dz), step = Math.max(2.4, at.speed * 1.4) / 60;
+    // Taken in hand a little way off, it comes to its place; it is not set there.
+    const near = d <= step + 0.05, k = near ? 1 : step / d;
+    p.x += dx * k; p.z += dz * k; p.y += (this.floor(b) - p.y) * Math.min(1, 0.2);
+    b.speed = near ? at.speed : step * 60;
+    b.yaw += angleDiff(near ? at.yaw : Math.atan2(-dx, -dz), b.yaw) * 0.16; b.heading = b.yaw;
+    return true;
+  }
+  pack(id: number, what: PackKind | null) { const b = this.byId.get(id); if (b) b.pack = what; }
+  bolt(id: number, heading: number, seconds: number) {
+    const b = this.byId.get(id);
+    if (!b || b.ridden) return;
+    if (b.doing === 'led') this.breakAway(b);
+    b.tethered = false; b.tether = null; b.path = null; b.to = null;
+    b.doing = 'bolt'; b.left = seconds; b.heading = heading; b.alone = 0;
+    if (!this.awake.includes(b)) { b.active = true; this.awake.push(b); }
+  }
+  send(id: number, to: Vec3, pace = 1.7) {
+    const b = this.byId.get(id);
+    if (!b || b.ridden) return;
+    if (b.doing === 'led') this.breakAway(b);
+    const p = this.clearLine(b.position, to) ? null : this.game.city.findPath(b.position, to);
+    b.path = newFollow(p && p.points.length ? shorten(p.points, b.position, to, this.clearLine) : [{ ...to }]);
+    b.pace = pace; b.doing = 'follow'; b.alone = 0;
+    if (!this.awake.includes(b)) { b.active = true; this.awake.push(b); }
+  }
+  flock(ids: readonly number[]) {
+    const members = ids.map((id) => this.byId.get(id)).filter((b): b is Beast => !!b), id = `driven${nextFlock++}`;
+    const f: Flock = { id, members, goal: null, home: { x: members[0]?.position.x ?? 0, z: members[0]?.position.z ?? 0 }, range: 0, next: Infinity, herder: null, herd: 0, wantsHerder: false, driven: true };
+    for (const b of members) { b.group = id; b.path = null; }
+    if (members.length) this.flocks.set(id, f);
+    return {
+      drive: (goal: Vec2 | null, pace?: number): Vec2 | null => {
+        if (!f.members.length) return null;
+        f.goal = goal; f.pace = pace;
+        let x = 0, z = 0;
+        for (const b of f.members) { x += b.x; z += b.z; }
+        return { x: x / f.members.length, z: z / f.members.length };
+      },
+    };
+  }
+  private breakAway(b: Beast) { b.loose = true; b.home.x = b.position.x; b.home.y = b.position.y; b.home.z = b.position.z; }
+
   startle(from: Vec3, radius: number) {
     this.doves?.startle(from, radius);
     for (const b of this.all) {
@@ -160,6 +217,7 @@ export class AnimalsSystem implements System, AnimalsApi {
   }
   private fright(b: Beast, from: Vec3, much = 1) {
     if (b.doing === 'plough') return;
+    if (b.doing === 'led') this.breakAway(b);
     const voice = HABITS[b.kind].voice;
     if (voice && b.voiceIn < 30) { this.game.audio.play(voice, { at: b.position }); b.voiceIn = 40 + b.rand() * 20; }
     if (b.tethered) { b.anim.play('call', true); b.left = 1.4; b.doing = 'stand'; return; }
@@ -200,6 +258,7 @@ export class AnimalsSystem implements System, AnimalsApi {
   mount(id: number): boolean {
     const b = this.byId.get(id);
     if (!b || b.kind !== 'donkey' || b.ridden || this.rideOf) return false;
+    if (b.doing === 'led') this.breakAway(b);
     b.tethered = false; b.tether = null; b.ridden = true; b.path = null; b.doing = 'ridden'; b.speed = 0; b.roof = false;
     this.rideOf = b;
     this.ride = newRide(b.position.x, b.position.y, b.position.z, b.yaw);
@@ -297,6 +356,7 @@ export class AnimalsSystem implements System, AnimalsApi {
     if (tick % 15 === 0) this.wake(me);
     if (tick % 12 === 3) this.offer(me);
     if (tick % 30 === 7) this.findScares(me);
+    if (tick % 4 === 1) this.keepSolid(me);
     // If nobody drives him (the player module is a stand-in, or was knocked off) let him go.
     if (this.rideOf && ++this.idleRide > 30) this.dismount();
     if (input.pressed('whistle')) this.whistle(me);
@@ -312,7 +372,7 @@ export class AnimalsSystem implements System, AnimalsApi {
 
     for (const f of this.flocks.values()) this.stepFlock(f, dt, me);
     for (const y of this.yokes) if (y.beasts[0]!.dist < 160) this.stepYoke(y, dt);
-    for (const b of this.awake) if (!b.ridden && b.doing !== 'plough' && !(b.group && FLOCKING.has(b.kind))) this.stepBeast(b, dt, me, v);
+    for (const b of this.awake) if (!b.ridden && b.doing !== 'plough' && b.doing !== 'led' && !(b.group && FLOCKING.has(b.kind))) this.stepBeast(b, dt, me, v);
     this.doves.step(dt, me);
   }
 
@@ -338,7 +398,7 @@ export class AnimalsSystem implements System, AnimalsApi {
     const { city } = this.game, p = b.position;
     if (b.roof) { const t = city.topAt(p.x, p.z); return Math.abs(t - p.y) < 0.8 ? t : p.y; }
     const h = city.heightAt(p.x, p.z);
-    if ((b.kind === 'donkey' || b.kind === 'dog') && city.waterAt(p.x, p.z)) return this.world.ground(p.x, p.z, p.y) ?? h;
+    if (b.doing !== 'led' && (b.kind === 'donkey' || b.kind === 'dog') && city.waterAt(p.x, p.z)) return this.world.ground(p.x, p.z, p.y) ?? h;
     return h;
   }
   private open(b: Beast) {
@@ -400,12 +460,12 @@ export class AnimalsSystem implements System, AnimalsApi {
         if (!f) { b.doing = 'wander'; break; }
         if (b.mine && this.game.tick % 45 === 0) this.retarget(b, me);
         if (b.speed < 0.2) b.speed = 0.2;
-        const want = b.mine ? (d > 9 ? 6.8 : 3) : 1.7;
+        const want = b.mine ? (d > 9 ? 6.8 : 3) : b.pace;
         b.speed += (want - b.speed) * Math.min(1, 3 * dt);
         followStep(b, f, b.speed, b.mine ? 2.3 : 1, dt); b.heading = b.yaw;
         b.position.y += (this.floor(b) - b.position.y) * Math.min(1, 12 * dt);
         if (b.mine && level && d < 2.4 && player.mode === 'foot') f.done = true;
-        if (f.done) { b.path = null; b.doing = 'wait'; b.left = b.mine ? 45 : 20; b.speed = 0; if (b.mine) this.game.audio.play('donkey_bray', { at: b.position, volume: 0.4 }); else { b.home.x = b.position.x; b.home.z = b.position.z; } }
+        if (f.done) { b.path = null; b.doing = 'wait'; b.left = b.mine ? 45 : 20; b.speed = 0; b.pace = 1.7; if (b.mine) this.game.audio.play('donkey_bray', { at: b.position, volume: 0.4 }); else { b.home.x = b.position.x; b.home.z = b.position.z; } }
         break;
       }
       case 'wait':
@@ -467,7 +527,7 @@ export class AnimalsSystem implements System, AnimalsApi {
       const a = lead.rand() * 6.28, r = lead.rand() * f.range, x = f.home.x + Math.cos(a) * r, z = f.home.z + Math.sin(a) * r;
       f.goal = this.walkable(x, z) ? { x, z } : { ...f.home };
     }
-    flockStep(f.members, { goal: f.goal, pressure: this.pressures, walkable: this.walkable }, dt);
+    flockStep(f.members, { goal: f.goal, pressure: this.pressures, walkable: this.walkable, pace: f.pace }, dt);
     let cx = 0, cz = 0;
     for (const b of f.members) {
       cx += b.x; cz += b.z;
@@ -578,6 +638,28 @@ export class AnimalsSystem implements System, AnimalsApi {
     if (!b.tethered) this.fright(b, me);
   }
 
+  // ── something to walk into ──
+
+  private solid = new Map<number, { h: number; x: number; z: number; yaw: number }>();
+  /** Donkeys and oxen by the player stand in his way: he squeezes past or vaults over. */
+  private keepSolid(me: Vec3) {
+    const ph = this.game.physics;
+    for (const [id, s] of this.solid) { const b = this.byId.get(id); if (!b || b.ridden || b.doing === 'bolt' || Math.hypot(b.position.x - me.x, b.position.z - me.z) > 6.5) { ph.removeStatic(s.h); this.solid.delete(id); } }
+    for (const b of this.awake) {
+      if ((b.kind !== 'donkey' && b.kind !== 'ox') || b.ridden || b.doing === 'bolt') continue;
+      const p = b.position, dx = me.x - p.x, dz = me.z - p.z;
+      if (dx * dx + dz * dz > 36 || Math.abs(me.y - p.y) > 3) continue;
+      const was = this.solid.get(b.id);
+      if (was && Math.abs(was.x - p.x) + Math.abs(was.z - p.z) < 0.1 && Math.abs(angleDiff(was.yaw, b.yaw)) < 0.12) continue;
+      const hx = b.pack || b.packed || b.loads.length ? 0.4 : 0.25, hz = b.kind === 'ox' ? 0.85 : 0.62;
+      if (was) { ph.removeStatic(was.h); this.solid.delete(b.id); }
+      // Never closed on him: he would be shut in it.
+      const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+      if (Math.abs(dx * c - dz * s) < hx + 0.34 && Math.abs(dx * s + dz * c) < hz + 0.34 && me.y < p.y + 1.02) continue;
+      this.solid.set(b.id, { h: ph.addStaticBox({ x: p.x, y: p.y + 0.52, z: p.z }, { x: hx, y: 0.5, z: hz }, b.yaw, { layer: Layer.World, surface: 'dust', part: 'beast', ref: b.id }), x: p.x, z: p.z, yaw: b.yaw });
+    }
+  }
+
   private offer(me: Vec3) {
     const { interact, npcs, player } = this.game, want = new Set<string>();
     if (!this.rideOf && player.mode === 'foot') for (const b of this.awake) {
@@ -615,7 +697,7 @@ export class AnimalsSystem implements System, AnimalsApi {
     this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const c = cam.position;
     for (const k of Object.values(V.kinds)) { k.near.begin(); k.far?.begin(); }
-    V.blanket.begin(); V.packs.begin();
+    V.blanket.begin(); V.packs.begin(); for (const l of Object.values(V.loads)) l.begin();
     let ropes = 0;
     for (const b of this.all) {
       const p = b.position, d = Math.hypot(p.x - c.x, p.z - c.z), h = HABITS[b.kind];
@@ -628,8 +710,9 @@ export class AnimalsSystem implements System, AnimalsApi {
       this.m.compose(this.p.set(p.x, p.y, p.z), this.q.setFromEuler(this.e), this.s.setScalar(b.scale));
       (d > 26 + h.size * 14 && K.far ? K.far : K.near).put(this.m, b.anim, b.tint);
       if (b.kind !== 'donkey' || d > 90) continue;
-      if (b.ridden || b.mine || b.packed || b.loads.length || b.id % 3) V.blanket.put(this.m, b.anim, this.grey);
-      if (b.loads.length || (b.packed && !b.stolen)) V.packs.put(this.m, b.anim, this.grey);
+      if (b.ridden || b.mine || b.packed || b.pack || b.loads.length || b.id % 3) V.blanket.put(this.m, b.anim, this.grey);
+      if (b.pack && b.pack !== 'panniers') V.loads[b.pack].put(this.m, b.anim, this.grey);
+      else if (b.pack || b.loads.length || (b.packed && !b.stolen)) V.packs.put(this.m, b.anim, this.grey);
       if (b.tethered && b.tether && d < 45 && ropes < 48) {
         const neck = this.a.set(0, 0.98, -0.62).applyMatrix4(this.m), post = this.p.set(b.tether.x, b.tether.y + 0.85, b.tether.z);
         const z = this.u.subVectors(post, neck), sag = Math.max(0.08, 0.55 - z.length() * 0.2);
@@ -640,7 +723,7 @@ export class AnimalsSystem implements System, AnimalsApi {
     }
     this.doves.draw(dt, V.kinds.pigeon, c, this.seen);
     for (const k of Object.values(V.kinds)) { k.near.end(); k.far?.end(); }
-    V.blanket.end(); V.packs.end();
+    V.blanket.end(); V.packs.end(); for (const l of Object.values(V.loads)) l.end();
     this.ropes.count = ropes; this.ropes.visible = ropes > 0; this.ropes.instanceMatrix.needsUpdate = true;
     let n = 0;
     for (const y of this.yokes) {
