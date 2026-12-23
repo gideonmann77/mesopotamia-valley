@@ -101,6 +101,16 @@ const SURFACE = /* glsl */`
 	#endif
 	#ifdef UR_TEX
 	if ( top > 0.004 ) urTap( vec2( P.x, - P.z ), vec2( Px.x, - Px.z ), vec2( Py.x, - Py.z ), vec3( 1.0, 0.0, 0.0 ), vec3( 0.0, 0.0, - 1.0 ), top, fine, col, ro );
+	#ifndef UR_LOCAL
+	// From a roof or the rampart the eye finds the repeat of a tile at once: with distance, share
+	// the pattern with a larger, turned copy of itself.
+	float away = smoothstep( 9.0, 40.0, vViewPosition.z );
+	if ( top > 0.5 && away > 0.01 ) {
+		const mat2 R = mat2( 0.264, 0.211, - 0.211, 0.264 );
+		vec3 broad = textureGrad( urMapC, R * vec2( P.x, - P.z ) * urTile.xy, R * vec2( Px.x, - Px.z ) * urTile.xy, R * vec2( Py.x, - Py.z ) * urTile.xy ).rgb * 2.0;
+		col = mix( col, mix( vec3( 1.0 ), broad, 0.85 ), away * 0.72 );
+	}
+	#endif
 	if ( top < 0.996 ) {
 		float w = 1.0 - top;
 		vec2 h = N.xz / max( length( N.xz ), 1e-4 );

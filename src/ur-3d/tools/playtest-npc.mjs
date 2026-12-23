@@ -17,6 +17,8 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 page.setDefaultTimeout(240000);
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+// Others may be editing: do not let the dev server reload the page half way through.
+await page.routeWebSocket(/.*/, () => {});
 await page.goto(url.href);
 await page.waitForFunction(() => window.__ur?.ready, null, { timeout: 240000 });
 

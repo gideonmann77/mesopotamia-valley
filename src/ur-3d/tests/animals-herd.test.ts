@@ -85,7 +85,7 @@ const city = {
   heightAt: () => 0, topAt: () => 0, buildingAt: () => -1, buildingsNear: () => [],
   walkable: (x: number, z: number) => !insidePolygon(x, z, pond.outline),
   waterAt: (x: number, z: number) => (insidePolygon(x, z, pond.outline) ? pond : null),
-  districtAt: () => 'q',
+  districtAt: (x: number) => (x > 180 ? 'f' : 'q'),
   randomStreetPoint: (r: () => number) => ({ x: (r() - 0.5) * 100, y: 0, z: (r() - 0.5) * 100 }),
   anchors: (k?: string) => anchors.filter((a) => !k || a.kind === k),
 } as unknown as CityApi;

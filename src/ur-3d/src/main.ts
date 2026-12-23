@@ -14,8 +14,8 @@ import type { System } from './core/api';
  * and is discovered here; no module edits this file. Slots without a real system keep a
  * stub. Tools can leave modules out: `?skip=npc,audio` or `?only=city,render`.
  *
- * ORDER: content 10, city 20, render 30, audio 40, ui 50, player 60, props 70, npc 80,
- *        animals 90, boats 100, play 110.
+ * ORDER: content 10, render 15 (forced), city 20, houses 22, monuments 24, scenery 26, audio 40, ui 50, player 60, props 70, npc 80,
+ *        animals 90, boats 100, play 110, jobs 120.
  */
 interface ModuleIndex { order: number; createSystems(): System[] }
 
@@ -35,7 +35,9 @@ async function boot() {
   const modules = Object.entries(found)
     .map(([path, m]) => ({ name: path.split('/')[1]!, m }))
     .filter(({ name, m }) => typeof m.createSystems === 'function' && !skip.has(name) && (!only || only.has(name)))
-    .sort((a, b) => a.m.order - b.m.order);
+    // The look (materials) must exist before anything builds geometry, whatever render declares.
+    .map((e) => ({ ...e, at: e.name === 'render' ? 15 : e.m.order }))
+    .sort((a, b) => a.at - b.at);
 
   const systems: System[] = [new Physics()];
   for (const { m } of modules) systems.push(...m.createSystems());

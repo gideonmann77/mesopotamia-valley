@@ -95,7 +95,7 @@ class UiSystem implements System, UiApi {
       const lines = j?.lines?.map((l) => ({ text: l.text, right: l.grains ? f(l.grains) : '' }))
         ?? groupCrimes(e.crimes).map((c) => ({ text: c.text + (c.count > 1 ? (c.count === 2 ? ', twice' : `, ${c.count} times`) : ''), right: c.value ? `worth ${f(c.value)}` : '' }));
       const shown = lines.length > 7 ? [...lines.slice(0, 6), { text: `and ${lines.length - 6} other matters` }] : lines;
-      const foot = [`To pay: ${f(e.fines)}`, j?.taken, j?.days ? `${j.days} ${j.days === 1 ? 'day' : 'days'} of labour` : '', j?.beaten ? 'and a public beating' : ''].filter(Boolean).join(' · ');
+      const foot = [`To pay: ${f(e.fines)}`, j?.taken ? `taken: ${j.taken}` : '', j?.days ? `${j.days} ${j.days === 1 ? 'day' : 'days'} of labour` : '', j?.beaten ? 'and a public beating' : ''].filter(Boolean).join(' · ');
       this.pushBanner({ title: 'The judges have sat', sub: 'at the Dublamah', lines: shown, foot, seconds: 7 + shown.length * 0.6, tone: 'bad' });
     });
     document.addEventListener('pointerlockchange', () => {
@@ -135,9 +135,13 @@ class UiSystem implements System, UiApi {
       this.black.style.transitionDuration = `${half}s`;
       this.black.classList.add('on');
       await sleep(half);
+      // On a slow machine the transition may not have drawn yet: nobody may see what happens in the dark.
+      this.black.style.transitionProperty = 'none';
+      await Promise.race([new Promise((r) => requestAnimationFrame(r)), sleep(0.1)]);
       this.isBlack = true;
       try { await during?.(); } finally {
         this.isBlack = false;
+        void this.black.offsetWidth; this.black.style.transitionProperty = '';
         this.black.classList.remove('on');
       }
       await sleep(half);

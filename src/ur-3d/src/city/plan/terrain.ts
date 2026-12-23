@@ -270,12 +270,13 @@ const lineSide = (x: number, z: number) => segDist({ x: 105, z: -258 }, { x: 265
 export type Crop = 'stubble' | 'plough' | 'green' | 'fallow' | 'salt' | 'sesame';
 export interface FieldAt { crop: Crop; strip: number; /** Metres to the parcel's ditch and to its bund. */ ditch: number; bund: number; parcel: number; rot: number }
 const fmod = (a: number, b: number) => ((a % b) + b) % b;
+const SECTOR = [0.12, -0.32, 0.55], SECTOR_COS = SECTOR.map(Math.cos), SECTOR_SIN = SECTOR.map(Math.sin);
 const CROPS: Crop[] = ['stubble', 'stubble', 'stubble', 'plough', 'plough', 'plough', 'fallow', 'fallow', 'green', 'salt'];
 
 /** Which field a point of the plain lies in: long narrow strips in parcels, turned by sector. */
 export function fieldAt(x: number, z: number): FieldAt {
   const sector = x > 640 && z > -260 ? 0 : z < -260 ? 1 : 2;
-  const rot = [0.12, -0.32, 0.55][sector]!, c = Math.cos(rot), s = Math.sin(rot);
+  const rot = SECTOR[sector]!, c = SECTOR_COS[sector]!, s = SECTOR_SIN[sector]!;
   const a = x * c - z * s, b = x * s + z * c;
   const LU = 236, LV = 132, iu = Math.floor(a / LU), iv = Math.floor(b / LV), fu = fmod(a, LU), fv = fmod(b, LV);
   const parcel = Math.imul(iu * 73856093 ^ iv * 19349663 ^ sector * 83492791, 0x9e3779b1) >>> 0;
@@ -286,7 +287,7 @@ export function fieldAt(x: number, z: number): FieldAt {
   };
 }
 /** The river's own land, too wet and too broken to plough: grass and groves. */
-export const isMeadow = (x: number, z: number) => x + 22 * Math.sin(z / 47) + 9 * Math.sin(z / 13) < -128 || (z > 430 && z < 905 && x < 432);
+export const isMeadow = (x: number, z: number) => (x < -97 && x + 22 * Math.sin(z / 47) + 9 * Math.sin(z / 13) < -128) || (z > 430 && z < 905 && x < 432);
 function fieldRelief(x: number, z: number): number {
   if (isMeadow(x, z)) return 0;
   const f = fieldAt(x, z);

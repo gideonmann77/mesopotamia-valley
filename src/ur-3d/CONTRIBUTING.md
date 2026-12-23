@@ -41,8 +41,9 @@ each other's way. Read them, then `docs/v2/README.md`, `docs/v2/architecture.md`
 
 ## Running and seeing
 
-- A shared dev server may be running on port 5180. **Do not stop it.** Start your own if you need one:
-  `npx vite --port <your port> --strictPort` (ports are given per task), and stop it (by its PID) when done.
+- Vite allows only ONE dev server per project. A shared one runs on port 5180 (`http://localhost:5180/`).
+  **Do not stop it and do not start another.** If it is down, start it with `nohup npx vite > /dev/null 2>&1 &`.
+  Other agents' edits reload pages; tools that run long should tolerate that.
 - Leave other modules out while testing with `?skip=a,b` or `?only=city,render,player`.
 - Screenshots without a GPU: `node tools/shot.mjs --url http://localhost:<port>/ --out shots/<module>/<name>.png --tp x,y,z,yawDeg,pitchDeg [--hour 7] [--eval "js"] [--state]`.
   Then **look at the PNG** (Read tool). Software rendering is slow (seconds per frame); the tool steps the

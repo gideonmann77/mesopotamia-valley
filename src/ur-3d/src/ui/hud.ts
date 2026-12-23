@@ -109,7 +109,7 @@ export class Hud {
   banner(b: BannerSpec) {
     if (this.bannerNow?.title === b.title && this.bannerNow.sub === b.sub) return;
     const i = this.banners.findIndex((x) => x.title === b.title);
-    if (i >= 0) this.banners[i] = b; else this.banners.push(b);
+    if (i >= 0) this.banners[i] = b; else if (b.lines) this.banners.unshift(b); else this.banners.push(b);
   }
   get bannerShowing() { return this.bannerNow !== null || this.banners.length > 0; }
 

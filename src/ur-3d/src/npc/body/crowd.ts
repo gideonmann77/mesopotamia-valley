@@ -68,6 +68,7 @@ class Batch {
     this.mesh.matrixAutoUpdate = false;
     this.mesh.raycast = () => {};
   }
+  has(key: string) { return this.ids.has(key); }
   geometry(key: string, make: () => THREE.BufferGeometry): number {
     let id = this.ids.get(key);
     if (id !== undefined) return id;
@@ -150,7 +151,7 @@ export class Crowd implements Bodies {
   private near: Batch; private far: Batch;
   private people: (Person | null)[] = []; private list: Person[] = []; private freeIds: number[] = []; private freeRows: number[] = [];
   private pose = new Float32Array(ROWS * ROW); private poseTex: THREE.DataTexture;
-  private parts = new Float32Array(MAX_PARTS * 2 * 4); private partTex: THREE.DataTexture;
+  private parts = new Float32Array(MAX_PARTS * 4); private partTex: THREE.DataTexture;
   private looks = new Float32Array(PEOPLE * PERSON_TEXELS * 4); private lookTex: THREE.DataTexture;
   private baked = new Map<string, Baked>(); private bakeRow = NEAR_ROWS;
   private uniforms: PeopleUniforms;
@@ -164,13 +165,13 @@ export class Crowd implements Bodies {
     this.poser = new Poser(data);
     const tex = (d: Float32Array<ArrayBuffer>, w: number, h: number) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
     this.poseTex = tex(this.pose, POSE_WIDTH, ROWS);
-    this.partTex = tex(this.parts, PART_W, (MAX_PARTS * 2) / PART_W);
+    this.partTex = tex(this.parts, PART_W, MAX_PARTS / PART_W);
     this.lookTex = tex(this.looks, PERSON_TEXELS, PEOPLE);
     this.uniforms = { uPose: { value: this.poseTex }, uPart: { value: this.partTex }, uPeople: { value: this.lookTex }, uTime: { value: 0 }, uFlat: { value: new THREE.Vector2(...data.flatUv) } };
     // Parts of the far batch are numbered after those of the near one, in the same table.
     const farU: PeopleUniforms = { ...this.uniforms, uPart: { value: this.farPart() } };
-    this.near = new Batch(peopleMaterial(atlas.color, atlas.normal, this.uniforms), 90_000, 300_000);
-    this.far = new Batch(peopleMaterial(atlas.color, null, farU), 40_000, 120_000);
+    this.near = new Batch(peopleMaterial(atlas.color, atlas.normal, this.uniforms), 200_000, 700_000);
+    this.far = new Batch(peopleMaterial(atlas.color, null, farU), 60_000, 180_000);
     this.near.mesh.name = 'people-near'; this.far.mesh.name = 'people-far';
     this.near.mesh.customDepthMaterial = peopleDepthMaterial(this.uniforms);
     game.scene.add(this.near.mesh, this.far.mesh);
@@ -178,7 +179,7 @@ export class Crowd implements Bodies {
     for (let i = NEAR_ROWS - 1; i >= 0; i--) this.freeRows.push(i);
   }
   private farParts!: Float32Array<ArrayBuffer>; private farPartTex!: THREE.DataTexture;
-  private farPart() { this.farParts = new Float32Array(MAX_PARTS * 2 * 4); this.farPartTex = new THREE.DataTexture(this.farParts, PART_W, (MAX_PARTS * 2) / PART_W, THREE.RGBAFormat, THREE.FloatType); this.farPartTex.needsUpdate = true; return this.farPartTex; }
+  private farPart() { this.farParts = new Float32Array(MAX_PARTS * 4); this.farPartTex = new THREE.DataTexture(this.farParts, PART_W, MAX_PARTS / PART_W, THREE.RGBAFormat, THREE.FloatType); this.farPartTex.needsUpdate = true; return this.farPartTex; }
 
   private makeBlobs() {
     const c = new Uint8Array(32 * 32 * 4);
@@ -194,9 +195,10 @@ export class Crowd implements Bodies {
     const spec = buildSpec(looks, seed), child = spec.age === 'child';
     const sex: Sex = child ? 'c' : spec.sex;
     if (child) spec.scale = spec.height / 1.68;
-    const stoop = Math.round(spec.stoop * 12) / 12, key = `${sex}${stoop}`;
+    const long = spec.dress !== 'kilt' && spec.dress !== 'loincloth' && spec.dress !== 'soldier' && spec.dress !== 'tunic';
+    const stoop = Math.round(spec.stoop * 12) / 12, key = `${sex}${stoop}${long ? 'L' : ''}`;
     let base = this.variants.get(key);
-    if (!base) this.variants.set(key, (base = { key, rig: this.data.rigs[sex], head: child ? [1.18, 1.16, 1.16] : [1.03, 1.03, 1.03], stoop, narrow: sex === 'm' ? 0.075 : 0.1 }));
+    if (!base) this.variants.set(key, (base = { key, rig: this.data.rigs[sex], head: child ? [1.18, 1.16, 1.16] : [1.03, 1.03, 1.03], stoop, long, narrow: sex === 'm' ? 0.075 : 0.1 }));
     const id = this.freeIds.pop() ?? this.people.length;
     if (id >= PEOPLE) throw new Error('too many people');
     const p = new Person(this, id, spec, seed >>> 0, { ...base, head: spec.head }, { data: this.data, sex });
@@ -226,32 +228,46 @@ export class Crowd implements Bodies {
     p.row = -1; p.level = -1;
   }
 
+  /** What a person is drawn from at a level: names shared by all who wear the same, and how to make each. */
+  private pieces(p: Person, l: Lod): [string, () => Buf][] {
+    const s = p.spec, t = p.tailor, o: [string, () => Buf][] = [], small = l < 2, f = (x: boolean) => (x ? 1 : 0), jewels = small ? s.jewels : 'none', sandals = small && s.sandals;
+    o.push([`body|${t.sex}|${s.dress}|${f(s.shawl)}${f(s.cloak)}${f(s.shield)}${f(sandals)}|${jewels}|${l}`, () => dressedBody(t, l, { dress: s.dress, shawl: s.shawl, cloak: s.cloak, shield: s.shield, sandals, jewels })]);
+    const under = s.headgear === 'cap' || s.headgear === 'helmet' || s.headgear === 'turban' ? 'cap' : 'none';
+    if (s.hairStyle !== 'shaven' || s.beard !== 'none') o.push([`hair|${t.sex}|${s.hairStyle}|${s.beard}|${under}|${l}`, () => hair(t, l, s.hairStyle, s.beard, under)]);
+    if (s.headgear !== 'none') o.push([`hat|${t.sex}|${s.headgear}|${l}`, () => headgear(t, l, s.headgear)]);
+    const what: Load = p.anim === 'pole' ? 'pole' : STOOL.has(p.anim) ? 'stool' : p.carries;
+    if (what !== 'none') o.push([`load|${what}|${p.seed % 3}|${l}`, () => load(l, what, p.seed)]);
+    return o;
+  }
+
   /** Puts a person's parts into the right batch at a level. */
   private outfit(p: Person, l: Lod): void {
-    const near = l < 2, b = near ? this.near : this.far, s = p.spec, t = p.tailor, R = t.data.rigs[t.sex].rest, hy = R[J.head * 3 + 1], hz = R[J.head * 3 + 2];
+    const near = l < 2, b = near ? this.near : this.far, t = p.tailor, R = t.data.rigs[t.sex].rest, hy = R[J.head * 3 + 1], hz = R[J.head * 3 + 2];
     const keepRow = p.row >= 0 && p.row < NEAR_ROWS && near ? p.row : -1;
     if (keepRow >= 0) p.row = -1;
     this.undraw(p);
     p.row = keepRow >= 0 ? keepRow : near ? this.freeRows.pop() ?? -1 : -1;
     if (near && p.row < 0) return this.outfit(p, 2);
-    const add = (key: string, make: () => Buf) => {
-      const g = b.geometry(`${key}|${l}`, () => toGeometry(make(), hy, hz));
+    for (const [key, make] of this.pieces(p, l)) {
+      if (!b.has(key)) this.cut++;
+      const g = b.geometry(key, () => toGeometry(make(), hy, hz));
       if (g >= 0) p.insts.push(b.mesh.addInstance(g));
-    };
-    const small = l < 2, f = (x: boolean) => (x ? 1 : 0), jewels = small ? s.jewels : 'none', sandals = small && s.sandals;
-    add(`body|${t.sex}|${s.dress}|${f(s.shawl)}${f(s.cloak)}${f(s.shield)}${f(sandals)}|${jewels}`, () => dressedBody(t, l, { dress: s.dress, shawl: s.shawl, cloak: s.cloak, shield: s.shield, sandals, jewels }));
-    const under = s.headgear === 'cap' || s.headgear === 'helmet' || s.headgear === 'turban' ? 'cap' : 'none';
-    if (s.hairStyle !== 'shaven' || s.beard !== 'none') add(`hair|${t.sex}|${s.hairStyle}|${s.beard}|${under}`, () => hair(t, l, s.hairStyle, s.beard, under));
-    if (s.headgear !== 'none') add(`hat|${t.sex}|${s.headgear}`, () => headgear(t, l, s.headgear));
-    const what: Load = p.anim === 'pole' ? 'pole' : STOOL.has(p.anim) ? 'stool' : p.carries;
-    if (what !== 'none') add(`load|${what}|${p.seed % 3}`, () => load(l, what, p.seed));
+    }
     p.batch = b; p.level = l; p.dirty = false;
     this.writeParts(p);
   }
+  /** New clothes cut this frame; tools, which draw single frames, have them all at once. */
+  private cut = 0; private readonly patient = !new URLSearchParams(globalThis.location?.search ?? '').has('tool');
+  private change(p: Person) {
+    const l = p.next as Lod, b = l < 2 ? this.near : this.far;
+    // Cutting cloth takes some milliseconds: a few pieces a frame, the rest wait their turn as they are.
+    if (this.patient && this.cut >= 2 && p.dist > 6 && !p.dirty && this.pieces(p, l).some(([k]) => !b.has(k))) return;
+    this.outfit(p, l);
+  }
   private writeParts(p: Person) {
     const near = p.batch === this.near, a = near ? this.parts : this.farParts, t = near ? this.partTex : this.farPartTex;
-    for (const i of p.insts) { a[i * 4] = p.row; a[i * 4 + 1] = p.id; t.addUpdateRange(i * 4, 4); }
-    t.needsUpdate = true;
+    for (const i of p.insts) { a[i * 4] = p.row; a[i * 4 + 1] = p.id; }
+    t.needsUpdate = true; // 32 KB in one go: cheaper than hundreds of one-texel uploads
   }
 
   /** Ground speed that fits a clip on a rig: how fast the planted foot goes back. */
@@ -299,7 +315,8 @@ export class Crowd implements Bodies {
     assignLevels(this.index, n, this.dists, this.was, R, this.levels);
     // First those who step back, so that their rows are free for those who come forward.
     for (let i = 0; i < n; i++) { L[i].next = this.levels[i] as Level; if (L[i].next < 0 && L[i].batch) this.undraw(L[i]); }
-    for (let i = n - 1; i >= 0; i--) { const p = L[i]; if (p.next >= 0 && (p.next !== p.level || p.dirty)) this.outfit(p, p.next as Lod); }
+    for (let i = n - 1; i >= 0; i--) { const p = L[i]; if (p.next >= 0 && (p.next !== p.level || p.dirty)) this.change(p); }
+    this.cut = 0;
 
     const st = this.stats; st.levels.fill(0); st.posed = 0; st.baked = 0;
     let blobs = 0; this.drawn = 0;

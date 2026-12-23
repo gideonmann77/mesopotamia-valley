@@ -33,7 +33,7 @@ const coats = {
     if (/Hair/.test(mat)) return dark;
     if (/Muzzle/.test(mat)) return C(0x3a302b);
     if (/Main_Dark/.test(mat)) return C(0x3b312a);
-    if (/Main_Light/.test(mat)) return mix(pale, dun, 0.1);
+    if (/Main_Light/.test(mat)) return mix(pale, dun, p.y > 0.78 && p.z < 0.93 ? 0.75 : 0.15); // no staring rings about the eyes
     let c = dun.clone();
     c = mix(c, pale, ss(0.1, -0.75, n.y) * ss(0.25, 0.4, p.y) * 0.85);          // belly
     c = mix(c, dark, (1 - ss(0.02, 0.06, Math.abs(p.x - 0.5))) * ss(0.4, 0.9, n.y) * 0.8);      // dorsal stripe

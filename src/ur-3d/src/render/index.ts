@@ -180,7 +180,7 @@ export class RenderSystem implements System, LookApi {
     const cloud = 0.42 + 0.22 * Math.sin(k.day * 2.4 + h * 0.11) + 0.08 * Math.sin(k.day * 7.1);
     const low = smooth(12, 0, alt);
     this.c.copy(G.sun).lerp(this.keyCol.clone().set(0xff5a1e), low * 0.55);
-    this.sky.set({ sun: s.sun.dir, moon: s.moon.dir, lst: s.lst, stars: G.stars * G.stars * (1 - 0.45 * moonK), sunCol: this.c, sunK: (26 - 18 * low) * (1 - st), moonK: 0.75 + 0.95 * dark, cloud, px: Math.max(1, this.game.renderer.getDrawingBufferSize(this.v2).y / 900) });
+    this.sky.set({ sun: s.sun.dir, moon: s.moon.dir, lst: s.lst, stars: G.stars * G.stars * (1 - 0.45 * moonK), sunCol: this.c, sunK: (42 - 26 * low) * (1 - st), moonK: 0.75 + 0.95 * dark, cloud, px: Math.max(1, this.game.renderer.getDrawingBufferSize(this.v2).y / 900) });
   }
 
   /** Reflections of the sky, redrawn when the light has moved on. */

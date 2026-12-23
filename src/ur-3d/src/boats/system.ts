@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Layer, type Boat, type BoatsApi, type Game, type NpcId, type System, type Vec3 } from '../core/api';
 import { hash32 } from '../core/rng';
 import { BoatViews, Wake } from './models';
-import { planBoats } from './placement';
+import { afloat, planBoats } from './placement';
 import { bumpBoats, HULLS, landing, newBoat, stepBoat, type BoatBody, type BoatKind, type BoatWater } from './sim';
 
 /** Boats on the water, and poling them (docs/v2/play.md §4). */
@@ -42,7 +42,7 @@ export class BoatsSystem implements System, BoatsApi {
 
   init(game: Game) {
     this.game = game; game.boats = this;
-    this.water = { at: (x, z) => { const w = game.city.waterAt(x, z); return w ? { level: w.level, fx: w.flow?.x ?? 0, fz: w.flow?.z ?? 0 } : null; } };
+    this.water = { at: (x, z) => { if (afloat(game.city, x, z, 0.15) === null) return null; const w = game.city.waterAt(x, z); return w ? { level: w.level, fx: w.flow?.x ?? 0, fz: w.flow?.z ?? 0 } : null; } };
     for (const p of planBoats(game.city)) {
       const lvl = game.city.waterAt(p.x, p.z)?.level;
       const h = this.make(p.kind, { x: p.x, y: lvl ?? game.city.heightAt(p.x, p.z) + 0.18, z: p.z }, p.yaw, p.variant);

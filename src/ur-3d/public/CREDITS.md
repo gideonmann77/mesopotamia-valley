@@ -34,3 +34,15 @@ Photographic sources from [Poly Haven](https://polyhaven.com), licence
 
 `bakedbrick_*`, `mudbrick_*`, `reed_*`, `mat_*`, `wood_*`, `palm_*` and `basket_*` are drawn by
 the same tool and belong to this project.
+
+## People (`models/`)
+
+By [Quaternius](https://quaternius.com), all [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Reproportioned, reduced to four levels of detail, neutralised in colour and repacked by
+`tools/body-build.mjs`. Clothes, headgear, loads and some hair are made in code (`src/npc/body/garments.ts`).
+
+| File | Source |
+|---|---|
+| `people.bin` (bodies, hair) | Universal Base Characters (standard edition). https://quaternius.com/packs/universalbasecharacters.html |
+| `people.bin` (clips) | Universal Animation Library and Universal Animation Library 2 (standard editions). https://quaternius.com/packs/universalanimationlibrary.html, https://quaternius.com/packs/universalanimationlibrary2.html |
+| `people-color.webp`, `people-normal.webp` | textures of Universal Base Characters |

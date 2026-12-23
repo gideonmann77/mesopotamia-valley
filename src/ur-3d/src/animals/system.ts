@@ -9,7 +9,7 @@ import { followStep, newFollow } from './follow';
 import { loadViews, type Views } from './models';
 import { planAnimals } from './population';
 import { newRide, RIDE, stepRide, type RideState, type RideWorld } from './ride';
-import { ploughGeometry, ropeGeometry } from './tackle';
+import { ploughGeometry, postGeometry, ropeGeometry } from './tackle';
 
 /**
  * The animals of the city (docs/v2/play.md §4): where they are, what they do near the player,
@@ -49,7 +49,9 @@ export class AnimalsSystem implements System, AnimalsApi {
     this.doves = new Doves(game);
     game.animals = this;
     this.world = this.rideWorld();
+    const t0 = performance.now();
     this.populate();
+    const t1 = performance.now();
     game.save.register('animals', () => ({
       mine: this.all.filter((a) => a.mine).map((a) => ({ x: a.position.x, y: a.position.y, z: a.position.z, yaw: a.yaw, loads: [...a.loads] })),
     }), (d) => {
@@ -62,11 +64,17 @@ export class AnimalsSystem implements System, AnimalsApi {
     game.events.on('hour', () => { for (const f of this.flocks.values()) f.next = 0; });
     if (typeof document === 'undefined') return;
     this.views = await loadViews();
+    console.info(`[animals] ${this.all.length} beasts placed in ${(t1 - t0).toFixed(0)} ms, models ${(performance.now() - t1).toFixed(0)} ms`);
     const add = (o: THREE.Object3D, cast = true) => { game.scene.add(o); game.look.shadows?.(o, cast, true); };
     for (const k of Object.values(this.views.kinds)) { add(k.near.mesh); if (k.far) add(k.far.mesh, false); }
     add(this.views.blanket.mesh); add(this.views.packs.mesh);
     this.ropes = new THREE.InstancedMesh(ropeGeometry(), new THREE.MeshStandardMaterial({ color: 0x9a8258, roughness: 1 }), 48);
     this.ploughs = new THREE.InstancedMesh(ploughGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), 8);
+    // A post at every tether (they stay put when the donkey is gone).
+    const posts = this.all.filter((b) => b.tether && b.kind === 'donkey').map((b) => b.tether!);
+    const post = new THREE.InstancedMesh(postGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), Math.max(1, posts.length));
+    posts.forEach((t, i) => post.setMatrixAt(i, this.m.makeTranslation(t.x, t.y, t.z))); post.count = posts.length; post.computeBoundingSphere();
+    add(post);
     for (const m of [this.ropes, this.ploughs]) { m.frustumCulled = false; m.count = 0; add(m); }
   }
 
@@ -78,7 +86,7 @@ export class AnimalsSystem implements System, AnimalsApi {
       const y = roof ? city.topAt(p.x, p.z) : water ? water.level : city.heightAt(p.x, p.z);
       const b = this.make(p.kind, { x: p.x, y, z: p.z }, p.yaw, hash32(seed, 'beast', i));
       b.roof = roof;
-      if (p.tether) { b.tethered = true; b.tether = { x: p.tether.x, y: p.tether.y, z: p.tether.z }; b.packed = p.kind === 'donkey' && b.rand() < 0.35; }
+      if (p.tether) { b.tethered = true; b.tether = { x: p.tether.x, y: city.heightAt(p.tether.x, p.tether.z), z: p.tether.z }; b.packed = p.kind === 'donkey' && b.rand() < 0.35; }
       if (p.group) {
         b.group = p.group;
         if (p.kind !== 'ox' && p.kind !== 'duck') {

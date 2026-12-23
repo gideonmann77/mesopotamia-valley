@@ -10,7 +10,7 @@ import { mainJoint, SLOT, validate, vertCount } from '../src/npc/body/mesh';
 import { J, JOINTS, Poser, ROW, type PoseIn, type Variant } from '../src/npc/body/pose';
 import { buildSpec, carryMode } from '../src/npc/body/spec';
 
-const file = readFileSync('public/models/people.bin');
+const file = (readFileSync as unknown as (f: string) => Uint8Array)('public/models/people.bin');
 const data = parsePeople(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
 const names: AnimName[] = ['idle', 'walk', 'run', 'sprint', 'talk', 'shout', 'point', 'work', 'carry_walk', 'carry_idle', 'sit', 'sleep', 'cower', 'stumble', 'down', 'getup', 'punch', 'strike', 'hit', 'climb', 'swim', 'ride', 'pole', 'pray', 'drink', 'wave', 'search', 'grab'];
 const DRESS = ['kilt', 'wrap', 'robe', 'fringed_robe', 'shawl_dress', 'tunic', 'loincloth', 'soldier', 'priest'] as const;
@@ -59,6 +59,9 @@ describe('levels of detail', () => {
   });
 });
 
+/** Rest position of a joint's own point, carried by a written pose. */
+const carried = (out: Float32Array, R: Float32Array, j: number, r: number) => out[j * 12 + r * 4] * R[j * 3] + out[j * 12 + r * 4 + 1] * R[j * 3 + 1] + out[j * 12 + r * 4 + 2] * R[j * 3 + 2] + out[j * 12 + r * 4 + 3];
+
 describe('animations', () => {
   it('maps every name to clips that exist', () => {
     expect(Object.keys(ANIMS).sort()).toEqual([...names].sort());
@@ -68,7 +71,7 @@ describe('animations', () => {
     for (const n of ['punch', 'hit', 'getup', 'grab', 'stumble', 'strike'] as const) expect(isOnce(ANIMS[n])).toBe(true);
     expect(isOnce(ANIMS.down)).toBe(false); expect(ANIMS.down.hold).toBe(true);
   });
-  const variant = (sex: 'm' | 'f' | 'c'): Variant => ({ key: sex, rig: data.rigs[sex], head: [1, 1, 1], stoop: 0, narrow: 0.08 });
+  const variant = (sex: 'm' | 'f' | 'c'): Variant => ({ key: sex, rig: data.rigs[sex], head: [1, 1, 1], stoop: 0, long: sex === 'f', narrow: 0.08 });
   const pin = (n: AnimName, t: number, more: Partial<PoseIn> = {}): PoseIn => ({ a: ANIMS[n], ta: t, b: null, tb: 0, wb: 0, altA: false, altB: false, carry: 'none', carryW: 1, lookYaw: 0, lookPitch: 0, swayX: 0, swayZ: 0, ...more });
   it('gives sound poses for every one of them, on every body, loaded or not', () => {
     const p = new Poser(data), out = new Float32Array(ROW), head = { x: 0, y: 0, z: 0 };
@@ -83,6 +86,13 @@ describe('animations', () => {
     p.eval(out, 0, variant('m'), pin('idle', 0.5));
     const at = (j: number, r: number) => out[j * 12 + r * 4] * R[j * 3] + out[j * 12 + r * 4 + 1] * R[j * 3 + 1] + out[j * 12 + r * 4 + 2] * R[j * 3 + 2] + out[j * 12 + r * 4 + 3];
     expect(at(J.footL, 1)).toBeLessThan(0.16); expect(at(J.handR, 1)).toBeLessThan(1.1); expect(at(J.ballL, 2)).toBeGreaterThan(at(J.footL, 2));
+  });
+  it('seats people where api.ts says', () => {
+    const p = new Poser(data), out = new Float32Array(ROW), R = data.rigs.m.rest;
+    p.eval(out, 0, variant('m'), pin('sit', 0.5)); const sit = carried(out, R, J.pelvis, 1);
+    p.eval(out, 0, variant('m'), pin('ride', 0.5)); const ride = carried(out, R, J.pelvis, 1);
+    expect(sit).toBeGreaterThan(0.45); expect(sit).toBeLessThan(0.62);
+    expect(ride).toBeGreaterThan(1.1); expect(ride).toBeLessThan(1.3);
   });
   it('raises a hand to a load on the head', () => {
     const p = new Poser(data), out = new Float32Array(ROW), R = data.rigs.f.rest, y = () => out[J.handR * 12 + 4] * R[J.handR * 3] + out[J.handR * 12 + 5] * R[J.handR * 3 + 1] + out[J.handR * 12 + 6] * R[J.handR * 3 + 2] + out[J.handR * 12 + 7];

@@ -117,7 +117,7 @@ export function tube(out: Skin, rings: readonly Ring[], sides: number, cap = tru
     }
     if (i > 0) for (let s = 0; s < sides; s++) {
       const a = base + (i - 1) * sides + s, b = base + (i - 1) * sides + ((s + 1) % sides), d = a + sides, e = b + sides;
-      out.idx.push(a, d, b, b, d, e);
+      out.idx.push(a, b, d, b, e, d);
     }
   });
   if (cap) for (const [i, f] of [[0, 1], [rings.length - 1, -1]] as const) {
@@ -126,7 +126,7 @@ export function tube(out: Skin, rings: readonly Ring[], sides: number, cap = tru
     const c = c1.set(r.color);
     out.pos.push(...r.at); out.nor.push(n.x, n.y, n.z); out.col.push(c.r, c.g, c.b);
     out.bone.push(r.bone, r.mix?.[0] ?? 0, 0, 0); out.weight.push(1 - (r.mix?.[1] ?? 0), r.mix?.[1] ?? 0, 0, 0);
-    for (let s = 0; s < sides; s++) if (f === 1) out.idx.push(m, b + s, b + ((s + 1) % sides)); else out.idx.push(m, b + ((s + 1) % sides), b + s);
+    for (let s = 0; s < sides; s++) if (f === -1) out.idx.push(m, b + s, b + ((s + 1) % sides)); else out.idx.push(m, b + ((s + 1) % sides), b + s);
   }
 }
 

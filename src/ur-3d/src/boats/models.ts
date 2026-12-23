@@ -94,9 +94,9 @@ function coracle(): Parts {
   outG.computeVertexNormals();
   // LatheGeometry faces outward for a rising outline; the inside must face up.
   const idx = inG.index!; for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i); idx.setX(i, idx.getX(i + 1)); idx.setX(i + 1, a); } inG.computeVertexNormals();
-  const parts: Parts = { bitumen: [paint(outG, 0xffffff)], reed: [paint(inG, (q) => new THREE.Color(0xa8935f).multiplyScalar(0.62 + 0.38 * Math.abs(Math.sin(Math.atan2(q.x, q.z) * 15 + q.y * 30))))], wood: [], rope: [] };
-  parts.reed!.push(paint(new THREE.TorusGeometry(R * 0.97, 0.045, 7, 34).rotateX(Math.PI / 2).translate(0, 0.45, 0), (q) => new THREE.Color(0xad9964).multiplyScalar(0.75 + 0.3 * Math.abs(Math.sin(Math.atan2(q.x, q.z) * 40)))));
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; parts.wood!.push(paint(rod([V(Math.sin(a) * R * 0.3, 0.075, Math.cos(a) * R * 0.3), V(Math.sin(a) * R * 0.75, 0.1, Math.cos(a) * R * 0.75), V(Math.sin(a) * R * 0.93, 0.42, Math.cos(a) * R * 0.93)], 0.018, 5), 0xb49468)); }
+  const parts: Parts = { bitumen: [paint(outG, 0xffffff)], reed: [paint(inG, (q) => new THREE.Color(0x8a7a55).multiplyScalar(0.62 + 0.38 * Math.abs(Math.sin(Math.atan2(q.x, q.z) * 15 + q.y * 30))))], wood: [], rope: [] };
+  parts.reed!.push(paint(new THREE.TorusGeometry(R * 0.97, 0.045, 7, 34).rotateX(Math.PI / 2).translate(0, 0.45, 0), (q) => new THREE.Color(0x94845c).multiplyScalar(0.75 + 0.3 * Math.abs(Math.sin(Math.atan2(q.x, q.z) * 40)))));
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; parts.wood!.push(paint(rod([0.25, 0.5, 0.7, 0.82, 0.9, 0.95].map((t) => { const q = Math.pow(t, 1 / 0.55); return V(Math.sin(a) * R * 0.925 * t, 0.075 + 0.37 * Math.pow(q, 4), Math.cos(a) * R * 0.925 * t); }), 0.017, 5), 0xb49468)); }
   parts.wood!.push(paint(new THREE.BoxGeometry(R * 1.72, 0.04, 0.2).translate(0, 0.33, 0.42), 0xb08e62));
   for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; parts.rope!.push(paint(new THREE.TorusGeometry(0.052, 0.011, 4, 8).rotateY(a).translate(Math.sin(a) * R * 0.97, 0.45, Math.cos(a) * R * 0.97), 0xa08a5c)); }
   return parts;
@@ -111,14 +111,16 @@ function reedBoat(): Parts {
     const path = along((t) => V(x0 * half(t), y0 + (0.17 - y0) * Math.pow(Math.abs(t), 5) + y(t), t * L * 0.5 * (1 - 0.05 * Math.abs(t))));
     return rod(path, Array.from({ length: N + 1 }, (_, i) => { const t = -1 + (2 * i) / N; return r0 * (0.2 + 0.8 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 3)), 0.6)); }), 10);
   };
-  const tone = reedTone(0xa8915c, 0x1d1916, 0.13);
+  // Pitched bundles below, bare reed above, as the hull was smeared to the waterline and past it.
+  const tone = reedTone(0x8f7f5a, 0x1d1916, 0.13), wale = reedTone(0x9a8a63, 0x1d1916, -9);
+  const curl = (g: THREE.BufferGeometry) => paint(g, (p) => tone(V(p.x, 1, p.z)).lerp(new THREE.Color(0x1d1916), Math.min(1, Math.max(0, (0.3 + 0.55 * Math.pow(Math.abs(p.z) / (L * 0.5), 3) - p.y) / 0.06)) * 0.92));
   for (const s of [-1, 1]) {
-    parts.reed!.push(paint(bundle(s * B * 0.36, 0.13, 0.2), tone), paint(bundle(s * B * 0.42, 0.37, 0.1), tone));
+    parts.reed!.push(curl(bundle(s * B * 0.36, 0.13, 0.2)), paint(bundle(s * B * 0.42, 0.37, 0.1), wale));
     parts.bitumen!.push(paint(bundle(s * B * 0.33, 0.06, 0.215), 0xffffff));
   }
   parts.reed!.push(paint(bundle(0, 0.02, 0.17), tone)); parts.bitumen!.push(paint(bundle(0, -0.05, 0.22), 0xffffff));
   // Floor mat over the bundles.
-  parts.reed!.push(paint(sheet((u, v, o) => { const t = -0.62 + v * 1.24; o.set((u - 0.5) * B * 0.62 * half(t), 0.165 + y(t), t * L * 0.5); }, 4, 14, false, 0.8, 3.3), (p) => new THREE.Color(0xa58f5e).multiplyScalar(0.8 + 0.25 * Math.abs(Math.sin(p.z * 38) * Math.sin(p.x * 40)))));
+  parts.reed!.push(paint(sheet((u, v, o) => { const t = -0.62 + v * 1.24; o.set((u - 0.5) * B * 0.62 * half(t), 0.165 + y(t), t * L * 0.5); }, 4, 14, false, 0.8, 3.3), (p) => new THREE.Color(0x8c7c56).multiplyScalar(0.8 + 0.25 * Math.abs(Math.sin(p.z * 38) * Math.sin(p.x * 40)))));
   // Lashings.
   for (let i = 0; i < 13; i++) {
     const t = -0.86 + (i / 12) * 1.72, h = half(t), yy = y(t), slope = Math.atan((y(t + 0.02) - y(t - 0.02)) / (0.04 * L * 0.5));
@@ -155,7 +157,7 @@ function cargoBoat(): Parts {
   // Mat cabin: an arch of reed mats on bent poles.
   const c0 = 0.8, cl = 2.7, cr = 1.12, ch = 1.42;
   const arch = (r: number) => (u: number, v: number, o: THREE.Vector3) => { const a = u * Math.PI; o.set(-Math.cos(a) * r * cr, h.deck + Math.pow(Math.sin(a), 0.75) * ch * r, c0 + v * cl); };
-  const mat = (p: THREE.Vector3) => new THREE.Color(0xc6ac74).multiplyScalar(0.78 + 0.28 * Math.abs(Math.sin(p.z * 21) * Math.sin(Math.atan2(p.x, p.y) * 16)));
+  const mat = (p: THREE.Vector3) => new THREE.Color(0xa08c5e).multiplyScalar(0.78 + 0.28 * Math.abs(Math.sin(p.z * 21) * Math.sin(Math.atan2(p.x, p.y) * 16)));
   parts.reed_mat!.push(paint(sheet(arch(1), 18, 8, true, 4, cl), mat), paint(sheet(arch(0.97), 18, 8, false, 4, cl), 0x7d6843));
   for (const v of [0, 0.5, 1]) { const o = V(0, 0, 0); parts.wood!.push(paint(rod(Array.from({ length: 13 }, (_, i) => { arch(1.015)(i / 12, v, o); return o.clone(); }), 0.028, 5), 0x8d6c45)); }
   // Steering oar over the quarter, pole along the side.
@@ -179,7 +181,7 @@ function cargo(variant: number): Parts {
   } else if (variant === 1) {
     for (let k = 0; k < 9; k++) {
       const row = k < 4 ? 0 : k < 7 ? 1 : 2, i = k - [0, 4, 7][row]!, x = (i - (3 - row) / 2) * 0.5, yy = y + 0.23 + row * 0.4;
-      parts.reed!.push(paint(rod([V(x, yy, -3.0 + (k % 3) * 0.12), V(x, yy, -1.2), V(x, yy, 0.45 - (k % 2) * 0.15)], [0.2, 0.235, 0.21], 9), reedTone(0xb09a62, 0, -9)));
+      parts.reed!.push(paint(rod([V(x, yy, -3.0 + (k % 3) * 0.12), V(x, yy, -1.2), V(x, yy, 0.45 - (k % 2) * 0.15)], [0.2, 0.235, 0.21], 9), reedTone(0x93835a, 0, -9)));
       for (const z of [-2.5, -1.2, 0]) parts.rope!.push(paint(new THREE.TorusGeometry(0.235, 0.017, 5, 12).translate(x, yy, z), 0x8c7448));
     }
   } else {
@@ -192,23 +194,28 @@ function cargo(variant: number): Parts {
   return parts;
 }
 
+/** Every part of a boat (or a lading) merged by material; for the views and the tests. */
+export function boatParts(key: BoatKind | 0 | 1 | 2): Partial<Record<MaterialName, THREE.BufferGeometry>> {
+  const p = typeof key === 'number' ? cargo(key) : key === 'coracle' ? coracle() : key === 'reed_boat' ? reedBoat() : cargoBoat();
+  return Object.fromEntries(Object.entries(p).filter(([, l]) => l!.length).map(([k, l]) => [k, merge(l!)]));
+}
+
 export class BoatViews {
   private sets: { key: string; meshes: THREE.InstancedMesh[] }[] = [];
   private counts = new Map<string, number>();
   readonly pole: THREE.Mesh;
   constructor(game: Game, max: Record<BoatKind, number>) {
-    const build = (key: string, parts: Parts, n: number) => {
+    const build = (key: string, parts: ReturnType<typeof boatParts>, n: number) => {
       const meshes: THREE.InstancedMesh[] = [];
-      for (const [name, list] of Object.entries(parts) as [MaterialName, THREE.BufferGeometry[]][]) {
-        if (!list.length) continue;
-        const mat = game.look.material(name), m = new THREE.InstancedMesh(asTint(merge(list), mat), mat, Math.max(1, n));
+      for (const [name, geometry] of Object.entries(parts) as [MaterialName, THREE.BufferGeometry][]) {
+        const mat = game.look.material(name), m = new THREE.InstancedMesh(asTint(geometry, mat), mat, Math.max(1, n));
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.name = `boat:${key}:${name}`;
         game.scene.add(m); game.look.shadows?.(m, true, true); meshes.push(m);
       }
       this.sets.push({ key, meshes });
     };
-    build('coracle', coracle(), max.coracle); build('reed_boat', reedBoat(), max.reed_boat); build('cargo_boat', cargoBoat(), max.cargo_boat);
-    for (let i = 0; i < 3; i++) build('cargo' + i, cargo(i), max.cargo_boat);
+    for (const k of ['coracle', 'reed_boat', 'cargo_boat'] as const) build(k, boatParts(k), max[k]);
+    for (const i of [0, 1, 2] as const) build('cargo' + i, boatParts(i), max.cargo_boat);
     this.pole = new THREE.Mesh(asTint(paint(rod([V(0, -2.6, 0), V(0, 0, 0), V(0.01, 1.5, 0)], [0.026, 0.03, 0.022], 7), 0xb5925f), game.look.material('wood')), game.look.material('wood'));
     this.pole.visible = false; game.scene.add(this.pole); game.look.shadows?.(this.pole, true, false);
   }

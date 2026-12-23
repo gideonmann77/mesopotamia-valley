@@ -34,6 +34,8 @@ export interface Variant {
   head: [number, number, number];
   /** How far the standing legs are brought in, radians. */
   narrow: number;
+  /** In a long skirt the shins do not kick up behind. */
+  long: boolean;
   /** Radians of stoop. */
   stoop: number;
 }
@@ -174,6 +176,19 @@ export class Poser {
     this.norm(h + 1, h + 7); this.place(h + 1, h + 7);
   }
 
+  /** Takes back most of a knee's bend beyond a small one. */
+  private hobble(thigh: number) {
+    const t = thigh * 4, c = t + 4, a = -Q[t], b = -Q[t + 1], d = -Q[t + 2], g = Q[t + 3], x = Q[c], y = Q[c + 1], z = Q[c + 2], w = Q[c + 3];
+    // bend = shin * inverse(thigh)
+    let r0 = w * a + x * g + y * d - z * b, r1 = w * b - x * d + y * g + z * a, r2 = w * d + x * b - y * a + z * g, r3 = w * g - x * a - y * b - z * d;
+    if (r3 < 0) { r0 = -r0; r1 = -r1; r2 = -r2; r3 = -r3; }
+    const an = 2 * Math.acos(Math.min(1, r3)), over = an - 0.3;
+    if (over <= 0) return;
+    const n = Math.hypot(r0, r1, r2) || 1;
+    axis(r0 / n, r1 / n, r2 / n, -over * 0.62, q1);
+    for (let k = 1; k < 4; k++) pre(q1, Q, (thigh + k) * 4);
+  }
+
   private norm(from: number, to: number) { for (let o = from * 4; o < to * 4; o += 4) { const n = 1 / Math.hypot(Q[o], Q[o + 1], Q[o + 2], Q[o + 3]); Q[o] *= n; Q[o + 1] *= n; Q[o + 2] *= n; Q[o + 3] *= n; } }
 
   /** Hands (and hips) put where no clip puts them. `k` is the phase 0..1. */
@@ -229,6 +244,7 @@ export class Poser {
       const e = ease * (s.a.gait ? 0.03 : s.a.clip === 'Idle_Loop' || s.a.clip === 'Idle_Talking_Loop' ? vr.narrow : 0);
       this.turn(0, 0, 1, -e, J.thighL, J.ballL + 1); this.turn(0, 0, 1, e, J.thighR, J.ballR + 1);
     }
+    if (vr.long && (s.a.gait || s.b?.gait)) { this.hobble(J.thighL); this.hobble(J.thighR); }
     if (vr.stoop) { this.turn(1, 0, 0, vr.stoop, 1, 26); this.turn(1, 0, 0, vr.stoop * 0.5, 2, 26); this.turn(1, 0, 0, -vr.stoop * 1.1, 4, 6); }
     const wg = (la === 'stagger' ? 1 - w : 0) * Math.sin(Math.min(1, ka) * Math.PI) + (lb === 'stagger' ? w * Math.sin(Math.min(1, kb) * Math.PI) : 0);
     if (wg > 0) { // pushed off balance: folds forward over one leg, arms out

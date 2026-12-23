@@ -35,3 +35,10 @@ export function ploughGeometry(): THREE.BufferGeometry {
   parts.push(tint(cup, 0x8a6a45));
   return join(parts);
 }
+
+/** A hitching post, knee-worn, with a cord about its head; foot at the origin. */
+export function postGeometry(): THREE.BufferGeometry {
+  const post = tint(new THREE.CylinderGeometry(0.045, 0.06, 1.05, 8, 3).translate(0, 0.5, 0), (_x, y) => new THREE.Color(0x6f5236).multiplyScalar(0.7 + 0.35 * y));
+  const cord = tint(new THREE.TorusGeometry(0.055, 0.012, 5, 10).rotateX(Math.PI / 2).translate(0, 0.86, 0), 0x9a8258);
+  return join([post, cord]);
+}

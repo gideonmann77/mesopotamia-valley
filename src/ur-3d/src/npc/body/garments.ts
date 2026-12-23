@@ -225,7 +225,7 @@ const noHead = (f: Field): Field => (x, y, z, j) => (isHead(j) ? -0.05 : f(x, y,
 type Cover = Field;
 
 function dressParts(t: Tailor, l: Lod, s: Pick<BuildSpec, 'dress' | 'shawl' | 'cloak' | 'shield' | 'sandals' | 'jewels'>): { cloth: Buf[]; cover: Cover } {
-  const base = t.data.meshes['body_' + t.sex][l], K = HEIGHT[t.sex], fr = l < 2 ? 1 : 0;
+  const base = t.data.meshes['body_' + t.sex][l], fr = l < 2 ? 1 : 0;
   const diagFold = (x: number, y: number, z: number) => diagonal(x, y, z, 0);
   const skirtCover = (waist: number, hem: number): Cover => (_x, y, _z, j) => (isArm(j) ? -1 : Math.min(waist - 0.03 - y, y - hem - 0.07));
   const both = (...f: Cover[]): Cover => (x, y, z, j) => Math.max(...f.map((g) => g(x, y, z, j)));
@@ -291,7 +291,6 @@ function dressParts(t: Tailor, l: Lod, s: Pick<BuildSpec, 'dress' | 'shawl' | 'c
     out.push(sh, tube(ringPath([x, y + 0.078, 0.03], [0.43, 0, 0], [0, 0, 0.25], 20, 6), 0.014, 5, SLOT.fixed, () => w, { c: [0.3, 0.2, 0.13], closed: true }));
   }
   if (s.jewels !== 'none' && l < 2) out.push(...jewels(t, s.jewels, s.dress === 'fringed_robe'));
-  void K;
   return { cloth: out, cover };
 }
 
@@ -314,8 +313,8 @@ function cloak(t: Tailor, l: Lod): Buf {
   const W = S + 1;
   for (let r = 0; r < use.length - 1; r++) for (let q = 0; q < S; q++) { const a = r * W + q, d = a + W; b.i.push(a, d, a + 1, a + 1, d, d + 1); }
   computeNormals(b);
-  if (l < 2) b.p.push(), merge(b);
-  return l < 2 ? merge(b, box([0.03, 0.03, 0.015], [0.085, 1.5 * K, 0.095], SLOT.metal, [[J.spine3, 1]], BRONZE, 0.004)) : b;
+  // tied across the breast
+  return l < 2 ? merge(b, tube([[-0.2, 1.5, 0.0], [-0.16, 1.47, 0.075], [-0.07, 1.42, 0.125], [0.0, 1.405, 0.135], [0.07, 1.42, 0.125], [0.16, 1.47, 0.075], [0.2, 1.5, 0.0]].map(([x, y, z]) => [x, y * K, z] as V3), 0.007, 5, SLOT.cloth2, () => [[J.spine3, 1]], { cap: false })) : b;
 }
 
 function jewels(t: Tailor, kind: 'beads' | 'earring', seal: boolean): Buf[] {

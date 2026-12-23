@@ -29,11 +29,12 @@ function openPoint(city: CityApi, d: District, r: Rng, room: number, near: numbe
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const p of d.outline) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
   let best: Vec2 | null = null, bd = Infinity;
-  for (let i = 0, hits = 0; i < 160 && hits < 5; i++) {
+  for (let i = 0, hits = 0; i < 300 && hits < 12; i++) {
     const x = r.range(x0, x1), z = r.range(z0, z1);
-    if (!insidePolygon(x, z, d.outline) || !clear(city, x, z, room)) continue;
+    if (!insidePolygon(x, z, d.outline) || city.districtAt(x, z) !== d.id || !clear(city, x, z, room)) continue;
     hits++;
-    const dist = Math.abs(Math.hypot(x, z) - near);
+    // Near the walls, and on the land side of the river by choice.
+    const dist = Math.abs(Math.hypot(x, z) - near) + (x < -200 ? 400 : 0);
     if (dist < bd) { bd = dist; best = { x, z }; }
   }
   return best;
@@ -91,9 +92,9 @@ export function planAnimals(city: CityApi): AnimalPlan {
     }
   };
   for (const d of districts.filter((q) => q.kind === 'fields')) {
-    for (let i = 0; i < 4; i++) { const p = openPoint(city, d, r, 7, 420 + i * 40); if (p) flock(p, r.int(9, 14), r.int(2, 4), true, 45); }
+    for (let i = 0; i < 4; i++) { const p = openPoint(city, d, r, 7, 470 + i * 50); if (p) flock(p, r.int(9, 14), r.int(2, 4), true, 45); }
     for (let i = 0; i < 3; i++) {
-      const p = openPoint(city, d, r, 9, 460 + i * 30);
+      const p = openPoint(city, d, r, 9, 520 + i * 50);
       if (!p) continue;
       const id = `plough${i}`, yaw = r.range(-Math.PI, Math.PI);
       const rx = Math.cos(yaw), rz = -Math.sin(yaw);

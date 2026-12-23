@@ -1,6 +1,6 @@
 // Plays with the loose things in the running game (docs/v2/play.md §3, §5).
-//   node tools/playtest-props.mjs [--url http://localhost:5180/] [--only props,render,player]
-// Uses the demo market (?props_demo=1). Exit 0 only if every check passes.
+//   node tools/playtest-props.mjs [--url http://localhost:5180/] [--only props,render,player] [--scene sprint]
+// Uses the demo market (?props_demo=1); the last scene, 'city', is the whole game. Exit 0 only if every check passes.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
@@ -125,6 +125,35 @@ await scene('restock', async ({ ev }) => {
   const r = await ev(() => { const u = window.__ur; u.tp(72, 0, 57.85, 0, -40); u.step(20); const n0 = window.__sys.stats().props; window.__near(72, 56.75, 1.6).filter((p) => ['jar', 'pot', 'bowl'].includes(p.kind)).forEach((p) => window.__sys.smash(p.id)); u.step(20); const n1 = window.__sys.stats().props; u.game.events.emit('day-started', { day: 2 }); u.step(30); const near = window.__sys.stats().props; u.tp(72, 0, 140, 0, 0); u.step(60); return { n0, n1, near, n2: window.__sys.stats().props }; });
   check('restock: not under his nose, but once he has gone', r.n1 < r.n0 && r.n2 === r.n0, r);
 });
+
+// The whole game, in the real city: a stall with its seller, silver, and somebody to hit.
+if (!opt('scene') || opt('scene') === 'city') {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const full = new URL(url); full.searchParams.delete('only'); full.searchParams.delete('props_demo');
+  await page.goto(full.href); await page.waitForFunction(() => window.__ur?.ready, null, { timeout: 240000 });
+  const r = await page.evaluate(() => {
+    const u = window.__ur, g = u.game, s = g.system('props'), ev = []; u.time(9.5); g.events.on('crime', (e) => ev.push({ kind: e.kind, victim: e.victim, what: e.what })); g.wallet.add(5000, 'test');
+    let site = null;
+    for (const a of g.city.anchors('stall').slice(0, 60)) {
+      const fx = Math.cos(a.rot), fz = -Math.sin(a.rot); if (g.city.buildingAt(a.x + fx * 2.2, a.z + fz * 2.2) >= 0) continue;
+      u.tp(a.x + fx * 1.9, a.y + 0.3, a.z + fz * 1.9, Math.atan2(fx, fz) * 57.2958, -35); u.step(60);
+      site = s.sites.find((x) => x.d.anchor === a && x.seller !== null && [...x.recs].some((q) => q.forSale && !q.spec.bag && q.spec.carry === 'hand')); if (site) break;
+    }
+    if (!site) return { site: null };
+    const it = [...site.recs].find((q) => q.forSale && !q.spec.bag && q.spec.carry === 'hand'), price = it.value, purse = g.wallet.grains;
+    u.step(6); s.pickUp(it.id); u.step(8); const id = s.stats().offered.find((x) => x.startsWith('pay:')); s.pay(site.seller); const paid = purse - g.wallet.grains; u.step(400);
+    const clean = ev.filter((e) => e.kind === 'theft').length;
+    const n = g.npcs.near(g.player.position, 12).find((k) => Math.abs(k.position.y - g.player.position.y) < 0.6); let hurt = null;
+    if (n) { const h = n.health, x = n.position.x, z = n.position.z; const jar = g.props.spawn({ kind: 'jar', position: { x: g.player.position.x, y: g.player.position.y, z: g.player.position.z } }); g.props.hold(jar.id); const an = 0.6; u.tp(x + Math.cos(an) * 2.2, n.position.y + 0.1, z + Math.sin(an) * 2.2, Math.atan2(Math.cos(an), Math.sin(an)) * 57.2958, -8); u.step(2); const e = g.player.eye, dx = n.position.x - e.x, dy = n.position.y + 1.2 - e.y, dz = n.position.z - e.z, l = Math.hypot(dx, dy, dz); g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = Math.asin(dy / l); g.props.release({ x: dx / l * 13, y: dy / l * 13 + 1, z: dz / l * 13 }); u.step(40); hurt = { before: h, after: n.health, broken: !g.props.get(jar.id), crimes: ev.map((q) => q.kind) }; }
+    return { site: site.d.anchor.id, what: it.noun, price, id, paid, clean, hurt, stats: s.stats(), cost: g.cost.get('props') };
+  });
+  check('city: a stall has its seller', !!r.site, r);
+  if (r.site) { check('city: he pays the seller the price', r.paid === r.price && r.clean === 0 && !!r.id); if (r.hurt) check('city: a jar thrown at a man breaks on him, hurts him, and is an assault', r.hurt.broken && r.hurt.after < r.hurt.before && r.hurt.crimes.includes('assault'), r.hurt); }
+  await page.evaluate(() => { const u = window.__ur; u.step(20); u.render(); }); await page.waitForTimeout(300); await page.evaluate(() => window.__ur.render()); await page.screenshot({ path: 'shots/props/city.png', timeout: 120000 });
+  check('city: no errors', errors.length === 0, errors);
+  await page.close();
+}
 
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all passed');

@@ -9,10 +9,10 @@ const opt = (n, d) => { const i = args.indexOf('--' + n); if (i < 0) return d; c
 const url = opt('url', 'http://localhost:5180/'), hour = Number(opt('hour', 8.5)), quality = opt('quality', 'high'), crowd = Number(opt('crowd', 150)), run = opt('eval', ''), steps = Number(opt('steps', 40)), size = opt('size', '1600x800').split('x').map(Number);
 const VIEWS = {
   line: [0, 1.5, 11, 0, 0.95, 0, 48], left: [-6, 1.5, 4.2, -6, 0.95, 0, 45], mid: [0, 1.5, 4.2, 0, 0.95, 0, 45], right: [6, 1.5, 4.2, 6, 0.95, 0, 45],
-  back: [0, 1.6, -9, 0, 0.9, 0, 48], crowd: [0, 1.7, -8, 0, 1.2, -40, 65], far: [0, 9, 34, 0, 0, -48, 55], faces: [-7.6, 1.62, 1.6, -7.9, 1.5, 0, 40],
+  back: [0, 1.6, -9, 0, 0.9, 0, 48], crowd: [0, 1.7, -8, 0, 1.2, -40, 65], far: [0, 9, 34, 0, 0, -48, 55], faces: [-7.9, 1.6, 2.1, -7.9, 1.42, 0, 45], faces2: [1.6, 1.6, 2.1, 1.6, 1.42, 0, 45],
 };
 const sheet = args.includes('--anims'); if (sheet) args.splice(args.indexOf('--anims'), 1);
-Object.assign(VIEWS, { anims1: [-9, 2.1, 27.5, -9, 0.95, 20, 50], anims2: [9, 2.1, 27.5, 9, 0.95, 20, 50], sheetA: [-10.6, 1.8, 28, -10.6, 0.8, 20, 24], sheetB: [-6.4, 1.8, 28, -6.4, 0.8, 20, 24], sheetC: [7.4, 1.8, 28, 7.4, 0.8, 20, 24], sheetD: [11.6, 1.8, 28, 11.6, 0.8, 20, 24], walkers: [0, 1.5, -10, 0, 0.9, -20, 30] });
+Object.assign(VIEWS, { anims1: [-9, 2.1, 27.5, -9, 0.95, 20, 50], anims2: [9, 2.1, 27.5, 9, 0.95, 20, 50], sheetA: [-10.6, 1.8, 28, -10.6, 0.8, 20, 24], sheetB: [-6.4, 1.8, 28, -6.4, 0.8, 20, 24], sheetC: [7.4, 1.8, 28, 7.4, 0.8, 20, 24], sheetD: [11.6, 1.8, 28, 11.6, 0.8, 20, 24], walkers: [-26, 1.6, -24, -10, 0.9, -60, 40] });
 const names = args.length ? args : ['line', 'left', 'mid', 'right', 'crowd', 'far'];
 mkdirSync('shots/body', { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });

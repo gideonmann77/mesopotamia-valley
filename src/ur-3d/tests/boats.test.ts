@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newBoat, stepBoat, landing, type BoatWater } from '../src/boats/sim';
 import { planBoats } from '../src/boats/placement';
+import { boatParts } from '../src/boats/models';
 import type { Anchor, CityApi } from '../src/core/api';
 
 const DT = 1 / 60;
@@ -98,5 +99,37 @@ describe('placement', () => {
     expect(p[4]!.kind).toBe('cargo_boat');
     expect(p[5]!.kind).toBe('reed_boat');
     expect(p[1]!.kind).not.toBe('cargo_boat');
+  });
+});
+
+describe('mooring off a sloping bank', () => {
+  it('floats the hull clear of the mud, whatever the polygon says', () => {
+    // Water polygon to x < 0, but the bed only drops below the keel beyond x = -3.
+    const bank = { plan: { seed: 1740, districts: [] }, anchors: () => [{ id: 'a', kind: 'mooring', x: -0.5, y: 0, z: 0, rot: 0, district: 'm', what: 'coracle' }], waterAt: (x: number) => (x < 0 ? { level: -0.8, depth: 2 } : null), heightAt: (x: number) => -0.8 + (x + 2.5) * 0.4 } as unknown as CityApi;
+    const p = planBoats(bank)[0]!;
+    expect(p.beached).toBe(false);
+    expect(bank.heightAt(p.x + 0.9, p.z)).toBeLessThan(-0.8);
+  });
+});
+
+describe('boat models', () => {
+  for (const k of ['coracle', 'reed_boat', 'cargo_boat', 0, 1, 2] as const) it(`${k}: right side out, within budget`, () => {
+    let tris = 0;
+    for (const [name, g] of Object.entries(boatParts(k))) {
+      const P = g!.attributes.position!, N = g!.attributes.normal!, I = g!.index!;
+      let good = 0;
+      for (let i = 0; i < I.count; i += 3) {
+        const a = I.getX(i), q = I.getX(i + 1), c = I.getX(i + 2);
+        const ux = P.getX(q) - P.getX(a), uy = P.getY(q) - P.getY(a), uz = P.getZ(q) - P.getZ(a), vx = P.getX(c) - P.getX(a), vy = P.getY(c) - P.getY(a), vz = P.getZ(c) - P.getZ(a);
+        if ((uy * vz - uz * vy) * N.getX(a) + (uz * vx - ux * vz) * N.getY(a) + (ux * vy - uy * vx) * N.getZ(a) >= -1e-9) good++;
+      }
+      tris += I.count / 3;
+      expect(good / (I.count / 3), name).toBeGreaterThan(0.85);
+    }
+    expect(tris).toBeLessThan(13000);
+  });
+  it('the reed boat is hollow side up and points its prow to -Z', () => {
+    const g = boatParts('reed_boat').reed!; g.computeBoundingBox();
+    expect(g.boundingBox!.max.y).toBeGreaterThan(1); expect(-g.boundingBox!.min.z).toBeGreaterThan(2);
   });
 });
