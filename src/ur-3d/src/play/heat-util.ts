@@ -49,6 +49,13 @@ export function dublamahGate(game: Game): Vec3 {
   return { x: s.x, y: s.y, z: s.z };
 }
 
+/** The part of a standing man (waist to face) the player is looking at, or the nearest to it. */
+export function onBody(game: Game, feet: Vec3): Vec3 {
+  const e = game.player.eye, f = game.player.forward();
+  const y = e.y + (f.y / (Math.hypot(f.x, f.z) || 1e-3)) * flat(e, feet);
+  return { x: feet.x, y: Math.min(feet.y + 1.65, Math.max(feet.y + 0.95, y)), z: feet.z };
+}
+
 /** Just in front of the player's eyes: where prompts about himself hang. */
 export function beforeEyes(game: Game): Vec3 {
   const e = game.player.eye, f = game.player.forward();

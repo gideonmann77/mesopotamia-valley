@@ -8,6 +8,7 @@ import { about, flow, herdHour } from '../src/happenings/traffic/schedule';
 import { LEADS, SPACING, trainEnds } from '../src/happenings/traffic/trains';
 import { lanesOf } from '../src/happenings/traffic/boats';
 import { WaterWays } from '../src/happenings/water';
+import { setReact } from '../src/npc/mind/react';
 import { HAPPENINGS, world } from './happenings-fake';
 
 let city: CityApi;
@@ -84,7 +85,7 @@ describe('the street in the real city', () => {
     const w = await world(city, city.nearestNode(city.landmark('north_harbour')!.x, city.landmark('north_harbour')!.z), 10); w.street.hush = true; w.step(3);
     const b = w.street.boats!.boats.find((q) => q.lane.id === 'canal')!; w.put(city.nearestNode(b.boat.position.x, b.boat.position.z)); w.step(120);
     expect(b.crew.length).toBe(1); const man = b.crew[0]!.p.npc!; w.boats.board(b.boat.id); let swam = 0, dry = 0;
-    for (let i = 0; i < 1380; i++) { w.step(1); const o = w.npcs.orderOf(man.id) as any, q = city.waterAt(man.position.x, man.position.z), deep = q && city.heightAt(man.position.x, man.position.z) < q.level - 0.06; if (deep && i > 3) expect((man as any).pose, `step ${i}`).toBe('swim'); if (o.anim === 'swim') swam++; if (o.anim === 'shout') { dry++; expect(deep, 'shouting in the water').toBeFalsy(); } }
+    for (let i = 0; i < 1380; i++) { w.step(1); const o = w.npcs.orderOf(man.id) as any, q = city.waterAt(man.position.x, man.position.z), deep = q && city.heightAt(man.position.x, man.position.z) < q.level - 0.06; if (deep && i > 3) expect((man as any).once ?? null, 'a gesture over the stroke').toBeNull(); if (i === 20) setReact(w.npcs, man as any, 'angry', 9, w.me.position.x, w.me.position.z); if (deep && i > 3 && (i < 20 || i > 23)) expect((man as any).pose, `step ${i}`).toBe('swim'); if (o.anim === 'swim') swam++; if (o.anim === 'shout') { dry++; expect(deep, 'shouting in the water').toBeFalsy(); } }
     expect(swam).toBeGreaterThan(30); expect(dry).toBeGreaterThan(0);
   }, 60000);
   it('keeps within its people, fills with traffic, and boats never leave the water', async () => {

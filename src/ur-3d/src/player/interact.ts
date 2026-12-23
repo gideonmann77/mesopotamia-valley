@@ -33,7 +33,8 @@ export class Interact implements InteractApi {
     const f3 = (dx * look.x + (p.y - eye.y) * look.y + dz * look.z) / l3;
     const lh = Math.hypot(look.x, look.z) || 1;
     const fh = h < 0.05 ? 1 : (dx * look.x + dz * look.z) / (h * lh);
-    return interactScore({ distance, radius: r, facing: fh * 0.5 + f3 * 0.5 + 0.1, priority: i.priority ?? 0, current: i === this.current });
+    const away = Math.acos(Math.max(-1, Math.min(1, f3))) - Math.atan2(i.size ?? 0.15, l3);
+    return interactScore({ off: Math.max(0, away) * 180 / Math.PI, aim: i.aim, distance, radius: r, facing: fh * 0.5 + f3 * 0.5 + 0.1, priority: i.priority ?? 0, current: i === this.current });
   }
 
   private clear(eye: Vec3, p: Vec3): boolean {

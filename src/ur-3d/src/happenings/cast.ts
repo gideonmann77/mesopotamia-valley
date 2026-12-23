@@ -74,6 +74,9 @@ export class Puppet {
     const n = this.npc;
     if (!n) return false;
     this.order.anim = anim; this.order.face = yaw;
+    // A shout brings its own gesture, for people who stand: not for one who swims, poles or walks.
+    const m = n as { once?: string | null };
+    if (m.once === 'shout' && anim !== 'idle' && anim !== 'shout') m.once = null;
     if (!firm && !this.able) return false;
     // His own feelings (anger at a thief, fear) would have him stand and act them out, on water or off a rope: he is told again.
     const upset = this.able && !!(n as { react?: object | null }).react;

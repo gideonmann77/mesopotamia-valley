@@ -72,17 +72,28 @@ export function vaultPath(from: Vec3, peakY: number, stand: Vec3, u: number): Ve
   return { x: lerp(from.x, stand.x, u), y: base + Math.sin(Math.PI * u) * lift, z: lerp(from.z, stand.z, u) };
 }
 
-export interface Reachable { distance: number; radius: number; facing: number; priority: number; current: boolean }
+export interface Reachable {
+  distance: number; radius: number; facing: number; priority: number; current: boolean;
+  /** Degrees between the middle of the view and the nearest edge of the thing (0 = under the reticle). */
+  off: number;
+  /** The most `off` may be, if the thing wants to be looked at. */
+  aim?: number;
+}
 
 /**
  * How good a candidate for the E key is, or -1 when out of reach or out of view.
- * `facing` is the cosine between the look and the direction to it.
+ * `facing` is the cosine between the look and the direction to it. The thing nearest the
+ * middle of the view wins; priority is worth a few degrees and no more. Priorities below 0
+ * are fallbacks: they never beat something that is looked at (src/player/README.md).
  */
 export function interactScore(c: Reachable): number {
   if (c.distance > c.radius) return -1;
   const near = c.distance < 0.9;
   if (c.facing < (near ? -0.1 : 0.45)) return -1;
-  return 10 + c.priority * 10 + c.facing * 2 + (1 - c.distance / c.radius) + (c.current ? 0.15 : 0);
+  if (c.aim !== undefined && c.off > c.aim) return -1;
+  if (c.priority < 0) return 500 + c.priority * 50 - c.off * 0.05 + (c.current ? 0.5 : 0);
+  const worth = c.priority > 0 ? 3 + Math.min(12, c.priority) * 0.5 : 0;
+  return 1000 - c.off + worth - (c.distance / c.radius) * 2 + (c.current ? 1.5 : 0);
 }
 
 /** 0 hidden … 1 plain: light, posture, reeds, crowd (play.md §5). */

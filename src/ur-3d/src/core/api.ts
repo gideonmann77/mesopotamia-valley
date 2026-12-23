@@ -565,8 +565,15 @@ export interface Interactable {
   /** Hold time in seconds; 0 or absent = tap. */
   hold?: number;
   onUse: () => void;
-  /** Higher wins when several are in reach (default 0). */
+  /**
+   * What he looks at is offered; this only settles near ties (default 0). Below 0 it is a
+   * fallback, offered when nothing that is looked at is (src/player/README.md).
+   */
   priority?: number;
+  /** Rough radius in metres, so that a big thing need not be looked at in its middle (default 0.15). */
+  size?: number;
+  /** Offered only when looked at to within this many degrees (default: anywhere in front of him). */
+  aim?: number;
 }
 
 export interface InteractApi {

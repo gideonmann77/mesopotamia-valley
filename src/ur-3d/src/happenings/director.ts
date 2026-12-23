@@ -6,6 +6,8 @@ export interface Choice { id: string; weight(m: Mood): number }
 
 /** Seconds of free roaming between one happening and the next. */
 export const GAP: readonly [number, number] = [60, 150];
+/** And at least this long after the last has ended. */
+const BREATH = 25;
 /** Not again until this many others have been. */
 export const MEMORY = 7;
 /** Tried and found no place for: how long before looking again. */
@@ -22,7 +24,9 @@ export class Director {
 
   /** What to try now, best first; empty while it is not yet time. Time only passes while he roams free. */
   step(dt: number, m: Mood, busy: boolean): string[] {
-    if (busy || Director.quiet(m)) return [];
+    if (Director.quiet(m)) return [];
+    // While one is still going the clock runs on, but leaves a breath after it.
+    if (busy) { if (this.left > BREATH) this.left -= dt; return []; }
     this.left -= dt;
     if (this.left > 0) return [];
     const r = rng(hash32(this.seed, 'happening', this.n, m.day, Math.floor(m.hour)));

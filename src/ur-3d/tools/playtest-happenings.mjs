@@ -10,7 +10,7 @@ process.on('uncaughtException', async (e) => { console.error(e); await browser.c
 const ok = (yes, what) => { if (!yes) bad++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); };
 const want = (n) => !only || only.includes(n);
 const run = (fn, a) => page.evaluate(fn, a);
-const pic = async (name, steps = 0) => { if (shots) await shot(`${dir}/${name}.png`, steps); };
+const pic = async (name, steps = 0) => { if (!shots) return; if (steps) await run(() => { for (let i = 0; i < 6; i++) { __ur.step(3); __ur.render(); } }); await shot(`${dir}/${name}.png`, steps); };
 
 await run(() => {
   const g = __ur.game, c = g.city;
@@ -67,8 +67,8 @@ if (want('ride')) {
   ok(r.on && r.aboard, 'aboard from first to last'); ok(r.wet === r.n, 'always on the water'); ok(r.close > 0.8, `came within ${r.close.toFixed(1)} m of another, never through it`); ok(r.moved > 15, `went ${r.moved.toFixed(0)} m`); ok(!r.crews, 'nobody overboard'); await pic('among_boats', 3);
 }
 if (want('carjack')) {
-  const r = await run(() => { __ur.time(10, 2); const g = __ur.game; let b = H.st().boats.find((q) => q.lane === 'canal'); H.node(b); __ur.step(200); b = H.st().boats.find((q) => q.id === b.id); const on = g.player.boardBoat(b.id); __ur.step(90); const s = H.st().boats.find((q) => q.id === b.id); return { on, lost: s.lost, said: g.player.boat === b.id }; });
-  ok(r.on && r.lost > 0 && r.said, 'taking a boat puts its boatman in the water'); await pic('taken', 3);
+  const r = await run(() => { __ur.time(10, 2); const g = __ur.game; let b = H.st().boats.find((q) => q.lane === 'canal'); H.node(b); __ur.step(200); b = H.st().boats.find((q) => q.id === b.id); const on = g.player.boardBoat(b.id); __ur.step(90); const s = H.st().boats.find((q) => q.id === b.id); const m = __urHappen.system.boats.boats.find((q) => q.boat.id === b.id).crew[0]?.p.npc, w = m && g.city.waterAt(m.position.x, m.position.z); return { on, lost: s.lost, said: g.player.boat === b.id, deep: !!w && g.city.heightAt(m.position.x, m.position.z) < w.level - 0.06, pose: m?.pose, react: m?.react?.kind ?? null, order: g.npcs.orderOf(m.id) }; });
+  ok(r.on && r.lost > 0 && r.said, 'taking a boat puts its boatman in the water'); ok(!r.deep || r.pose === 'swim', `and he swims (${JSON.stringify(r)})`); await pic('taken', 3);
   await run(() => { const p = __ur.game.player.position; __ur.game.boats.leave(); __ur.game.heat.clear(); H.node(p); __ur.step(60); });
 }
 if (want('train')) {

@@ -312,7 +312,7 @@ export class BoatTraffic {
       const w = c.waterAt(n.position.x, n.position.z), bank = w && c.heightAt(n.position.x, n.position.z) < w.level - 0.05 ? bankAt(c, n.position) : null;
       if (!w || !bank) { if (m.at !== 'side') { m.at = 'side'; this.g.npcs.order(n.id, { kind: 'stay', anim: 'shout', face: yawTo(n.position, me) }); } continue; }
       const to = bank, d = flat(n.position, to) || 1, v = 1.1 * dt;
-      m.p.put(n.position.x + ((to.x - n.position.x) / d) * v, w.level - 0.05, n.position.z + ((to.z - n.position.z) / d) * v, yawTo(n.position, to), 'swim', true);
+      m.p.put(n.position.x + ((to.x - n.position.x) / d) * v, w.level - 0.25, n.position.z + ((to.z - n.position.z) / d) * v, yawTo(n.position, to), 'swim', true);
     }
     if (b.lost > 25) { for (const m of b.crew) this.cast.dismiss(m.p.id); b.crew = []; }
     // The hull is the player's trouble now. Another takes its trade when he is well away.

@@ -24,7 +24,7 @@ export class Reactions {
     const g = this.g;
     if (g.tick % 20 !== 9) return;
     const me = g.player.position, v = g.player.velocity;
-    this.lent = this.lent.filter((l) => { if (l.until > this.t) return true; if (g.npcs.orderOf?.(l.id) === l.order) g.npcs.order(l.id, { kind: 'default' }); this.fans = this.fans.filter((f) => f !== l.id); return false; });
+    this.lent = this.lent.filter((l) => { if (l.until > this.t) return true; const o = g.npcs.orderOf?.(l.id); if (o && (o === l.order || (l.order.kind === 'goto' && o === l.order.then))) g.npcs.order(l.id, { kind: 'default' }); this.fans = this.fans.filter((f) => f !== l.id); return false; });
     if (g.player.mode === 'riding' && Math.hypot(v.x, v.z) > 4.6 && this.t > this.quiet.gallop) {
       const n = this.idle(me, 9)[0];
       if (n) { this.quiet.gallop = this.t + 9; g.npcs.say(n.id, this.pick(GALLOP), { shout: true }); }

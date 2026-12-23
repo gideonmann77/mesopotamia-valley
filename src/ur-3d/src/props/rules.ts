@@ -121,5 +121,7 @@ export function withArticle(noun: string): string {
 
 /** "Take jar (Ilī-iddinam's) — 12 grains" (docs/v2/play.md §10) */
 export function takePrompt(noun: string, owner: string | null, price: string | null): string {
-  return `Take ${noun}${owner ? ` (${owner}'s)` : ''}${price ? ` — ${price}` : ''}`;
+  // A name goes in brackets; a description ("A stallholder", "the potter who limps") reads as a sentence.
+  const plain = owner?.replace(/^(A|An|The) /, (a) => a.toLowerCase()), long = !!plain && (/^(a|an|the) /.test(plain) || plain.length > 24);
+  return `Take ${noun}${plain ? (long ? ` belonging to ${plain}` : ` (${plain}'s)`) : ''}${price ? ` — ${price}` : ''}`;
 }

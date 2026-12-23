@@ -83,4 +83,21 @@ describe('the marsh', () => {
     const p = city.findPath(near[0]!.doors[0]!, near.at(-1)!.doors[0]!); expect(p).not.toBeNull();
     for (const q of p!.points) expect(city.heightAt(q.x, q.z)).toBeGreaterThan(-0.75);
   });
+  it('lets a swimmer out: within 8 m along any bank of the canal there is a way up of less than 48°', () => {
+    const o = plan.water.find((w) => w.id === 'canal')!.outline, spots: { x: number; z: number; ok: boolean }[] = [];
+    for (let i = 0; i < o.length; i++) {
+      const a = o[i]!, b = o[(i + 1) % o.length]!, L = Math.hypot(b.x - a.x, b.z - a.z);
+      for (let d = 0; d < L; d += 2) {
+        const x = a.x + (b.x - a.x) * d / L, z = a.z + (b.z - a.z) * d / L;
+        if (z < -225 || z > 565) continue; // the harbour's end and the mouth under the wall
+        let nx = (b.z - a.z) / L, nz = -(b.x - a.x) / L; if (city.ground.waterDist(x + nx * 2, z + nz * 2) < 0) { nx = -nx; nz = -nz; }
+        let steep = 0; // where he can stand, 1.2 m down and less; deeper he swims over it
+        for (let t = -1; t < 3; t += 0.5) if (city.ground.height(x + nx * t, z + nz * t) > -2) steep = Math.max(steep, (city.ground.height(x + nx * (t + 1), z + nz * (t + 1)) - city.ground.height(x + nx * t, z + nz * t)));
+        spots.push({ x, z, ok: steep < Math.tan(48 * Math.PI / 180) });
+      }
+    }
+    const bad = spots.filter((p) => !p.ok && !spots.some((q) => q.ok && Math.hypot(p.x - q.x, p.z - q.z) < 8));
+    expect(spots.length).toBeGreaterThan(300);
+    expect(bad.slice(0, 5).map((p) => `${p.x.toFixed(0)},${p.z.toFixed(0)}`), `${bad.length} of ${spots.length}`).toEqual([]);
+  });
 });

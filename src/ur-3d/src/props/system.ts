@@ -4,6 +4,7 @@ import { hash32, rng } from '../core/rng';
 import { AWNING, dress, type Dressing, type Fixture, type Item } from './dress';
 import { demoAnchors } from './demo';
 import { POLES } from './fixtures';
+import { onBody } from '../play/heat-util';
 import { toSaved, type SavedProp } from './keep';
 import type { KindSpec, Model, ScatterName } from './models';
 import { Blame, DamageReports, takePrompt, TheftLedger, withArticle, type DamageTally } from './rules';
@@ -379,7 +380,7 @@ export class PropsSystem implements System, PropsApi {
       const id = `prop:${r.id}`; want.add(id);
       if (this.offered.has(id)) continue;
       g.interact.add({
-        id, radius: 2.2, position: () => r.p,
+        id, radius: 2.2, position: () => r.p, size: Math.min(0.5, Math.max(r.model.half.x, r.model.half.y, r.model.half.z)),
         prompt: () => (r.gone || r.held || r.broken || (this._held && !r.spec.bag) ? null
           : takePrompt(r.noun, r.paid ? null : this.ownerName(r.owner), r.forSale && r.value ? g.wallet.format(r.value) : null)),
         onUse: () => this.take(r),
@@ -390,8 +391,8 @@ export class PropsSystem implements System, PropsApi {
       if (this.offered.has(id)) continue;
       const home = { ...[...this.ledger.all()].find((e) => e.owner === o)!.home }; home.y += 0.5;
       g.interact.add({
-        id, radius: 3.2, priority: 6,
-        position: () => { const n = o === null ? null : g.npcs.get(o)?.position; return n ? { x: n.x, y: n.y + 1.3, z: n.z } : home; },
+        id, radius: 3.2, priority: 6, size: 0.3,
+        position: () => { const n = o === null ? null : g.npcs.get(o)?.position; return n ? onBody(g, n) : home; },
         prompt: () => { const { total } = this.ledger.due(o); return total ? `${o === null ? 'Leave payment' : `Pay ${this.ownerName(o) ?? 'the seller'}`} — ${g.wallet.format(total)}` : null; },
         onUse: () => this.pay(o),
       });

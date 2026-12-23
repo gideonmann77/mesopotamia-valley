@@ -63,7 +63,7 @@ export const DREDGED: { line: P[]; half: number; depth: number }[] = [
   { line: [p(210, -276), p(110, -285), p(84, -318), p(78, -330), NORTH_WATER_GATE, p(30, -383), p(12, -396)], half: 5, depth: 2.4 },
   { line: [p(6, 296), p(-20, 330), p(-46, 352), WEST_WATER_GATE, p(-150, 372), p(-310, 392)], half: 5, depth: 2.3 },
   { line: [p(-6, 256), p(22, 311), p(-28, 366)], half: 6, depth: 2.1 },
-  { line: [p(192, -266), ...CANAL, p(40, 625), p(20, 660)], half: 1.4, depth: 2 },
+  { line: [p(192, -266), ...curve(CANAL, 20), p(40, 625), p(20, 660)], half: 0.4, depth: 2 },
   { line: curve(pts([[-330, 640], [-450, 720], [-600, 840], [-800, 930], [-1000, 1010], [-1250, 1030]]), 40), half: 3, depth: 1.5 },
   { line: curve(pts([[-760, 950], [-700, 1120], [-520, 1210], [-300, 1180], [-130, 1050], [-60, 880]]), 40), half: 3, depth: 1.5 },
 ];

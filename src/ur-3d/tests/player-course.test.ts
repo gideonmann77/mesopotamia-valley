@@ -260,6 +260,14 @@ describe('hands and the E key', () => {
     w.step(5); w.hold('use'); w.step(15); expect(w.game.interact.holdProgress).toBeGreaterThan(0.3); expect(long).not.toHaveBeenCalled();
     w.step(60); expect(long).toHaveBeenCalledTimes(1);
   });
+  it('at a stall: the goods under the reticle are taken, the man looked in the face is sold to', () => {
+    w.at(-50, 0, 40); const p = w.player.position, none = vi.fn();
+    w.game.interact.add({ id: 'jar', position: { x: p.x, y: p.y + 0.95, z: p.z - 1.2 }, prompt: () => 'Take jar', onUse: none });
+    w.game.interact.add({ id: 'seller', position: { x: p.x, y: p.y + 1.5, z: p.z - 2.1 }, radius: 3.2, priority: 1, aim: 12, size: 0.25, prompt: () => 'Sell', onUse: none });
+    w.game.interact.add({ id: 'bread', position: () => ({ ...w.player.eye }), radius: 2, priority: -0.8, prompt: () => 'Eat', onUse: none });
+    w.player.pitch = -0.5; w.step(5); expect(w.game.interact.current!.id).toBe('jar');
+    w.player.pitch = -0.02; w.step(5); expect(w.game.interact.current!.id).toBe('seller');
+  });
   it('strikes and shoves the person in front, throws what is held', () => {
     w.at(-50, 0, 40); const p = w.player.position;
     const strike = vi.fn(), shove = vi.fn(), release = vi.fn();

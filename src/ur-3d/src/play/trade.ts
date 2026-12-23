@@ -1,5 +1,5 @@
 import type { Game, GoodData, Npc, NpcId, System, TradeApi } from '../core/api';
-import { flat } from './heat-util';
+import { flat, onBody } from './heat-util';
 import { priceOf, saleOffer, StolenLedger, wants, willDeal, type SaleOffer } from './trade-rules';
 
 const REACH = 3.2;
@@ -42,8 +42,9 @@ export class TradeSystem implements System, TradeApi {
       if (over > 0) this.ledger.remove(e.item, over);
     });
     game.interact.add({
-      id: 'trade:sell', radius: REACH, priority: 1,
-      position: () => { const p = this.deal?.npc.position; return p ? { x: p.x, y: p.y + 1.2, z: p.z } : { x: 0, y: -1000, z: 0 }; },
+      // Offered to a man he looks in the face, never over the goods in front of him.
+      id: 'trade:sell', radius: REACH, size: 0.25, aim: 12,
+      position: () => { const p = this.deal?.npc.position; return p ? onBody(game, p) : { x: 0, y: -1000, z: 0 }; },
       prompt: () => this.promptText(),
       onUse: () => this.close(),
     });

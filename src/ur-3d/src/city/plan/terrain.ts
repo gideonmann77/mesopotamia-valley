@@ -275,6 +275,15 @@ export class Terrain {
     for (let k = 0; k < 3; k++) this.grade(nodes, edges);
     this.stitch();
     this.pad = undefined;
+    const ends = edges.filter((e) => e.kind === 'bridge').flatMap((e) => [nodes[e.a]!, nodes[e.b]!]);
+    // Whoever falls in must get out: no natural bank rises faster than a man can climb. Built quays stay sheer.
+    for (let iz = 0, i = 0; iz < FINE.nz; iz++) for (let ix = 0; ix < FINE.nx; ix++, i++) {
+      const s = this.fineWater[i]!; if (s <= 0 || s > 2.5) continue;
+      const cap = WATER_LEVEL + 0.3 + s * 0.9; if (f[i]! <= cap) continue;
+      const x = FINE.x0 + ix * 2, z = FINE.z0 + iz * 2;
+      if (!ends.some((q) => mlen(q.x - x, q.z - z) < 4.5) && !QUAY_FACES.some(({ line }) => line.some((q, k) => k > 0 && segDist(line[k - 1]!, q, x, z) < 6))) f[i] = cap;
+    }
+    this.stitch();
     for (const [g, k] of [[this.fine, HEIGHT_STEP], [this.coarse, HEIGHT_STEP], [this.fineWater, DIST_STEP], [this.coarseWater, DIST_STEP], [this.fineWall, DIST_STEP]] as const) for (let i = 0; i < g.length; i++) g[i] = Math.round(g[i]! * k) / k;
   }
 

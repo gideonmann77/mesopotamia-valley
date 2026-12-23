@@ -28,12 +28,18 @@ export class HomeSystem implements System {
     for (const a of c.anchors('bed')) if (a.building === home) beds.push({ x: a.x, y: a.y, z: a.z });
     beds.forEach((at, i) => game.interact.add({
       id: `home:sleep:${i}`, position: { x: at.x, y: at.y + 0.3, z: at.z }, radius: 2.2, hold: 1,
-      prompt: () => (this.asleep ? null : this.heat.level > 0 ? 'No sleep while they are looking for you' : 'Sleep until dawn'),
+      // Only for one who looks down at his mat: it lies where he wakes, and is no thing to be told of first.
+      size: 0.9, aim: 16,
+      prompt: () => (this.asleep || this.early() ? null : this.heat.level > 0 ? 'No sleep while they are looking for you' : 'Sleep until dawn'),
       onUse: () => this.sleep(),
     }));
 
     this.beds = beds;
   }
+
+  /** The first minute of the first morning: he has only just got up. */
+  private early() { return this.game.jobs.active?.id === 'opening' && this.upFor < 60; }
+  private upFor = 0;
 
   /** Beside the bed, where there is floor to stand it on. */
   private chestSpot(beds: Vec3[]): Vec3 | null {
@@ -62,7 +68,7 @@ export class HomeSystem implements System {
     g.physics.addStaticBox(box.position, { x: 0.425, y: 0.225, z: 0.225 }, 0, { layer: Layer.World, surface: 'wood', part: 'chest' });
     g.interact.add({
       id: 'home:chest', position: { x: at.x, y: at.y + 0.6, z: at.z }, radius: 2,
-      priority: 1, // the bed is under his feet: looking at the chest must mean the chest
+      priority: 1, size: 0.35, // the bed is under his feet: looking at the chest must mean the chest
       prompt: () => (g.wallet.items.size ? 'Put your goods in the chest' : this.chest.size ? 'Take your goods from the chest' : null),
       onUse: () => (g.wallet.items.size ? this.store() : this.fetch()),
     });
@@ -99,6 +105,7 @@ export class HomeSystem implements System {
   }
 
   fixedUpdate(dt: number) {
+    if (this.game.jobs.active?.id === 'opening') this.upFor += dt;
     // The house's floors exist only while he is near, so the chest waits for him to come home.
     if (!this.placed && this.game.tick % 60 === 1) {
       const p = this.game.player.position, b = this.beds[0]!;

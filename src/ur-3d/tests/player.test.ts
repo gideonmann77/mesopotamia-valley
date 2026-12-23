@@ -71,13 +71,20 @@ describe('scripted paths', () => {
 });
 
 describe('the E key', () => {
-  const c = { distance: 1, radius: 2.2, facing: 1, priority: 0, current: false };
-  it('needs reach and view; prefers the faced, the near and the prior', () => {
+  const c = { distance: 1, radius: 2.2, facing: 1, off: 0, priority: 0, current: false };
+  it('needs reach and view; what is looked at wins, then the near and the prior', () => {
     expect(interactScore({ ...c, distance: 2.3 })).toBe(-1);
     expect(interactScore({ ...c, facing: 0 })).toBe(-1);
     expect(interactScore({ ...c, distance: 0.5, facing: 0 })).toBeGreaterThan(0);
-    expect(interactScore(c)).toBeGreaterThan(interactScore({ ...c, facing: 0.6 }));
-    expect(interactScore({ ...c, priority: 1, facing: 0.5, distance: 2 })).toBeGreaterThan(interactScore(c));
+    expect(interactScore(c)).toBeGreaterThan(interactScore({ ...c, off: 20, priority: 12 }));
+    expect(interactScore({ ...c, priority: 1, off: 1 })).toBeGreaterThan(interactScore(c));
+    expect(interactScore(c)).toBeGreaterThan(interactScore({ ...c, distance: 2 }));
+  });
+  it('offers a fallback only when nothing is looked at, and a thing with an aim only when it is', () => {
+    expect(interactScore({ ...c, off: 70 })).toBeGreaterThan(interactScore({ ...c, priority: -0.8 }));
+    expect(interactScore({ ...c, priority: -0.8 })).toBeGreaterThan(interactScore({ ...c, priority: -5 }));
+    expect(interactScore({ ...c, priority: -5 })).toBeGreaterThan(0);
+    expect(interactScore({ ...c, off: 13, aim: 12 })).toBe(-1); expect(interactScore({ ...c, off: 11, aim: 12 })).toBeGreaterThan(0);
   });
 });
 
