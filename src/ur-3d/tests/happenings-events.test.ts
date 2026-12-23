@@ -8,6 +8,7 @@ import { HAPPENINGS, world } from './happenings-fake';
 let city: CityApi;
 beforeAll(() => { city = createCityApi(generatePlan(1740)); }, 60000);
 type W = Awaited<ReturnType<typeof world>>;
+const s0 = (w: W) => { const a = (w.street as any).after as any[]; return a.length ? a[a.length - 1].focus : w.me.position; };
 const HOUR: Record<string, number> = { burglar: 23, night_watch: 23, wrestlers: 17, offering_bearers: 8 };
 
 async function start(id: string): Promise<W> {
@@ -23,7 +24,7 @@ async function start(id: string): Promise<W> {
 function cleared(w: W, id: string) {
   const s = w.street.scene; void s;
   expect([...w.uses.keys()].filter((k) => k.startsWith('happening:')), id).toEqual([]);
-  const far = city.nearestNode(w.me.position.x + 260, w.me.position.z - 200); w.put(far); w.step(60 * 8);
+  const at = s0(w), far = [[300, 0], [-300, 0], [0, 300], [0, -300]].map(([x, z]) => city.nearestNode(at.x + x!, at.z + z!)).sort((p, q) => Math.hypot(q.x - at.x, q.z - at.z) - Math.hypot(p.x - at.x, p.z - at.z))[0]!; w.put(far); w.step(60 * 8);
   const left = w.npcs.all.filter((n) => (n as any).scripted && w.street.cast.has(n.id));
   expect(left.map((n) => (n as any).name).filter((n) => !/boatman|fisher|passenger|hauler|driver|porter|carrier|overseer|shepherd/.test(n)), id).toEqual([]);
 }

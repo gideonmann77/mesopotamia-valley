@@ -52,11 +52,11 @@ export class PotRange implements Part {
     const g = this.game, r = ROUNDS[this.round]!, d = flat(this.ground!.line, this.ground!.mark);
     if (!g.wallet.pay(r.stake, 'a bet with the boys')) return;
     this.on = true; this.broken = 0; this.t = TIME; this.last = '';
-    this.pots = Array.from({ length: r.pots }, (_, i) => g.props.spawn({ kind: i % 2 ? 'bowl' : 'pot', position: this.at(d + r.up + (i % 2) * 1.2, (i - (r.pots - 1) / 2) * 1.7), owner: null, value: 1, name: 'cracked pot' }));
+    this.pots = Array.from({ length: r.pots }, (_, i) => g.props.spawn({ kind: i % 2 ? 'pot' : 'jar', position: this.at(d + r.up + (i % 2) * 1.2, (i - (r.pots - 1) / 2) * 1.7), owner: null, value: 1, name: 'cracked pot' }));
     if (this.sling.owned) { this.sling.bullets = Math.max(this.sling.bullets, r.shots); this.sling.take(true); } else this.sling.lend(true, r.shots);
     this.shots = r.shots; this.start = this.sling.bullets;
     const b = this.extras.ready('b0'); if (b) g.npcs.say(b.id, this.sling.lent ? 'Take mine. Round, round, and let go. Not at US.' : 'From the line! No walking up to them!');
-    g.ui.addMarker({ id: 'range.pots', kind: 'objective', label: 'The pots', position: this.at(d + r.up, 0) });
+    g.ui.addMarker({ id: 'range.pots', kind: 'objective', label: 'The pots', position: (({ x, y, z }) => ({ x, y: y + 3, z }))(this.at(d + r.up, 0)) });
   }
   private shooting(dt: number) {
     const g = this.game, used = this.start - this.sling.bullets, left = this.shots - used;

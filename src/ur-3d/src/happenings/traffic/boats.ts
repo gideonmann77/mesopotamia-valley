@@ -50,9 +50,11 @@ export function lanesOf(g: Pick<Game, 'city'>, w: WaterWays): Lane[] {
   }
   for (const [id, m] of [['fish_north', nh], ['fish_west', wh]] as const) { // round and round the harbour
     if (!m) continue;
-    const ring: Vec3[] = [];
-    for (let k = 0; k <= 12; k++) { const a = (k / 12) * Math.PI * 2, p = w.near(m.x + Math.cos(a) * 24, m.z + Math.sin(a) * 17, 4, 30); if (p) ring.push({ x: p.x, y: -0.8, z: p.z }); }
-    if (ring.length > 6 && ring.every((p, i) => !i || dry(w, ring[i - 1]!, p))) out.push({ id, trail: new Trail(ring), up: false, keep: 0, bank: [] });
+    const mid = w.near(m.x, m.z, 8, 70) ?? w.near(m.x, m.z, 5, 70);
+    if (!mid) continue;
+    const R = Math.max(5, Math.min(22, w.clear(mid.x, mid.z) - 4)), ring: Vec3[] = [];
+    for (let k = 0; k <= 16; k++) { const a = (k / 16) * Math.PI * 2; ring.push({ x: mid.x + Math.cos(a) * R, y: -0.8, z: mid.z + Math.sin(a) * R }); }
+    if (ring.every((p, i) => !i || dry(w, ring[i - 1]!, p))) out.push({ id, trail: new Trail(ring), up: false, keep: 0, bank: [] });
   }
   return out;
 }
@@ -104,7 +106,7 @@ export class BoatTraffic {
       const r = rng(hash32(seed, 'boat-traffic', n)), s = l.trail.length * at;
       l.trail.at(s, this.a);
       const boat = g.boats.spawn(kind, { x: this.a.x, y: this.a.y, z: this.a.z }, this.a.yaw, { owner: null, moored: false });
-      const b: Crewed = { n, trade, kind, lane: l, boat, s, dir: r.chance(0.5) ? 1 : -1, wait: 0, v: 0, side: 0, held: 0, crew: [], gang: [], lead: null, r, spoke: 0, lost: 0, net: null, cast: 4 + r() * 6, swim: null, porters: [], seen: false };
+      const b: Crewed = { n, trade, kind, lane: l, boat, s, dir: trade === 'cargo' || r.chance(0.5) ? 1 : -1, wait: 0, v: 0, side: 0, held: 0, crew: [], gang: [], lead: null, r, spoke: 0, lost: 0, net: null, cast: 4 + r() * 6, swim: null, porters: [], seen: false };
       b.side = l.keep;
       this.boats.push(b);
       this.aim(b, 0);

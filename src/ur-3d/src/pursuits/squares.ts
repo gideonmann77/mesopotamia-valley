@@ -8,7 +8,7 @@ import { clamp, ease, Every, Extras, flat, line, yawTo, type Part } from './util
 export interface Board { id: string; x: number; y: number; z: number; /** Yaw of the board's frame: +z toward the player, x along the board. */ rot: number; skill: Skill; stakes: number[]; tavern: boolean; stand: boolean; name: string; opp: Vec3; seat: Vec3; until: number; from: number }
 type Phase = 'lean' | 'stake' | 'throw' | 'roll' | 'choose' | 'move' | 'wait' | 'over';
 
-const TOP = 0.372, CELL = 0.061, NEAR = 42, FAR = 60, FOV = 46;
+const TOP = 0.372, CELL = 0.061, NEAR = 42, FAR = 60, FOV = 48;
 const LINES = {
   greet: [['Sit, sit. Pale men or dark? Pale. You look pale.', 'Seven men, four throws, one road. Sit.', 'My brother-in-law stood up a moment ago. He is not coming back.']],
   hustler: ['I hardly know the game myself.', 'Only a few grains, to keep our hands warm.'],
@@ -73,7 +73,7 @@ export class Squares implements Part {
     const g = this.game;
     this.here = b;
     const t = (this.table ??= this.build());
-    t.position.set(b.x, b.y, b.z); t.rotation.y = b.rot; this.standMesh.visible = b.stand; g.scene.add(t);
+    t.position.set(b.x, b.y, b.z); t.rotation.y = b.rot; g.scene.add(t);
     this.pos = newGame(); this.arrange();
     this.extras.put('opp', { role: b.skill === 2 ? 'merchant' : 'townsperson', name: b.name, looks: { sex: 'm', age: b.skill === 1 ? 'old' : 'adult' }, position: b.opp, yaw: yawTo(b.opp, b) }, 'sit');
   }
@@ -213,15 +213,15 @@ export class Squares implements Part {
   private square(s: Side, i: number, p: number): THREE.Vector3 {
     const k = s === 0 ? 1 : -1;
     // Waiting: a row along his own edge at the left; home: the same at the right.
-    if (p === 0) return new THREE.Vector3(-0.235 + i * 0.042, TOP - 0.018, k * 0.142);
-    if (p === HOME) return new THREE.Vector3(0.09 + i * 0.029, TOP - 0.018, k * 0.142);
+    if (p === 0) return new THREE.Vector3(-0.29 + i * 0.0412, TOP - 0.018, k * 0.15);
+    if (p === HOME) return new THREE.Vector3(0.025 + i * 0.0412, TOP - 0.018, k * 0.15);
     const c = cell(s, p); return new THREE.Vector3((c.col - 3.5) * CELL, TOP + 0.004, (c.row - 1) * CELL);
   }
   private arrange() { if (this.table) for (const s of [0, 1] as const) this.pos.men[s].forEach((p, i) => this.men[s]![i]!.position.copy(this.square(s, i, p))); }
 
   private build(): THREE.Group {
     const g = this.game, stone = g.look.material('stone'), T = new THREE.Group(); T.name = 'twenty squares';
-    const parts = [paint(new THREE.BoxGeometry(0.53, 0.036, 0.232).translate(0, TOP - 0.019, 0), 0x6b3f2a), paint(new THREE.BoxGeometry(0.6, 0.016, 0.36).translate(0, TOP - 0.028, 0), 0x9c7a50)];
+    const parts = [paint(new THREE.BoxGeometry(0.53, 0.036, 0.232).translate(0, TOP - 0.019, 0), 0x6b3f2a), paint(new THREE.BoxGeometry(0.68, 0.016, 0.47).translate(0, TOP - 0.028, 0), 0x9c7a50)];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
       if (r !== 1 && (c === 4 || c === 5)) { parts.push(paint(new THREE.BoxGeometry(CELL, 0.004, CELL).translate((c - 3.5) * CELL, TOP - 0.001, (r - 1) * CELL * 1.02), 0x4a2a1c)); continue; }
       const x = (c - 3.5) * CELL, z = (r - 1) * CELL, ros = (r !== 1 && (c === 0 || c === 6)) || (r === 1 && c === 3), s = CELL - 0.005;
@@ -231,7 +231,7 @@ export class Squares implements Part {
     }
     const flatten = parts.map((p) => (p.index ? p.toNonIndexed() : p)), board = new THREE.Mesh(join(...flatten), stone);
     g.look.shadows(board, true, true); T.add(board);
-    this.standMesh = new THREE.Mesh(paint(new THREE.BoxGeometry(0.62, 0.35, 0.4).translate(0, 0.17, 0), 0xffffff, (_x, y) => 0.75 + y * 0.6), g.look.material('mudbrick')); g.look.shadows(this.standMesh, true, true); T.add(this.standMesh);
+    this.standMesh = new THREE.Mesh(paint(new THREE.BoxGeometry(0.64, 0.36, 0.44).translate(0, 0.155, 0), 0xffffff, (_x, y) => 0.75 + y * 0.6), g.look.material('mudbrick')); g.look.shadows(this.standMesh, true, true); T.add(this.standMesh);
     for (const s of [0, 1] as const) {
       const c = s === 0 ? 0xf4ecd6 : 0x1f1b1a, d = s === 0 ? 0x2a2624 : 0xe8dcc0;
       const geo = join(paint(new THREE.CylinderGeometry(0.0185, 0.0195, 0.011, 20).translate(0, 0.0055, 0), c), ...[[0, 0], [0.009, 0], [-0.009, 0], [0, 0.009], [0, -0.009]].map(([x, z]) => paint(new THREE.CylinderGeometry(0.0021, 0.0021, 0.001, 8).translate(x!, 0.0114, z!), d)));
@@ -248,8 +248,8 @@ export class Squares implements Part {
   private static UP = [new THREE.Vector3(1, -1, -1), new THREE.Vector3(1, 1, 1)].map((v) => new THREE.Quaternion().setFromUnitVectors(v.normalize(), new THREE.Vector3(0, 1, 0)));
   private spinQ = new THREE.Quaternion(); private e = new THREE.Euler();
   private rest(i: number, k: number) {
-    const d = this.dice[i]!, x = 0.325 + (i % 2) * 0.046 + (i > 1 ? 0.012 : 0), z = (i < 2 ? -0.024 : 0.024) + (this.turn ? -0.03 : 0.03);
-    d.position.set(x + (1 - k) * -0.05, TOP - 0.03 + 0.0065 + Math.abs(Math.sin(k * 9)) * 0.09 * (1 - k), z + (1 - k) * (this.turn ? -0.16 : 0.16));
+    const d = this.dice[i]!, x = 0.385 + (i % 2) * 0.046 + (i > 1 ? 0.012 : 0), z = (i < 2 ? -0.024 : 0.024) + (this.turn ? -0.03 : 0.03);
+    d.position.set(x + (1 - k) * -0.05, TOP - 0.02 + 0.0065 + Math.abs(Math.sin(k * 9)) * 0.09 * (1 - k), z + (1 - k) * (this.turn ? -0.16 : 0.16));
     d.quaternion.copy(Squares.UP[this.faces[i]!]!);
     if (k < 1) d.quaternion.premultiply(this.spinQ.setFromEuler(this.e.set((1 - k) * (11 + i * 3), (1 - k) * 7, (1 - k) * (9 - i * 2))));
     else d.quaternion.premultiply(this.spinQ.setFromEuler(this.e.set(0, i * 1.7, 0)));
@@ -269,7 +269,7 @@ export class Squares implements Part {
     }
     if (this.leanK <= 0 || !this.here) return;
     // The view leans over the board, whatever the player's own rig has set this frame.
-    const c = g.camera, k = ease(this.leanK), eye = this.spot(0.035, TOP + 0.56, 0.4), mid = this.spot(0.035, TOP, 0.012);
+    const c = g.camera, k = ease(this.leanK), eye = this.spot(0.04, TOP + 0.52, 0.52), mid = this.spot(0.04, TOP, -0.03);
     this.camAt.set(eye.x, eye.y, eye.z);
     this.m4.lookAt(this.camAt, new THREE.Vector3(mid.x, mid.y, mid.z), UPV); this.camQ.setFromRotationMatrix(this.m4);
     c.position.lerp(this.camAt, k); c.quaternion.slerp(this.camQ, k);

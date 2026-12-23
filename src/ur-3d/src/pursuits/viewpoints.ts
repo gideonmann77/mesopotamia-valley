@@ -43,7 +43,7 @@ export class Viewpoints implements Part {
     if (this.marks.delete(v.id)) g.ui.removeMarker(`view.${v.id}`);
     g.events.emit('map-revealed', { x: v.x, z: v.z, radius: REVEAL });
     g.audio.play('balag', { volume: 0.7 });
-    g.ui.banner(v.name, `High places ${this.seen.size}/${this.views.length}`, 4);
+    g.ui.banner(v.name, `High places ${this.seen.size}/${this.views.length}`, 2.6);
     if (v.codex) g.codex.discover(v.codex);
     if (g.heat.level > 0) return; // no time for the view
     const near = new Map<string, { yaw: number; name: string; blurb: string; id: string; d: number }>();
@@ -63,7 +63,7 @@ export class Viewpoints implements Part {
     const moved = Math.hypot(i.move.x, i.move.y) > 0.2 || i.pressed('jump') || i.pressed('use') || i.pressed('strike') || i.pressed('crouch');
     if (l.t > LOOK || (l.t > 0.4 && moved) || g.heat.seen || (g.player.mode !== 'foot' && g.player.mode !== 'ladder')) { this.look = null; return; }
     const a = l.from + this.angle();
-    for (const q of l.near) if (!l.told.has(q.id) && l.t > 0.8 && Math.abs(wrap(q.yaw - a)) < 0.35) { l.told.add(q.id); g.ui.subtitle('', `${q.name}. ${q.blurb}`, 3.2); break; }
+    for (const q of l.near) if (!l.told.has(q.id) && l.t > 0.8 && Math.abs(wrap(q.yaw - a)) < 0.35) { l.told.add(q.id); g.ui.subtitle('', `${q.name}. ${q.blurb}`, 2.1); break; }
   }
 
   /** After the player has set the camera: turn it, a little higher than his eyes. */

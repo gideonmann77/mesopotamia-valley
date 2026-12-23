@@ -16,7 +16,7 @@ export async function openGame(url, { size = [1280, 720], quality = 'high', hud 
   try { await page.waitForFunction(() => (window.__ur && window.__ur.ready) || window.__bootError, null, { timeout: 240000 }); }
   catch (e) { console.log(logs.join('\n')); throw e; }
   page.setDefaultTimeout(240000);
-  await page.addStyleTag({ content: hud ? '' : '#ui{display:none!important}' });
+  await page.addStyleTag({ content: hud ? 'html{}' : '#ui{display:none!important}' });
   const boot = await page.evaluate(() => window.__bootError);
   if (boot) { console.log(logs.join('\n')); await browser.close(); throw new Error('boot failed: ' + boot); }
   const shot = async (file, steps = 2) => {

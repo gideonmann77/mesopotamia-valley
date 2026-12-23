@@ -19,8 +19,8 @@ export function placeViews(city: CityApi): View[] {
   const zig = plan.buildings.find((b) => b.kind === 'ziggurat');
   if (zig) add('ziggurat', 'The top of the Etemenniguru', on(zig), 11, 'codex.ziggurat_top', 'precinct');
   const gates = plan.buildings.filter((b) => b.kind === 'gatehouse');
-  const gate = (id: string, title: string, match: RegExp, codex?: string) => { const b = gates.find((q) => match.test(q.name ?? '')); if (b) add(id, title, on(b, Math.max(5, b.height - 1)), 5.5, codex, 'rampart'); };
-  gate('great_gate', 'The Tower Post over the great gate', /Tower Post/, 'codex.reconquest');
+  const gate = (id: string, title: string, match: RegExp, codex?: string, up = 0) => { const b = gates.find((q) => match.test(q.name ?? '')); if (b) add(id, title, up ? { x: b.x, y: city.topAt(b.x, b.z) + up, z: b.z } : on(b, Math.max(5, b.height - 1)), 5.5, codex, 'rampart'); };
+  gate('great_gate', 'The Tower Post over the great gate', /Tower Post/, 'codex.reconquest', 0.1);
   gate('north_gate', 'Over the north water gate', /North Water/, 'codex.wall_and_rampart');
   gate('west_gate', 'Over the west water gate', /West Water/, 'codex.river_course');
   gate('south_bridge', 'The fallen house at the south bridge', /South Bridge/, 'codex.wall_demolition');

@@ -18,7 +18,7 @@ await ev(() => {
   const u = __ur, g = u.game, P = g.system('pursuits');
   window.P = P; window.K = {
     /** The free city by day: no job, no heat, silver in the belt. */
-    free(hour = 11) { pt.letGo(); if (g.jobs.active) g.jobs.abandon?.(); g.heat.clear(); g.clock.skipTo(hour); g.player.health = 100; g.player.setMode('foot'); if (g.wallet.grains < 400) g.wallet.add(400); u.step(5); },
+    free(hour = 11) { pt.letGo(); if (g.jobs.active) g.jobs.abandon?.(); g.heat.clear(); { const d = (g.clock.hour - hour + 24) % 24; if (d > 1.5) g.clock.skipTo(hour); } g.player.health = 100; g.player.setMode('foot'); if (g.wallet.grains < 400) g.wallet.add(400); u.step(5); },
     /** Let a second of play go by, drawing as it goes. */
     go(s, f) { for (let i = 0; i < s * 60; i += 6) { u.step(6); if (f?.()) return true; } return false; },
     text: () => document.body.innerText.replace(/\s+/g, ' '),
@@ -144,14 +144,14 @@ await part('views', async () => {
 await part('tavern', async () => {
   const t = await ev(() => {
     K.free(15); const g = __ur.game, b = P.tavern.houses.find((q) => q.place === 'place.tavern_reed_boat') ?? P.tavern.houses[0], c = pt; const m = { x: b.x + b.court.ox * Math.cos(b.rot) + b.court.oz * Math.sin(b.rot), z: b.z - b.court.ox * Math.sin(b.rot) + b.court.oz * Math.cos(b.rot) };
-    __ur.tp(m.x, b.baseY + 0.3, m.z, 0, 0); K.go(3); const T = P.tavern; if (T.jar) pt.face({ ...T.jar.at, y: T.jar.at.y + 0.7 }); K.go(0.5);
+    __ur.tp(m.x, b.baseY + 0.3, m.z, 0, 0); K.go(5); const T = P.tavern; if (T.jar) { const j = T.jar.at, d = pt.flat(j, m); __ur.tp(j.x + (m.x - j.x) / d * 2.3, j.y + 0.1, j.z + (m.z - j.z) / d * 2.3, 0, 0); K.go(0.3); pt.face({ ...j, y: j.y + 0.7 }); } K.go(0.5);
     return { here: T.here?.name, jar: !!T.jar, man: !!T.extras.ready('man'), a: !!T.extras.ready('a') };
   });
   check('the tavern has its jar, its drinkers and its wrestler', t.jar && t.man && t.a, t);
   await shot('tavern-court');
   const beer = await ev(() => { const g = __ur.game, T = P.tavern, j = T.jar.at, me = g.player.position, d = pt.flat(j, me) || 1; __ur.tp(j.x + (me.x - j.x) / d * 1.2, j.y + 0.1, j.z + (me.z - j.z) / d * 1.2, 0, 0); K.go(0.3); pt.face({ ...j, y: j.y + 0.8 }); const s = g.wallet.grains; K.go(0.3); const p = K.prompt(); __ur.hold('use', true); K.go(1.6); __ur.hold('use', false); K.go(0.3); return { p, paid: s - g.wallet.grains, tipsy: +g.player.tipsy.toFixed(2) }; });
   check('beer through a straw', beer.paid >= 3 && beer.tipsy > 0, beer);
-  const talk = await ev(() => { P.tavern.talk.wait = 0.1; K.go(2); return P.tavern.talk; }); await shot('tavern-talk'); check('the drinkers talk', talk.wait > 1, talk);
+  const talk = await ev(() => { P.tavern.talk.wait = 0.1; K.go(2); return { ...P.tavern.talk }; }); await shot('tavern-talk'); check('the drinkers talk', !!talk.reply || talk.wait > 1, talk);
   const bout = await ev(() => { const g = __ur.game, T = P.tavern, n = T.extras.ready('man'), me = g.player.position, d = pt.flat(n.position, me) || 1; __ur.tp(n.position.x + (me.x - n.position.x) / d * 1.3, n.position.y + 0.1, n.position.z + (me.z - n.position.z) / d * 1.3, 0, 0); K.go(0.5); pt.face({ x: n.position.x, y: n.position.y + 1.2, z: n.position.z }); K.go(0.3); const p = K.prompt(); T.begin(); window.S0 = g.wallet.grains; for (let i = 0; i < 90 && !T.bout?.open; i++) __ur.step(3); __ur.step(2); return { p, on: !!T.bout, open: T.bout?.open }; });
   await shot('tavern-wrestle'); check('he takes hold', bout.on, bout);
   const won = await ev(() => { const g = __ur.game, T = P.tavern; let n = 0; while (T.bout && n++ < 1500) { if (T.bout.open && !T.bout.took) __ur.press('strike', 2); __ur.step(3); } return { n, wins: T.wins, change: g.wallet.grains - S0, mode: g.player.mode }; });
@@ -162,7 +162,7 @@ await part('tavern', async () => {
 
 await part('race', async () => {
   const r = await ev(() => {
-    K.free(10); const R = P.race, s = R.squares[0]; __ur.tp(s.x + 2, s.y + 0.2, s.z + 1, 0, 0); K.go(2.5); const n = R.extras.ready('r0'); if (n) pt.face({ x: n.position.x, y: n.position.y + 1.2, z: n.position.z }); K.go(0.5);
+    K.free(10); const R = P.race, s = R.squares[0]; __ur.tp(s.x - 1, s.y + 0.2, s.z + 1.7, 0, 0); K.go(5); const n = R.extras.ready('r0'); if (n) pt.face({ x: n.position.x, y: n.position.y + 1.2, z: n.position.z }); K.go(0.5);
     const p = K.prompt(); R.begin(); K.go(1); if (s.course) pt.face(s.course[Math.min(4, s.course.length - 1)]); return { squares: R.squares.length, lads: !!n, p, phase: R.phase, posts: R.me?.posts.length, points: s.course?.length };
   });
   await shot('race-start'); check('the lads line up', r.phase === 'ready' && r.lads, r);

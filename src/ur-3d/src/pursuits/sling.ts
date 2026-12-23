@@ -201,7 +201,7 @@ export class Sling implements Part {
     this.bulletGeo = join(paint(new THREE.SphereGeometry(0.03, 8, 6).scale(1, 1, 1.7), 0xa8603c));
     this.cord = new THREE.Group();
     // Two cords from the fist to the pouch, 0.62 m, hanging along -y.
-    const cords = join(paint(at(new THREE.CylinderGeometry(0.004, 0.004, 0.6, 5), -0.014, -0.3, 0, 0, 0, 0.045), 0xcdb68a), paint(at(new THREE.CylinderGeometry(0.004, 0.004, 0.6, 5), 0.014, -0.3, 0, 0, 0, -0.045), 0xcdb68a),
+    const cords = join(paint(at(new THREE.CylinderGeometry(0.0028, 0.0028, 0.6, 5), -0.014, -0.3, 0, 0, 0, 0.045), 0xcdb68a), paint(at(new THREE.CylinderGeometry(0.0028, 0.0028, 0.6, 5), 0.014, -0.3, 0, 0, 0, -0.045), 0xcdb68a),
       paint(new THREE.SphereGeometry(0.04, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.7, 0.7).translate(0, -0.6, 0), 0x8a5a36), paint(new THREE.SphereGeometry(0.024, 8, 6).scale(1.3, 1, 1).translate(0, -0.6, 0), 0xa8603c));
     const m = new THREE.Mesh(cords, wool); m.frustumCulled = false; this.cord.add(m);
     this.view.add(this.cord); this.view.visible = false; this.view.name = 'sling';
@@ -213,10 +213,10 @@ export class Sling implements Part {
     this.shown += clamp(want - this.shown, -dt * 5, dt * 5);
     this.view.visible = this.shown > 0.01;
     if (!this.view.visible) return;
-    const w = clamp(this.whirl / 0.25, 0, 1), sway = Math.sin(performance.now() / 700) * 0.08 + clamp(Math.hypot(g.player.velocity.x, g.player.velocity.z) / 7, 0, 1) * Math.sin(performance.now() / 140) * 0.25;
-    this.view.position.set(0.3 - 0.02 * w, -0.27 - (1 - this.shown) * 0.5 + 0.38 * w, -0.52);
-    // At rest it hangs from the fist; whirled, it wheels in a leaning circle beside the head.
-    this.cord.rotation.set(w ? this.spin : sway * 0.6, 0, w ? 0.5 : sway * 0.3 + 0.1, 'ZXY');
-    this.cord.scale.setScalar(w ? 0.8 : 0.62);
+    const w = clamp(this.whirl / 0.2, 0, 1), t = performance.now() / 1000, sway = Math.sin(t * 1.4) * 0.04 + clamp(Math.hypot(g.player.velocity.x, g.player.velocity.z) / 7, 0, 1) * Math.sin(t * 7) * 0.12;
+    // Ready, it is stretched from the right fist to the pouch in the left; whirled, it wheels over his head, well before the eyes.
+    this.view.position.set(0.24 + 0.1 * w, -0.35 - (1 - this.shown) * 0.4 + 0.72 * w, -0.52 - 0.36 * w);
+    if (w > 0) this.cord.rotation.set(Math.PI / 2 - 0.12, 0, this.spin, 'XYZ'); else this.cord.rotation.set(sway, 0, -Math.PI / 2 + 0.06 + sway * 0.5, 'XYZ');
+    this.cord.scale.setScalar(0.8);
   }
 }

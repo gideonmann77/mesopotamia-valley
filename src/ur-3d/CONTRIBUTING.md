@@ -67,3 +67,10 @@ each other's way. Read them, then `docs/v2/README.md`, `docs/v2/architecture.md`
 - Final report (your last message), under 500 words: what exists and works (with the evidence: test
   counts, screenshot paths), what is stubbed or missing, anything added to `api.ts`, new dependencies,
   spec feedback, and the three most valuable next steps for your module.
+
+## Be gentle with the machine (added by the integrator)
+
+The operator shares this 8-core box. Run every heavy command at low priority and never in
+parallel with another of your own: prefix with `nice -n 19` (`nice -n 19 npx vitest run …`,
+`nice -n 19 node tools/….mjs`). One headless browser at a time per agent; close it when done.
+Prefer a single targeted test file over the whole suite; run the whole suite once, at the end.
