@@ -12,6 +12,8 @@ export class HomeSystem implements System {
   private sinceSave = 0;
   private due = false;
   private asleep = false;
+  private beds: Vec3[] = [];
+  private placed = false;
 
   constructor(private heat: HeatSystem) {}
 
@@ -30,8 +32,7 @@ export class HomeSystem implements System {
       onUse: () => this.sleep(),
     }));
 
-    const at = this.chestSpot(beds);
-    if (at) this.placeChest(at);
+    this.beds = beds;
   }
 
   /** Beside the bed, where there is floor to stand it on. */
@@ -97,6 +98,12 @@ export class HomeSystem implements System {
   }
 
   fixedUpdate(dt: number) {
+    // The house's floors exist only while he is near, so the chest waits for him to come home.
+    if (!this.placed && this.game.tick % 60 === 1) {
+      const p = this.game.player.position, b = this.beds[0]!;
+      const at = Math.hypot(p.x - b.x, p.z - b.z) < 40 ? this.chestSpot(this.beds) : null;
+      if (at) { this.placed = true; this.placeChest(at); }
+    }
     this.sinceSave += dt;
     if (!this.due && this.sinceSave < AUTOSAVE_SECONDS) return;
     // Not in the middle of a chase, a judgment or a fall: a save should be a place to start again from.

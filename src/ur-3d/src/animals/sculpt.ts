@@ -165,20 +165,22 @@ export function toGeometry(s: Skin): THREE.BufferGeometry {
 }
 
 /** Joint angles for one instant: rot[bone] = [x, y, z] about the bone's joint; root moves. */
-export interface Pose { rot: Float32Array; root: [number, number, number] }
+export interface Pose { rot: Float32Array; root: [number, number, number]; /** Size of each bone's part, about its joint (folded wings shrink away). */ scale: Float32Array }
 
 /** Forward kinematics and skinning of a sculpted animal. */
 export function makeSkinner(s: Skin, bones: readonly Bone[], pose: (p: Pose, clip: string, t: number) => void) {
-  const p: Pose = { rot: new Float32Array(bones.length * 3), root: [0, 0, 0] };
-  const m = bones.map(() => new THREE.Matrix4()), r = new THREE.Matrix4(), t1 = new THREE.Matrix4(), t2 = new THREE.Matrix4(), e = new THREE.Euler();
+  const p: Pose = { rot: new Float32Array(bones.length * 3), root: [0, 0, 0], scale: new Float32Array(bones.length) };
+  const m = bones.map(() => new THREE.Matrix4()), r = new THREE.Matrix4(), t1 = new THREE.Matrix4(), t2 = new THREE.Matrix4(), e = new THREE.Euler(), sc = new THREE.Vector3();
   const n = s.pos.length / 3;
   return (op: Float32Array, on: Float32Array, clip: string, t: number) => {
-    p.rot.fill(0); p.root[0] = p.root[1] = p.root[2] = 0;
+    p.rot.fill(0); p.scale.fill(1); p.root[0] = p.root[1] = p.root[2] = 0;
     pose(p, clip, t);
     bones.forEach((b, i) => {
       e.set(p.rot[i * 3]!, p.rot[i * 3 + 1]!, p.rot[i * 3 + 2]!, 'YXZ');
       t1.makeTranslation(b.at[0], b.at[1], b.at[2]); t2.makeTranslation(-b.at[0], -b.at[1], -b.at[2]);
-      m[i]!.copy(t1).multiply(r.makeRotationFromEuler(e)).multiply(t2);
+      m[i]!.copy(t1).multiply(r.makeRotationFromEuler(e));
+      if (p.scale[i] !== 1) m[i]!.scale(sc.setScalar(p.scale[i]!));
+      m[i]!.multiply(t2);
       if (b.parent >= 0) m[i]!.premultiply(m[b.parent]!);
       else m[i]!.premultiply(t1.makeTranslation(p.root[0], p.root[1], p.root[2]));
     });

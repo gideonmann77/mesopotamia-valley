@@ -123,7 +123,7 @@ export class Lamps {
       const l = s.lamp; if (!l) { s.light.intensity = 0; continue; }
       const fl = l.flicker ? 1 + 0.09 * Math.sin(time * 11 + l.seed * 50) + 0.07 * Math.sin(time * 17.3 + l.seed * 90) + 0.05 * Math.sin(time * 5.1 + l.seed * 20) : 1;
       s.light.position.set(l.x, l.y + 0.05, l.z); s.light.color.setRGB(l.r, l.g * 0.92, l.b * 0.8);
-      s.light.distance = l.radius * 2.6; s.light.intensity = 1.15 * l.k * (l.radius / 3) * fl * s.k;
+      s.light.distance = l.radius * 2.6; s.light.intensity = (0.45 + 0.75 * night) * l.k * (l.radius / 3) * fl * s.k;
     }
   }
 }

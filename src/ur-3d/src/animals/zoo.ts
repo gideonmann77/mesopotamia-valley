@@ -27,7 +27,7 @@ export class ZooSystem implements System {
       clips.forEach((c, i) => {
         if (!this.views.kinds[k].near.model.clips[c]) return;
         const a = new AnimState(); a.clip = c; a.t = 0.15;
-        this.items.push({ k, kind: k, x, z: i * 2.4, a, yaw: 0.9 });
+        this.items.push({ k, kind: k, x, z: i * 2.4, a, yaw: 1.4 });
       });
       x += gap / 2;
     }
@@ -42,7 +42,7 @@ export class ZooSystem implements System {
       m.compose(new THREE.Vector3(i.x - 6, 0, i.z + 30), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i.yaw), new THREE.Vector3(1, 1, 1));
       v.kinds[i.kind].near.put(m, i.a, white);
       if (i.kind === 'donkey' && i.a.clip !== 'low') v.blanket.put(m, i.a, white);
-      if (i.kind === 'donkey' && (i.a.clip === 'walk' || i.a.clip === 'idle')) v.packs.put(m, i.a, white);
+      if (i.kind === 'donkey' && (i.a.clip === 'walk' || i.a.clip === "graze")) v.packs.put(m, i.a, white);
     }
     for (const k of Object.values(v.kinds)) k.near.end();
     v.blanket.end(); v.packs.end();

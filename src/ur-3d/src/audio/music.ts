@@ -90,7 +90,7 @@ export class Music {
     this.felt += (tension - this.felt) * Math.min(1, dt * (tension > this.felt ? 2.5 : 0.35));
     if (this.felt > 0.09) {
       if (this.nextBar < now - 0.5) { this.nextBar = now + 0.05; this.bar = 0; this.queue.length = 0; }
-      if (this.nextBar < now + 0.4) { for (const n of chaseBar(this.r, this.felt, this.bar++)) this.queue.push({ when: this.nextBar + n.t, n }); this.nextBar += BAR; }
+      if (this.nextBar < now + 0.4) { for (const n of chaseBar(this.r, Math.max(this.felt, tension), this.bar++)) this.queue.push({ when: this.nextBar + n.t, n }); this.nextBar += BAR; }
       this.nextPhrase = now + 25;
     } else if (now > this.nextPhrase) {
       if (mood) { const p = phrase(this.r, mood); for (const n of p) this.queue.push({ when: now + 0.1 + n.t, n }); this.nextPhrase = now + (p.at(-1)?.t ?? 0) + this.r.range(30, 75); }

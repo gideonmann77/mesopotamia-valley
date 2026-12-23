@@ -41,7 +41,7 @@ const coats = {
     return c;
   },
   ox(mat, p, n) {
-    const red = C(0x7a4a2b), dark = C(0x3a2418), pale = C(0xb99a72);
+    const red = C(0x80603f), dark = C(0x3d2c1f), pale = C(0xbfa684);
     if (/Eye_Black/.test(mat)) return C(0x0c0907);
     if (/Eye_White/.test(mat)) return C(0x2a2018);
     if (/Hooves/.test(mat)) return C(0x2b211a);

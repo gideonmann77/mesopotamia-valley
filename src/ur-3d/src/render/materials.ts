@@ -35,14 +35,14 @@ const DEFS: Partial<Record<MaterialName, Def>> = {
   plaster:       { tex: 'plaster', color: '#bb9f76', size: [2.4, 2.4], space: 'world', rough: 0.95, bump: 0.9, macro: 0.55, flags: ['WALL'] },
   plaster_white: { tex: 'plaster', color: '#e2d8c2', size: [2.4, 2.4], space: 'world', rough: 0.9, bump: 0.6, macro: 0.35, detail: 0.7, flags: ['WALL'] },
   mudbrick:      { tex: 'mudbrick', color: '#a98d66', size: [2.16, 2.0], space: 'world', rough: 0.96, bump: 1, macro: 0.5, flags: ['BRICK', 'WALL'] },
-  bakedbrick:    { tex: 'bakedbrick', color: '#a0694a', size: [2.4, 2.4], space: 'world', rough: 0.86, bump: 1, macro: 0.5, flags: ['BRICK', 'WALL'] },
+  bakedbrick:    { tex: 'bakedbrick', color: '#a5795a', size: [2.4, 2.4], space: 'world', rough: 0.86, bump: 1, macro: 0.5, flags: ['BRICK', 'WALL'] },
   bitumen:       { tex: 'smear', color: '#1f1b19', size: [1.6, 1.6], space: 'world', rough: 0.42, bump: 1.2, macro: 0.7 },
   roof:          { tex: 'crackle', color: '#b39a72', size: [2.6, 2.6], space: 'world', rough: 0.97, bump: 0.9, macro: 0.5, flags: ['GROUND'] },
   dust:          { tex: 'dust', color: '#ab9069', size: [3.2, 3.2], space: 'world', rough: 0.97, bump: 0.9, macro: 0.6, flags: ['GROUND'] },
   field:         { tex: 'clods', color: '#8a7050', size: [3, 3], space: 'world', rough: 0.98, bump: 1, macro: 0.6, detail: 0.85, flags: ['GROUND'] },
   field_green:   { tex: 'grass', color: '#77883f', size: [2, 2], space: 'world', rough: 0.95, bump: 1, macro: 0.7, flags: ['GROUND'] },
   grass:         { tex: 'grass', color: '#8b8448', size: [2, 2], space: 'world', rough: 0.95, bump: 1, macro: 0.8, flags: ['GROUND'] },
-  mud:           { tex: 'smear', color: '#6e5a45', size: [2.2, 2.2], space: 'world', rough: 0.55, bump: 1.3, macro: 0.7, flags: ['GROUND'] },
+  mud:           { tex: 'smear', color: '#6e5a45', size: [2.2, 2.2], space: 'world', rough: 0.68, bump: 1.3, macro: 0.7, flags: ['GROUND'] },
   salt:          { tex: 'salt', color: '#c9bda6', size: [2.4, 2.4], space: 'world', rough: 0.9, bump: 1, macro: 0.6, flags: ['GROUND'] },
   stone:         { tex: 'stone', color: '#8f8a80', size: [1.4, 1.4], space: 'world', rough: 0.75, bump: 0.7, macro: 0.4 },
   rubble:        { tex: 'rubble', color: '#a08663', size: [1.8, 1.8], space: 'world', rough: 0.97, bump: 1, macro: 0.4 },
@@ -264,7 +264,7 @@ function surface(name: MaterialName, d: Def, map: (t: Tex) => [THREE.Texture, TH
 
 /** Canals, river, harbours. Vertex colour tints the body: white = deep, darker/browner = shallow or muddy. */
 function water(): UrMaterial {
-  const m = new UrMaterial({ color: '#3f5f58', roughness: 0.16, metalness: 0, transparent: true, opacity: 0.93, side: THREE.DoubleSide });
+  const m = new UrMaterial({ color: '#51573f', roughness: 0.16, metalness: 0, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
   m.name = 'ur:water'; m.urKey = 'water'; m.depthWrite = true;
   m.urUniforms = { urWaves: { value: getWaves() }, urNoise: { value: getNoise() }, urAtm: atmUniform };
   m.urInject = (s) => {
@@ -277,9 +277,10 @@ function water(): UrMaterial {
       vec2 r1 = texture2D( urWaves, wp * 0.31 + vec2( wt * 0.050, wt * 0.021 ) ).xy - 0.502;
       vec2 r2 = texture2D( urWaves, wp.yx * 0.113 + vec2( - wt * 0.017, wt * 0.026 ) ).yx - 0.502;
       vec2 r3 = texture2D( urWaves, wp * 0.029 + vec2( wt * 0.006, - wt * 0.009 ) ).xy - 0.502;
+      vec2 r0 = texture2D( urWaves, wp * 1.07 + wp.yx * 0.31 + vec2( - wt * 0.11, wt * 0.09 ) ).xy - 0.502;
       // Cat's-paws: still glassy reaches beside ruffled ones.
       float ruffle = 0.10 + 0.50 * smoothstep( 0.35, 0.75, big.r );
-      vec2 rip = ( r1 * 0.65 + r2 * 0.8 + r3 * 0.45 ) * ruffle / ( 1.0 + vViewPosition.z * 0.012 );
+      vec2 rip = ( r0 * 0.7 * ( 1.0 - smoothstep( 4.0, 22.0, vViewPosition.z ) ) + r1 * 0.65 + r2 * 0.8 + r3 * 0.45 ) * ruffle / ( 1.0 + vViewPosition.z * 0.012 );
       vec3 wn = normalize( vec3( rip.x, 1.0, rip.y ) );
       normal = normalize( ( viewMatrix * vec4( wn, 0.0 ) ).xyz ) * faceDirection;`);
     f = swap(f, '#include <lights_fragment_end>', /* glsl */`#include <lights_fragment_end>
@@ -293,7 +294,7 @@ function water(): UrMaterial {
         float bank = 1.0 - smoothstep( 0.02, 0.10 + 0.10 * big.g, R.y );
         sky = mix( sky, urAtm[1].rgb * vec3( 0.42, 0.36, 0.27 ), bank * 0.55 );
         reflectedLight.indirectSpecular += sky * F;
-        reflectedLight.indirectDiffuse *= 1.0 - F; reflectedLight.directDiffuse *= 1.0 - F;
+        reflectedLight.indirectDiffuse *= 0.8 * ( 1.0 - F ); reflectedLight.directDiffuse *= 0.6 * ( 1.0 - F );
         diffuseColor.a = mix( diffuseColor.a, 1.0, F );
       }`);
     s.fragmentShader = f;

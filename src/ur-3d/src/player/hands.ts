@@ -81,7 +81,6 @@ export class Hands {
     if (n) {
       g.npcs.strike(n.id, held?.kind === 'stick' ? T.stickDamage : T.strikeDamage, dir);
       if (held && FRAGILE.has(held.kind)) g.props.smash(held.id, { x: dir.x * 3, y: 1, z: dir.z * 3 });
-      g.audio.play('punch', { at: n.position });
       g.events.emit('noise', { at: { ...eye }, radius: 12, kind: 'fight' });
       return;
     }
@@ -118,7 +117,6 @@ export class Hands {
     if (n) {
       // A shove at a run knocks harder.
       g.npcs.shove(n.id, dir, T.shoveForce + clamp(vel.x * dir.x + vel.z * dir.z, 0, 8) * 0.5);
-      g.audio.play('shove', { at: n.position });
       g.events.emit('noise', { at: { ...eye }, radius: 8, kind: 'fight' });
     }
     const at = { x: eye.x + dir.x * 0.9, y: eye.y - 0.7, z: eye.z + dir.z * 0.9 };
@@ -133,16 +131,14 @@ export class Hands {
 
   build(camera: THREE.Object3D) {
     const skin = new THREE.MeshStandardMaterial({ color: 0x8d5a3a, roughness: 0.85 });
-    const wool = new THREE.MeshStandardMaterial({ color: 0xcbb68c, roughness: 1 });
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
-      const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.24, 4, 10).rotateX(Math.PI / 2), skin);
-      fore.scale.set(1, 0.92, 1); fore.position.z = 0.17;
-      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 0.2, 10).rotateX(Math.PI / 2), wool);
-      sleeve.position.z = 0.36;
+      // Bare arms: the cloth of a man's wrap leaves them free.
+      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.029, 0.62, 14).rotateX(Math.PI / 2), skin);
+      fore.position.z = 0.33;
       const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8), skin);
       palm.scale.set(0.95, 0.85, 1.05);
-      arm.add(fore, sleeve, palm);
+      arm.add(fore, palm);
       for (let i = 0; i < 4; i++) {
         const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0115, 0.03, 3, 6), skin);
         f.position.set((i - 1.5) * 0.02, -0.004, -0.04); f.rotation.x = 0.25;
@@ -156,6 +152,8 @@ export class Hands {
       this.root.add(arm);
     }
     this.root.traverse((o) => { o.frustumCulled = false; });
+    // Drawn small and close: the same picture, and the hands never sink into the wall he climbs.
+    this.root.scale.setScalar(0.4);
     camera.add(this.root);
   }
 
@@ -177,7 +175,7 @@ export class Hands {
       const y = lerp(lerp(-0.42, -0.24, this.bobT) + swing * 0.07, 0.02, this.reach);
       const z = lerp(-0.34 - swing * 0.12, -0.46, this.reach);
       arm.position.set(x, lerp(y, -0.13, act), lerp(z, -0.7, act));
-      arm.rotation.set(lerp(lerp(0.35, 0.75, this.bobT), shove > 0 ? 0.35 : 0.08, act) + this.reach * 0.5, side * lerp(0.3, 0.12, act), side * -0.15);
+      arm.rotation.set(lerp(lerp(0.35, 0.75, this.bobT), shove > 0 ? 0.5 : 0.42, act) + this.reach * 0.5, side * lerp(0.3, 0.12, act), side * -0.15);
     }
   }
 }

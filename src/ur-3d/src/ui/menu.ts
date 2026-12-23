@@ -116,7 +116,7 @@ export class Menu {
     toggle('Shadows', 'shadows'); toggle('Light and air effects', 'post');
     slide('Field of view', 'fov', 60, 105, 1, (v) => `${v}°`);
     slide('Mouse speed', 'sensitivity', 0.2, 3, 0.05, (v) => v.toFixed(2));
-    toggle('Invert up and down', 'invertY'); toggle('Head movement', 'headBob');
+    toggle('Invert up and down', 'invertY'); toggle('Head bob', 'headBob');
     slide('Volume', 'volume', 0, 1, 0.05, pct);
     this.side.replaceChildren(...rows);
   }

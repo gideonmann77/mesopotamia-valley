@@ -308,7 +308,7 @@ def('drum_dum', { ...inst, db: -8, variants: 3 }, (r, sr) => frameDrum(r, sr, 'd
 def('drum_tek', { ...inst, db: -12, variants: 4 }, (r, sr) => frameDrum(r, sr, 'tek'));
 def('drum_slap', { ...inst, db: -11, variants: 3 }, (r, sr) => frameDrum(r, sr, 'slap'));
 def('drum', { db: -8, near: 5, far: 90, gap: 0.05, prio: 6, variants: 3 }, (r, sr) => frameDrum(r, sr, 'dum'));
-def('lilissu', { db: -8, near: 40, far: 650, gap: 0.3, prio: 6, sr: LO, jitter: 0.01 }, kettledrum);
+def('lilissu', { db: -8, near: 65, far: 1300, gap: 0.3, prio: 6, sr: LO, jitter: 0.01 }, kettledrum);
 /** Lyre strings at three base pitches; music.ts retunes the nearest. */
 for (const [n, f] of [['lyre_low', 110], ['lyre_mid', 220], ['lyre_high', 440]] as const)
   def(n, { ...inst, db: -12, variants: 2, jitter: 0.001 }, (r, sr) => D.filt(D.pluck(r, sr, f, 2.6, 0.42, f < 200 ? 0.997 : 0.9985), sr, 'lp', 5200));
@@ -451,7 +451,7 @@ def('tow_chant', { bus: 'voice', db: -13, near: 8, far: 140, variants: 2, gap: 5
   return o;
 });
 // The dusk lament: a temple singer over the balag, falling by step ("a uru-ĝu", alas my city).
-def('lament', { bus: 'voice', db: -11, near: 35, far: 520, variants: 3, gap: 5, sr: LO, prio: 5, heavy: true, jitter: 0 }, (r, sr, i) => {
+def('lament', { bus: 'voice', db: -11, near: 80, far: 1200, variants: 3, gap: 5, sr: LO, prio: 5, heavy: true, jitter: 0 }, (r, sr, i) => {
   const T = 146.8, lines: [string, number[], number[]][] = [
     ['aa, u-ru-muu', [1.5, 1.333, 1.185, 1.125], [2, 0.5, 0.6, 2.2]],
     ['aa, u-ru-muu ee', [1.333, 1.185, 1.125, 1, 1.125], [1.8, 0.4, 0.5, 1.4, 1.8]],
@@ -459,7 +459,7 @@ def('lament', { bus: 'voice', db: -11, near: 35, far: 520, variants: 3, gap: 5, 
   const [text, n, d] = lines[i % 3]!, k = voiceOf('m', 'old', 0.6);
   return speak(r, sr, text, { ...k, breath: 0.15, shake: 0.4 }, true, { notes: n.map((x) => x * T), durs: d, vibrato: 0.022 });
 });
-def('balag', { db: -13, near: 25, far: 400, variants: 2, gap: 0.2, sr: LO, prio: 3, jitter: 0 }, (r, sr) => lyre(r, sr, 2.4, [[0, 73.4, 1], [0.03, 110, 0.7]], 0.997));
+def('balag', { db: -13, near: 60, far: 900, variants: 2, gap: 0.2, sr: LO, prio: 3, jitter: 0 }, (r, sr) => lyre(r, sr, 2.4, [[0, 73.4, 1], [0.03, 110, 0.7]], 0.997));
 
 // ───────────────────────────── loops ─────────────────────────────
 

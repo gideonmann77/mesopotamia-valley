@@ -1,6 +1,6 @@
 import './style.css';
 import type { Action, Game, Marker, System, UiApi } from '../core/api';
-import { FogGrid, dateLine, groupCrimes, moonName, phaseOf, prettyId, silverToast, type DayPhase } from './logic';
+import { FogGrid, dateLine, groupCrimes, moonName, phaseOf, prettyId, quantity, silverToast, type DayPhase } from './logic';
 import { clayTile, h, moonSvg } from './dom';
 import { Hud, type BannerSpec } from './hud';
 import { MapPanel } from './map';
@@ -46,7 +46,6 @@ class UiSystem implements System, UiApi {
     const q = new URLSearchParams(location.search);
     this.tool = q.has('tool');
     this.root = document.getElementById('ui')!;
-    this.root.style.setProperty('--clay', `url(${clayTile().toDataURL()})`);
     this.fog = new FogGrid(game.city.plan.extent);
     this.root.append(this.black);
     this.hud = new Hud(game);
@@ -66,7 +65,8 @@ class UiSystem implements System, UiApi {
     });
     this.listen();
     if (!this.tool || q.has('ui_title')) this.open('title'); else this.started = true;
-    if (q.has('ui_demo')) void import('./demo').then((m) => m.startDemo(game, this.hud, { open: (p) => this.open(p), close: () => this.close(true), fog: this.fog, map: this.map, journal: this.journal, menu: this.menu, visited: this.visited, meet: (id, name, words) => this.meet(id, name, words) }, !this.tool));
+    const ui = this;
+    if (q.has('ui_demo')) void import('./demo').then((m) => m.startDemo(game, this.hud, { open: (p) => this.open(p), close: () => this.close(true), get fog() { return ui.fog; }, refog: () => { this.fog = new FogGrid(game.city.plan.extent); }, map: this.map, journal: this.journal, menu: this.menu, visited: this.visited, meet: (id, name, words) => this.meet(id, name, words) }, !this.tool));
   }
 
   private listen() {
@@ -74,8 +74,8 @@ class UiSystem implements System, UiApi {
     events.on('silver-changed', (e) => { if (e.delta) this.toast(silverToast(e.delta, e.why, (n) => g.wallet.format(n)), e.delta > 0 ? 'good' : 'info'); });
     events.on('item-changed', (e) => {
       if (!e.delta) return;
-      const good = g.content.good(e.item), n = Math.abs(e.delta), q = Number.isInteger(n) ? String(n) : n.toFixed(1);
-      this.toast(`${e.delta < 0 ? '−' : '+'} ${q}${good?.unit ? ` ${good.unit}` : ''} · ${good?.name ?? prettyId(e.item)}`, 'info');
+      const good = g.content.good(e.item);
+      this.toast(`${e.delta < 0 ? '−' : '+'} ${quantity(Math.abs(e.delta), good?.unit)} · ${good?.name ?? prettyId(e.item)}`, 'info');
     });
     events.on('discovered', (e) => {
       if (e.id.startsWith('person.')) this.meet(e.id, prettyId(e.id), '');
@@ -93,7 +93,7 @@ class UiSystem implements System, UiApi {
     events.on('player-arrested', (e) => {
       const f = (n: number) => g.wallet.format(n), j = e.judgment;
       const lines = j?.lines?.map((l) => ({ text: l.text, right: l.grains ? f(l.grains) : '' }))
-        ?? groupCrimes(e.crimes).map((c) => ({ text: c.text + (c.count > 1 ? `, ${c.count} times` : ''), right: c.value ? `worth ${f(c.value)}` : '' }));
+        ?? groupCrimes(e.crimes).map((c) => ({ text: c.text + (c.count > 1 ? (c.count === 2 ? ', twice' : `, ${c.count} times`) : ''), right: c.value ? `worth ${f(c.value)}` : '' }));
       const shown = lines.length > 7 ? [...lines.slice(0, 6), { text: `and ${lines.length - 6} other matters` }] : lines;
       const foot = [`To pay: ${f(e.fines)}`, j?.taken, j?.days ? `${j.days} ${j.days === 1 ? 'day' : 'days'} of labour` : '', j?.beaten ? 'and a public beating' : ''].filter(Boolean).join(' · ');
       this.pushBanner({ title: 'The judges have sat', sub: 'at the Dublamah', lines: shown, foot, seconds: 7 + shown.length * 0.6, tone: 'bad' });
@@ -107,6 +107,12 @@ class UiSystem implements System, UiApi {
     this.root.addEventListener('keydown', (e) => {
       const on = e.target as HTMLElement;
       if ((e.code === 'Space' && on.tagName === 'BUTTON') || (on.tagName === 'INPUT' && (e.code === 'Space' || e.code.startsWith('Arrow')))) e.stopPropagation();
+    });
+    // While paused no fixed step sees the key edges, and a quick tap can fall between two frames: take the keys as they come.
+    const keys: Record<string, Action> = { Escape: 'pause', KeyP: 'pause', KeyM: 'map', Tab: 'journal', KeyJ: 'journal' };
+    window.addEventListener('keydown', (e) => {
+      const a = keys[e.code];
+      if (a && !e.repeat && g.paused && !this.wasDown.has(a)) { this.wasDown.add(a); this.queue.push(a); }
     });
     window.addEventListener('keydown', (e) => { if (this.panel === 'map' && e.code === 'KeyC') this.map.centre(); });
   }
@@ -163,7 +169,10 @@ class UiSystem implements System, UiApi {
     if (p === 'title') this.menu.buildTitle();
     if (p === 'pause') this.menu.openPause();
     if (p === 'map') { this.reveal(); this.refreshMarkers(); this.map.open(); }
-    if (p === 'journal') this.journal.show();
+    if (p === 'journal') {
+      if (!this.root.style.getPropertyValue('--clay')) this.root.style.setProperty('--clay', `url(${clayTile().toDataURL()})`);
+      this.journal.show();
+    }
     this.root.append(el);
     this.root.classList.add('modal'); this.root.dataset.panel = p;
     this.setPaused(true);
@@ -242,7 +251,7 @@ class UiSystem implements System, UiApi {
 
   update(dt: number) {
     const g = this.game, was = this.panel;
-    // While the simulation stands still its key edges never reach a fixed step: watch the keys themselves.
+    // The same for a pad's buttons and the tools' virtual keys.
     if (g.paused) { this.t += dt; for (const a of PANEL_KEYS) if (g.input.down(a) && !this.wasDown.has(a)) this.queue.push(a); }
     for (const a of PANEL_KEYS) if (g.input.down(a)) this.wasDown.add(a); else this.wasDown.delete(a);
     if (this.queue.length) { const a = this.queue[0]!; this.queue.length = 0; this.act(a); }

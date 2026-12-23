@@ -13,6 +13,7 @@ const FARE: Partial<Record<PropKind, { verb: string; name: string; health: numbe
 const BAG: Record<string, { verb: string; name: string; health: number; beer?: number }> = {
   'item.bread': { verb: 'Eat', name: 'some bread', health: 15 },
   'item.grilled_fish': { verb: 'Eat', name: 'a fish', health: 18 },
+  'good.dates': { verb: 'Eat', name: 'some dates', health: 10 },
   'item.stew': { verb: 'Eat', name: 'the stew', health: 22 },
   'item.onions': { verb: 'Eat', name: 'an onion', health: 6 },
   'item.beer_bowl': { verb: 'Drink', name: 'a bowl of beer', health: 8, beer: 0.5 },
@@ -39,8 +40,7 @@ export class NeedsSystem implements System {
       onUse: () => {
         const h = game.props.held, f = h && FARE[h.kind];
         if (!h || !f) return;
-        // Eating what is still the stallholder's is the end of any chance to pay for it.
-        if (h.owner !== null) game.events.emit('crime', { kind: 'theft', at: { ...game.player.position }, value: h.value, victim: h.owner, what: f.name });
+        // Not paid for: the props module still counts it, and calls it theft if he leaves without paying.
         game.props.remove(h.id);
         this.take(f);
       },
@@ -49,7 +49,7 @@ export class NeedsSystem implements System {
       id: 'needs:bag', radius: 2, priority: -0.95, hold: 0.4,
       position: () => beforeEyes(game),
       // Offered only when it would do him good, so that it does not nag.
-      prompt: () => { const f = game.player.health < 70 && !game.props.held && this.fromBag(); return f ? `${f.fare.verb} ${f.fare.name}` : null; },
+      prompt: () => { const f = game.player.health < 85 && !game.props.held && this.fromBag(); return f ? `${f.fare.verb} ${f.fare.name}` : null; },
       onUse: () => { const f = this.fromBag(); if (f && game.wallet.take(f.id, 1)) this.take(f.fare); },
     });
   }

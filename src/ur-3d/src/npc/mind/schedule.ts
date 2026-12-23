@@ -10,6 +10,8 @@ export interface Sched {
   age: Looks['age'];
   hours?: [number, number];
   seed: number;
+  /** Where version 1's schedule has him this watch: 'home', 'away' or a place; undefined = no schedule. */
+  at?: string;
 }
 
 const DEFAULT_HOURS: Partial<Record<NpcRole, [number, number]>> = {
@@ -34,7 +36,10 @@ export function workHours(p: Sched): [number, number] | null {
 export function whereabouts(p: Sched, hour: number, day: number): Where {
   // Nobody moves on the stroke of the hour: each has his own few minutes, the same all day.
   const j = draw(p, day, 'jitter') - 0.5;
-  const work = workHours(p);
+  const work = p.at === undefined ? workHours(p) : null;
+  if (p.at === 'away') return 'home';
+  if (p.role === 'priest' && between(hour, 17.5, 18.9)) return 'procession';
+  if (p.at !== undefined && p.at !== 'home') return 'work';
   const onDuty = p.role === 'watch' || p.role === 'soldier';
   if (work && between(hour, (work[0] + j * 0.4 + 24) % 24, (work[1] + j * 0.6 + 24) % 24)) {
     // Bread at noon: an hour off for those whose work can wait.
@@ -42,8 +47,7 @@ export function whereabouts(p: Sched, hour: number, day: number): Where {
     if (canLeave && draw(p, day, 'lunch') < 0.5 && between(hour, 12 + j, 12.9 + j)) return 'about';
     return 'work';
   }
-  if (onDuty && work) return 'home';
-  if (p.role === 'priest' && between(hour, 17.5, 18.9)) return 'procession';
+  if (onDuty && (work || p.at)) return 'home';
   const rise = 5.7 + j;
   const bed = p.age === 'child' ? 18.9 + j * 0.6 : p.age === 'old' ? 19 + j : 19.3 + j * 1.6;
   if (hour >= rise && hour < bed) {

@@ -13,6 +13,8 @@ export const SLOT = {
   cloth2: 7,
   /** Metal: as fixed, but it shines. */
   metal: 8,
+  /** Plaited reed: as fixed, with the plait drawn in. */
+  reed: 9,
 } as const;
 export type Slot = (typeof SLOT)[keyof typeof SLOT];
 

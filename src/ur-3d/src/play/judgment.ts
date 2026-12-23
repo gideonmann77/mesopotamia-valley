@@ -50,7 +50,8 @@ export class JudgmentSystem implements System {
   private holder(): NpcId | null {
     const p = this.game.player.position;
     for (const n of this.heat.chasers()) {
-      if ((n.role === 'watch' || n.role === 'soldier') && flat(n.position, p) <= REACH && Math.abs(n.position.y - p.y) < 1.6) return n.id;
+      // Soldiers do not hold a man, they knock him down: that comes in as 'player-down'.
+      if (n.role === 'watch' && flat(n.position, p) <= REACH && Math.abs(n.position.y - p.y) < 1.6) return n.id;
     }
     return null;
   }
@@ -119,7 +120,7 @@ export class JudgmentSystem implements System {
     const crimes: CrimeEvent[] = record;
     const name = (id: string) => g.content.good(id)?.name.toLowerCase() ?? id.split('.').pop()!.replace(/_/g, ' ');
     const taken = [
-      j.fromPurse ? w.format(j.fromPurse) : '',
+      j.fromPurse ? `${w.format(j.fromPurse)} from the purse` : '',
       ...j.confiscated.map((c) => `${+c.qty.toFixed(1)} ${name(c.id)}`),
     ].filter(Boolean).join(', ');
     g.events.emit('player-arrested', {

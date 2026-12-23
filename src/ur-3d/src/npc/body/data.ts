@@ -4,6 +4,9 @@
  */
 import { type Buf, emptyBuf, SLOT } from './mesh';
 
+/** Man, woman, child. */
+export type Sex = 'm' | 'f' | 'c';
+
 export interface Clip {
   name: string;
   frames: number;
@@ -29,7 +32,7 @@ export interface Rig {
 export interface PeopleData {
   bones: string[];
   parents: number[];
-  rigs: Record<'m' | 'f', Rig>;
+  rigs: Record<Sex, Rig>;
   meshes: Record<string, Buf[]>;
   clips: Record<string, Clip>;
   /** Plain white, flat-normal corner of the atlas. */
@@ -39,7 +42,7 @@ export interface PeopleData {
 interface RawPart { slot: 'skin' | 'raw' | 'hair'; n: number; tris: number; P: number; N: number; U: number; J: number; W: number; I: number }
 interface Header {
   bones: string[]; parents: number[]; fps: number;
-  rigs: Record<'m' | 'f' | 'src', number[][]>;
+  rigs: Record<Sex | 'src', number[][]>;
   meshes: Record<string, RawPart[][]>;
   clips: Record<string, { frames: number; dur: number; loop: boolean; Q: number; T: number }>;
   rects: Record<string, number[]>;
@@ -72,7 +75,7 @@ export function parsePeople(ab: ArrayBuffer): PeopleData {
   }
 
   const src = h.rigs.src;
-  const rig = (k: 'm' | 'f'): Rig => ({ rest: Float32Array.from(h.rigs[k].flatMap((b) => b.slice(0, 3))), hip: h.rigs[k][0][1] / src[0][1] });
+  const rig = (k: Sex): Rig => ({ rest: Float32Array.from(h.rigs[k].flatMap((b) => b.slice(0, 3))), hip: h.rigs[k][0][1] / src[0][1] });
 
   const clips: Record<string, Clip> = {};
   for (const [name, c] of Object.entries(h.clips)) {
@@ -103,5 +106,5 @@ export function parsePeople(ab: ArrayBuffer): PeopleData {
     clips[name] = { name, frames: c.frames, dur: c.dur, loop: c.loop, q, p: Float32Array.from(T, (v) => v / 8192) };
   }
   const fr = h.rects.flat;
-  return { bones: h.bones, parents: h.parents, rigs: { m: rig('m'), f: rig('f') }, meshes, clips, flatUv: [fr[0] + fr[2] / 2, fr[1] + fr[2] / 2] };
+  return { bones: h.bones, parents: h.parents, rigs: { m: rig('m'), f: rig('f'), c: rig('c') }, meshes, clips, flatUv: [fr[0] + fr[2] / 2, fr[1] + fr[2] / 2] };
 }

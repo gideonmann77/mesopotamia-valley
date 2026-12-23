@@ -1,4 +1,5 @@
 import type { AnimalKind, District, Vec3 } from '../core/api';
+import { hash32 } from '../core/rng';
 import { clamp, smooth } from './dsp';
 import type { Mixer } from './mixer';
 import { wetness, type Place } from './spatial';
@@ -88,7 +89,8 @@ export function siteSound(what: string | undefined): string | null {
   const w = (what ?? '').toLowerCase();
   if (/copper|smith|metal|bronze|silver|gold/.test(w)) return 'hammer_metal';
   if (/demol|wall|breach|rubble|brick|ruin|mason/.test(w)) return 'pick';
-  if (/carpent|wood|boat|caulk|wright|door|reed|plough/.test(w)) return 'mallet';
+  if (/carpent|wood|boat|caulk|wright|\bdoors?\b|workshop/.test(w)) return 'mallet';
+  if (/plough|thresh/.test(w)) return 'ox';
   if (/quern|grind|flour|mill|pestle/.test(w)) return 'quern';
   if (/loom|weav|textile|wool|spin/.test(w)) return 'loom';
   if (/shaduf|well|irrig/.test(w)) return 'shaduf';
@@ -98,12 +100,23 @@ export function siteSound(what: string | undefined): string | null {
 export function sellerCry(what: string | undefined): string | null {
   const w = (what ?? '').toLowerCase();
   if (/fish/.test(w)) return 'cry_fish';
-  if (/date|onion|fruit|veg|sesame/.test(w)) return 'cry_dates';
-  if (/bread|barley|flour|grain/.test(w)) return 'cry_bread';
+  if (/date/.test(w)) return 'cry_dates';
+  if (/bread/.test(w)) return 'cry_bread';
   if (/beer|ale/.test(w)) return 'cry_beer';
   return null;
 }
-const RHYTHM: Record<string, [number, number]> = { hammer_metal: [0.55, 9], pick: [1.15, 7], mallet: [0.5, 6], quern: [1.4, 9], loom: [1.05, 10], shaduf: [6, 3] };
+/**
+ * Whether a fire anchor is alight: house ovens for the morning bread and the evening meal (some
+ * houses each time), bakeries from before dawn to noon, kilns always, camp fires but for midday.
+ */
+export function alight(what: string | undefined, id: string, h: number): boolean {
+  const w = what ?? '';
+  if (/kiln/.test(w)) return true;
+  if (/bakery/.test(w)) return h > 3.5 && h < 13;
+  if (/court|street/.test(w)) return ((h > 5 && h < 8.5) || (h > 16 && h < 19.5)) && hash32(id, h < 12 ? 'am' : 'pm') % 100 < 45;
+  return h < 9.5 || h > 16.5;
+}
+const RHYTHM: Record<string, [number, number]> = { ox: [9, 2], hammer_metal: [0.55, 9], pick: [1.15, 7], mallet: [0.5, 6], quern: [1.4, 9], loom: [1.05, 10], shaduf: [6, 3] };
 
 /** Plays the soundscape for a scene. Holds only timers; everything else is in the scene. */
 export class Ambience {

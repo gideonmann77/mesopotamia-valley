@@ -1,13 +1,15 @@
-import type { Building, Surface, WaterBody } from '../../core/api';
+import type { Building, StreetEdge, Surface, WaterBody } from '../../core/api';
 import { rng, hash32 } from '../../core/rng';
 import { clamp, inside, lattice, lerp, segDist, smooth, toLocal, type P, type Rect } from './geom';
-import { BREACHES, BREACH_WIDTH, CREST, CREST_HALF, POLYS, PRECINCT, RAMPART_HALF, WALL, WATER_LEVEL, toUV } from './data';
+import { BREACHES, BREACH_WIDTH, CREST, CREST_HALF, PASSAGES, POLYS, PRECINCT, RAMPART_HALF, WALL, WATER_LEVEL, toUV } from './data';
 
 /**
  * The ground as two height grids: 2 m squares over the city and its waters, 4 m squares
  * over the rest of the ±1536 m world. Everything that needs a height (the plan, the
  * queries, the mesh, the collider) reads these grids, so they all agree.
  */
+/** Least height of a bridge's deck above the plain: a poled boat passes under. */
+export const DECK = 1.3;
 export const FINE = { x0: -448, z0: -576, step: 2, nx: 641, nz: 769 } as const;
 export const COARSE = { x0: -1536, z0: -1536, step: 4, nx: 769, nz: 769 } as const;
 const FAR = 99;
@@ -53,7 +55,13 @@ export class Terrain {
     const S = 8, x0 = -320, z0 = -520, nx = 131, nz = 170;
     let a = new Float32Array(nx * nz), b = new Float32Array(nx * nz);
     const low = this.water.filter((w) => w.id === 'north_harbour' || w.id === 'west_harbour' || w.id === 'canal');
+    const boxes = new Map<readonly P[], number[]>();
     const d = (poly: readonly P[], x: number, z: number) => {
+      // Beyond 60 m the box is near enough: nothing slopes so far.
+      let k = boxes.get(poly);
+      if (!k) boxes.set(poly, (k = [Math.min(...poly.map((q) => q.x)), Math.min(...poly.map((q) => q.z)), Math.max(...poly.map((q) => q.x)), Math.max(...poly.map((q) => q.z))]));
+      const far = Math.max(k[0]! - x, x - k[2]!, k[1]! - z, z - k[3]!);
+      if (far > 90) return far;
       if (inside(poly, x, z)) return 0;
       let m = Infinity;
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) m = Math.min(m, segDist(poly[j]!, poly[i]!, x, z));
@@ -106,9 +114,9 @@ export class Terrain {
         // A cut one can run through, its spoil spread to a ramp on both sides.
         if (e < 30) crest = Math.min(crest, lerp(4.4, CREST, smooth((Math.abs(this.along(q, x, z)) - BREACH_WIDTH / 2 + 1) / 6)));
       }
-      let h = lerp(crest, g[i]!, smooth((d - CREST_HALF) / (RAMPART_HALF - CREST_HALF)));
-      // The great gate's passage, level through the bank (z ≈ 150).
-      if (x > 555 && x < 600 && z > 135 && z < 165) h = lerp(2.2, h, smooth((Math.abs(z - (150 + (x < 579 ? (579 - x) * 0.367 : 0))) - 3.4) / 4));
+      let h = lerp(crest, g[i]!, clamp((d - CREST_HALF) / (RAMPART_HALF - CREST_HALF), 0, 1));
+      // The gates' passages run through the bank at the level of the street.
+      for (const q of PASSAGES) if (Math.abs(x - q.x) < 24 && Math.abs(z - q.z) < 24) h = lerp(g[i]!, h, smooth((Math.abs(this.along(q, x, z)) - q.half) / 4));
       g[i] = h;
     }
   }
@@ -180,7 +188,7 @@ export class Terrain {
       const { x, z } = at(i);
       if (s >= 0) {
         // Bank: steep by the city's canal and quays, easy by the river and marsh.
-        const w = x > -120 && x < 640 && z > -470 && z < 640 ? 3.2 : 6;
+        const w = x > -120 && x < 640 && z > -470 && z < 640 ? 2 : 6;
         if (s < w) g[i] = Math.min(g[i]!, lerp(WATER_LEVEL, Math.max(g[i]!, 0.5), Math.pow(s / w, 0.8)));
         continue;
       }
@@ -208,8 +216,13 @@ export class Terrain {
   }
 
   /** Cut the ground under each house down to its floor, so a slope never stands in a room. */
-  settle(buildings: readonly Building[]) {
+  settle(plan: { buildings: readonly Building[]; nodes: readonly P[]; edges: readonly StreetEdge[] }) {
     const f = this.fine;
+    // Abutments: the ground comes up to meet a bridge's deck.
+    for (const e of plan.edges) if (e.kind === 'bridge') for (const q of [plan.nodes[e.a]!, plan.nodes[e.b]!]) this.band(FINE, q, q, 12, (i, x, z) => {
+      if (this.fineWater[i]! > 0.5) f[i] = Math.max(f[i]!, DECK - Math.max(0, Math.hypot(x - q.x, z - q.z) - e.width / 2 - 1.2) / 5);
+    });
+    const { buildings } = plan;
     for (const b of buildings) {
       if (b.kind === 'wall_segment' || b.kind === 'gatehouse') continue;
       const c = Math.abs(Math.cos(b.rot)), s = Math.abs(Math.sin(b.rot));

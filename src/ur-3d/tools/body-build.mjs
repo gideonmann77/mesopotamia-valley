@@ -86,6 +86,8 @@ const parentOf = (g, name) => { // parent among the kept bones
 const PROPORTION = {
   m: { shoulder: 0.9, arm: 0.86, fore: 0.9, chest: [0.93, 0.95], waist: [1.03, 1.06], neck: 0.88, thigh: 0.93 },
   f: { shoulder: 0.98, arm: 1.0, fore: 1.0, chest: [1, 1], waist: [1.13, 1.12], neck: 1, thigh: 0.95 },
+  // A child of about eight, from the slighter body: narrow, straight, short in the leg.
+  c: { shoulder: 0.8, arm: 0.88, fore: 0.92, chest: [0.85, 0.94], waist: [1.13, 1.14], neck: 0.8, thigh: 0.84, hips: [0.86, 0.9], leg: 0.87 },
 };
 function reshape(g, sex) {
   const { byName } = restWorld(g), P = PROPORTION[sex];
@@ -96,7 +98,13 @@ function reshape(g, sex) {
     const d = pos(old.get('upperarm' + s)); const dx = d.x * (P.shoulder - 1);
     for (const n of side(s[1])) if (!n.startsWith('clavicle')) { const m = neu.get(n); m.setPosition(pos(m).add(new THREE.Vector3(dx, 0, 0))); }
   }
+  if (P.leg) {
+    const drop = pos(old.get('pelvis')).y * (1 - P.leg);
+    for (const n of BONES) { const m = neu.get(n), q = pos(m); q.y = /^(thigh|calf|foot|ball)/.test(n) ? q.y * P.leg : q.y - drop; if (/^(thigh|calf|foot|ball)/.test(n)) q.x *= 0.9; m.setPosition(q); }
+  }
   const scale = (n) => {
+    if (n === 'pelvis' && P.hips) return [P.hips[0], 1, P.hips[1]];
+    if (/^(thigh|calf)/.test(n) && P.leg) return [P.thigh, P.leg, P.thigh];
     if (n.startsWith('upperarm')) return [1, P.arm, P.arm];
     if (n.startsWith('lowerarm')) return [1, P.fore, P.fore];
     if (n === 'spine_03' || n.startsWith('clavicle')) return [P.chest[0], 1, P.chest[1]];
@@ -192,24 +200,49 @@ function store(name, slot, lods) {
   });
 }
 
-for (const [sex, file] of [['m', 'Superhero_Male_FullBody'], ['f', 'Superhero_Female_FullBody']]) {
+for (const [sex, file] of [['m', 'Superhero_Male_FullBody'], ['f', 'Superhero_Female_FullBody'], ['c', 'Superhero_Female_FullBody']]) {
   const g = readGltf(path.join(BODY, file + '.gltf')), { rest, M } = reshape(g, sex);
   if (sex === 'm') header.parents = BONES.map((b) => parentOf(g, b));
   header.rigs[sex] = BONES.map((b) => { const p = new THREE.Vector3(), q = new THREE.Quaternion(); rest.get(b).decompose(p, q, new THREE.Vector3()); return [...p.toArray(), ...q.toArray()].map((x) => +x.toFixed(6)); });
   const body = readMesh(g, (_, mat) => mat?.includes('Superhero'));
+  const tex = sex === 'm' ? 'm' : 'f';
+  if (sex === 'c') { // flat-chested: nothing stands out past a straight line from the ribs to the collar bones
+    const prof = (y0) => { const r = new Float64Array(12).fill(-1); for (let i = 0; i < body.P.length; i += 3) if (Math.abs(body.P[i + 1] - y0) < 0.02) { const k = Math.floor(Math.abs(body.P[i]) / 0.02); if (k < 12) r[k] = Math.max(r[k], body.P[i + 2]); } for (let k = 1; k < 12; k++) if (r[k] < -0.5) r[k] = r[k - 1]; return r; };
+    const lo = 1.1, hi = 1.37, A = prof(lo), B = prof(hi), at = (r, x) => { const f = Math.min(10.99, Math.max(0, x / 0.02 - 0.5)), k = Math.floor(f); return r[k] + (r[k + 1] - r[k]) * (f - k); };
+    for (let i = 0; i < body.P.length; i += 3) {
+      const x = Math.abs(body.P[i]), y = body.P[i + 1], z = body.P[i + 2];
+      if (y < lo || y > hi || x > 0.2 || z < -0.02) continue;
+      const k = (y - lo) / (hi - lo), top = at(A, x) * (1 - k) + at(B, x) * k + 0.004;
+      if (z > top) body.P[i + 2] = top + (z - top) * 0.04;
+    }
+  }
   applyShape(body, M);
-  smooth(body, (x, y) => (y > 1.42 && Math.abs(x) < 0.2 ? 0 : y < 0.13 || Math.abs(x) > 0.6 ? 0 : sex === 'm' ? 1 : 0.4), 5);
-  normals(body); toAtlas(body, RECT[sex]);
+  smooth(body, (x, y) => (y > (sex === 'c' ? 1.33 : 1.42) && Math.abs(x) < 0.2 ? 0 : y < 0.13 || Math.abs(x) > 0.6 ? 0 : sex === 'f' ? 0.4 : 1), sex === 'c' ? 9 : 5);
+  normals(body); toAtlas(body, RECT[tex]);
   store('body_' + sex, 'skin', [8000, 2600, 900, 260].map((t) => lod(body, t)));
   const eyes = readMesh(g, (_, mat) => mat?.includes('Eye')); applyShape(eyes, M); normals(eyes); toAtlas(eyes, RECT.eye);
   store('body_' + sex, 'raw', [320, 100].map((t) => lod(eyes, t)));
-  const brow = readMesh(g, (_, mat) => mat?.includes('Hair')); applyShape(brow, M); toAtlas(brow, sex === 'm' ? RECT.hair1 : RECT.hair2);
+  const brow = readMesh(g, (_, mat) => mat?.includes('Hair')); applyShape(brow, M);
+  { // finer brows, and less of a scowl: thinner about their own line, inner ends lifted
+    const bins = new Map(), key = (i) => Math.round(Math.abs(brow.P[i]) / 0.006);
+    for (let i = 0; i < brow.P.length; i += 3) { const k = key(i), b = bins.get(k) ?? [0, 0]; b[0] += brow.P[i + 1]; b[1]++; bins.set(k, b); }
+    for (let i = 0; i < brow.P.length; i += 3) { const b = bins.get(key(i)), c = b[0] / b[1]; brow.P[i + 1] = c + (brow.P[i + 1] - c) * (sex === 'm' ? 0.6 : 0.5) + 0.0055 * Math.max(0, 1 - Math.abs(brow.P[i]) / 0.05); brow.P[i + 2] -= 0.0012; }
+  } toAtlas(brow, sex === 'm' ? RECT.hair1 : RECT.hair2);
   store('body_' + sex, 'hair', [360, 90].map((t) => lod(brow, t)));
   const HM = M.get('Head');
-  const hair = (name, f, rect, tris, fix) => {
+  const hair = (name, f, rect, tris, fix, drop) => {
     const h = readMesh(readGltf(path.join(HAIR, f + '.gltf')), () => true);
     const v = new THREE.Vector3();
     for (let i = 0; i < h.P.length; i += 3) { v.fromArray(h.P, i).applyMatrix4(HM); fix?.(v); v.toArray(h.P, i); }
+    if (drop) { // whole locks go, judged by their middle
+      const [w, c] = weldMap(h.P), up = Array.from({ length: c }, (_, i) => i), find = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+      for (let t = 0; t < h.I.length; t += 3) { up[find(w[h.I[t]])] = find(w[h.I[t + 1]]); up[find(w[h.I[t]])] = find(w[h.I[t + 2]]); }
+      const mid = new Map();
+      for (let i = 0; i < w.length; i++) { const k = find(w[i]), m = mid.get(k) ?? [0, 0, 0, 0]; for (let q = 0; q < 3; q++) m[q] += h.P[i * 3 + q]; m[3]++; mid.set(k, m); }
+      const gone = new Set([...mid].filter(([, m]) => drop(m[0] / m[3], m[1] / m[3], m[2] / m[3])).map(([k]) => k));
+      console.log(name, sex, mid.size, 'locks,', gone.size, 'dropped');
+      h.I = h.I.filter((_, t) => !gone.has(find(w[h.I[t - (t % 3)]])));
+    }
     normals(h); toAtlas(h, rect);
     store(`${name}_${sex}`, 'hair', tris.map((t) => lod(h, t, 0.1)));
   };
@@ -232,6 +265,8 @@ for (const [sex, file] of [['m', 'Superhero_Male_FullBody'], ['f', 'Superhero_Fe
     hair('hair_short', 'Hair_BuzzedFemale', RECT.hair1, [830, 360, 120, 40]);
     hair('hair_long', 'Hair_Long', RECT.hair2, [2600, 750, 200, 60]);
     hair('hair_bun', 'Hair_Buns', RECT.hair2, [2800, 800, 220, 60]);
+    // the same without its bun, for braids
+    hair('hair_drawn', 'Hair_Buns', RECT.hair2, [1900, 560, 160, 50], null, (x, y, z) => z - hm.z < -0.103 || (z - hm.z < -0.06 && y - hm.y > 0.165) || Math.abs(x) > 0.105);
   }
 }
 

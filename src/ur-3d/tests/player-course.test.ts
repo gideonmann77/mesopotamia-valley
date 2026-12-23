@@ -42,6 +42,20 @@ describe('running and jumping', () => {
   });
 });
 
+describe('a floor 800 m across (where shape casts misbehave)', () => {
+  it('holds him, standing, walking and landing, at its very middle too', () => {
+    w.physics.addStaticBox({ x: 1000, y: -0.5, z: 0 }, { x: 400, y: 0.5, z: 400 }, 0, { layer: 1, part: 'ground', surface: 'dust' });
+    for (const [x, z] of [[1000, 0], [1000, 30], [1003.3, 0], [1100.7, -200.1]] as const) {
+      w.letGo(); w.player.teleport({ x, y: 0, z }, 0);
+      let lo = 9, hi = -9; const see = () => { const y = w.player.position.y; lo = Math.min(lo, y); hi = Math.max(hi, y); };
+      w.step(120, see); expect(Math.abs(w.player.position.x - x)).toBeLessThan(0.02); expect(Math.abs(w.player.position.z - z)).toBeLessThan(0.02);
+      w.hold('forward', 'sprint'); w.step(120, see); expect(lo).toBeGreaterThan(-0.01); expect(hi).toBeLessThan(0.06);
+      for (let i = 0; i < 5; i++) { w.press('jump'); w.step(50, see); }
+      expect(lo).toBeGreaterThan(-0.01); expect(w.player.grounded).toBe(true);
+    }
+  });
+});
+
 describe('steps', () => {
   it('takes a 0.4 m kerb and a stair at any speed without a check, and does not vault them', () => {
     for (const keys of [['forward'], ['forward', 'sprint'], ['forward', 'crouch']] as const) for (const [x, z0, z1] of [[22, -18, -21], [41, 1, -4.9]] as const) {
@@ -180,7 +194,7 @@ describe('stamina', () => {
 });
 
 describe('never stuck', () => {
-  it('is let out of solid walls', () => { w.at(-18, 1, -4); w.step(60); expect(w.inside()).toBe(false); });
+  it('is let out of solid walls, by the top from deep inside', () => { for (const y of [0, 1]) { w.at(-18, y, -4); w.step(60); expect(w.inside()).toBe(false); expect(w.local().y).toBeGreaterThan(3.3); expect(w.player.health).toBe(100); } });
   it('ends outside geometry after 60 s of a madman at the keys', () => {
     let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     for (const [x, z] of [[-18, 4], [12, 3], [22, 3], [-3, 4], [52, 3], [0, -15]]) {
@@ -212,6 +226,25 @@ describe('camera', () => {
     expect(w.game.camera.position.z - O.z).toBeGreaterThan(0.1);
     w.at(-50, 0, 30); for (let i = 0; i < 60; i++) w.step();
     expect(w.game.camera.position.z - w.player.position.z).toBeGreaterThan(2.5);
+  });
+});
+
+describe('drawing between steps', () => {
+  it('moves the camera evenly at 144 Hz and at 75 Hz', () => {
+    for (const hz of [144, 75]) {
+      w.game.settings.headBob = false;
+      w.at(-50, 0, 50); w.hold('forward', 'sprint'); w.step(60);
+      let acc = 0, last = w.game.camera.position.z; const d: number[] = [];
+      for (let i = 0; i < 200; i++) {
+        acc += 1 / hz; w.input.poll(1 / hz);
+        while (acc >= 1 / 60) { w.physics.fixedUpdate(1 / 60); w.player.fixedUpdate(1 / 60); w.input.endStep(); (w.game as any).tick++; acc -= 1 / 60; }
+        w.player.update(1 / hz);
+        if (i > 10) d.push(last - w.game.camera.position.z);
+        last = w.game.camera.position.z;
+      }
+      const want = 7.4 / hz;
+      expect(Math.min(...d)).toBeGreaterThan(want * 0.9); expect(Math.max(...d)).toBeLessThan(want * 1.1);
+    }
   });
 });
 

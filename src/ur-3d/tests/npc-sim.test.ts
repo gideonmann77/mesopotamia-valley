@@ -84,6 +84,29 @@ describe('the living city', () => {
   });
 });
 
+describe('version 1 people', () => {
+  const p = person({ id: 'k', role: 'scribe', home: 'place.b0', work: 'place.b44',
+    schedule: [{ watch: 'dawn', at: 'home' }, { watch: 'morning', at: 'place.b44' }, { watch: 'midday', at: 'place.b90' }, { watch: 'afternoon', at: 'place.b44' }, { watch: 'evening', at: 'home' }, { watch: 'night', at: 'home' }] });
+  it('keep the watches of their own schedule', async () => {
+    const w = await world({ people: [p] });
+    const n = w.npcs.byPerson('k')!;
+    for (const [hour, place] of [[9.5, 'place.b44'], [12.5, 'place.b90'], [15.5, 'place.b44']] as const) {
+      w.game.clock.set(1, hour); w.step(3);
+      const q = w.game.city.place(place)!.anchor;
+      expect(Math.hypot(n.position.x - q.x, n.position.z - q.z)).toBeLessThan(6);
+    }
+  });
+  it('are not seen before the day they come to the city', async () => {
+    const w = await world({ people: [{ ...p, awayUntil: 61 }] });
+    const n = w.npcs.byPerson('k')!;
+    w.game.clock.set(3, 9.5); w.step(100);
+    expect(n.indoors).toBe(true);
+    expect(w.npcs.near(n.position, 50)).toEqual([]);
+    w.game.clock.set(61, 9.5); w.step(100);
+    expect(n.indoors).toBe(false);
+  });
+});
+
 describe('witnesses', () => {
   const at = { x: 0, y: 0, z: -8 };
   it('one who faces the spot raises the cry, exactly once however many see it', async () => {
@@ -199,11 +222,11 @@ describe('orders', () => {
   });
   it('a bystander who saw him points the way', async () => {
     const w = await world();
-    const n = w.npcs.spawn(actor({ role: 'watch' }));
-    w.npcs.spawn(actor({ position: { x: 1, y: 0, z: -21 }, yaw: -Math.PI / 2 })); // looks down the side street
-    put(w.game, 0, -20);
+    const n = w.npcs.spawn(actor({ role: 'watch', position: { x: -10, y: 0, z: -20 } }));
+    w.npcs.spawn(actor({ position: { x: 20, y: 0, z: -22 }, yaw: 0 })); // at the corner, looking up the side street
+    put(w.game, 10, -20);
     w.npcs.order(n.id, { kind: 'chase', target: 'player', search: 20 });
-    w.step(60 * 12, (i) => { if (i > 40) put(w.game, Math.min(20 + i / 60, 27), -20); });
+    w.step(60 * 12, (i) => { if (i > 60) put(w.game, 20, -45); else if (i > 40) put(w.game, 300, 300); });
     expect(count(w.game, 'player-pointed-out')).toBeGreaterThan(0);
   });
   it('a watchman climbs after him onto a low roof; a soldier waits below', async () => {
@@ -239,7 +262,35 @@ describe('orders', () => {
   });
 });
 
+describe('noise', () => {
+  it('turns heads near by, and draws a searcher to it', async () => {
+    const w = await world();
+    const by = w.npcs.spawn(actor({ position: { x: 20, y: 0, z: 4 }, scripted: false }));
+    const n = w.npcs.spawn(actor({ role: 'watch' }));
+    w.npcs.order(n.id, { kind: 'chase', target: 'player', search: 30 }); // the player is far away: straight to searching
+    w.step(60 * 16);
+    expect(n.state).toBe('searching');
+    const at = { x: n.position.x, y: 0, z: n.position.z + 0 };
+    w.game.events.emit('noise', { at, radius: 12, kind: 'crash' });
+    expect(w.game.log.filter((l) => l.type === 'chase-phase').at(-1)!.e.phase).toBe('lost');
+    w.game.events.emit('noise', { at: { ...by.position }, radius: 10, kind: 'crash' });
+    expect(by.state).toBe('gawking');
+  });
+});
+
 describe('being hit', () => {
+  it('laying hands on a man is a crime once, even when another module reports it too', async () => {
+    const w = await world();
+    const a = w.npcs.spawn(actor());
+    put(w.game, 0, 1); w.step(2);
+    w.npcs.strike(a.id, 20, { x: 0, y: 0, z: -1 });
+    w.game.events.emit('crime', { kind: 'assault', at: a.position, victim: a.id });
+    expect(count(w.game, 'crime-witnessed')).toBe(1);
+    w.step(60);
+    w.npcs.order(a.id, { kind: 'fight', target: 'player' });
+    w.npcs.strike(a.id, 20, { x: 0, y: 0, z: -1 }); // self-defence
+    expect(count(w.game, 'crime-witnessed')).toBe(1);
+  });
   it('a shove moves him, never into a wall, and can knock over the next man', async () => {
     const w = await world();
     const a = w.npcs.spawn(actor({ position: { x: 0.5, y: 0, z: -10 } })), b = w.npcs.spawn(actor({ position: { x: 1.3, y: 0, z: -10 } }));

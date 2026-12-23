@@ -130,6 +130,35 @@ export class FogGrid {
   }
 }
 
+// ───────────── map lettering ─────────────
+
+function inside(o: readonly Vec2[], x: number, z: number): boolean {
+  let r = false;
+  for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
+    const a = o[i]!, b = o[j]!;
+    if (a.z > z !== b.z > z && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) r = !r;
+  }
+  return r;
+}
+/** For each region the point deepest inside ground that is its own (the smallest outline wins where they nest). */
+export function labelPoints(regions: readonly { id: string; outline: readonly Vec2[] }[], extent: number, step = 30): Map<string, Vec2> {
+  const area = (o: readonly Vec2[]) => Math.abs(o.reduce((s, a, i) => { const b = o[(i + 1) % o.length]!; return s + a.x * b.z - b.x * a.z; }, 0));
+  const order = regions.filter((r) => r.outline.length > 2).sort((a, b) => area(a.outline) - area(b.outline));
+  const n = Math.ceil((extent * 2) / step), own = new Int16Array(n * n).fill(-1), at = (i: number) => (i + 0.5) * step - extent;
+  for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) own[z * n + x] = order.findIndex((r) => inside(r.outline, at(x), at(z)));
+  const out = new Map<string, Vec2>(), best = new Map<string, number>();
+  const same = (x: number, z: number, k: number) => x >= 0 && z >= 0 && x < n && z < n && own[z * n + x] === k;
+  for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
+    const k = own[z * n + x]!;
+    if (k < 0) continue;
+    let r = 0;
+    grow: while (r < 12) { r++; for (let i = -r; i <= r; i++) if (!same(x + i, z - r, k) || !same(x + i, z + r, k) || !same(x - r, z + i, k) || !same(x + r, z + i, k)) break grow; }
+    const id = order[k]!.id, score = r - Math.hypot(at(x), at(z)) / 1e5; // ties go to the one nearer the city's heart
+    if (score > (best.get(id) ?? -1)) { best.set(id, score); out.set(id, { x: at(x), z: at(z) }); }
+  }
+  return out;
+}
+
 // ───────────── time ─────────────
 
 /** Later Babylonian month names, from the notes of version 1's months.json (I..XII). */
@@ -184,5 +213,11 @@ export function groupCrimes(crimes: readonly CrimeEvent[]): CrimeLine[] {
 export function prettyId(id: string): string {
   const s = id.slice(id.lastIndexOf('.') + 1).replace(/_/g, ' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+/** An amount of a good in its own unit: "2 minas", "60 sila", plain "3" for things that are counted. */
+export function quantity(n: number, unit?: string): string {
+  const q = Number.isInteger(n) ? String(n) : n.toFixed(1);
+  if (!unit || unit === 'count') return q;
+  return `${q} ${unit}${n !== 1 && (unit === 'mina' || unit === 'shekel') ? 's' : ''}`;
 }
 export function metres(d: number): string { return d >= 1000 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d)} m`; }

@@ -1,5 +1,5 @@
 import type { CityPlan, Game, Marker, Vec2 } from '../core/api';
-import { FogGrid, headingOf } from './logic';
+import { FogGrid, headingOf, labelPoints } from './logic';
 import { GLYPH, clayTile, glyphPath, h, type GlyphKind } from './dom';
 import { posOf } from './hud';
 
@@ -23,6 +23,7 @@ export class MapPanel {
   private cx = 0; private cz = 0; private scale = 1; // pixels per metre
   private dirty = true;
   private plan: CityPlan | null = null;
+  private names = new Map<string, Vec2>();
   private p!: { houses: Path2D; great: Path2D; ruins: Path2D; water: Path2D; wall: Path2D; banks: { path: Path2D; kind: string }[]; ways: { path: Path2D; width: number }[] };
 
   constructor(private game: Game, private fog: () => FogGrid, private markers: () => readonly Marker[], private visited: Set<string>) {
@@ -72,6 +73,7 @@ export class MapPanel {
 
   private build(plan: CityPlan) {
     this.plan = plan;
+    this.names = labelPoints(plan.districts, plan.extent);
     const houses = new Path2D(), great = new Path2D(), ruins = new Path2D(), water = new Path2D(), wall = new Path2D();
     for (const b of plan.buildings) {
       if (b.kind === 'wall_segment') continue;
@@ -195,7 +197,7 @@ export class MapPanel {
     cut(P.great, 'rgba(140,66,34,.46)', 1.5, 0.9);
     if (plan.wall.line.length) { d.strokeStyle = 'rgba(88,52,26,.6)'; d.lineWidth = Math.max(9, 3 * px); d.lineJoin = 'round'; d.stroke(P.wall); }
     d.strokeStyle = 'rgba(214,184,142,1)'; d.lineCap = 'butt';
-    for (const b of plan.wall.breaches) { d.beginPath(); d.arc(b.x, b.z, Math.max(b.width / 2, 5 * px), 0, 7); d.fillStyle = 'rgba(214,184,142,1)'; d.fill(); }
+    for (const b of plan.wall.breaches) { d.beginPath(); d.arc(b.x, b.z, Math.max(6, 3 * px), 0, 7); d.fillStyle = 'rgba(214,184,142,1)'; d.fill(); }
     world(d); d.globalCompositeOperation = 'destination-in'; d.imageSmoothingEnabled = true; d.imageSmoothingQuality = 'high';
     const span = fog.n * FogGrid.CELL;
     d.drawImage(this.fogMask(fog), -fog.extent, -fog.extent, span, span);
@@ -208,7 +210,6 @@ export class MapPanel {
     world(g);
     // What every child of Ur can draw from memory.
     g.fillStyle = 'rgba(72,104,112,.2)'; g.fill(P.water);
-    g.strokeStyle = 'rgba(52,78,86,.35)'; g.lineWidth = px; g.stroke(P.water);
     if (plan.wall.line.length) { g.strokeStyle = 'rgba(88,52,26,.3)'; g.lineWidth = Math.max(7, 2 * px); g.lineJoin = 'round'; g.stroke(P.wall); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.detail, 0, 0);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -253,12 +254,11 @@ export class MapPanel {
       write(l.name, this.sx(l.x), this.sy(l.z) + em * 1.35, isZig ? em * 1.08 : em * 0.94, isZig ? '700' : '400', 0.95);
     }
     for (const q of plan.districts) {
-      if (!this.visited.has(q.id) || !q.outline.length) continue;
-      let x = 0, z = 0;
-      for (const v of q.outline) { x += v.x; z += v.z; }
-      write(q.name.toUpperCase(), this.sx(x / q.outline.length), this.sy(z / q.outline.length), em * 0.9, '700', 0.6, `${em * 0.2}px`);
+      const at = this.names.get(q.id);
+      if (!at || !this.visited.has(q.id) || q.kind === 'rampart' || s > 2.2) continue;
+      write(q.name.toUpperCase(), this.sx(at.x), this.sy(at.z), em * 0.9, '700', 0.6, `${em * 0.2}px`);
     }
-    if (s > 1.1) for (const b of plan.buildings) if (b.name && fog.seen(b.x, b.z) && !marks.some((l) => l.name === b.name || (l.place && l.place === b.place))) write(b.name, this.sx(b.x), this.sy(b.z), em * 0.82, 'italic 400', 0.85);
+    if (s > 1.1) for (const b of plan.buildings) if (b.name && (s > 3.4 || !/^An? /.test(b.name)) && fog.seen(b.x, b.z) && !marks.some((l) => l.name === b.name || (l.place && l.place === b.place))) write(b.name, this.sx(b.x), this.sy(b.z), em * 0.82, 'italic 400', 0.85);
   }
 
   private landmark(g: CanvasRenderingContext2D, x: number, z: number, kind: GlyphKind) {
@@ -277,7 +277,7 @@ export class MapPanel {
       let x = this.sx(p.x), y = this.sy(p.z);
       if (goal) { x = Math.max(m, Math.min(this.W - m, x)); y = Math.max(m, Math.min(this.H - m, y)); }
       this.glyph(g, x, y, k.kind, em * (goal ? 1.6 : 1.25));
-      if (!k.label) continue;
+      if (!k.label || k.kind === 'home') continue; // his house has its name already
       g.font = `700 ${em * 0.9}px "Gentium Book Plus", Georgia, serif`; g.textAlign = 'left'; g.textBaseline = 'middle';
       const w = g.measureText(k.label).width, right = x + em * 1.1 + w < this.W - m;
       const lx = right ? x + em * 1.1 : x - em * 1.1 - w;

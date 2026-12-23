@@ -46,6 +46,8 @@ export interface Post {
   pts: Vec3[];
   face?: number;
   what?: string;
+  /** Only passing the time there. */
+  idle?: boolean;
 }
 
 export class Agent implements Npc {
@@ -115,7 +117,10 @@ export class Agent implements Npc {
   thinkAt = 0;
   home: Vec3 = { x: 0, y: 0, z: 0 };
   homeKnown = false;
+  /** Where he works now, and the place it belongs to ('' = his own trade's, as the city allows). */
   post: Post | null = null;
+  postAt = '';
+  readonly posts = new Map<string, Post | null>();
   partner: Agent | null = null;
   chatAt = 0;
   callAt = 0;
@@ -123,7 +128,7 @@ export class Agent implements Npc {
 
   // eyes
   losT = -1e9; losX = 0; losY = 0; losZ = 0; los = false;
-  seesT = -1e9; sees = false;
+  seesT = -1e9; seesX = 0; seesZ = 0; sees = false;
   sawPlayerT = -1e9; sawX = 0; sawY = 0; sawZ = 0;
 
   // looks

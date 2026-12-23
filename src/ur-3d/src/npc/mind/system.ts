@@ -1,18 +1,18 @@
 import type {
-  Game, Looks, Npc, NpcApi, NpcId, NpcOrder, PersonData, SpawnNpc, System, Vec3,
+  CrimeEvent, Game, Looks, Npc, NpcApi, NpcId, NpcOrder, PersonData, SpawnNpc, System, Vec3,
 } from '../../core/api';
 import { hash32, mulberry32 } from '../../core/rng';
 import type { AnimName, Bodies, CreateBodies } from '../body/api';
 import { Agent, type ReactKind } from './agent';
 import { fillerCast, guard, looksFor, placeholderCast } from './cast';
-import { Places, placeByHour, tickDay, tickDayFar } from './daily';
+import { absent, Places, placeByHour, tickDay, tickDayFar } from './daily';
 import { StreetGraph } from './graph';
 import { SpatialHash } from './hash';
 import * as L from './lines';
 import { followRoute, lineClear, tickHop } from './move';
 import { beginOrder, tickOrder } from './orders';
 import { inCone, sightRange } from './perception';
-import { dodge, endReact, endTalk, onCrime, setReact, shoved, struck, tickReact } from './react';
+import { dodge, endReact, endTalk, onCrime, onNoise, setReact, shoved, struck, tickReact } from './react';
 import { rng } from '../../core/rng';
 import { Route } from './route';
 
@@ -24,11 +24,11 @@ import { Route } from './route';
 const ACTIVE_IN = 125, ACTIVE_OUT = 150;
 const HEAR = 14, HEAR_SHOUT = 30;
 /** Invented neighbours that fill out the named cast. */
-const FILL = 240;
+const FILL = 620;
 
 export interface NpcOptions {
   bodies: CreateBodies;
-  /** How many invented neighbours (default 240). */
+  /** How many invented neighbours (default 620). */
   fill?: number;
   /** Spawn the watch and the soldiers (default yes). */
   guards?: boolean;
@@ -52,7 +52,7 @@ export class NpcSystem implements System, NpcApi {
   /** The player as the people see him, refreshed each step. */
   readonly pl: PlayerView = { x: 0, y: 0, z: 0, vx: 0, vz: 0, speed: 0, high: false, away: false };
   /** Where a chaser stood when one last had the player in sight. */
-  readonly sighting = { t: -1e9, x: 0, z: 0 };
+  readonly sighting = { t: -1e9, by: 0, x: 0, z: 0, at: { x: 0, y: 0, z: 0 } };
   readonly goal: Vec3 = { x: 0, y: 0, z: 0 };
   readonly witnesses: Agent[] = [];
   /** Thefts nobody saw: the owner will notice within the minute. */
@@ -74,6 +74,7 @@ export class NpcSystem implements System, NpcApi {
   private way: Vec3[] | null = null;
   private scratch = new Int32Array(48);
   private chasing = 0;
+  private drawnTick = 0;
 
   constructor(private opts: NpcOptions) {}
 
@@ -85,10 +86,12 @@ export class NpcSystem implements System, NpcApi {
     this.rand = mulberry32(hash32(this.seed, 'npcs'));
     this.graph = new StreetGraph(game.city.plan);
     this.places = new Places(game.city);
+    this.obstruct();
     this.bodies = await this.opts.bodies(game);
     this.populate();
     game.npcs = this;
-    game.events.on('crime', (e) => onCrime(this, e));
+    game.events.on('crime', (e) => this.onDeed(e));
+    game.events.on('noise', (e) => onNoise(this, e));
     game.events.on('hour', () => this.gossipHour());
     game.save.register('npcs', () => this.toSave(), (d) => this.fromSave(d));
     game.interact.add({
@@ -100,6 +103,16 @@ export class NpcSystem implements System, NpcApi {
     this.lastElapsed = game.clock.elapsed;
     this.look();
     this.retier();
+  }
+
+  /** Stalls, wells, trees and the like stand in the open: known to those who walk round them. */
+  readonly things = new SpatialHash(3, 4096);
+  thingR = new Float32Array(0); thingX = new Float32Array(0); thingZ = new Float32Array(0);
+  private obstruct() {
+    const R: Partial<Record<string, number>> = { stall: 0.8, well: 0.8, oven: 0.55, tree: 0.3, prop_cluster: 0.55, shrine: 0.35, fire: 0.45, game_board: 0.3 };
+    const c = this.game.city, l = c.plan.anchors.filter((a) => R[a.kind] !== undefined && c.buildingAt(a.x, a.z) < 0);
+    this.thingR = new Float32Array(l.length); this.thingX = new Float32Array(l.length); this.thingZ = new Float32Array(l.length);
+    l.forEach((a, i) => { this.things.insert(i, a.x, a.z); this.thingR[i] = R[a.kind]!; this.thingX[i] = a.x; this.thingZ[i] = a.z; });
   }
 
   private populate() {
@@ -127,7 +140,7 @@ export class NpcSystem implements System, NpcApi {
   private enrol(p: PersonData): Agent {
     const looks: Looks = { ...looksFor(rng(hash32(this.seed, p.id, 'looks')), p.role, p.looks.sex ?? 'm', p.looks.age ?? 'adult'), sex: 'm', age: 'adult', ...strip(p.looks) };
     const a = this.add(new Agent(this.nextId++, { person: p.id.startsWith('neighbour.') || p.id.startsWith('ward.') ? null : p.id, name: p.name, role: p.role, looks, position: { x: 0, y: 0, z: 0 }, seed: this.seed, data: p }));
-    this.places.settle(this, a);
+    this.places.settle(a);
     placeByHour(this, a);
     return a;
   }
@@ -141,7 +154,7 @@ export class NpcSystem implements System, NpcApi {
       const looks = p.looks as Looks;
       const a = this.add(new Agent(this.nextId++, { person: null, name: p.name, role, looks, position: { x: 0, y: 0, z: 0 }, seed: this.seed, data: p }));
       if (pts) a.post = { kind: 'beat', pts, face };
-      this.places.settle(this, a);
+      this.places.settle(a);
       placeByHour(this, a);
       return a;
     };
@@ -151,7 +164,18 @@ export class NpcSystem implements System, NpcApi {
       for (let i = 0; i < day; i++) man('watch', `${d.id}.day${i}`, d.id, [6, 18.6]);
       man('watch', `${d.id}.night`, d.id, [18.2, 6.2]);
     }
-    for (const g of plan.wall.gates) {
+    // Posts the city marks out: at the gates, the barracks, the temple doors.
+    const marked = plan.anchors.filter((q) => q.kind === 'gate_post');
+    for (const q of marked) {
+      const door = q.what !== 'watch' && q.what !== 'soldier';
+      if (door && (q.district !== 'precinct' || hash32(q.id) % 2)) continue;
+      const near = plan.wall.gates.find((g) => Math.hypot(g.x - q.x, g.z - q.z) < 40);
+      const role = q.what === 'soldier' || /great/.test(near?.id ?? '') ? 'soldier' as const : 'watch' as const;
+      const at = [this.places.spot(q.x, q.z)], face = Math.atan2(-Math.cos(q.rot), Math.sin(q.rot));
+      man(role, `${q.id}.day`, q.district, [5.8, 18.4], at, face);
+      if (!door || hash32(q.id) % 4 === 0) man(role, `${q.id}.night`, q.district, [18.2, 6], at, face);
+    }
+    for (const g of marked.length ? [] : plan.wall.gates) {
       const role = /great/.test(g.id + g.name.toLowerCase()) ? 'soldier' as const : 'watch' as const;
       const d = c.districtAt(g.x, g.z) ?? 'rampart';
       for (let i = 0; i < 4; i++) {
@@ -161,7 +185,7 @@ export class NpcSystem implements System, NpcApi {
     }
     const barracks = plan.buildings.find((b) => b.kind === 'barracks');
     const great = plan.wall.gates.find((g) => /great/.test(g.id + g.name.toLowerCase()));
-    if (barracks) for (let i = 0; i < 4; i++) man('soldier', `barracks.${i}`, barracks.district, i < 3 ? [5.5, 19] : [18.5, 6], [this.places.door(barracks, barracks.doors[0], i + 1).at], this.places.door(barracks, barracks.doors[0]).out);
+    if (barracks && !marked.length) for (let i = 0; i < 4; i++) man('soldier', `barracks.${i}`, barracks.district, i < 3 ? [5.5, 19] : [18.5, 6], [this.places.door(barracks, barracks.doors[0], i + 1).at], this.places.door(barracks, barracks.doors[0]).out);
     const dub = c.landmark('dublamah') ?? c.place('place.dublamah')?.anchor ?? null;
     if (great) {
       const a = this.places.spot(great.x, great.z, 3), b = dub ? this.places.spot(dub.x, dub.z, 3) : this.places.spot(0, 60, 3);
@@ -212,7 +236,7 @@ export class NpcSystem implements System, NpcApi {
     a.slot = this.list.length; this.list.push(a); this.ids.set(id, a);
     if (def.person && !this.persons.has(def.person)) this.persons.set(def.person, a);
     if (a.scripted) a.order = { kind: 'stay' };
-    else { this.places.settle(this, a); a.thinkAt = this.now + 2; }
+    else { this.places.settle(a); a.thinkAt = this.now + 2; }
     if (a.pinned) this.wake(a);
     a.d2 = dist2(a.position, this.pl);
     return a;
@@ -239,13 +263,29 @@ export class NpcSystem implements System, NpcApi {
   order(id: NpcId, order: NpcOrder) {
     const a = this.ids.get(id);
     if (!a) return;
+    this.look();
     beginOrder(this, a, order);
     if (order.kind !== 'default') this.wake(a);
   }
   orderOf(id: NpcId): NpcOrder { return this.ids.get(id)?.order ?? { kind: 'default' }; }
 
-  shove(id: NpcId, dir: Vec3, force: number) { this.shoveFrom(id, dir, force, 'player'); }
-  strike(id: NpcId, damage: number, dir: Vec3) { this.hurt(id, damage, dir, 'player'); }
+  shove(id: NpcId, dir: Vec3, force: number) { this.shoveFrom(id, dir, force, 'player'); this.wronged(id, 'shove'); }
+  strike(id: NpcId, damage: number, dir: Vec3) { this.hurt(id, damage, dir, 'player'); this.wronged(id, 'assault'); }
+  /** Laying hands on someone is a crime, unless he began it. */
+  private wronged(id: NpcId, kind: 'shove' | 'assault') {
+    const a = this.ids.get(id);
+    if (!a || a.indoors || (a.order.kind === 'fight' && a.order.target === 'player' && !a.guard)) return;
+    this.game.events.emit('crime', { kind, at: { ...a.position }, victim: id });
+  }
+  /** The same deed reported by two modules in one breath counts once. */
+  private lastDeed = { kind: '', victim: -1 as NpcId | undefined, t: -1e9 };
+  private onDeed(e: CrimeEvent) {
+    const l = this.lastDeed;
+    if (e.victim !== undefined && l.kind === e.kind && l.victim === e.victim && this.now - l.t < 0.25) return;
+    l.kind = e.kind; l.victim = e.victim; l.t = this.now;
+    this.look();
+    onCrime(this, e);
+  }
   shoveFrom(id: NpcId, dir: Vec3, force: number, by: 'player' | NpcId) { const a = this.ids.get(id); if (a) { this.wake(a); shoved(this, a, dir, force, by); } }
   hurt(id: NpcId, damage: number, dir: Vec3, by: 'player' | NpcId) { const a = this.ids.get(id); if (a) { this.wake(a); struck(this, a, damage, dir, by); } }
 
@@ -283,9 +323,10 @@ export class NpcSystem implements System, NpcApi {
 
   /** A chaser looks round as he runs: no cone, a little farther than a man at his ease. Four times a second. */
   watchesPlayer(a: Agent): boolean {
-    if (this.now - a.seesT < 0.25) return a.sees;
-    a.seesT = this.now;
-    const p = this.pl, d = Math.sqrt(dist2(a.position, p));
+    const p = this.pl;
+    if (this.now - a.seesT < 0.25 && Math.abs(p.x - a.seesX) + Math.abs(p.z - a.seesZ) < 3) return a.sees;
+    a.seesT = this.now; a.seesX = p.x; a.seesZ = p.z;
+    const d = Math.sqrt(dist2(a.position, p));
     const vis = Math.max(this.game.player.visibility ?? 1, d < 4 ? 0.6 : 0);
     return (a.sees = d <= this.range * 1.25 * vis && a.react?.kind !== 'down' && this.line(a, p));
   }
@@ -378,6 +419,8 @@ export class NpcSystem implements System, NpcApi {
     if (Math.hypot(pts[0]!.x - from.x, pts[0]!.z - from.z) > 0.3) pts.unshift({ x: from.x, y: from.y, z: from.z });
     const e = pts[pts.length - 1]!;
     if (Math.hypot(e.x - to.x, e.z - to.z) > 0.3) pts.push({ x: to.x, y: this.game.city.heightAt(to.x, to.z), z: to.z });
+    // The nearest corner may lie behind him: do not go back to it only to come past again.
+    trim(pts); pts.reverse(); trim(pts); pts.reverse();
     return new Route(pts);
   }
 
@@ -415,7 +458,7 @@ export class NpcSystem implements System, NpcApi {
     let n = 0;
     for (const a of this.list) {
       if (n >= 2) return;
-      if (!a.indoors || a.order.kind !== 'default' || !a.homeKnown || dist2(a.position, at) > 900) continue;
+      if (!a.indoors || a.order.kind !== 'default' || !a.homeKnown || a.where !== 'home' || absent(this, a) || dist2(a.position, at) > 900) continue;
       if (a.position.x === this.pl.x || dist2(a.position, this.pl) < 9) continue;
       this.comeOut(a); this.wake(a); a.phase = 'go'; a.route = null;
       setReact(this, a, 'gawk', 6 + a.rand() * 5, at.x, at.z);
@@ -440,7 +483,7 @@ export class NpcSystem implements System, NpcApi {
 
   /** He speaks to the player: a greeting, or if asked, what he has on his mind. */
   greet(a: Agent, asked = false) {
-    const cold = a.regard <= -20, warm = a.regard >= 30, own = a.data;
+    const cold = a.regard <= -20, warm = a.regard >= 30, own = this.lines(a);
     const fresh = a.greetedDay !== this.game.clock.day;
     a.greetedDay = this.game.clock.day;
     let lines: readonly string[];
@@ -455,6 +498,11 @@ export class NpcSystem implements System, NpcApi {
       if (!cold) a.regard = Math.min(100, a.regard + (fresh ? 2 : 0));
     } else if (!this.bark(a, lines, 1)) { a.greetedDay = -1; return; }
     if (this.facing(a) || asked) a.met = true;
+  }
+
+  /** What he has to say these days. */
+  private lines(a: Agent): { barks: readonly string[]; gossip: readonly string[] } | undefined {
+    return (a.person && this.game.content.person(a.person) && this.game.content.talk?.(a.person, this.game.clock.day)) || a.data;
   }
 
   private facing(a: Agent): boolean {
@@ -491,7 +539,7 @@ export class NpcSystem implements System, NpcApi {
       const c = this.chats[i]!;
       if (c.a.partner !== c.b || this.now > c.until || c.step > 1) { this.chats.splice(i, 1); continue; }
       if (this.now < c.at) continue;
-      const w = c.step ? c.b : c.a, lines = w.data?.gossip.length ? w.data.gossip : w.data?.barks ?? [];
+      const w = c.step ? c.b : c.a, own = this.lines(w), lines = own?.gossip.length ? own.gossip : own?.barks ?? [];
       if (w.d2 < 144 && this.bark(w, lines, 1)) { c.step++; c.at = this.now + 4.2; } else c.at = this.now + 1;
     }
   }
@@ -618,12 +666,14 @@ export class NpcSystem implements System, NpcApi {
 
   update(dt: number) {
     if (!this.bodies) return;
-    let made = 0;
+    // A few new bodies a frame, so that a corner turned costs nothing; all of them after a jump (tools, sleep).
+    let room = this.tick - this.drawnTick > 20 ? 1000 : 3;
+    this.drawnTick = this.tick;
     for (const a of this.active) {
       if (!a.body) {
-        if (made >= 3 && !a.pinned) continue; // a few a frame, so that a corner turned costs nothing
+        if (room <= 0 && !a.pinned) continue;
         a.body = this.bodies.create(a.looks, a.seed);
-        a.bodyAnim = null; a.bodyCarry = a.looks.carries ?? 'none'; made++;
+        a.bodyAnim = null; a.bodyCarry = a.looks.carries ?? 'none'; room--;
       }
       this.draw(a, a.body, dt);
     }
@@ -676,6 +726,16 @@ export class NpcSystem implements System, NpcApi {
   dispose() { for (const a of this.list) a.body?.dispose(); }
 }
 
+/** Drops the second point when going to it would double back along the stretch that follows. */
+function trim(pts: Vec3[]) {
+  while (pts.length > 2) {
+    const a = pts[0]!, b = pts[1]!, c = pts[2]!;
+    const dx = c.x - b.x, dz = c.z - b.z, l2 = dx * dx + dz * dz;
+    const t = l2 > 0.01 ? ((a.x - b.x) * dx + (a.z - b.z) * dz) / l2 : 0;
+    if (l2 > 0.01 && !(t > 0 && t < 1 && Math.hypot(b.x + dx * t - a.x, b.z + dz * t - a.z) < 1.6)) return;
+    pts.splice(1, 1);
+  }
+}
 function dist2(a: Vec3, b: Vec3) { const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z; return x * x + y * y + z * z; }
 const lower = (s: string) => s[0]!.toLowerCase() + s.slice(1);
 function strip<T extends object>(o: T): T { return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T; }

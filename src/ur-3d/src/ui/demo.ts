@@ -11,7 +11,8 @@ import type { Menu } from './menu';
  * in a browser it walks through them by itself.
  */
 interface Parts {
-  open(p: 'title' | 'pause' | 'map' | 'journal'): void; close(): void; fog: FogGrid; map: MapPanel; journal: Journal; menu: Menu; visited: Set<string>;
+  refog(): void;
+  open(p: 'title' | 'pause' | 'map' | 'journal'): void; close(): void; readonly fog: FogGrid; map: MapPanel; journal: Journal; menu: Menu; visited: Set<string>;
   meet(id: string, name: string, words: string): void;
 }
 
@@ -39,8 +40,8 @@ export function startDemo(game: Game, hud: Hud, parts: Parts, auto: boolean) {
   const heat = { level: 0, cooling: 0, seen: false, record: [], add() {}, clear() {}, bribe: () => false };
   const interact = { add() {}, remove() {}, current: null as any, holdProgress: 0 };
   const format = (n: number) => [n >= 180 ? `${Math.floor(n / 180)} shekels` : '', n % 180 ? `${n % 180} grains` : ''].filter(Boolean).join(' ') || 'no silver';
-  const wallet = { grains: 5790, items: new Map([['good.tin', 10], ['good.barley', 2], ['good.carnelian_string', 1]]), format, add() {}, pay: () => false, give() {}, take: () => false, has: () => false };
-  const goods: Record<string, any> = { 'good.tin': { name: 'Tin', unit: 'minas', price: 720 }, 'good.barley': { name: 'Barley', unit: 'sacks', price: 60 }, 'good.carnelian_string': { name: 'String of carnelian', unit: 'string', price: 900 } };
+  const wallet = { grains: 5790, items: new Map([['good.tin', 10], ['good.barley', 120], ['good.carnelian_string', 1]]), format, add() {}, pay: () => false, give() {}, take: () => false, has: () => false };
+  const goods: Record<string, any> = { 'good.tin': { name: 'Tin', unit: 'mina', price: 720 }, 'good.barley': { name: 'Barley', unit: 'sila', price: 0.6 }, 'good.carnelian_string': { name: 'String of carnelian', unit: 'count', price: 900 } };
   const jobs = { all: JOBS, active: null as JobInfo | null, start: () => false, abandon() { jobs.active = null; }, complete() {} };
   const codex = { found: CODEX, total: 126, discover() {}, has: () => true, entry: (id: string) => CODEX.find((e) => e.id === id) ?? null };
   const content = { people: [], goods: [], codex: CODEX, good: (id: string) => goods[id] ?? null, person: (id: string) => (PEOPLE[id] ? { id, name: PEOPLE[id]![0], line: PEOPLE[id]![1], district: 'old_quarter', mark: id.endsWith('ninsun') ? 'invented' : 'attested' } : null) };
@@ -68,7 +69,7 @@ export function startDemo(game: Game, hud: Hud, parts: Parts, auto: boolean) {
     hold: () => { interact.current = { prompt: () => 'Hear Warad-Sîn out', hold: 1 }; interact.holdProgress = 0.62; },
     speech: () => { game.ui.subtitle('a porter', 'Out of the way! Out of the way!', 60); game.ui.subtitle('Ea-nāṣir', 'The copper is good copper.', 60); game.ui.subtitle('Amat-Ninsun', 'Years without a word, and he comes home over the neighbours’ roof with a stolen jar under his arm.', 60); },
     toasts: () => {
-      game.events.emit('silver-changed', { grains: 0, delta: 12, why: 'sold dates' }); game.events.emit('item-changed', { item: 'good.barley', qty: 1, delta: -1 });
+      game.events.emit('silver-changed', { grains: 0, delta: 12, why: 'sold dates' }); game.events.emit('item-changed', { item: 'good.barley', qty: 60, delta: -60 });
       game.ui.toast('The ward will remember this', 'bad');
       game.events.emit('discovered', { id: 'd.weigh' }); game.events.emit('discovered', { id: 'd.cry' });
     },
@@ -95,7 +96,7 @@ export function startDemo(game: Game, hud: Hud, parts: Parts, auto: boolean) {
     mapclose: () => { parts.open('map'); parts.map.view(player.position.x, player.position.z, 260); },
   };
   const show = (name: string) => { install(); clear(); states[name]!(); };
-  (window as any).__uiDemo = { names: Object.keys(states), show };
+  (window as any).__uiDemo = { names: Object.keys(states), show, refog: parts.refog };
   if (!auto) return;
   let i = 0;
   const names = Object.keys(states).filter((n) => n !== 'title');

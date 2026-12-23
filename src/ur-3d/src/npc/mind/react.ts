@@ -229,6 +229,27 @@ function respond(s: NpcSystem, a: Agent, e: CrimeEvent, mine: boolean, first: bo
   setReact(s, a, 'gawk', 4 + roll * 5, x, z, roll < 0.5 || first);
 }
 
+/** A crash, a whistle, running feet: idle heads turn, and those who search go to it. */
+export function onNoise(s: NpcSystem, e: { at: Vec3; radius: number; kind: string }) {
+  let heads = 0;
+  for (const a of s.list) {
+    if (!a.active || a.indoors) continue;
+    if (Math.hypot(a.position.x - e.at.x, a.position.z - e.at.z) > e.radius) continue;
+    const c = a.chase;
+    if (c?.phase === 'search') {
+      c.at.x = e.at.x; c.at.y = e.at.y; c.at.z = e.at.z; a.route = null;
+      beginSearchAgain(s, a);
+    } else if (e.kind !== 'running' && e.kind !== 'thud' && heads < 6 && !a.react && !a.scripted && a.order.kind === 'default' && s.now - a.reactedAt > 6) {
+      heads++;
+      setReact(s, a, 'gawk', 1.6 + a.rand() * 1.6, e.at.x, e.at.z);
+    }
+  }
+}
+function beginSearchAgain(s: NpcSystem, a: Agent) {
+  a.chase!.phase = 'lost'; a.chase!.since = s.now;
+  s.game.events.emit('chase-phase', { npc: a.id, phase: 'lost' });
+}
+
 /** Someone comes through at a run: out of his way. */
 export function dodge(s: NpcSystem, a: Agent) {
   const pl = s.pl, p = a.position;

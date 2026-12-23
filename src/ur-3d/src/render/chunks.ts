@@ -39,7 +39,12 @@ vec3 urSky( vec3 d ) {
 	float c4 = c * c; c4 *= c4;
 	float c32 = c4 * c4; c32 *= c32;
 	// The sun's side of the sky: a low band along the horizon, a broad bloom, a tight aureole.
-	col += urAtm[2].rgb * ( az2 * exp( - y * 8.0 ) * 0.55 + c4 * 0.16 * ( 0.4 + low ) + c32 * 0.45 ) * urAtm[3].w;
+	// The band replaces the blue rather than adding to it (orange over blue would go pink) and
+	// passes through straw yellow on its way up.
+	float gl = max( urAtm[2].r, 1e-4 ), band = az2 * exp( - y * 7.0 ) * urAtm[3].w * min( gl * 1.7, 1.0 );
+	vec3 straw = vec3( gl * 0.78, gl * 0.66, gl * 0.42 );
+	col = mix( col, mix( urAtm[2].rgb, straw, smoothstep( 0.03, 0.20, y ) ) * 0.85, band * 0.94 );
+	col += urAtm[2].rgb * ( c4 * 0.13 * ( 0.4 + low ) + c32 * 0.45 ) * urAtm[3].w * smoothstep( - 0.09, 0.03, urAtm[3].y );
 	// Belt of Venus: the rose band over the earth's shadow, opposite the sun at twilight.
 	float belt = ( 1.0 - az ) * ( 1.0 - az ) * smoothstep( 0.02, 0.14, y ) * ( 1.0 - smoothstep( 0.16, 0.40, y ) );
 	col += vec3( 0.20, 0.09, 0.12 ) * belt * urAtm[4].z;
@@ -51,7 +56,7 @@ vec3 urSky( vec3 d ) {
 #endif
 `;
 
-const HAZE_GLSL = /* glsl */`
+export const HAZE_GLSL = /* glsl */`
 // rel: from the camera to the point, in world axes.
 vec3 urHaze( vec3 col, vec3 rel ) {
 	float dist = length( rel );

@@ -32,6 +32,8 @@ export interface Variant {
   key: string;
   rig: Rig;
   head: [number, number, number];
+  /** How far the standing legs are brought in, radians. */
+  narrow: number;
   /** Radians of stoop. */
   stoop: number;
 }
@@ -157,11 +159,11 @@ export class Poser {
   }
 
   /** Closes the hand round something. */
-  private fist(right: boolean, w: number) {
+  private fist(right: boolean, w: number, curl = 1) {
     const h = right ? J.handR : J.handL, s = right ? 1 : -1;
     for (let k = 0; k < 6; k++) {
-      const b = h + 1 + k, an = k < 2 ? 0 : k % 2 === 0 ? 1.25 : 2.6;
-      if (k < 2) axis(0, 1, 0, s * (k ? 0.9 : 0.4), q2); else axis(0, 0, 1, s * an, q2);
+      const b = h + 1 + k, an = k < 2 ? 0 : (k % 2 === 0 ? 1.25 : 2.6) * curl * (k < 4 ? 0.9 : 1);
+      if (k < 2) axis(0, 1, 0, s * (k ? 0.9 : 0.4) * curl, q2); else axis(0, 0, 1, s * an, q2);
       const o = b * 4, ho = h * 4;
       // hand * curl
       const a = Q[ho], c = Q[ho + 1], d = Q[ho + 2], g = Q[ho + 3], x = q2[0], y = q2[1], z = q2[2], t = q2[3];
@@ -182,7 +184,7 @@ export class Poser {
         this.at(J.head, -0.1, 1.6, 0.17, u); this.reach(true, u[0], u[1], u[2], -0.35, -0.2, 0.1, w);
         this.at(J.head, 0.1, 1.6, 0.17, u); this.reach(false, u[0], u[1], u[2], 0.35, -0.2, 0.1, w); break;
       case 'pray': // the right hand raised before the mouth, the left at the waist, as on the seals
-        this.at(J.spine3, -0.09, 1.56 + s * 0.01, 0.27, u); this.reach(true, u[0], u[1], u[2], -0.2, -0.4, 0, w);
+        this.at(J.head, -0.075, 1.48 + s * 0.008, 0.235, u); this.reach(true, u[0], u[1], u[2], -0.22, -0.4, 0.05, w);
         this.at(J.spine2, 0.0, 1.17, 0.21, u); this.reach(false, u[0], u[1], u[2], 0.35, -0.2, -0.05, w); break;
       case 'wave':
         this.at(J.spine3, -0.36 + Math.sin(k * Math.PI * 6) * 0.11, 1.86, 0.14, u); this.reach(true, u[0], u[1], u[2], -0.4, -0.1, 0, w); break;
@@ -222,6 +224,11 @@ export class Poser {
       this.turn(0, 1, 0, 0.62 * wr, J.thighL, J.footL + 2); this.turn(0, 1, 0, -0.62 * wr, J.thighR, J.footR + 2);
       this.turn(1, 0, 0, 0.35 * wr, J.thighL, J.thighL + 1); this.turn(1, 0, 0, 0.35 * wr, J.thighR, J.thighR + 1);
     }
+    const ease = (s.a.ease ?? 0) * (1 - w) + (s.b?.ease ?? 0) * w;
+    if (ease > 0) { // feet closer together
+      const e = ease * (s.a.gait ? 0.03 : s.a.clip === 'Idle_Loop' || s.a.clip === 'Idle_Talking_Loop' ? vr.narrow : 0);
+      this.turn(0, 0, 1, -e, J.thighL, J.ballL + 1); this.turn(0, 0, 1, e, J.thighR, J.ballR + 1);
+    }
     if (vr.stoop) { this.turn(1, 0, 0, vr.stoop, 1, 26); this.turn(1, 0, 0, vr.stoop * 0.5, 2, 26); this.turn(1, 0, 0, -vr.stoop * 1.1, 4, 6); }
     let yaw = s.lookYaw;
     if (la === 'search') yaw += Math.sin(ka * Math.PI) * 0.9 * (1 - w);
@@ -233,6 +240,7 @@ export class Poser {
     for (let n = 0; n < 3; n++) P[n] = pel[n] * hip;
     P[1] += wr * 0.62;
     this.place(1, B);
+    if (ease > 0) { this.fist(true, ease * 0.85, 0.28); this.fist(false, ease * 0.85, 0.28); }
     if (la) this.layer(la, ka, 1 - w);
     if (lb && w > 0.01) this.layer(lb, kb, w);
     const socket = this.carry(out, off, s, la === 'pole' || (lb === 'pole' && w > 0.5));
@@ -337,11 +345,13 @@ export class Poser {
     q1[0] = Q[0]; q1[1] = Q[1]; q1[2] = Q[2]; q1[3] = Q[3]; pre(q2, q1, 0);
     this.ring(out, off + J.knee * 12, J.calfL, J.calfR, kx, ky, kz, k0y, k0z, 0, 0, 1);
     // ankles
-    const ax = mid(J.footL, J.footR, P, 0), ay = mid(J.footL, J.footR, P, 1), az = mid(J.footL, J.footR, P, 2);
+    // Walking, the hem keeps to the planted foot; the lifted one only pushes at it.
+    const lift = P[J.footL * 3 + 1] - P[J.footR * 3 + 1], wl = 0.5 - Math.max(-0.38, Math.min(0.38, lift * 2.2)), wR = 1 - wl;
+    const ax = P[J.footL * 3] * 0.5 + P[J.footR * 3] * 0.5, ay = P[J.footL * 3 + 1] * wl + P[J.footR * 3 + 1] * wR, az = P[J.footL * 3 + 2] * wl + P[J.footR * 3 + 2] * wR;
     const a0y = mid(J.footL, J.footR, R, 1), a0z = mid(J.footL, J.footR, R, 2);
     rot(q1, 0, 0, a0y - k0y, a0z - k0z, v);
     fromTo(v[0], v[1], v[2], ax - kx, ay - ky, az - kz, q2); pre(q2, q1, 0);
-    this.ring(out, off + J.hem * 12, J.footL, J.footR, ax, ay, az, a0y, a0z, swayX, swayZ, 0.85);
+    this.ring(out, off + J.hem * 12, J.footL, J.footR, ax, ay, az, a0y, a0z, swayX, swayZ, 0.6);
   }
 
   /** q1 holds the ring's turn. Each of the eight is moved out as far as the further leg pushes it. */
@@ -354,7 +364,7 @@ export class Poser {
       const h0 = Math.max(R[l * 3] * ex + (R[l * 3 + 2] - c0z) * ez, R[r * 3] * ex + (R[r * 3 + 2] - c0z) * ez);
       rot(q1, 0, ex, 0, ez, v);
       const h = Math.max((P[l * 3] - cx) * v[0] + (P[l * 3 + 1] - cy) * v[1] + (P[l * 3 + 2] - cz) * v[2], (P[r * 3] - cx) * v[0] + (P[r * 3 + 1] - cy) * v[1] + (P[r * 3 + 2] - cz) * v[2]);
-      const d = Math.max(-0.05, Math.min(0.42, (h - h0) * k));
+      const d = Math.max(-0.05, Math.min(0.34, (h - h0) * k));
       writeMat(out, o + i * 12, q1, 0, tx + v[0] * d, ty + v[1] * d, tz + v[2] * d);
     }
   }

@@ -1,6 +1,6 @@
 import type { Door } from '../../core/api';
 import type { Rng } from '../../core/rng';
-import { area, centroid, clamp, corners, cross, dist, Hash, inside, lerp, projT, rectOverlap, rectSegDist, toLocal, toWorld, type P, type Rect } from './geom';
+import { len, area, centroid, clamp, corners, cross, dist, Hash, inside, lerp, projT, rectOverlap, rectSegDist, toLocal, toWorld, type P, type Rect } from './geom';
 import type { Face, Network, PolyEdge } from './network';
 
 /**
@@ -22,9 +22,9 @@ export interface Style {
   blind: number;
 }
 export const STYLES: Record<string, Style> = {
-  dense: { grid: false, deep: 28, long: 62, lanes: [3, 2.8, 2.4], mix: [0.42, 0.48, 0.1], blind: 0.6 },
-  poor: { grid: false, deep: 25, long: 58, lanes: [3.2, 2.8, 2.4], mix: [0.6, 0.36, 0.04], blind: 0.5 },
-  good: { grid: false, deep: 30, long: 66, lanes: [3.2, 3, 2.6], mix: [0.24, 0.6, 0.16], blind: 0.45 },
+  dense: { grid: false, deep: 29, long: 76, lanes: [3, 2.8, 2.5], mix: [0.16, 0.62, 0.24], blind: 0.75 },
+  poor: { grid: false, deep: 27, long: 74, lanes: [3.2, 2.8, 2.5], mix: [0.22, 0.64, 0.17], blind: 0.7 },
+  good: { grid: false, deep: 30, long: 76, lanes: [3.2, 3, 2.6], mix: [0.12, 0.66, 0.26], blind: 0.6 },
   villa: { grid: true, deep: 36, long: 82, lanes: [5.5, 5, 5], mix: [0.08, 0.4, 0.52], blind: 0 },
   quay: { grid: true, deep: 40, long: 70, lanes: [4, 4, 3.5], mix: [0, 0.35, 0.65], blind: 0 },
 };
@@ -135,7 +135,7 @@ export function cutFace(net: Network, face: Face, st: Style, r: Rng, out: Face[]
   const b = tightBox(face.v), long = b.u1 - b.u0, deep = b.v1 - b.v0, A = area(face.v);
   const lane = st.lanes[Math.min(2, level < 2 ? 0 : level < 4 ? 1 : 2)]!;
   if (A < 420 || level > 11) { out.push(face); return; }
-  const alley = st.blind > 0 && deep > 36 && deep < 50 && long > 34 && long < 62 && r.chance(st.blind);
+  const alley = st.blind > 0 && deep > 36 && deep < 52 && long > 34 && long < 72 && r.chance(st.blind);
   if ((deep <= st.deep + 4 && long <= st.long) || alley) { out.push(face); return; }
   const across = { x: -b.uz, z: b.ux }, along = { x: b.ux, z: b.uz };
   // Aim for pieces two houses deep.
@@ -177,6 +177,7 @@ export interface Packer { net: Network; squares: Square[]; keep: Rect[]; /** All
 
 /** How far a ray along +v and -v from the spine runs inside the ring over the whole column [u0, u1]. */
 function reach(q: readonly P[], u0: number, u1: number, vc: number): [number, number] | null {
+  if (!inside(q, (u0 + u1) / 2, vc)) return null;
   let lo = -Infinity, hi = Infinity;
   for (let i = 0; i < q.length; i++) {
     let a = q[i]!, b = q[(i + 1) % q.length]!;
@@ -192,7 +193,7 @@ function reach(q: readonly P[], u0: number, u1: number, vc: number): [number, nu
 
 /** Nothing already stands here: no street, open place or reserved building. */
 export function isClear(pk: Packer, x: Rect): boolean {
-  const R = Math.hypot(x.hx, x.hz) + 5;
+  const R = len(x.hx, x.hz) + 5;
   for (const k of pk.keep) if (rectOverlap(x, k) > 0.01) return false;
   for (const sq of pk.squares) if (Math.abs(sq.c.x - x.x) < R + sq.r && Math.abs(sq.c.z - x.z) < R + sq.r && rectSegDist(x, sq.c, sq.c) < sq.r) return false;
   let ok = true;
@@ -209,7 +210,7 @@ export function doorOn(pk: Packer, x: Rect, side: Side, r: Rng, width = 1, max =
     pk.hash.query(d.x - max, d.z - max, d.x + max, d.z + max, (i) => {
       const g = pk.streets[i]!, t = projT(g.a, g.b, d.x, d.z), qx = lerp(g.a.x, g.b.x, t), qz = lerp(g.a.z, g.b.z, t), l = toLocal(x, qx, qz);
       // The street must lie on this side of the wall.
-      if ((onV ? l.z * sg - x.hz : l.x * sg - x.hx) > 0.3) bd = Math.min(bd, Math.hypot(qx - d.x, qz - d.z));
+      if ((onV ? l.z * sg - x.hz : l.x * sg - x.hx) > 0.3) bd = Math.min(bd, len(qx - d.x, qz - d.z));
     });
     if (bd <= max) {
       const f = onV ? x.rot - (sg * Math.PI) / 2 : x.rot + (sg > 0 ? 0 : Math.PI);
@@ -270,7 +271,7 @@ export function packBlock(pk: Packer, block: Block, st: Style, r: Rng, lots: Lot
     for (const sd of sides) {
       const door = doorOn(pk, x, sd, r);
       if (!door) continue;
-      const A = 4 * x.hx * x.hz, cls: SizeClass = A > 176 ? 'large' : A > 84 && Math.min(x.hx, x.hz) > 4 ? 'court' : 'linear';
+      const A = 4 * x.hx * x.hz, cls: SizeClass = A > 176 ? 'large' : A > 78 && Math.min(x.hx, x.hz) > 3.6 ? 'court' : 'linear';
       lots.push({ r: x, cls, block: block.id, door });
       return true;
     }
@@ -322,7 +323,7 @@ export function packBlock(pk: Packer, block: Block, st: Style, r: Rng, lots: Lot
   }
   // Deep: a blind alley up the middle, houses on both its sides, one across its end.
   const ha = r.range(0.8, 1.05), end = u1 - r.range(11, 14), vc = spine, g = hit(f, world((u0 + u1) / 2, vc), -c, s);
-  if (g) {
+  if (g && !pk.keep.some((k) => rectSegDist(k, g.q, world(end - 1.2, vc)) < ha + 0.1)) {
     const n0 = pk.net.join(f.edges[g.i]!.e, g.q), start = pk.net.nodes[n0]!, stop = world(end - 1.2, vc), L = dist(start, stop), k = Math.max(1, Math.round(L / 14));
     let prev = n0;
     for (let i = 1; i <= k; i++) {

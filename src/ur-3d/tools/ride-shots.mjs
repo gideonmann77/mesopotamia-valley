@@ -1,5 +1,6 @@
 // Several screenshots from one boot of the game, for judging animals and boats by eye.
 //   node tools/ride-shots.mjs [--url U] [--hour 9] [--size 1280x720] name=x,y,z,yaw,pitch[;js] …
+// With `name!=x,y,z,yaw,pitch[,steps]` the camera itself is put there (the player stays put).
 // Each shot is written to shots/<name>.png after running its js, if any.
 import { openGame } from './ride-lib.mjs';
 const args = process.argv.slice(2);
@@ -8,10 +9,18 @@ const url = opt('url', 'http://localhost:5180/?ride_demo=1'), hour = opt('hour',
 const g = await openGame(url, { size, quality: opt('quality', 'high') });
 await g.page.evaluate((h) => __ur.time(h), Number(hour));
 for (const a of args) {
-  const eq = a.indexOf('='), name = a.slice(0, eq), [tp, ...js] = a.slice(eq + 1).split(';');
-  if (tp) await g.page.evaluate((t) => __ur.tp(...t), tp.split(',').map(Number));
+  const eq = a.indexOf('='), free = a[eq - 1] === '!', name = a.slice(0, free ? eq - 1 : eq), [tp, ...js] = a.slice(eq + 1).split(';');
+  const cam = tp.split(',').map(Number);
+  if (tp && !free) await g.page.evaluate((t) => __ur.tp(...t), tp.split(',').map(Number));
   if (js.length) { const r = await g.page.evaluate(js.join(';')); if (r !== undefined) console.log(name, JSON.stringify(r)); }
-  await g.shot(`shots/${name}.png`, 1);
+  if (free) {
+    await g.page.evaluate((c) => {
+      __ur.step(c[5] ?? 1);
+      const k = __ur.game.camera; k.position.set(c[0], c[1], c[2]); k.rotation.set((c[4] ?? 0) * Math.PI / 180, (c[3] ?? 0) * Math.PI / 180, 0); k.updateMatrixWorld();
+      for (const n of ['zoo', 'animals', 'boats']) __ur.game.system(n)?.update?.(1 / 60);
+    }, cam);
+    await g.shot(`shots/${name}.png`, 0);
+  } else await g.shot(`shots/${name}.png`, 1);
 }
 console.log([...new Set(g.logs)].join('\n'));
 await g.browser.close();

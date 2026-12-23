@@ -5,6 +5,8 @@ import { rosterFor, searchSeconds } from './heat-rules';
 const NEAR_ENOUGH = 90;          // men on duty this near are called before new ones are made
 const MAX_SQUAD = 11;
 const MAX_PATROLS = 4;
+/** The post of those who came to the cry and have not seen him yet. */
+const CRY = 'cry';
 const alive = (n: Npc | null | undefined): n is Npc => !!n && n.state !== 'down' && n.state !== 'stunned';
 
 /**
@@ -44,17 +46,27 @@ export class Dispatch {
     }
   }
 
-  /** Once a second while the cry is fresh. `hot`: he was seen in the last few seconds. */
-  tick(level: number, hot: boolean) {
-    const g = this.game, me = g.player.position;
+  /**
+   * Once a second while the cry is up. `known` is where he was last seen, or where the crime
+   * was. While nobody sees him men come to that spot and look about; they are never told where
+   * he really is.
+   */
+  tick(level: number, hot: boolean, seen: boolean, known: Vec3) {
+    const g = this.game, me = seen ? g.player.position : known;
     for (const id of [...this.squad]) if (!g.npcs.get(id)) { this.squad.delete(id); this.made.delete(id); }
     if (level >= 3) this.guardGates();
     if (level >= 5) this.patrolHere();
     const want = rosterFor(level);
     if (!want.count || !hot) return;
 
-    const mine = [...this.squad].map((id) => g.npcs.get(id)).filter(alive);
-    for (const n of mine) {
+    if (seen) for (const [id, post] of [...this.posted]) {
+      const n = g.npcs.get(id);
+      if (post === CRY && alive(n) && flat(n.position, me) < 60) { this.posted.delete(id); this.join(n, level); }
+    }
+    const coming = [...this.posted].filter(([, post]) => post === CRY).map(([id]) => id);
+    const mine = [...this.squad, ...coming].map((id) => g.npcs.get(id)).filter(alive);
+    if (seen) for (const n of mine) {
+      if (!this.squad.has(n.id)) continue;
       // One who lost heart, or finished an errand, is set on again while the cry is up.
       const order = g.npcs.orderOf?.(n.id)?.kind;
       if (order ? order === 'default' || order === 'stay' : !['chasing', 'searching', 'fighting', 'walking'].includes(n.state)) this.chase(n.id, level);
@@ -64,17 +76,28 @@ export class Dispatch {
     const at = (n: Npc) => flat(n.position, me);
     const near = (g.npcs.near(me, NEAR_ENOUGH, (n) => n.role === want.role && !this.squad.has(n.id) && !this.posted.has(n.id)) ?? [])
       .filter((n) => alive(n) && n.state !== 'sleeping').sort((a, b) => at(a) - at(b));
-    for (const n of near.slice(0, need)) { this.join(n, level); need--; }
+    for (const n of near.slice(0, need)) { if (seen) this.join(n, level); else this.toTheCry(n, known); need--; }
     if (need <= 0) return;
     // One new man a second; the first come from behind, the last from in front.
-    const ahead = need <= want.ahead;
-    const spot = this.hiddenSpot(ahead);
+    const ahead = seen && need <= want.ahead;
+    const spot = this.hiddenSpot(ahead, me);
     const n = spot && this.bring(want.role, spot);
     if (!n) return;
+    if (!seen) { this.toTheCry(n, known); return; }
     this.squad.add(n.id);
     const cut = ahead ? this.crossing() : null;
     if (cut) g.npcs.order(n.id, { kind: 'goto', to: cut, run: true, then: this.chaseOrder(level) });
     else this.chase(n.id, level);
+  }
+
+  /** Run to where he was, then go round the corners near it. */
+  private toTheCry(n: Npc, known: Vec3) {
+    const corners = this.game.city.plan.nodes.filter((k) => { const d = flat(k, known); return d > 6 && d < 32; })
+      .sort((a, b) => ((a.id * 7919 + n.id * 31) % 97) - ((b.id * 7919 + n.id * 31) % 97)).slice(0, 4)
+      .map((k) => ({ x: k.x, y: k.y, z: k.z }));
+    this.leaving.delete(n.id);
+    this.posted.set(n.id, CRY);
+    this.game.npcs.order(n.id, { kind: 'goto', to: { ...known }, run: true, then: corners.length > 1 ? { kind: 'route', points: corners, loop: true } : { kind: 'stay' } });
   }
 
   private join(n: Npc, level: number) { this.squad.add(n.id); this.leaving.delete(n.id); this.chase(n.id, level); }
@@ -102,8 +125,8 @@ export class Dispatch {
   }
 
   /** A street point 40–70 m off that he cannot see, from which there is a way to him. */
-  private hiddenSpot(ahead: boolean): Vec3 | null {
-    const g = this.game, me = g.player.position, c = g.city;
+  private hiddenSpot(ahead: boolean, me: Vec3): Vec3 | null {
+    const g = this.game, c = g.city;
     const aim = ahead ? this.onward() : null;
     const rank = (n: StreetNode) => (aim ? flat(n, aim) : ((n.id * 7919 + this.count * 104729) % 1000));
     const nodes = c.plan.nodes.filter((n) => { const d = flat(n, me); return d >= 40 && d <= 70; }).sort((a, b) => rank(a) - rank(b));
@@ -159,7 +182,7 @@ export class Dispatch {
   standDown() {
     const g = this.game;
     for (const n of g.npcs.pursuers()) if (!this.made.has(n.id)) g.npcs.order(n.id, { kind: 'default' });
-    for (const id of this.squad) if (!this.made.has(id)) g.npcs.order(id, { kind: 'default' });
+    for (const id of [...this.squad, ...this.posted.keys()]) if (!this.made.has(id)) g.npcs.order(id, { kind: 'default' });
     for (const id of this.made) {
       if (this.leaving.has(id)) continue;
       const n = g.npcs.get(id);

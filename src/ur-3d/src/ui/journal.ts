@@ -1,5 +1,5 @@
 import type { CodexEntry, Game, JobInfo } from '../core/api';
-import { prettyId } from './logic';
+import { prettyId, quantity } from './logic';
 import { h, markSvg, rule } from './dom';
 
 export interface Met { name: string; day: number; words: string }
@@ -16,7 +16,7 @@ export class Journal {
   private entry: string | null = null;
 
   constructor(private game: Game, private met: Map<string, Met>, private close: () => void) {
-    this.el.append(h('div', 'tablet', h('header', '', this.nav, h('div', 'hintkey', h('kbd', '', 'Tab'), 'put it away')), this.body));
+    this.el.append(h('div', 'tablet', h('header', '', this.nav, h('div', 'hintkey', h('kbd', '', 'Tab'), ' put it away')), this.body));
   }
 
   show(tab: Tab = this.tab) {
@@ -96,7 +96,7 @@ export class Journal {
     return [h('div', 'silver', h('span', '', 'Silver by weight'), h('b', '', w.format(w.grains)), h('p', 'by', '180 grains to the shekel, 60 shekels to the mina')),
       h('section', 'goods', h('h4', '', 'Carried'), ...(goods.length ? goods.map(([id, n]) => {
         const g = this.game.content.good(id);
-        return h('div', 'row', h('b', '', g?.name ?? prettyId(id)), h('span', '', `${Number.isInteger(n) ? n : n.toFixed(1)}${g ? ` ${g.unit}` : ''}`), h('em', '', g ? w.format(Math.round(g.price * n)) : ''));
+        return h('div', 'row', h('b', '', g?.name ?? prettyId(id)), h('span', '', quantity(n, g?.unit)), h('em', '', g ? w.format(Math.round(g.price * n)) : ''));
       }) : [h('p', 'by', 'Nothing but what you stand in.')]))];
   }
 

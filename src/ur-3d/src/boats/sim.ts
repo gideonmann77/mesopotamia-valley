@@ -18,8 +18,8 @@ export interface HullSpec {
   pace: number;
 }
 export const HULLS: Record<BoatKind, HullSpec> = {
-  coracle: { length: 1.9, beam: 1.9, deck: 0.02, gather: 0.7, glide: 2.2, spin: 1.7, helm: 1.9, pace: 0.8 },
-  reed_boat: { length: 5.4, beam: 1.3, deck: 0.1, gather: 1.1, glide: 4.5, spin: 0.55, helm: 1.05, pace: 1 },
+  coracle: { length: 1.9, beam: 1.9, deck: 0.07, gather: 0.7, glide: 2.2, spin: 1.7, helm: 1.9, pace: 0.8 },
+  reed_boat: { length: 5.4, beam: 1.3, deck: 0.16, gather: 1.1, glide: 4.5, spin: 0.55, helm: 1.05, pace: 1 },
   cargo_boat: { length: 10.5, beam: 3, deck: 0.35, gather: 3, glide: 8, spin: 0.16, helm: 0.4, pace: 0.85 },
 };
 

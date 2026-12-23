@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FogGrid, SubtitleQueue, bearingTo, dateLine, groupCrimes, headingOf, markerAlpha, moonName, ordinal,
-  phaseOf, placeMarker, relBearing, readingSeconds, silverToast, wrapPi,
+  FogGrid, SubtitleQueue, labelPoints, bearingTo, dateLine, groupCrimes, headingOf, markerAlpha, moonName, ordinal,
+  phaseOf, placeMarker, quantity, relBearing, readingSeconds, silverToast, wrapPi,
 } from '../src/ui/logic';
 
 const DEG = Math.PI / 180;
@@ -108,6 +108,16 @@ describe('fog of war', () => {
   });
 });
 
+describe('district names on the map', () => {
+  const box = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
+  it('stand in the district’s own ground, not in one that lies inside it', () => {
+    const at = labelPoints([{ id: 'fields', outline: box(-1000, -1000, 1000, 1000) }, { id: 'city', outline: box(-300, -300, 300, 300) }], 1000);
+    const f = at.get('fields')!, c = at.get('city')!;
+    expect(Math.max(Math.abs(f.x), Math.abs(f.z))).toBeGreaterThan(400);
+    expect(Math.hypot(c.x, c.z)).toBeLessThan(60);
+  });
+});
+
 describe('words', () => {
   it('dates', () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 30].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '30th']);
@@ -123,6 +133,9 @@ describe('words', () => {
     const fmt = (g: number) => `${g} grains`;
     expect(silverToast(12, 'sold dates', fmt)).toBe('+ 12 grains · sold dates');
     expect(silverToast(-40, '', fmt)).toBe('− 40 grains');
+  });
+  it('quantities in the good’s own unit', () => {
+    expect([quantity(3, 'count'), quantity(1, 'mina'), quantity(2, 'mina'), quantity(60, 'sila'), quantity(2.5)]).toEqual(['3', '1 mina', '2 minas', '60 sila', '2.5']);
   });
   it('groups crimes for the judgment', () => {
     const at = { x: 0, y: 0, z: 0 };

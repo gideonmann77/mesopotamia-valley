@@ -3,6 +3,8 @@ import { flat } from './heat-util';
 import { priceOf, saleOffer, StolenLedger, wants, willDeal, type SaleOffer } from './trade-rules';
 
 const REACH = 3.2;
+/** A little longer than the props module's grace for paying (6 s). */
+const GRACE_TICKS = 6.5 * 60;
 const TRADERS = new Set(['vendor', 'merchant', 'alewife', 'priest', 'boatman', 'soldier']);
 
 interface Deal { npc: Npc; good: GoodData; offer: SaleOffer; qty: number; pay: number; fromHand: number | null; refuses?: boolean }
@@ -14,7 +16,8 @@ export class TradeSystem implements System, TradeApi {
   private ledger = new StolenLedger();
   /** Props taken and not paid for, not yet in the bag. */
   private hot = new Set<number>();
-  private takings: { propId: number; good?: string; value: number }[] = [];
+  /** The last things picked up; what went into the bag, and how many, once the bag has said so. */
+  private takings: { propId: number; tick: number; value: number; good?: string; qty?: number }[] = [];
   private sold = new Map<string, number>();
   private deal: Deal | null = null;
   private fence: NpcId | null = null;
@@ -27,12 +30,13 @@ export class TradeSystem implements System, TradeApi {
       (d) => { this.ledger.fromJSON(d?.stolen); this.sold = new Map(d?.sold ?? []); this.hot.clear(); });
     game.events.on('day-started', () => this.sold.clear());
     game.events.on('prop-taken', (e) => {
-      if (e.owner === undefined || e.owner === null) return;
-      this.takings.push({ propId: e.propId, good: game.props.get(e.propId)?.good, value: e.value });
+      this.takings.push({ propId: e.propId, tick: game.tick, value: e.value });
       if (this.takings.length > 12) this.takings.shift();
     });
     game.events.on('crime', (e) => { if (e.kind === 'theft' || (e.kind === 'sacrilege' && e.value)) this.wasTheft(e.value ?? 0); });
     game.events.on('item-changed', (e) => {
+      const last = this.takings[this.takings.length - 1];
+      if (e.delta > 0 && last && last.tick === game.tick && !last.good) { last.good = e.item; last.qty = e.delta; }
       // Never count more stolen than he carries.
       const over = e.delta < 0 ? this.ledger.stolen(e.item, Infinity) - e.qty : 0;
       if (over > 0) this.ledger.remove(e.item, over);
@@ -45,16 +49,16 @@ export class TradeSystem implements System, TradeApi {
     });
   }
 
-  /** The props module says "theft" once the grace is over: the thing is the last taken that fits. */
+  /** The props module says "theft" once the grace is over, oldest first: the first taken that is worth that. */
   private wasTheft(value: number) {
-    let i = this.takings.findLastIndex((t) => t.value === value);
-    if (i < 0) i = this.takings.length - 1;
-    const t = this.takings[i];
+    const i = this.takings.findIndex((t) => t.value === value), t = this.takings[i];
     if (!t) return;
     this.takings.splice(i, 1);
-    if (this.game.props.held?.id === t.propId) this.hot.add(t.propId);
-    else if (t.good) this.ledger.add(t.good, this.game.content.good(t.good)?.lot ?? 1);
+    if (t.good) this.ledger.add(t.good, t.qty ?? 1);
+    else this.hot.add(t.propId);
   }
+  /** Something he picked up moments ago may still be unpaid for: nobody buys from him yet. */
+  private get unsettled() { return this.takings.some((t) => this.game.tick - t.tick < GRACE_TICKS); }
 
   /** Before the judges: everything stolen that he still has goes back. */
   surrenderStolen() {
@@ -150,7 +154,7 @@ export class TradeSystem implements System, TradeApi {
   private findDeal(): Deal | null {
     const g = this.game, p = g.player.position, held = g.props.held;
     const hand = this.inHand();
-    if (held && !hand) return null;
+    if ((held && !hand) || this.unsettled) return null;
     if (!hand && !g.wallet.items.size) return null;
     const near = [...(g.npcs.near(p, REACH, (n) => (TRADERS.has(n.role) || n.id === this.fence) && !['down', 'sleeping', 'fleeing', 'chasing', 'fighting'].includes(n.state)) ?? [])]
       .sort((a, b) => flat(a.position, p) - flat(b.position, p));

@@ -68,7 +68,8 @@ export function markSvg(m: Mark): SVGSVGElement {
 
 /** The moon tonight: lit limb by its age (waxing lit on the right, as seen from Ur). */
 export function moonSvg(age: number): SVGSVGElement {
-  const t = (age / 29.53) * Math.PI * 2, r = 6.4, k = Math.cos(t) * r;
+  const t = (age / 29.53) * Math.PI * 2, r = 6.4, k = Math.max(-0.62, Math.min(0.62, Math.cos(t))) * r; // a sliver too thin to see is drawn wider
+  if (age < 1 || age > 28.5) return svg('0 0 16 16', `<circle cx="8" cy="8" r="${r}" fill="#1d2436" fill-opacity=".75" stroke="#f3e4c3" stroke-opacity=".5" stroke-width=".6"/>`, 'moon');
   const waxing = age < 14.765;
   // Outer limb plus the terminator, an ellipse of half-width |k|.
   const limb = `M8 ${8 - r}A${r} ${r} 0 0 ${waxing ? 1 : 0} 8 ${8 + r}`;
@@ -84,13 +85,13 @@ export function rule(): HTMLElement {
 /** A tile of clay: fine grain and soft blotches, wrapped at the edges. */
 export function clayTile(size = 256): HTMLCanvasElement {
   const c = h('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d')!;
+  const g = c.getContext('2d', { willReadFrequently: true })!; // kept off the GPU: reading it back would wait for the whole scene
   for (let i = 0; i < 70; i++) {
     const x = Math.random() * size, y = Math.random() * size, r = 14 + Math.random() * 44, dark = Math.random() < 0.5;
     for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
       const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
       const col = dark ? '94,62,34' : '255,236,200';
-      gr.addColorStop(0, `rgba(${col},.05)`); gr.addColorStop(1, `rgba(${col},0)`);
+      gr.addColorStop(0, `rgba(${col},.032)`); gr.addColorStop(1, `rgba(${col},0)`);
       g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
     }
   }

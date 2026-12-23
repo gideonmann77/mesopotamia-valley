@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Building, WaterBody } from '../src/core/api';
 import { createEventBus } from '../src/core/events';
 import { rng } from '../src/core/rng';
-import { bustle, dusk, levels, night, rates, sellerCry, siteSound, type Scene } from '../src/audio/ambience';
+import { alight, bustle, dusk, levels, night, rates, sellerCry, siteSound, type Scene } from '../src/audio/ambience';
 import { ad, hump, loopify } from '../src/audio/dsp';
 import { BAR, chaseBar, MODES, moodAt, phrase, pitchOf, tensionOf, TONIC } from '../src/audio/music';
 import { airCutoff, attenuation, nearestWater, pickVoice, placeOf, RateLimit, SpeechDedupe } from '../src/audio/spatial';
@@ -89,7 +89,18 @@ describe('the day', () => {
     expect(at(scene(), 'school_chant')).toBe(0);
     for (const [n] of rates(scene())) expect(RECIPES[n], n).toBeTruthy();
     for (const w of ['copper smith', 'demolition gang', 'boat caulker', 'loom', 'quern']) expect(RECIPES[siteSound(w)!], w).toBeTruthy();
+    // Words the city plan really uses.
+    expect(siteSound('demolition')).toBe('pick'); expect(siteSound('plough')).toBe('ox'); expect(siteSound('court')).toBeNull(); expect(siteSound('doorkeeper')).toBeNull();
+    expect(sellerCry('onions')).toBeNull(); expect(sellerCry('dates')).toBe('cry_dates');
     expect(siteSound('scribe')).toBeNull(); expect(sellerCry('fish')).toBe('cry_fish'); expect(sellerCry(undefined)).toBeNull();
+  });
+});
+
+describe('fires', () => {
+  it('house ovens burn at meal times and only some of them, bakeries before dawn, kilns always', () => {
+    const lit = (h: number) => Array.from({ length: 200 }, (_, i) => alight('court', 'oven' + i, h)).filter(Boolean).length;
+    expect(lit(12)).toBe(0); expect(lit(2)).toBe(0); expect(lit(7)).toBeGreaterThan(50); expect(lit(7)).toBeLessThan(130);
+    expect(alight('bakery', 'b', 4)).toBe(true); expect(alight('bakery', 'b', 20)).toBe(false); expect(alight('brick_kiln', 'k', 2)).toBe(true); expect(alight('camp', 'c', 22)).toBe(true);
   });
 });
 

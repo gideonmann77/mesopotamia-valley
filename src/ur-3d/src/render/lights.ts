@@ -72,5 +72,7 @@ export class Lights {
     });
     // Shading reads direction from the first light even when its map was left alone this frame.
   }
+  /** The lights whose shadow maps have been drawn, finest first. */
+  maps(): THREE.DirectionalLight[] { return this.mode === 'none' ? [] : this.cascades.map((k) => k.light).filter((l) => l.shadow.map); }
   get shadowMap() { return this.mode === 'none' ? null : (this.key.shadow.map?.depthTexture ?? null); }
 }

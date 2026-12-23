@@ -49,12 +49,12 @@ export function gates(): Site[] {
   const add = (rs: Rect[], names: string[], places: (string | undefined)[], height: number, baseY: number) => rs.forEach((r, i) => out.push({
     r, kind: 'gatehouse', district: 'rampart', name: names[i % names.length]!, height, baseY, access: 'public', ...(places[i] ? { place: places[i]! } : {}),
   }));
-  const east = pair(p(579, 150), 4, 9, 9, 10).sort((a, b) => a.z - b.z);
+  const east = pair(p(579, 150), 4.8, 9, 9, 10).sort((a, b) => a.z - b.z);
   add(east, ['The Tower Post', 'The Great Gate'], ['place.gate_tower_post', undefined], 10, 2.2);
   out[0]!.doors = [{ side: 'u+', width: 1.2 }];
   add(pair(NORTH_WATER_GATE, 17, 6, 8, 11), ['The North Water Gate'], [], 11, 1);
   add(pair(WEST_WATER_GATE, 17, 6, 8, 11), ['The West Water Gate'], [], 11, 1);
-  add(pair(p(300, 748.7), 4, 7.5, 16, 9), ['The South Bridge House'], [], 9, 2.2);
+  add(pair(p(300, 748.7), 4.8, 7.5, 16, 9), ['The South Bridge House'], [], 9, 2.2);
   return out;
 }
 

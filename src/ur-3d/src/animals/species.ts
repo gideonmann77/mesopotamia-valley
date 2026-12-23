@@ -224,8 +224,8 @@ const QUADS: Record<'sheep' | 'goat' | 'pig' | 'dog' | 'cat', () => Quad> = {
         for (const m of [-1, 1]) {
           const r = [], n = lod ? 4 : 7;
           for (let i = 0; i < n; i++) {
-            const t = i / (n - 1), a = t * 1.75;
-            r.push({ at: [m * (0.024 + t * t * 0.085), 0.915 + 0.17 * S(a), -0.435 + 0.145 * (1 - C(a))] as V3, rx: lerp(0.013, 0.003, t), rz: lerp(0.021, 0.004, t), bone: HEAD, color: i % 2 ? 0x7d6b52 : 0x64543f });
+            const t = i / (n - 1), a = t * 1.25;
+            r.push({ at: [m * (0.024 + t * t * 0.085), 0.915 + 0.155 * S(a), -0.435 + 0.17 * (1 - C(a))] as V3, rx: lerp(0.013, 0.003, t), rz: lerp(0.021, 0.004, t), bone: HEAD, color: i % 2 ? 0x7d6b52 : 0x64543f });
           }
           tube(s, r, 6);
         }
@@ -238,7 +238,7 @@ const QUADS: Record<'sheep' | 'goat' | 'pig' | 'dog' | 'cat', () => Quad> = {
   pig: () => {
     const hide = 0x5d463a;
     const earAt: V3 = [0.06, 0.6, -0.42];
-    const e = ears(earAt, 0.11, 0.042, [0.45, 0.62, -0.62], 0x4b372d);
+    
     return {
       sh: [0.09, 0.33, -0.23], hp: [0.09, 0.34, 0.27], neckAt: [0, 0.49, -0.27], headAt: [0, 0.5, -0.4], tailAt: [0, 0.52, 0.42], tipAt: [0, 0.45, 0.47], earAt,
       legR: [0.065, 0.034, 0.024], legColor: 0x4d392f, hoof: 0x241b16,
@@ -251,17 +251,17 @@ const QUADS: Record<'sheep' | 'goat' | 'pig' | 'dog' | 'cat', () => Quad> = {
       ],
       head: [
         { bone: HEAD, a: [0, 0.505, -0.4], b: [0, 0.47, -0.5], ra: 0.098, rb: 0.072, color: hide, wide: 0.9, k: 0.05 },
-        { bone: HEAD, a: [0, 0.455, -0.52], b: [0, 0.385, -0.655], ra: 0.056, rb: 0.037, color: 0x6d5144, k: 0.05 },
-        { bone: HEAD, a: [0, 0.38, -0.665], b: [0, 0.378, -0.677], ra: 0.036, rb: 0.034, color: 0x8a6a5c, k: 0.012 },
+        { bone: HEAD, a: [0, 0.455, -0.5], b: [0, 0.405, -0.595], ra: 0.066, rb: 0.046, color: 0x6d5144, k: 0.05 },
+        { bone: HEAD, a: [0, 0.4, -0.622], b: [0, 0.398, -0.634], ra: 0.044, rb: 0.042, color: 0x8a6a5c, k: 0.012 },
       ],
       cell: 0.034, headCell: 0.022,
       paint: shade(0x32241d, 0x8a6d5c, 0.25, 0.5),
       extra: (s) => {
-        e(s);
+        for (const m of [-1, 1]) leaf(s, [[m * 0.03, 0.585, -0.42], [m * 0.095, 0.545, -0.4], [m * 0.125, 0.6, -0.47], [m * 0.1, 0.64, -0.505], [m * 0.05, 0.645, -0.46]], [m < 0 ? EARL : EARR], [0x5a4338, 0x5a4338, 0x3d2c24, 0x3d2c24, 0x5a4338]);
         // Crest of bristles.
         const pts: V3[] = [];
-        for (let i = 0; i <= 8; i++) pts.push([0, 0.615 + 0.045 * S((i / 8) * Math.PI) + (i % 2) * 0.014, lerp(-0.4, 0.2, i / 8)]);
-        for (let i = 0; i < 8; i++) leaf(s, [[0, 0.56, pts[i]![2]], pts[i]!, pts[i + 1]!, [0, 0.56, pts[i + 1]![2]]], [i < 3 ? NECK : BODY], [0x2a1d17]);
+        for (let i = 0; i <= 8; i++) pts.push([0, 0.605 + 0.03 * S((i / 8) * Math.PI) + (i % 2) * 0.012, lerp(-0.4, 0.2, i / 8)]);
+        for (let i = 0; i < 8; i++) leaf(s, [[0, 0.56, pts[i]![2]], pts[i]!, pts[i + 1]!, [0, 0.56, pts[i + 1]![2]]], [i < 3 ? NECK : BODY], [0x4a372d, 0x32241d, 0x32241d, 0x4a372d]);
         tube(s, [{ at: [0, 0.52, 0.42], rx: 0.012, rz: 0.012, bone: TAIL, color: hide }, { at: [0.02, 0.47, 0.46], rx: 0.009, rz: 0.009, bone: TAIL, color: hide }, { at: [-0.01, 0.4, 0.47], rx: 0.008, rz: 0.008, bone: TIP, color: 0x32241d }], 5);
       },
       eye: [0.066, 0.515, -0.492], eyeR: 0.0095,
@@ -348,11 +348,12 @@ function buildBird(b: Bird, lod: number): { skin: Skin; bones: Bone[] } {
     { bone: 0, a: [0, b.y, -b.len * 0.35], b: [0, b.y + b.r * 0.1, b.len * 0.2], ra: b.r * 0.92, rb: b.r, color: b.back, wide: 0.9, k: b.r * 0.6 },
     { bone: 0, a: [0, b.y + b.r * 0.1, b.len * 0.2], b: [0, b.y + b.r * 0.35, b.len * 0.72], ra: b.r * 0.85, rb: b.r * 0.22, color: b.back, wide: 0.9, k: b.r * 0.6 },
   ];
-  const breast = new THREE.Color(b.breast), belly = new THREE.Color(b.belly);
+  const breast = new THREE.Color(b.breast), belly = new THREE.Color(b.belly), tipC = new THREE.Color(b.tipC);
   for (let i = 0; i < n.length - 1; i++) blobs.push({ bone: 1, a: n[i]!, b: n[i + 1]!, ra: b.neckR * (i ? 1 : 1.7), rb: b.neckR, color: i ? b.headC : b.breast, k: b.r * 0.5 });
   blobs.push({ bone: 2, a: hd, b: [hd[0], hd[1] + b.headR * 0.15, hd[2] - b.headR * 0.8], ra: b.headR, rb: b.headR * 0.8, color: b.headC, k: b.headR * 0.5 });
-  sculpt(s, blobs, b.cell * (lod ? 2 : 1), undefined, (c, _x, y, z, _nx, ny, nz) => {
-    if (y < b.y + b.r) { c.lerp(breast, smooth(-0.1, -0.8, nz) * 0.9); c.lerp(belly, smooth(0, -0.7, ny) * 0.9); }
+  sculpt(s, blobs, b.cell * (lod ? 2 : 1), undefined, (c, _x, y, z, nx, ny, nz) => {
+    if (z > -b.len * 0.35 && nx * nx > 0.2 && ny > -0.35 && y > b.y - b.r * 0.25) { c.set(b.wingC); if (z > b.len * 0.25) c.lerp(tipC, smooth(b.len * 0.25, b.len * 0.5, z)); else if (Math.sin(z * 90 / b.len * 0.35 + y * 40) > 0.55) c.multiplyScalar(0.82); }
+    else if (y < b.y + b.r) { c.lerp(breast, smooth(-0.1, -0.8, nz) * 0.9); c.lerp(belly, smooth(0, -0.7, ny) * 0.9); }
     if (b.ring && Math.abs(y - (n[1]![1] - b.neckR * 0.6)) < b.neckR * 0.4 && z < -b.len * 0.5) c.set(b.ring);
   });
   tube(s, [
@@ -381,8 +382,8 @@ function birdPose(b: Bird) {
   const wings = (p: Pose, f: number, up: number, tip: number) => {
     for (const m of [-1, 1]) {
       const w = m < 0 ? 3 : 5;
-      p.rot[w * 3 + 1] = -m * f * 1.42; p.rot[w * 3 + 2] = m * (up * (1 - f) - f * 0.12); p.rot[w * 3] = -f * 0.75;
-      p.rot[(w + 1) * 3 + 1] = m * -f * 0.25; p.rot[(w + 1) * 3 + 2] = m * tip * (1 - f) - m * f * 0.15;
+      p.rot[w * 3 + 1] = -m * f * 1.42; p.rot[w * 3 + 2] = m * (up * (1 - f) - f * 0.12); p.rot[w * 3] = -f * 0.3;
+      p.rot[(w + 1) * 3 + 1] = -m * f * 0.2; if (f > 0.9) p.scale[w + 1] = 0.02; p.rot[(w + 1) * 3 + 2] = m * tip * (1 - f) + m * f * 0.06;
     }
   };
   return (p: Pose, clip: string, t: number) => {

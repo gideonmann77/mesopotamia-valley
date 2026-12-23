@@ -1,4 +1,4 @@
-import type { Anchor, Building, CityApi, Door, PersonData, Vec3 } from '../../core/api';
+import type { Anchor, Building, CityApi, Door, Vec3 } from '../../core/api';
 import { hash32 } from '../../core/rng';
 import type { AnimName } from '../body/api';
 import type { Agent, Post, Stop } from './agent';
@@ -32,7 +32,7 @@ export class Places {
 
   constructor(readonly city: CityApi) {
     const plan = city.plan;
-    for (const a of plan.anchors) if (VISIT[a.kind] && this.nearWalk(a.x, a.z)) this.visits.push(a);
+    for (const a of plan.anchors) if (VISIT[a.kind] && city.buildingAt(a.x, a.z) < 0 && this.nearWalk(a.x, a.z)) this.visits.push(a);
     this.stalls = plan.anchors.filter((a) => a.kind === 'stall');
     for (const b of plan.buildings) {
       if (b.kind === 'tavern') this.taverns.push(b);
@@ -77,18 +77,55 @@ export class Places {
     return { at: this.spot(d.x + nx, d.z + nz, k), out: yawTo(nx, nz) };
   }
 
-  settle(s: NpcSystem, a: Agent) {
+  settle(a: Agent) {
     const p = a.data, c = this.city, d = p?.district ?? 'old_quarter';
-    const at = p?.home ? c.place(p.home) : null;
+    const at = p?.home ? this.find(p.home) : null;
     let house: Building | null = at?.building ?? null, door = at?.door ?? null;
-    if (!house) {
+    if (at && !house) { a.home = this.spot(at.anchor.x, at.anchor.z, 1 + (a.seed % 6)); a.homeKnown = true; }
+    else if (!house) {
       const l = this.houses.get(d) ?? [...this.houses.values()][0];
       if (l?.length) { house = l[hash32(a.seed, 'home') % l.length]!; door = house.doors[0] ?? null; }
     }
     if (house) { a.home = this.door(house, door).at; a.homeKnown = true; }
-    else { const q = c.randomStreetPoint(a.rand, d); a.home = this.spot(q.x, q.z); }
+    else if (!at) { const q = c.randomStreetPoint(a.rand, d); a.home = this.spot(q.x, q.z); }
     a.district = d;
-    a.post ??= this.post(s, a, p, d);
+    if (a.post) a.posts.set('', a.post);
+  }
+
+  private found = new Map<string, { building: Building | null; door: Door | null; anchor: Vec3 } | null>();
+  /**
+   * A version 1 place or spot in this city. Spots the plan does not have get a house (if named
+   * for one) or a street corner of their district, always the same: whoever shares it meets there.
+   */
+  find(id: string): { building: Building | null; door: Door | null; anchor: Vec3 } | null {
+    let f = this.found.get(id);
+    if (f !== undefined) return f;
+    f = this.city.place(id);
+    // A square, a landing, a field: the city names the nearest building, but it is not that.
+    if (f && !f.door && this.city.buildingAt(f.anchor.x, f.anchor.z) < 0) f = { ...f, building: null };
+    const m = /^spot\.([a-z_]+)\.([a-z_0-9]+)$/.exec(id);
+    if (!f && m) {
+      // "house_of_ahum_b" is a second place at the house of Ahum.
+      const slug = m[2]!.replace(/_[a-h]$/, ''), h = hash32(m[1]!, slug);
+      if (/^(house_of|door|.*_house$)/.test(slug)) {
+        const l = this.houses.get(m[1]!);
+        if (l?.length) { const b = l[h % l.length]!; f = { building: b, door: b.doors[0] ?? null, anchor: { x: b.x, y: b.baseY, z: b.z } }; }
+      }
+      if (!f) {
+        let k = 0;
+        const has = this.city.plan.nodes.some((n) => n.district === m[1]);
+        if (has) f = { building: null, door: null, anchor: this.city.randomStreetPoint(() => hash32(h, k++) / 4294967296, m[1]) };
+      }
+    }
+    this.found.set(id, f);
+    return f;
+  }
+
+  /** The post he has at a place ('' = wherever his trade finds one), worked out once. */
+  postFor(a: Agent, id: string): Post | null {
+    let q = a.posts.get(id);
+    if (q === undefined) { q = this.post(a, id || a.data?.work, a.district ?? 'old_quarter', !id || id === a.data?.work); a.posts.set(id, q); }
+    return q;
   }
 
   private anchorNear(kind: Anchor['kind'], x: number, z: number, d?: string): Anchor | null {
@@ -110,29 +147,31 @@ export class Places {
     }
     if (!best || bs > 500) return null;
     this.takenStalls.add(best.id);
-    // Behind the stall if there is room, else beside it; he faces across it to the street.
-    const c = this.city, sx = Math.sin(best.rot), sz = Math.cos(best.rot);
-    let at: Vec3 | null = null, face = 0;
-    for (const [ox, oz] of [[-sx, -sz], [sx, sz], [sz, -sx], [-sz, sx]] as const) {
-      const px = best.x + ox * 1.05, pz = best.z + oz * 1.05;
-      if (c.walkable(px, pz)) { at = { x: px, y: c.heightAt(px, pz), z: pz }; face = yawTo(-ox, -oz); break; }
+    // Behind the stall if there is room, else beside it; either way he faces the street.
+    const c = this.city, nx = Math.cos(best.rot), nz = -Math.sin(best.rot), side = a.seed & 1 ? 1 : -1;
+    const face = yawTo(nx, nz);
+    let at: Vec3 | null = null;
+    for (const [ox, oz] of [[-nx, -nz], [-nz * side, nx * side], [nz * side, -nx * side], [nx, nz]] as const) {
+      const px = best.x + ox * 1.15, pz = best.z + oz * 1.15;
+      if (c.walkable(px, pz)) { at = { x: px, y: c.heightAt(px, pz), z: pz }; break; }
     }
     at ??= this.spot(best.x, best.z, 1);
     a.callAt = 0;
     return { kind: 'stall', pts: [at], face, what: best.what };
   }
 
-  private post(s: NpcSystem, a: Agent, p: PersonData | undefined, d: string): Post | null {
+  private post(a: Agent, place: string | undefined, d: string, trade: boolean): Post | null {
     const c = this.city, r = a.rand;
-    const w = p?.work ? c.place(p.work) : null;
+    const w = place ? this.find(place) : null;
     const ref = w?.anchor ?? a.home;
     const roam = (dist: string, n: number): Vec3[] => Array.from({ length: n }, () => { const q = c.randomStreetPoint(r, dist); return this.spot(q.x, q.z); });
-    switch (a.role) {
-      case 'vendor': { const t = this.stall(a, ref.x, ref.z, p?.work, d); if (t) return t; break; }
+    const doorOf = (k: number) => (w!.building ? this.door(w!.building, w!.door, k) : { at: this.spot(w!.anchor.x, w!.anchor.z, k + 1), out: a.rand() * 6.28 });
+    if (trade) switch (a.role) {
+      case 'vendor': { const t = this.stall(a, ref.x, ref.z, place, d); if (t) return t; break; }
       case 'porter': case 'boatman': {
         const m = this.anchorNear('mooring', ref.x, ref.z) ?? this.anchorNear('hitch', ref.x, ref.z);
         const from = m ? this.spot(m.x, m.z, 1 + Math.floor(r() * 5)) : roam(d, 1)[0]!;
-        const to = w ? this.door(w.building, w.door, Math.floor(r() * 4)).at : roam(d, 1)[0]!;
+        const to = w ? doorOf(Math.floor(r() * 4)).at : roam(d, 1)[0]!;
         return { kind: 'haul', pts: [from, to] };
       }
       case 'slave': if (!w) { const q = this.anchorNear('well', a.home.x, a.home.z); return { kind: 'haul', pts: [q ? this.spot(q.x, q.z, 1) : roam(d, 1)[0]!, a.home] }; } break;
@@ -140,6 +179,8 @@ export class Places {
         if (!w) {
           const dist = a.role === 'fisher' ? ['marsh', 'karum', 'river'] : ['fields'];
           const has = dist.find((q) => c.plan.nodes.some((n) => n.district === q)) ?? d;
+          const l = c.plan.anchors.filter((q) => q.kind === (a.role === 'fisher' ? 'mooring' : 'work') && q.district === has && c.buildingAt(q.x, q.z) < 0);
+          if (l.length) { const q = l[a.seed % l.length]!; return { kind: 'field', pts: [this.spot(q.x, q.z, 1)] }; }
           return { kind: 'field', pts: roam(has, 1) };
         }
         return { kind: 'field', pts: [this.spot(w.anchor.x, w.anchor.z, 1 + Math.floor(r() * 6))] };
@@ -153,12 +194,12 @@ export class Places {
       case 'watch': case 'soldier': return { kind: 'beat', pts: roam(d, 5) };
     }
     if (!w) return null;
-    const k = this.perPlace.get(p!.work!) ?? 0;
-    this.perPlace.set(p!.work!, k + 1);
+    const k = this.perPlace.get(place!) ?? 0;
+    this.perPlace.set(place!, k + 1);
     // A door has room for a few; the rest of the household works inside.
-    if (k >= 4) return { kind: 'inside', pts: [this.door(w.building, w.door).at] };
-    const q = w.door ? this.door(w.building, w.door, k + 1) : { at: this.spot(w.anchor.x, w.anchor.z, k + 1), out: 0 };
-    return { kind: 'stand', pts: [q.at], face: q.out + (k % 2 ? 0.5 : -0.5) };
+    if (k >= 4 && w.building) return { kind: 'inside', pts: [doorOf(0).at] };
+    const q = doorOf(k + 1), tavern = w.building?.kind === 'tavern' && a.role !== 'alewife';
+    return { kind: 'stand', pts: [q.at], idle: !trade || tavern, what: tavern ? 'tavern' : undefined, face: q.out + (k % 2 ? 0.5 : -0.5) };
   }
 
   /** Three small places in each district where the children of the lanes meet. */
@@ -178,14 +219,30 @@ export class Places {
   }
 }
 
-function sched(a: Agent): Sched {
-  return { role: a.role, sex: a.looks.sex, age: a.looks.age, hours: a.data?.hours, seed: a.seed };
+/** Not come to the city yet: nobody meets him. */
+export function absent(s: NpcSystem, a: Agent): boolean { return !a.scripted && (a.data?.awayUntil ?? 0) > s.game.clock.day; }
+
+/** Where his own schedule has him; he starts for the next place a little early or late. */
+function placeNow(s: NpcSystem, a: Agent, h: number): string | undefined {
+  const l = a.data?.schedule;
+  if (!l?.length) return undefined;
+  const t = (h + ((a.seed % 100) / 100 - 0.5) * 0.5 + 24) % 24;
+  const w = t < 5 || t >= 21 ? 'night' : t < 8 ? 'dawn' : t < 11 ? 'morning' : t < 14 ? 'midday' : t < 17 ? 'afternoon' : 'evening';
+  const at = l.find((q) => q.watch === w)?.at ?? 'home';
+  return at === a.data!.home ? 'home' : at;
+}
+
+function sched(a: Agent, at: string | undefined): Sched {
+  return { at, role: a.role, sex: a.looks.sex, age: a.looks.age, hours: a.data?.hours, seed: a.seed };
 }
 
 function whereNow(s: NpcSystem, a: Agent): Where {
   const h = s.game.clock.hour, day = s.game.clock.day;
   if (a.hurtDay >= 0) { if (day > a.hurtDay && h > 6) a.hurtDay = -1; else return 'home'; }
-  return whereabouts(sched(a), h, day);
+  if (absent(s, a)) return 'home';
+  const at = placeNow(s, a, h), w = whereabouts(sched(a, at), h, day);
+  if (w === 'work') { a.postAt = at ?? ''; a.post = s.places.postFor(a, a.postAt); }
+  return w;
 }
 
 const stop = (p: Vec3, pose: AnimName, state: Stop['state'], secs: number, more?: Partial<Stop>): Stop => ({ x: p.x, y: p.y, z: p.z, pose, state, secs, ...more });
@@ -199,7 +256,7 @@ function chooseStop(s: NpcSystem, a: Agent): Stop {
       switch (w.kind) {
         case 'inside': return stop(w.pts[0]!, 'idle', 'working', 1e9, { indoors: true });
         case 'stall': return stop(w.pts[0]!, r() < 0.6 ? 'idle' : 'work', 'working', 6 + r() * 10, { face: w.face });
-        case 'stand': return a.role === 'beggar' ? stop(w.pts[0]!, 'sit', 'idle', 60) : stop(w.pts[0]!, r() < 0.75 ? 'work' : 'idle', 'working', 15 + r() * 25, { face: w.face });
+        case 'stand': return a.role === 'beggar' ? stop(w.pts[0]!, 'sit', 'idle', 60) : stop(w.pts[0]!, w.idle ? (w.what === 'tavern' ? (r() < 0.6 ? 'drink' : 'talk') : r() < 0.6 ? 'idle' : 'talk') : r() < 0.75 ? 'work' : 'idle', w.idle ? 'idle' : 'working', 15 + r() * 25, { face: w.face });
         case 'haul': {
           const load = a.role === 'slave' ? 'jar' : a.role === 'scribe' || a.role === 'merchant' ? 'tablet' : (['sack', 'basket', 'jar'] as const)[a.seed % 3]!;
           const out = leg % 2 === 1;
@@ -291,8 +348,8 @@ function nextStop(s: NpcSystem, a: Agent) {
 function plan(s: NpcSystem, a: Agent) {
   if (s.now >= a.thinkAt) {
     a.thinkAt = s.now + 1.5 + (a.id % 7) * 0.1;
-    const w = whereNow(s, a);
-    if (w !== a.where) { a.where = w; a.leg = 0; if (a.indoors && w !== 'home') s.comeOut(a); setStop(a, chooseStop(s, a)); }
+    const was = a.postAt, w = whereNow(s, a);
+    if (w !== a.where || (w === 'work' && was !== a.postAt)) { a.where = w; a.leg = 0; if (a.indoors && w !== 'home') s.comeOut(a); setStop(a, chooseStop(s, a)); }
   }
   if (!a.stop) setStop(a, chooseStop(s, a));
   if (a.phase === 'do' && s.now >= a.until) {

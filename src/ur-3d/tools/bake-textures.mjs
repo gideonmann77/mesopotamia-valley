@@ -83,10 +83,19 @@ async function photo(name, id, n, o = {}, extra) {
     for (let k = 0; k < 3; k++) col[i * 3 + k] = toLin(d[i * 3 + k] / 255) * ao;
     nrm[i * 2] = g[i * 3] / 127.5 - 1; nrm[i * 2 + 1] = g[i * 3 + 1] / 127.5 - 1; ro[i] = a[i * 3 + 1] / 255;
   }
+  if (o.normal > 2) blurN(nrm, n);
   if (extra) extra(col, nrm, ro, n);
   // Take out slow brightness drift so the tile does not show at a distance.
   if (o.flatten !== 0) flatten(col, n, o.flatten ?? 0.7);
   await write(name, n, col, nrm, ro, o);
+}
+/** Amplifying an 8-bit normal map shows its steps; a small binomial blur in float first removes them. */
+function blurN(a, n) {
+  for (let pass = 0; pass < 3; pass++) for (const [dx, dy] of [[1, 0], [0, 1]]) {
+    const b = a.slice();
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let k = 0; k < 2; k++)
+      a[(y * n + x) * 2 + k] = (b[(wrap(y - dy, n) * n + wrap(x - dx, n)) * 2 + k] + 2 * b[(y * n + x) * 2 + k] + b[(wrap(y + dy, n) * n + wrap(x + dx, n)) * 2 + k]) / 4;
+  }
 }
 function flatten(col, n, amt) {
   const G = 16, s = n / G, acc = new Float64Array(G * G); let mean = 0;
@@ -131,12 +140,12 @@ const mul = (c, k) => c.map((v) => v * k);
 const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
 // ── photographic ──
-await photo('plaster', 'clay_plaster', 1024, { nor: 'clay_floor_001', contrast: 1.5, sat: 0.7, normal: 6 }, straw(1500, 0.02, 1.4, 5, 0.06));
-await photo('smear', 'clay_floor_001', 512, { contrast: 1.3, sat: 0.6, normal: 7 });
+await photo('plaster', 'clay_plaster', 1024, { nor: 'clay_floor_001', contrast: 1.5, sat: 0.7, normal: 7 }, straw(2600, 0.0085, 1.22, 5, 0.03));
+await photo('smear', 'clay_floor_001', 512, { contrast: 1.3, sat: 0.6, normal: 8, q: 90 });
 await photo('dust', 'dirt_floor', 1024, { sat: 0.75, contrast: 1.0 });
 await photo('clods', 'brown_mud_dry', 1024, { sat: 0.6, contrast: 0.8, q: 76 });
 await photo('grass', 'sparse_grass', 512, { sat: 0.7, contrast: 0.8 });
-await photo('crackle', 'sandstone_cracks', 1024, { sat: 0.6, contrast: 1.1 }, straw(900, 0.022, 1.35, 9));
+await photo('crackle', 'sandstone_cracks', 1024, { sat: 0.6, contrast: 1.1 }, straw(1500, 0.011, 1.25, 9, 0.2));
 await photo('salt', 'dry_ground_01', 512, { sat: 0.5 });
 await photo('rubble', 'rubble', 512, { sat: 0.5 });
 await photo('weave', 'hessian_230', 512, { sat: 0.3, contrast: 0.55 });
@@ -167,7 +176,7 @@ function brick(nu, nv, su, sv, joint, soft, seed) {
     c = mul(c, 0.8 + grit * 0.4); c = mix3(c, dust, sm(0.5, 0.85, blot) * 0.4); c = mix3(c, mul(c, 0.72), chip);
     const jc = mix3(bit, dust, 0.10 + sm(0.5, 0.75, fbm(u, v, 16, 16, 34, 3)) * 0.5);
     return { h: face * 0.007 + s * 0.002 * face + grit * 0.0012 - chip * 0.004 * face, c: mix3(jc, c, face), r: mix(0.55, 0.92, face) };
-  }, { relief: 0.9 });
+  }, { relief: 0.9, sat: 0.7 });
 }
 {
   const su = 2.16, sv = 2.0, f = brick(8, 20, su, sv, 0.02, 0.022, 41);

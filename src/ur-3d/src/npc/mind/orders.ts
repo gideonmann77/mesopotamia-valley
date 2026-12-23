@@ -27,7 +27,7 @@ export function beginOrder(s: NpcSystem, a: Agent, order: NpcOrder) {
   if (order.kind === 'chase') {
     const t = s.targetPos(order.target);
     a.chase = {
-      phase: 'pursue', seenT: s.now, at: t ? { ...t } : { ...a.position }, since: s.now, searchEnd: 0, held: 0,
+      phase: 'pursue', seenT: s.now, at: { x: (t ?? a.position).x, y: (t ?? a.position).y, z: (t ?? a.position).z }, since: s.now, searchEnd: 0, held: 0,
       ox: a.position.x, oz: a.position.z, nextAsk: 0, asked: false,
     };
     s.game.events.emit('chase-phase', { npc: a.id, phase: 'pursue' });
@@ -182,11 +182,14 @@ function chase(s: NpcSystem, a: Agent, o: Extract<NpcOrder, { kind: 'chase' }>, 
     return;
   }
   // A chaser looks all round him; what one sees, those in earshot know.
-  let sees = player ? s.watchesPlayer(a) : Math.hypot(t.x - p.x, t.z - p.z) < 40;
+  const sees = player ? s.watchesPlayer(a) : Math.hypot(t.x - p.x, t.z - p.z) < 40;
   if (player) {
     const g = s.sighting;
-    if (sees) { g.t = s.now; g.x = p.x; g.z = p.z; }
-    else if (s.now - g.t < 0.5 && Math.hypot(g.x - p.x, g.z - p.z) < SHOUT) sees = true;
+    if (sees) { g.t = s.now; g.by = a.id; g.x = p.x; g.z = p.z; g.at.x = t.x; g.at.y = t.y; g.at.z = t.z; }
+    else if (g.t > c.seenT && g.by !== a.id && s.now - g.t < 0.5 && Math.hypot(g.x - p.x, g.z - p.z) < SHOUT) {
+      c.seenT = g.t; c.at.x = g.at.x; c.at.y = g.at.y; c.at.z = g.at.z;
+      if (c.phase !== 'pursue') setPhase(s, a, 'pursue');
+    }
   }
   if (sees) {
     c.seenT = s.now; c.at.x = t.x; c.at.y = t.y; c.at.z = t.z;

@@ -1,5 +1,5 @@
 import type { StreetEdge, WaterBody } from '../../core/api';
-import { cross, dist, inside, Hash, offsetLine, projT, type P } from './geom';
+import { corners, cross, dist, inside, Hash, offsetLine, projT, type P, type Rect } from './geom';
 import type { EdgeKind, Way } from './data';
 
 /**
@@ -55,7 +55,7 @@ export class Network {
 }
 
 /** Lay the ways, cut them at every crossing and at the water's edge, clear what does not belong. */
-export function layWays(ways: Way[], water: readonly WaterBody[], cityEdge: P[], karum: P[]): { net: Network; faces: Face[] } {
+export function layWays(ways: Way[], water: readonly WaterBody[], cityEdge: P[], karum: P[], solid: Rect[]): { net: Network; faces: Face[] } {
   interface Seg { a: P; b: P; w: number; cuts: { t: number; q: P }[] }
   const segs: Seg[] = [];
   ways.forEach((w, wi) => {
@@ -81,7 +81,9 @@ export function layWays(ways: Way[], water: readonly WaterBody[], cityEdge: P[],
   });
   // The water's edge, a little back from the brink, so that bridges start on firm ground.
   const shores = water.filter((w) => w.id !== 'canal').map((w) => offsetLine(w.outline, areaSign(w.outline) * 3, true));
-  for (const s of segs) for (const shore of shores) for (let k = 0, j = shore.length - 1; k < shore.length; j = k++) {
+  // Footpaths go round what stands on the wall.
+  const bars = solid.map((r) => corners({ ...r, hx: r.hx + 1.7, hz: r.hz + 1.7 }));
+  for (const s of segs) for (const shore of ways[s.w]!.water === 'gap' ? [...shores, ...bars, karum] : [...shores, ...(ways[s.w]!.country ? [karum] : [])]) for (let k = 0, j = shore.length - 1; k < shore.length; j = k++) {
     const c = cross(s.a, s.b, shore[j]!, shore[k]!);
     if (c) s.cuts.push({ t: c.t, q: at(s, c.t) });
   }
@@ -94,7 +96,7 @@ export function layWays(ways: Way[], water: readonly WaterBody[], cityEdge: P[],
       if (a === b) continue;
       const A = net.nodes[a]!, B = net.nodes[b]!, mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2;
       const wet = water.some((w) => inside(w.outline, mx, mz) && (way.water === 'gap' || dist(A, B) > 1));
-      if (wet && way.water === 'gap') continue;
+      if (way.water === 'gap' && (wet || bars.some((o) => inside(o, mx, mz)))) continue;
       if (way.country && (inside(cityEdge, mx, mz) || inside(karum, mx, mz))) continue;
       const k = Math.min(a, b) * 65536 + Math.max(a, b), old = pairs.get(k);
       if (old !== undefined) { if (net.edges[old]!.width < way.width) net.edges[old]!.width = way.width; continue; }

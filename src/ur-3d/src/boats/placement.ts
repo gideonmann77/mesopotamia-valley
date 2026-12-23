@@ -31,7 +31,7 @@ export function planBoats(city: CityApi): PlannedBoat[] {
       const h = HULLS[kind];
       const dry = (px: number, pz: number, y: number) => {
         let ox = 0, oz = 0, n = 0;
-        for (const l of [-0.5, -0.25, 0, 0.25, 0.5]) for (const s of [-0.5, 0.5]) {
+        for (const l of [-0.56, -0.28, 0, 0.28, 0.6]) for (const s of [-0.72, 0.72]) {
           const qx = px - Math.sin(y) * l * h.length + Math.cos(y) * s * h.beam, qz = pz - Math.cos(y) * l * h.length - Math.sin(y) * s * h.beam;
           if (!wet(qx, qz)) { ox += px - qx; oz += pz - qz; n++; }
         }
@@ -40,7 +40,7 @@ export function planBoats(city: CityApi): PlannedBoat[] {
       let bestN = 99, best = { x, z, yaw };
       for (const y of [yaw, yaw + Math.PI / 2]) {
         let px = a.x, pz = a.z;
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 40; i++) {
           const d = dry(px, pz, y);
           if (d.n < bestN) { bestN = d.n; best = { x: px, z: pz, yaw: y }; }
           if (!d.n) break;

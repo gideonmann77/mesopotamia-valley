@@ -8,6 +8,7 @@ const SPAN = 120;
 /** Distance beyond which the compass leaves a kind out (the map still has it). */
 const COMPASS_RANGE: Partial<Record<Marker['kind'], number>> = { giver: 220, buyer: 260, place: 300, danger: 200 };
 const COMPASS_ORDER: Marker['kind'][] = ['place', 'home', 'donkey', 'buyer', 'giver', 'danger', 'job', 'objective'];
+const WORLD_ORDER = [...COMPASS_ORDER].reverse();
 const SPEAR = 'M6 0C9.2 5 10.2 9 9.4 12.6L7.3 15.4V23H4.7V15.4L2.6 12.6C1.8 9 2.8 5 6 0Z';
 
 export interface BannerSpec { title: string; sub?: string; seconds: number; lines?: { text: string; right?: string }[]; foot?: string; tone?: 'good' | 'bad' }
@@ -27,8 +28,8 @@ export class Hud {
   private cg = this.compass.getContext('2d')!;
   private strip = document.createElement('canvas');
   private em = 0; private dpr = 1; private cw = 0; private ch = 0;
-  private lastYaw = NaN; private lastX = NaN; private lastZ = NaN; private compassDirty = true; private lastCompassAt = 0;
-  private objectiveEl = h('div', 'objective');
+  private lastYaw = NaN; private lastX = NaN; private lastZ = NaN; private compassDirty = true; private lastCompassAt = 0; private lastCount = -1;
+  private objectiveEl = h('div', 'goalline');
   private objectiveText: string | null = null;
 
   private worldEl = h('div', 'marks');
@@ -263,8 +264,8 @@ export class Hud {
     this.paintWorld(all, playing);
     const p = this.game.player.position, yaw = this.game.player.yaw;
     const moved = Math.abs(yaw - this.lastYaw) > 0.0008 || Math.abs(p.x - this.lastX) > 0.05 || Math.abs(p.z - this.lastZ) > 0.05;
-    if (!moved && !this.compassDirty && Math.abs(t - this.lastCompassAt) < 0.1) return;
-    this.lastYaw = yaw; this.lastX = p.x; this.lastZ = p.z; this.compassDirty = false; this.lastCompassAt = t;
+    if (!moved && !this.compassDirty && all.length === this.lastCount && Math.abs(t - this.lastCompassAt) < 0.1) return;
+    this.lastCount = all.length; this.lastYaw = yaw; this.lastX = p.x; this.lastZ = p.z; this.compassDirty = false; this.lastCompassAt = t;
     this.paintCompass(all, yaw, p);
   }
 
@@ -283,14 +284,14 @@ export class Hud {
       const x = (d + SPAN / 2) * ppd, deg = ((d % 360) + 360) % 360, name = NAMES[deg];
       if (name) {
         const main = name.length === 1;
-        g.font = `${main ? 700 : 400} ${em * (main ? 1.18 : 0.76)}px "Gentium Book Plus", Georgia, serif`;
-        g.fillStyle = deg === 0 ? '#ffc861' : main ? '#fbf0d8' : 'rgba(251,240,216,.8)';
+        g.font = `${main ? 700 : 400} ${em * (main ? 1.24 : 0.88)}px "Gentium Book Plus", Georgia, serif`;
+        g.fillStyle = deg === 0 ? '#ffc861' : main ? '#fbf0d8' : 'rgba(251,240,216,.92)';
         g.fillText(name, x, em * 1.24);
         continue;
       }
       // A tick is a wedge, as a stylus leaves it: a head and a tapering tail.
-      const big = deg % 15 === 0, top = em * 0.5, len = em * (big ? 0.72 : 0.42), w = em * (big ? 0.17 : 0.11);
-      g.fillStyle = big ? 'rgba(251,240,216,.85)' : 'rgba(251,240,216,.5)';
+      const big = deg % 15 === 0, top = em * 0.42, len = em * (big ? 0.84 : 0.56), w = em * (big ? 0.2 : 0.14);
+      g.fillStyle = big ? 'rgba(251,240,216,.95)' : 'rgba(251,240,216,.66)';
       g.beginPath(); g.moveTo(x - w, top); g.lineTo(x + w, top); g.lineTo(x + em * 0.03, top + w * 1.5); g.lineTo(x, top + len); g.lineTo(x - em * 0.03, top + w * 1.5); g.closePath(); g.fill();
     }
   }
@@ -302,10 +303,15 @@ export class Hud {
     const heading = headingOf(yaw) / DEG;
     g.drawImage(this.strip, Math.round(heading * this.ppd * k), 0, this.compass.width, this.strip.height, 0, 0, this.compass.width, this.strip.height);
     g.setTransform(k, 0, 0, k, 0, 0);
+    // A breath of bitumen behind it, so it reads against a noon sky.
+    g.globalCompositeOperation = 'destination-over';
+    const band = g.createLinearGradient(0, 0, 0, em * 3);
+    band.addColorStop(0, 'rgba(21,16,12,.5)'); band.addColorStop(0.5, 'rgba(21,16,12,.42)'); band.addColorStop(1, 'rgba(21,16,12,0)');
+    g.fillStyle = band; g.fillRect(0, 0, W, em * 3);
     // The ends melt into the view.
     g.globalCompositeOperation = 'destination-in';
     const gr = g.createLinearGradient(0, 0, W, 0);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.22, '#000'); gr.addColorStop(0.78, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.16, '#000'); gr.addColorStop(0.84, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, W, this.ch);
     g.globalCompositeOperation = 'source-over';
     // Where he is looking.
@@ -332,6 +338,7 @@ export class Hud {
     g.save();
     g.globalAlpha = goal ? 1 : Math.max(0, Math.min(1, edge));
     g.translate(x - size / 2, y); g.scale(size / 16, size / 16);
+    g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = 'rgba(18,11,5,.72)'; g.stroke(glyphPath(kind));
     g.fillStyle = GLYPH[kind].color;
     g.fill(glyphPath(kind), 'evenodd');
     if (held) { // it lies further round this way
@@ -341,7 +348,8 @@ export class Hud {
     g.restore();
     if (goal) {
       g.font = `${em * 0.76}px "Gentium Book Plus", Georgia, serif`; g.textAlign = 'center'; g.fillStyle = '#fbf0d8';
-      g.fillText(metres(dist), x, em * 3.42);
+      g.lineJoin = 'round'; g.lineWidth = em * 0.22; g.strokeStyle = 'rgba(18,11,5,.7)';
+      g.strokeText(metres(dist), x, em * 3.42); g.fillText(metres(dist), x, em * 3.42);
     }
   }
 
@@ -351,7 +359,9 @@ export class Hud {
     const W = window.innerWidth, H = window.innerHeight, cam = this.game.camera;
     const v = cam.matrixWorldInverse.elements, pr = cam.projectionMatrix.elements, me = this.game.player.position;
     for (const [id, w] of this.world) if (!this.liveHas(all, id, w.kind)) { w.el.remove(); this.world.delete(id); }
-    for (const m of all) {
+    this.caps.length = 0;
+    for (const kind of WORLD_ORDER) for (const m of all) {
+      if (m.kind !== kind) continue;
       const p = posOf(m), d = Math.hypot(p.x - me.x, p.y - me.y, p.z - me.z);
       let a = markerAlpha(m.kind, d), w = this.world.get(m.id);
       if (a > 0) {
@@ -366,10 +376,16 @@ export class Hud {
       setStyle(w.el, 'opacity', a.toFixed(2));
       w.el.classList.toggle('off', pl.off);
       if (pl.off) setStyle(w.arrow, 'transform', `rotate(${pl.angle.toFixed(2)}rad)`);
+      // Where two marks fall together only the weightier one keeps its words.
+      const em = this.em;
+      const crowded = this.caps.some((c) => Math.abs(c.x - pl.x) < em * 5.5 && Math.abs(c.y - pl.y) < em * 2.6);
+      if (!crowded) this.caps.push({ x: pl.x, y: pl.y });
+      w.el.classList.toggle('bare', crowded);
       setText(w.label, m.label ?? '');
       setText(w.dist, d > 6 ? metres(d) : '');
     }
   }
+  private caps: { x: number; y: number }[] = [];
   private liveHas(all: readonly Marker[], id: string, kind: string) { for (const m of all) if (m.id === id && m.kind === kind) return true; return false; }
 
   private makeWorldMark(m: Marker): WorldMark {

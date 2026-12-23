@@ -1,4 +1,4 @@
-import type { CrimeEvent, Game, GameEvents, HeatApi, Npc, NpcId, System } from '../core/api';
+import type { CrimeEvent, Game, GameEvents, HeatApi, Npc, NpcId, System, Vec3 } from '../core/api';
 import { Dispatch } from './heat-dispatch';
 import {
   BRIBE_REACH, HeatMeter, bribePrice, canBribe, classify, isEvading, isHidden, pointsFor, type HeatRecord,
@@ -24,6 +24,8 @@ export class HeatSystem implements System, HeatApi {
   private lastLevel = 0;
   private _seen = false;
   private sinceSeen = 0;
+  /** Where he was when last seen, or where the crime was: all that those who come can know. */
+  private lastSeen: Vec3 = { x: 0, y: 0, z: 0 };
   private fast = false;
   private t = 0;
   private tension = -1;
@@ -70,7 +72,7 @@ export class HeatSystem implements System, HeatApi {
   get record(): readonly HeatRecord[] { return this.meter.record; }
   get gatesBarred() { return this.level >= 3; }
 
-  add(points: number, _why: string) { this.meter.add(points); this.sinceSeen = 0; this.changed(); }
+  add(points: number, _why: string) { this.meter.add(points); this.sinceSeen = 0; this.lastSeen = { ...this.game.player.position }; this.changed(); }
   clear() { this.meter.clear(); this.changed(); this.dispatch.standDown(); }
 
   bribe(): boolean {
@@ -104,6 +106,7 @@ export class HeatSystem implements System, HeatApi {
     const rec: HeatRecord = { ...e, at: { ...e.at }, offence };
     this.meter.witness(rec, pointsFor(offence, e.value));
     this.sinceSeen = 0;
+    this.lastSeen = { ...e.at };
     this.changed();
   }
 
@@ -139,7 +142,7 @@ export class HeatSystem implements System, HeatApi {
     this.sinceSeen += dt;
     this.meter.update(dt, this._seen, this.fast);
     this.changed();
-    if (this.level >= 2 && this.t % 60 === 0) this.dispatch.tick(this.level, this.sinceSeen < 10);
+    if (this.level >= 2 && this.t % 60 === 0) this.dispatch.tick(this.level, this.sinceSeen < 10, this._seen, this.lastSeen);
   }
 
   private poll(dt: number) {
@@ -155,7 +158,7 @@ export class HeatSystem implements System, HeatApi {
       }
       const was = this._seen;
       this._seen = !!caller;
-      if (this._seen) { this.sinceSeen = 0; if (!was && this.chase.cloak === 'worn') this.chase.cloak = 'spent'; }
+      if (this._seen) { this.sinceSeen = 0; this.lastSeen = { ...g.player.position }; if (!was && this.chase.cloak === 'worn') this.chase.cloak = 'spent'; }
       else this.wearCloak();
       if (caller && best < 24) this.callOut(caller, best);
       this.watchForRunning(dt);

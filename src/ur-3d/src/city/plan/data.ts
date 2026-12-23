@@ -20,7 +20,7 @@ export const uvRect = (u: number, v: number, lu: number, lv: number): Rect => ({
 export const WALL: P[] = pts([[155, -449], [241, -432], [294, -306], [399, -191], [507, -57], [542, -11], [574, 82], [583, 218],
   [585, 333], [560, 476], [528, 606], [456, 706], [363, 768], [255, 735], [155, 677], [69, 591], [-3, 491], [-63, 416], [-82, 333],
   [-189, 67], [-225, -23], [-224, -69], [-208, -100], [-100, -210], [-102, -251], [-72, -274], [-44, -270]]);
-export const RAMPART_HALF = 14, CREST_HALF = 6, CREST = 8, WALL_THICK = 3.5;
+export const RAMPART_HALF = 14, CREST_HALF = 5, CREST = 8, WALL_THICK = 3.5;
 
 export const BREACHES = pts([[450, -125], [585, 300], [495, 650], [110, 633], [-135, 200]]);
 export const BREACH_WIDTH = 14;
@@ -43,6 +43,8 @@ export const RIVER_LINE = curve(pts([[-365, -1560], [-335, -1100], [-372, -650],
   [-205, 745], [-30, 862], [200, 912], [480, 920], [780, 902], [1080, 935], [1560, 990]]), 45);
 /** Where the harbour inlets pass through the wall (bible points moved onto the wall line). */
 export const NORTH_WATER_GATE = p(53, -357.5), WEST_WATER_GATE = p(-77, 355);
+/** Cuttings through the bank for the gates on foot: half width of the level way. */
+export const PASSAGES = [{ x: 579, z: 150, half: 3.2 }, { x: 24, z: -331.2, half: 2 }, { x: -66, z: 402, half: 2 }, { x: 300, z: 748.7, half: 3.2 }];
 const MOAT_LINE = [p(-330, -345), p(-160, -330), ...offsetLine(WALL, 45, true).slice(25), ...offsetLine(WALL, 45, true).slice(0, 13), p(372, 880)];
 
 export function waterBodies(): WaterBody[] {
@@ -108,9 +110,9 @@ export function mainWays(): Way[] {
     W('Under the Wall', 'street', 4, [...RING.slice(RING.length - 2), ...RING.slice(0, k0 + 1)]),
     W('The River Strip', 'street', 11, ringRiver),
     // Broad ways.
-    W('The Great Way', 'processional', 7, [[762, 156], [700, 152], [640, 150], [579, 150], [470, 190], [390, 205], [330, 85], [250, 30], [180, 30], ...[uv(111, 76)].map((q) => [q.x, q.z])]),
-    W('Harbour Way', 'processional', 5.5, [[160, -226], [146, -190], [128, -152], [118, -100]]),
-    W('South Way', 'street', 5.5, [[176, 160], [205, 215], [228, 300], [246, 372], [258, 440], [282, 500], [318, 570], [338, 650], [352, 760]]),
+    W('The Great Way', 'processional', 7, [[762, 156], [700, 152], [640, 150], [600, 150], [579, 150], [556, 151.5], [470, 190], [390, 205], [330, 85], [250, 30], [180, 30], ...[uv(111, 76)].map((q) => [q.x, q.z])]),
+    W('Harbour Way', 'processional', 5.5, [[161, -233], [146, -190], [128, -152], [118, -100]]),
+    W('South Way', 'street', 5.5, [[170, 152], [205, 215], [228, 300], [246, 372], [258, 440], [282, 500], [318, 570], [338, 650], [352, 760]]),
     // Round the precinct and through it.
     W('Precinct Wall Lane', 'street', 5, PRECINCT, { closed: true }),
     W("Nanna's Way", 'processional', 8, [uv(-86, 77), uv(123, 77)]),
@@ -122,28 +124,30 @@ export function mainWays(): Way[] {
     W("Terrace Stair", 'stair', 5, [uv(88, 60), uv(76, 60)], { loose: true }),
     W("The Terrace", 'processional', 6, [uv(76, 60), uv(40, 60), uv(4, 59)], { loose: true }),
     W("Nanna's Stair", 'stair', 4, [uv(4, 59), uv(4, 79)], { loose: true }),
-    W("The Terrace", 'processional', 6, [uv(76, 60), uv(76, 0), uv(50, -31), uv(-45, -31), uv(-50, 45), uv(4, 59)], { loose: true }),
+    W("The Terrace", 'processional', 6, [uv(76, 60), uv(79, 0), uv(76, -31), uv(-45, -31), uv(-50, 45), uv(4, 59)], { loose: true }),
     // The intramural canal's towpaths.
-    W('Canal Bank', 'quay', 3, canalSide(7.2)),
-    W('Canal Bank', 'quay', 3, canalSide(-7.2)),
+    W('Canal Bank', 'quay', 3, canalSide(7.8)),
+    W('Canal Bank', 'quay', 3, canalSide(-7.8)),
     // The harbours' quays.
-    W('Harbour Quay', 'quay', 6, [[0, -284], [44, -272], [162, -228], [282, -267]]),
+    W('Harbour Quay', 'quay', 6, [[-12, -292], [44, -272], [162, -228], [260, -264], [292, -302]]),
     W('West Harbour Quay', 'quay', 5, [[-98, 258], [-60, 255], [-14, 228], [47, 313], [-30, 396], [-62, 400]]),
     // Between quarters.
-    W('Potters Street', 'street', 4.2, [[-40, -118], [-70, -150], [-105, -182]]),
-    W('Barley Street', 'street', 4.2, [[168, -40], [235, -62], [318, -54], [400, -40], [470, -70], [500, -90]]),
-    W('Mat-weavers Street', 'street', 3.8, [[200, -30], [215, -110], [205, -200], [196, -240]]),
-    W('Boatmen Street', 'street', 4, [[85, -165], [40, -200], [0, -245], [-40, -262]]),
-    W('Street of Ningal', 'street', 4.2, [[165, 158], [205, 215], [262, 246], [328, 262], [352, 252], [430, 240], [500, 246], [580, 246]]),
+    W('Potters Street', 'street', 4.2, [[-30, -56], [-62, -92], [-100, -118], [-146, -156]]),
+    W('Barley Street', 'street', 4.2, [[160, -42], [235, -62], [318, -54], [400, -40], [470, -70], [500, -90]]),
+    W('Mat-weavers Street', 'street', 3.8, [[200, -30], [215, -110], [205, -200], [198, -250]]),
+    W('Boatmen Street', 'street', 4, [[90, -150], [40, -200], [0, -240], [-46, -256]]),
+    W('Street of Ningal', 'street', 4.2, [[205, 215], [262, 246], [311, 262], [346, 254], [430, 240], [500, 246], [580, 246]]),
     W('Street of Amurrum', 'street', 4.5, [[470, 190], [482, 245], [492, 330], [478, 440], [452, 474], [440, 560], [430, 640], [418, 740]]),
     W('Reed Gate Street', 'street', 4, [[286, 392], [340, 418], [410, 432], [478, 440], [560, 442]]),
-    W('Quiet Street', 'street', 3.6, [[-8, 160], [22, 205], [60, 226], [128, 236], [205, 215]]),
+    W('Quiet Street', 'street', 3.6, [[-42, 188], [8, 212], [60, 226], [128, 236], [205, 215]]),
     W('Gay Street', 'street', 3.4, [[45, 312], [92, 328], [160, 335], [236, 330]]),
     W('Water Street', 'street', 4, [[-1, 416], [60, 408], [150, 418], [256, 430]]),
     W('Low Street', 'street', 4, [[92, 328], [104, 412], [118, 480], [126, 566]]),
-    W('Kiln Street', 'street', 4, [[-60, 5], [-110, 45], [-200, 60]]),
-    W('Fig Street', 'street', 3.8, [[-10, 95], [-60, 130], [-95, 180], [-140, 222]]),
+    W('Kiln Street', 'street', 4, [[-52, 2], [-110, 45], [-180, 56]]),
+    W('Fig Street', 'street', 3.8, [[8, 88], [-60, 130], [-85, 180], [-114, 214]]),
     W('Smoke Street', 'street', 3.6, [[-110, 45], [-90, 110], [-60, 130], [-40, 190], [-14, 228]]),
+    W('Heron Street', 'street', 3.8, [[-20, -76], [-34, -130], [-52, -190], [-84, -236]]),
+    W('Shut Gate Street', 'street', 3.8, [[-84, -34], [-130, -20], [-206, -24]]),
     W('Date Street', 'street', 4.2, [[390, 205], [410, 120], [400, 40], [400, -40], [380, -120], [356, -210], [342, -250]]),
     W('Barracks Street', 'street', 4.5, [[512, 60], [518, 110], [520, 172], [512, 246], [520, 262]]),
     W('Wall Street of the Gate', 'street', 4, [[400, 40], [450, 52], [512, 60], [560, 62]]),
@@ -158,7 +162,7 @@ export function mainWays(): Way[] {
     W('Store Street', 'lane', 2.8, [[430, 360], [444, 392], [436, 414], [430, 440]]),
     W('Straight Street', 'lane', 3, [[430, 360], [462, 352], [495, 352]]),
     // On, over and under the wall.
-    W('The Rampart Crest', 'path', 3, offsetLine(WALL, -4, true), { closed: true, water: 'gap' }),
+    W('The Rampart Crest', 'path', 3, offsetLine(WALL, -3.5, true), { closed: true, water: 'gap', loose: true }),
     W('Towpath', 'path', 3, offsetLine(WALL, 24, true), { closed: true, water: 'gap' }),
     ...BREACHES.map((b) => breachWay(b)),
     W('North Postern', 'gate', 2.5, acrossWall(p(24, -331), 26)),

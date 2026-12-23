@@ -94,9 +94,9 @@ let s = await look();
 check('a witnessed theft of 720 grains is 30 points, level 2', s.level === 2 && Math.round(s.points) === 30, s.points);
 await step(5);
 const orders = await ev(() => window.__log.orders);
-check('the watch are set on him', orders.some((o) => o.role === 'watch' && o.kind === 'chase'), `${orders.filter((o) => o.kind === 'chase').length} chase orders`);
-s = await look();
-check('two or three men come', s.squad.filter((r) => r === 'watch').length >= 2, s.squad.join(','));
+check('the watch are set on him', orders.some((o) => o.role === 'watch' && ['chase', 'goto'].includes(o.kind)), orders.map((o) => o.kind).join(' '));
+const came = new Set(orders.filter((o) => o.role === 'watch').map((o) => o.id)).size;
+check('two or three men come', came >= 2, came);
 let caught = false;
 for (let i = 0; i < 60 && !caught; i++) { await step(1); await page.waitForTimeout(40); caught = await ev(() => window.__log.arrested.length > 0); }
 check('standing still, he is seized and judged', caught);
@@ -144,6 +144,31 @@ const paid = await ev(() => {
 });
 check('a watchman takes 80 grains at level 2 and sees nothing', paid.ok && paid.grains === 420 && paid.level === 0, JSON.stringify(paid));
 
+// ── running when called on ──
+await ev(() => { window.__still = false; });
+await fresh(500);
+const sees = await ev(() => {
+  const u = window.__ur, g = u.game, s = g.city.plan.start;
+  // The longest straight run on open ground within 300 m, the man behind him, both looking along it.
+  let d = { free: 0 };
+  for (let gx = -300; gx <= 300 && d.free < 45; gx += 12) for (let gz = -300; gz <= 300 && d.free < 45; gz += 12) for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2, x = s.x + gx, z = s.z + gz; let free = -6;
+    while (free < 45 && g.city.walkable(x - Math.sin(a) * free, z - Math.cos(a) * free) && !g.city.waterAt(x - Math.sin(a) * free, z - Math.cos(a) * free)) free++;
+    if (free > d.free) d = { free, a, x, z };
+  }
+  u.tp(d.x, g.city.heightAt(d.x, d.z) + 0.1, d.z, d.a * 180 / Math.PI, 0); u.step(20);
+  const p = g.player.position;
+  const x = p.x + Math.sin(d.a) * 4, z = p.z + Math.cos(d.a) * 4;
+  const n = g.npcs.spawn({ role: 'watch', position: { x, y: g.city.heightAt(x, z), z }, yaw: d.a, scripted: true });
+  g.events.emit('crime-witnessed', { kind: 'theft', value: 720, at: { ...p }, witness: n.id });
+  g.npcs.order(n.id, { kind: 'chase', target: 'player' });
+  g.npcs.say(n.id, 'Iziz!');
+  u.hold('forward', true); u.hold('sprint', true); u.step(200); u.hold('forward', false); u.hold('sprint', false);
+  return { free: d.free, crimes: window.__log.shots.filter((k) => k === 'evading').length, points: g.heat.points };
+});
+if (sees.free < 25) console.log('SKIP  running: no straight ground here', sees.free);
+else check('running from a man who calls adds 8, once', sees.crimes === 1 && Math.round(sees.points) === 38, JSON.stringify(sees));
+
 // ── worse ──
 await fresh(500);
 for (let i = 0; i < 3; i++) await crime({ kind: 'assault' });
@@ -152,6 +177,12 @@ check('at 60 points the gates are barred', s.level === 3 && s.barred, s.points);
 for (let i = 0; i < 6; i++) await crime({ kind: 'assault' });
 await step(3); s = await look();
 check('at level 5 the garrison is out', s.level === 5 && (await ev(() => window.__log.orders.some((o) => o.role === 'soldier'))), s.level);
+
+// ── a soldier's blow ends it ──
+await ev(() => { const g = window.__ur.game, p = g.player.position; const n = g.npcs.spawn({ role: 'soldier', position: { x: p.x + 3, y: p.y, z: p.z }, scripted: true }); g.npcs.order(n.id, { kind: 'chase', target: 'player' }); g.npcs.pursuers(); g.player.damage(500, 'a spear-butt'); });
+await step(2); await page.waitForTimeout(1800); await step(0.2);
+const felled = await ev(() => ({ n: window.__log.arrested.length, health: window.__ur.game.player.health, mode: window.__ur.game.player.mode, level: window.__ur.game.heat.level }));
+check('knocked down by the garrison he is judged, not robbed', felled.n === 1 && felled.health >= 30 && felled.mode === 'foot' && felled.level === 0, JSON.stringify(felled));
 
 // ── selling ──
 await ev(() => { window.__still = true; });
@@ -170,12 +201,51 @@ const sale = await ev(() => {
 check('a merchant buys tin, the second mina for less', sale.first && sale.second && sale.one > sale.two && sale.two > 300, JSON.stringify(sale));
 check('one who hates him will not deal', !sale.hated && sale.refuses);
 
+// ── a real theft from a seller who is looking ──
+await fresh(1000);
+const stole = await ev(() => {
+  const u = window.__ur, g = u.game, p = g.player.position;
+  if (!g.props.pickUp) return null;
+  const n = g.npcs.spawn({ role: 'vendor', position: { x: p.x, y: p.y, z: p.z - 1.5 }, yaw: Math.PI, scripted: true });
+  g.npcs.order(n.id, { kind: 'stay', face: Math.PI });
+  const it = g.props.spawn({ kind: 'ingot', good: 'good.copper', owner: n.id, position: { x: p.x + 0.5, y: p.y + 0.1, z: p.z - 0.5 } });
+  u.step(30); g.props.pickUp(it.id); u.step(60);
+  const during = { prompt: g.interact.current?.prompt() ?? null, crimes: g.heat.record.length };
+  for (let i = 0; i < 8; i++) u.step(60);
+  return { during, have: g.wallet.items.get('good.copper') ?? 0, stolen: g.trade.stolenQty('good.copper'), crimes: g.heat.record.length, level: g.heat.level };
+});
+if (!stole) console.log('SKIP  theft: no props module');
+else check('unpaid after the grace it is theft, seen, and the goods are marked stolen', stole.during.crimes === 0 && stole.have > 0 && stole.stolen === stole.have && stole.crimes === 1 && stole.level === 1, JSON.stringify(stole));
+
 // ── knocked down with nobody after him ──
 await fresh(900);
 await ev(() => { const g = window.__ur.game; window.__night = g.clock.day; g.events.emit('player-down', { cause: 'fists' }); });
 await step(2); await page.waitForTimeout(1500); await step(0.2);
 const woke = await ev(() => { const g = window.__ur.game, a = g.player.position, b = g.city.plan.start; return { grains: g.wallet.grains, day: g.clock.day - window.__night, hour: g.clock.hour, d: Math.hypot(a.x - b.x, a.z - b.z), mode: g.player.mode }; });
 check('he wakes at home at dawn a third poorer', woke.grains === 600 && woke.day === 1 && Math.abs(woke.hour - 5.5) < 0.2 && woke.d < 3 && woke.mode === 'foot', JSON.stringify(woke));
+
+// ── home ──
+await fresh(100);
+const has = await ev(() => {
+  const g = window.__ur.game, items = g.interact.items;
+  g.wallet.give('good.tin', 3);
+  const chest = items?.get('home:chest');
+  let stored = null;
+  if (chest) { chest.onUse(); const away = g.wallet.items.size; chest.onUse(); stored = { away, back: g.wallet.items.get('good.tin') }; }
+  g.player.health = 40; window.__night = g.clock.day;
+  items?.get('home:sleep:0')?.onUse();
+  return { stored, sleep: !!items?.get('home:sleep:0') };
+});
+await page.waitForTimeout(2200); await step(0.2);
+const slept = await ev(() => { const g = window.__ur.game; return { day: g.clock.day - window.__night, hour: g.clock.hour, health: g.player.health, mode: g.player.mode, saved: g.save.hasSave() }; });
+if (has.stored) check('the chest keeps his goods and gives them back', has.stored.away === 0 && has.stored.back >= 3, JSON.stringify(has.stored));
+else console.log('SKIP  chest: no floor beside the bed in this city');
+check('sleep passes to dawn, heals and saves', slept.day === 1 && Math.abs(slept.hour - 5.5) < 0.1 && slept.health === 100 && slept.mode === 'foot' && slept.saved, JSON.stringify(slept));
+
+// ── a save keeps the trouble he is in ──
+await fresh(100); await crime({ kind: 'assault' });
+const kept = await ev(() => { const g = window.__ur.game; g.save.saveNow(); g.heat.clear(); g.save.loadNow(); return { points: g.heat.points, record: g.heat.record.length }; });
+check('heat survives a save', kept.points === 15 && kept.record === 1, JSON.stringify(kept));
 
 const errors = await ev(() => window.__ur.errors);
 check('no errors in the page', errors.length === 0, errors.slice(0, 3).join(' | '));

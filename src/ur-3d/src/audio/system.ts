@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { AudioApi, Building, Game, GameEvents, Looks, System, Vec3 } from '../core/api';
 import { hash32, rng } from '../core/rng';
-import { Ambience, sellerCry, siteSound, type Scene } from './ambience';
+import { alight, Ambience, sellerCry, siteSound, type Scene } from './ambience';
 import { clamp } from './dsp';
 import { Mixer } from './mixer';
 import { Music, tensionOf } from './music';
@@ -31,14 +31,14 @@ export class AudioSystem implements System, AudioApi {
   private amb: Ambience | null = null;
   private music: Music | null = null;
   private scene: Scene | null = null;
-  private senseIn = 0;
+  private senseAt = 0;
   private master = 0.8;
   private told: number | null = null;
   private heat = 0;
   private spoken = new SpeechDedupe();
   private lines: { npc: number; text: string }[] = [];
   private off: (() => void)[] = [];
-  private static: Pick<Scene, 'sites' | 'sellers'> & { fires: Vec3[]; schools: Vec3[]; quays: Vec3[] } | null = null;
+  private static: Pick<Scene, 'sites' | 'sellers'> & { fires: { id: string; what?: string; /** In a house court: heard only close by. */ walled: boolean; at: Vec3 }[]; schools: Vec3[]; quays: Vec3[] } | null = null;
   private f = new THREE.Vector3(); private u = new THREE.Vector3(); private p = new THREE.Vector3(); private q = new THREE.Quaternion();
   private rand = rng(hash32('audio-live'));
 
@@ -162,7 +162,9 @@ export class AudioSystem implements System, AudioApi {
     // Under a chase the town falls back a little.
     mix.setBus('ambience', quiet ? 0.15 : 0.75 - 0.22 * this.tension); mix.setBus('voice', quiet ? 0 : 1); mix.setBus('music', quiet ? mv * 0.3 : mv);
     mix.bank.pump();
-    if ((this.senseIn -= dt) <= 0 || !this.scene) { this.senseIn = 0.5; try { this.scene = this.sense(); } catch (e) { if (!this.warned) { this.warned = true; console.warn('[audio] cannot read the scene', e); } } }
+    // Look about twice a second, and at once after a leap (a teleport, a respawn).
+    const now = mix.ctx.currentTime, e = this.scene?.ear;
+    if (now >= this.senseAt || !e || Math.hypot(e.x - this.p.x, e.z - this.p.z) > 15) { this.senseAt = now + 0.5; try { this.scene = this.sense(); } catch (e) { if (!this.warned) { this.warned = true; console.warn('[audio] cannot read the scene', e); } } }
     this.speakLines();
     if (!quiet) {
       if (this.scene) { this.scene.ear.x = this.p.x; this.scene.ear.y = this.p.y; this.scene.ear.z = this.p.z; this.amb!.update(dt, this.scene); }
@@ -194,7 +196,7 @@ export class AudioSystem implements System, AudioApi {
       ear: { x, y, z }, hour: g.clock.hour, place, kind, up: Math.max(0, y - 1.6 - city.heightAt(x, z)),
       crowd: people.filter((n) => n.state !== 'sleeping').length,
       water: w && w.d < 130 ? { at: w, d: w.d, river: w.body.kind === 'river' } : null, marsh: m && m.d < 90 ? { at: m, d: m.d } : null,
-      sites: within(st.sites, 80, 4), fires: pts(st.fires, 24, 2),
+      sites: within(st.sites, 80, 4), fires: pts(st.fires.filter((f) => Math.hypot(f.at.x - x, f.at.z - z) < (f.walled ? 9 : 24) && alight(f.what, f.id, g.clock.hour)).map((f) => f.at), 24, 2),
       // A cry needs a seller behind it.
       sellers: within(st.sellers, 70, 6).filter((s) => anyNpc && g.npcs.near(s.at, 4, (n) => n.role === 'vendor' || n.role === 'alewife' || n.role === 'fisher').length > 0),
       houses: near.filter((b: Building) => (b.kind === 'house' || b.kind === 'big_house') && !b.ruined).map((b) => ({ x: b.x, y: b.baseY + 1.2, z: b.z })),
@@ -207,10 +209,15 @@ export class AudioSystem implements System, AudioApi {
   private survey() {
     const c = this.game.city, at = (a: { x: number; y: number; z: number }) => ({ x: a.x, y: a.y + 0.8, z: a.z });
     const sites: Scene['sites'] = [], sellers: Scene['sellers'] = [];
-    for (const a of c.anchors('work') ?? []) { const sound = siteSound(a.what ?? a.id); if (sound) sites.push({ id: a.id, sound, at: at(a) }); }
+    const kindOf = (i: number | undefined) => (i === undefined ? undefined : c.plan.buildings?.[i]?.kind);
+    for (const a of [...(c.anchors('work') ?? []), ...(c.anchors('prop_cluster') ?? []).filter((a) => /quern|loom/.test(a.what ?? '')), ...(c.anchors('stall') ?? []).filter((a) => a.what === 'copper')]) {
+      const sound = siteSound(a.what) ?? (a.kind === 'work' && kindOf(a.building) === 'workshop' ? 'mallet' : null);
+      if (sound) sites.push({ id: a.id, sound, at: at(a) });
+    }
     for (const a of c.anchors('stall') ?? []) { const sound = sellerCry(a.what); if (sound) sellers.push({ sound, at: at(a) }); }
     return {
-      sites, sellers, fires: [...(c.anchors('fire') ?? []), ...(c.anchors('oven') ?? [])].map(at), quays: (c.anchors('mooring') ?? []).map(at),
+      sites, sellers, fires: [...(c.anchors('fire') ?? []), ...(c.anchors('oven') ?? [])].map((a) => ({ id: a.id, what: a.what, walled: a.what === 'court', at: at(a) })),
+      quays: (c.anchors('mooring') ?? []).filter((a) => !a.what || /cargo/.test(a.what)).map(at),
       schools: (c.plan.buildings ?? []).filter((b) => b.kind === 'school').map((b) => ({ x: b.x, y: b.baseY + 1.2, z: b.z })),
     };
   }

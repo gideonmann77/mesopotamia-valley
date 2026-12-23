@@ -29,15 +29,21 @@ export class Mover {
   }
 
   private rest(below: number, r: MoveResult): boolean {
-    const f = this.floor(below);
-    if (!f) return false;
     const y = this.feetY(), p = this.body.position;
-    // Round foot on the edge of a kerb or stair: solid ground if the floor under it is near.
-    if (f.steep && this.flat(p.x, p.z, y + 0.5, 0.5 + T.stepUp + 0.05) === null) return false;
-    const lift = f.y + SKIN - y;
-    if (lift > 0.36) return false;
+    const f = this.floor(below);
+    // Shape casts against very large boxes sometimes miss or mislead; a plain ray does not.
+    const under = this.flat(p.x, p.z, y + 0.5, 0.5 + Math.max(below, T.stepUp + 0.05));
+    let to: number | null = null;
+    if (f && (!f.steep || under !== null)) to = f.y;       // steep but floor near: the edge of a kerb or stair
+    if (under !== null && under - y <= 0.36 && (to === null || to < under - 0.01 || to > under + T.stepUp + 0.05)) {
+      to = y - under <= below ? under : null;
+    }
+    if (to === null) return false;
+    const lift = to + SKIN - y;
+    if (lift > 0.36 || lift < -below - 0.1) return false;
     if (Math.abs(lift) > 1e-4) this.body.setPosition({ x: p.x, y: p.y + lift, z: p.z });
-    r.ground = f.tag; r.grounded = true;
+    if (f) r.ground = f.tag;
+    r.grounded = true;
     return true;
   }
 
@@ -72,10 +78,12 @@ export class Mover {
       if (got < len * 0.15) { this.body.setPosition(first); r = r1; }
     }
     const touching = r.grounded;
-    if (len > 0.004 && got < len * 0.9) this.stepUp(start, dx, dz, len, got, r);
+    const stepped = len > 0.004 && got < len * 0.9 && this.stepUp(start, dx, dz, len, got, r);
     if (!this.rest(snap, r)) {
+      const before = { ...this.body.position };
       const d = this.body.move({ x: 0, y: -0.03, z: 0 }, { snap: 0, stepHeight: 0 });
-      r.grounded = d.grounded || (touching && d.delta.y > -0.005);
+      if (d.delta.y < -0.035) { this.body.setPosition(before); d.grounded = false; }
+      r.grounded = stepped || d.grounded || (touching && d.delta.y > -0.005);
       if (d.ground) r.ground = d.ground;
     }
     return this.done(start, r);
@@ -88,7 +96,17 @@ export class Mover {
     if (Math.hypot(r.delta.x, r.delta.y, r.delta.z) < 1e-4 && Math.hypot(want.x, want.z) > 0.01 && !r.grounded) {
       r = this.body.move({ x: want.x, y: 0, z: want.z }, { snap: 0, stepHeight: 0 });
     }
-    if (r.grounded && want.y <= 0) this.rest(0.05, r);
+    const p = { ...this.body.position };
+    // It must not fall further than asked, nor through a floor that lay in the way.
+    if (p.y < start.y + Math.min(0, want.y) - 0.01) this.body.setPosition({ x: p.x, y: (p.y = start.y + Math.min(0, want.y)), z: p.z });
+    if (want.y <= 0) {
+      const h = this.body.height, feet = p.y - h / 2;
+      const hit = this.ph.raycast({ x: p.x, y: start.y, z: p.z }, DOWN, start.y - feet, Layer.World);
+      if (hit && hit.distance > 1e-4 && hit.normal.y > 0.6 && hit.point.y > feet) {
+        this.body.setPosition({ x: p.x, y: hit.point.y + SKIN + h / 2, z: p.z });
+        r.grounded = true; r.ground = hit.tag;
+      } else if (r.grounded) this.rest(0.05, r);
+    }
     return this.done(start, r);
   }
 
@@ -97,4 +115,13 @@ export class Mover {
     r.delta = { x: p.x - start.x, y: p.y - start.y, z: p.z - start.z };
     return r;
   }
+}
+
+/**
+ * Whether something solid is in a standing man's place. The overlap test gives a false
+ * alarm now and then on very large boxes, so a hit must hold a finger's breadth away too.
+ */
+export function blocked(ph: PhysicsApi, feet: Vec3, radius: number, height: number): boolean {
+  return ph.capsuleBlocked(feet, radius, height, Layer.World)
+    && ph.capsuleBlocked({ x: feet.x + 0.013, y: feet.y + 0.011, z: feet.z - 0.017 }, radius - 0.022, height - 0.02, Layer.World);
 }

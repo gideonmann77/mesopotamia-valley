@@ -6,7 +6,9 @@ export type P = Vec2;
 export const TAU = Math.PI * 2;
 export const p = (x: number, z: number): P => ({ x, z });
 export const pts = (a: readonly (readonly number[])[]): P[] => a.map(([x, z]) => ({ x: x!, z: z! }));
-export const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z);
+export const dist = (a: P, b: P) => len(a.x - b.x, a.z - b.z);
+/** Math.hypot is many times slower. */
+export const len = (x: number, z: number) => Math.sqrt(x * x + z * z);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 export const smooth = (t: number) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -40,7 +42,7 @@ export function projT(a: P, b: P, x: number, z: number): number {
 }
 export function segDist(a: P, b: P, x: number, z: number): number {
   const t = projT(a, b, x, z);
-  return Math.hypot(a.x + (b.x - a.x) * t - x, a.z + (b.z - a.z) * t - z);
+  return len(a.x + (b.x - a.x) * t - x, a.z + (b.z - a.z) * t - z);
 }
 export function lineDist(line: readonly P[], x: number, z: number, closed = false): number {
   let d = Infinity;
@@ -115,7 +117,7 @@ export const corners = (r: Rect): P[] => [
 /** Depth of overlap of two oriented rectangles (separating axes); ≤ 0 when apart. */
 export function rectOverlap(a: Rect, b: Rect): number {
   const dx = b.x - a.x, dz = b.z - a.z;
-  const ra = Math.hypot(a.hx, a.hz) + Math.hypot(b.hx, b.hz);
+  const ra = len(a.hx, a.hz) + len(b.hx, b.hz);
   if (dx * dx + dz * dz >= ra * ra) return -1;
   let min = Infinity;
   const ax = [[Math.cos(a.rot), -Math.sin(a.rot)], [Math.sin(a.rot), Math.cos(a.rot)]] as const;
@@ -139,7 +141,7 @@ export function rectSegDist(r: Rect, a: P, b: P): number {
     t0 = Math.max(t0, u); t1 = Math.min(t1, v); return t0 <= t1;
   };
   if (clip(la.x, lb.x - la.x, r.hx) && clip(la.z, lb.z - la.z, r.hz)) return 0;
-  const box = (q: P) => Math.hypot(Math.max(0, Math.abs(q.x) - r.hx), Math.max(0, Math.abs(q.z) - r.hz));
+  const box = (q: P) => len(Math.max(0, Math.abs(q.x) - r.hx), Math.max(0, Math.abs(q.z) - r.hz));
   let d = Math.min(box(la), box(lb));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) d = Math.min(d, segDist(la, lb, sx * r.hx, sz * r.hz));
   return d;

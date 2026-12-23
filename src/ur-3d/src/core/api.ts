@@ -335,6 +335,16 @@ export interface Building {
   seed: number;
   /** Trespass class: public (anyone), private (a house: trespass in the court), sacred. */
   access: 'public' | 'private' | 'sacred';
+  /** Plot class (city.md §6); absent for monuments and huts. */
+  size?: 'linear' | 'court' | 'large' | 'commercial';
+  /** A roof loft (rugbum): offsets and half sizes in the building's frame, height above the roof. Counted by topAt. */
+  loft?: { ox: number; oz: number; hx: number; hz: number; height: number };
+  /** Ground-floor rooms are open, furnished and walkable (all named places and about 150 others). */
+  enterable?: boolean;
+  /** Steps down from the street into the door (0–6), about 0.2 m each: the floor (baseY) lies that far below the street. */
+  stepsDown?: number;
+  /** Houses with the same block number share party walls. */
+  block?: number;
 }
 
 export interface StreetNode { id: number; x: number; z: number; y: number; district: DistrictId }
@@ -391,6 +401,8 @@ export interface Anchor {
   what?: string;
   /** Index of the building it is inside or against, if any. */
   building?: number;
+  /** For round open places and groups: radius in metres. */
+  radius?: number;
 }
 
 export interface CityPlan {
@@ -542,6 +554,14 @@ export interface PropDef {
   value?: number;
   /** Stays fixed until disturbed (stall goods), to save physics. Default true. */
   asleep?: boolean;
+  /** `position` is where its foot stands. What to call it ("jar of oil"); default the kind's own name. */
+  name?: string;
+  /** Offered for sale: the prompt shows the price and the owner can be paid. Default false. */
+  forSale?: boolean;
+  /** What is in it; it spills when it breaks. */
+  holds?: 'oil' | 'beer' | 'water' | 'barley' | 'dates';
+  /** Which model: an index or tag (src/props/models.ts), e.g. a basket's 'dates', a stick's 'club'. */
+  variant?: number | string;
 }
 
 export interface Prop {
@@ -553,6 +573,9 @@ export interface Prop {
   readonly position: Vec3;
   readonly broken: boolean;
   readonly held: boolean;
+  /** "jar of oil", when it has a name of its own. */
+  readonly name?: string;
+  readonly forSale?: boolean;
 }
 
 export interface PropsApi {
@@ -567,6 +590,10 @@ export interface PropsApi {
   /** Put a prop in the player's hands / let it go with a velocity. */
   hold(id: number): void;
   release(velocity?: Vec3): void;
+  /** An upright storage jar big enough to hide in. */
+  canHideIn?(id: number): boolean;
+  /** As if the player pressed E on it: small goods go to the bag, others to the hands. */
+  pickUp?(id: number): void;
 }
 
 // ───────────────────────────── people and animals ─────────────────────────────
@@ -704,6 +731,14 @@ export interface AnimalsApi {
   dismount(): void;
   /** While ridden: desired throttle -1..1 and steer -1..1; returns the saddle position and yaw. */
   drive(throttle: number, steer: number, gallop: boolean, dt: number): { position: Vec3; yaw: number; speed: number };
+  /** What the donkey carries (at most two loads); `load` is false when full. */
+  loads?(id: number): readonly string[];
+  load?(id: number, what: string): boolean;
+  unload?(id: number, what?: string): string | null;
+  /** Take an animal out of the world (sold, handed over). */
+  remove?(id: number): void;
+  /** Breath left in the ridden donkey, 0..1. */
+  readonly wind?: number;
 }
 
 export interface Boat {
@@ -713,6 +748,10 @@ export interface Boat {
   readonly yaw: number;
   owner: NpcId | null;
   moored: boolean;
+  /** The player's own: taking it is no theft. */
+  mine?: boolean;
+  /** Drawn up or stranded on the mud: scenery to climb on, not to board. */
+  readonly beached?: boolean;
 }
 
 export interface BoatsApi {
@@ -723,6 +762,11 @@ export interface BoatsApi {
   leave(): Vec3 | null;
   /** While aboard: push with the pole (-1..1), steer (-1..1). Returns deck position and yaw. */
   drive(push: number, steer: number, dt: number): { position: Vec3; yaw: number; speed: number };
+  /** What the boat carries (at most six loads); `load` is false when full. */
+  loads?(id: number): readonly string[];
+  load?(id: number, what: string): boolean;
+  unload?(id: number, what?: string): string | null;
+  remove?(id: number): void;
 }
 
 // ───────────────────────────── rules of play ─────────────────────────────
@@ -1072,6 +1116,15 @@ export interface LookApi {
         at: Vec3, opts?: { count?: number; color?: number; velocity?: Vec3; spread?: number }): void;
   /** A warm point of light (lamp, torch, oven). Returned handle removes it. Pooled: far ones are not real lights. */
   addLamp(at: Vec3, opts?: { color?: number; intensity?: number; radius?: number; flicker?: boolean }): { remove(): void; setPosition(p: Vec3): void };
+  /** A standing plume of smoke (oven, kiln, hearth). Pooled: only the nearest are drawn. `size` metres, `rise` m/s. */
+  addSmoke?(at: Vec3, opts?: { color?: number; size?: number; rise?: number; density?: number }): { remove(): void; setPosition(p: Vec3): void };
+  /** Compile every shader now in the scene, so play does not stutter. Called once by the render system itself. */
+  prewarm?(): Promise<void>;
+  /** Dust storm strength 0..1 (the shamal): closes the haze and yellows the light. */
+  setStorm?(amount: number): void;
+  /** Sun altitude in degrees, and how much moonlight there is (0 = moonless, 1 = full moon high). */
+  readonly sunAltitude?: number;
+  readonly moonlight?: number;
 }
 
 // ───────────────────────────── settings and save ─────────────────────────────

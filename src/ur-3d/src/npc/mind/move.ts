@@ -103,6 +103,21 @@ export function steer(s: NpcSystem, a: Agent, tx: number, tz: number, speed: num
     }
   }
 
+  // Stalls, wells, trees: round them.
+  if (speed > 0.2 && !a.onRoof) {
+    const m = s.things.query(p.x + dx * 0.6, p.z + dz * 0.6, 1.5, near);
+    for (let i = 0; i < m; i++) {
+      const j = near[i]!, ox = p.x - s.thingX[j]!, oz = p.z - s.thingZ[j]!, q = Math.max(0.05, Math.hypot(ox, oz)), r = s.thingR[j]! + 0.35;
+      if (d < q + 0.2 && brake) continue; // it is what he is going to
+      if (q < r) { wx += (ox / q) * 1.6; wz += (oz / q) * 1.6; }
+      const ahead = -(ox * dx + oz * dz);
+      if (ahead > 0 && ahead < 1.7) {
+        const cross = ox * -dz + oz * dx; // which side of it his line passes
+        if (Math.abs(cross) < r) { const w = cross >= 0 ? 1 : -1, g = ((r - Math.abs(cross)) / r) * speed * 1.1; wx += -dz * w * g; wz += dx * w * g; }
+      }
+    }
+  }
+
   // The player: step aside when he walks at you, and never let him stand inside you.
   const pl = s.pl, ox = p.x - pl.x, oz = p.z - pl.z, q = Math.hypot(ox, oz);
   if (q < 2.4 && Math.abs(pl.y - p.y) < 1.4 && !pl.away) {

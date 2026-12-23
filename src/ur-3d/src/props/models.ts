@@ -22,6 +22,8 @@ export interface Model {
   shards?: Shard[];
   /** What this variant is called or holds, for picking by `what`. */
   tag?: string;
+  /** Not of clay: does not break though its kind does. */
+  tough?: boolean;
 }
 export interface KindSpec {
   noun: string;
@@ -45,8 +47,11 @@ export interface KindSpec {
 }
 export type ScatterName = 'date' | 'onion' | 'grain' | 'loaf' | 'fishlet' | 'splinter' | 'reedbit' | 'clay';
 
-const CLAY = [[1, 1, 1], [1.12, 1.08, 1.0], [1.22, 1.22, 1.16], [0.92, 0.84, 0.8], [1.08, 0.98, 0.9]];
+// Mostly buff and cream, some red (bible §5); the pottery material is a red-brown.
+const CLAY = [[1, 1, 1], [1.1, 1.35, 1.75], [1.2, 1.6, 2.3], [0.85, 0.85, 0.9], [1.0, 1.2, 1.45], [1.15, 1.45, 1.9]];
 const PLAIN = [[1, 1, 1], [1.06, 1.04, 0.98], [0.93, 0.92, 0.9], [1.02, 0.98, 0.92]];
+/** Dry coiled reed and palm: greyer than fresh reed. */
+const STRAW = [[0.95, 0.88, 1.25], [0.85, 0.76, 1.0], [1.05, 0.98, 1.4], [0.75, 0.62, 0.8]];
 const BITUMEN = new THREE.Color(0x2a2320);
 const WHITE = new THREE.Color(1, 1, 1);
 
@@ -55,21 +60,48 @@ const boxShape = (x: number, y: number, z: number): ShapeDesc => ({ kind: 'box',
 
 type Paint = 'plain' | 'zigzag' | 'drip' | 'band' | 'soot';
 
-/** Bitumen on the shoulder: crude zigzags, drips and bands; soot on a cooking pot's foot. */
+/** The fired clay: mottled, grimy at the foot, sooty if it is a cooking pot. */
 function potPaint(kind: Paint, top: number, bottom: number, seed: number): Tint {
   const R = rng(seed), phase = R() * 6, tmp = new THREE.Color();
   return (x, y, z) => {
     const a = Math.atan2(z, x), t = (y - bottom) / (top - bottom);
     let dark = 0;
-    if (kind === 'band') dark = Math.abs(t - 0.8) < 0.035 ? 1 : 0;
-    if (kind === 'drip') dark = t > 0.94 - 0.24 * Math.max(0, Math.sin(a * 5 + phase) * Math.sin(a * 2 + phase * 2)) ? 1 : 0;
-    if (kind === 'zigzag') dark = Math.abs(t - 0.7 - 0.06 * Math.sign(Math.sin(a * 7))) < 0.03 ? 1 : 0;
     if (kind === 'soot') dark = Math.max(0, 0.75 - t * 1.6);
     const mottled = 0.94 + 0.08 * Math.sin(a * 3 + y * 11 + phase) + 0.05 * Math.sin(y * 60);
     const grime = t < 0.12 ? 0.85 : 1;
     tmp.copy(WHITE).multiplyScalar(mottled * grime).lerp(BITUMEN, dark * 0.92);
     return tmp;
   };
+}
+
+/** Bitumen on the shoulder, smeared on in strips a hair proud of the wall: crude zigzags, drips and bands. */
+function bitumen(kind: Paint, p: Profile, seed: number): Geo[] {
+  if (kind !== 'zigzag' && kind !== 'drip' && kind !== 'band') return [];
+  const R = rng(seed + 99), bottom = p[0]![1], H = p[p.length - 1]![1] - bottom, maxR = Math.max(...p.map(([r]) => r));
+  const radius = (y: number) => { for (let i = 1; i < p.length; i++) { const [r0, y0] = p[i - 1]!, [r1, y1] = p[i]!; if (y <= y1 && y1 > y0) return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0); } return p[p.length - 1]![0]; };
+  const strip = (pts: [number, number, number][]) => { // angle, height 0..1, half width (m)
+    const v: number[] = [], idx: number[] = [];
+    pts.forEach(([a, t, w], i) => {
+      const [a0, t0] = pts[Math.max(0, i - 1)]!, [a1, t1] = pts[Math.min(pts.length - 1, i + 1)]!;
+      const du = (a1 - a0) * maxR, dv = (t1 - t0) * H, l = Math.hypot(du, dv) || 1;
+      for (const s of [-1, 1]) {
+        const y = bottom + t * H + (s * w * du) / l, r = radius(y) + 0.0015 + maxR * 0.012, an = a - (s * w * dv) / l / maxR;
+        v.push(Math.cos(an) * r, y, Math.sin(an) * r);
+      }
+      if (i) { const o = i * 2; idx.push(o - 2, o - 1, o, o, o - 1, o + 1, o - 2, o, o - 1, o, o + 1, o - 1); }
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx);
+    const n = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) { const l = Math.hypot(v[i]!, v[i + 2]!) || 1; n[i] = v[i]! / l; n[i + 1] = 0.2; n[i + 2] = v[i + 2]! / l; }
+    g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+    return paint(g, 0x2b2522);
+  };
+  const w = maxR * 0.05;
+  if (kind === 'band') return [0.78, 0.7].map((t) => strip(Array.from({ length: 21 }, (_, i) => [(i / 20) * 6.2832, t + 0.006 * Math.sin(i * 2.1), w * (0.8 + 0.3 * Math.sin(i * 3.3))] as [number, number, number])));
+  if (kind === 'zigzag') { const n = 11; return [strip(Array.from({ length: n * 2 + 1 }, (_, i) => [(i / (n * 2)) * 6.2832, 0.68 + (i % 2 && i < n * 2 ? 0.075 : 0) + (i && i < n * 2 ? R.range(-0.008, 0.008) : 0), w * 0.65] as [number, number, number]))]; }
+  return Array.from({ length: 5 }, (_, k) => {
+    const a = k * 1.2566 + R.range(-0.3, 0.3), len = R.range(0.14, 0.36);
+    return strip([0, 0.3, 0.7, 0.92, 1].map((u) => [a + 0.03 * Math.sin(u * 4 + k), 0.95 - len * u, w * [0.9, 0.6, 0.65, 0.95, 0.15][[0, 0.3, 0.7, 0.92, 1].indexOf(u)]!] as [number, number, number]));
+  });
 }
 
 interface PotSpec { p: Profile; paint: Paint; wall?: number; depth?: number; seg?: number; extra?: (lo: boolean) => Geo[]; tag?: string }
@@ -85,7 +117,7 @@ function pot(s: PotSpec, seed: number): Model {
   const lo = vessel(loP, 8, wall, depth * 0.5, tint);
   const ex = (l: boolean) => (s.extra ? s.extra(l).map((g) => g.translate(0, -mid, 0)) : []);
   return {
-    parts: [{ mat: 'pottery', hi: merge([hi, ...ex(false)]), lo: merge([lo, ...ex(true)]) }],
+    parts: [{ mat: 'pottery', hi: merge([hi, ...bitumen(s.paint, hiP, seed), ...ex(false)]), lo: merge([lo, ...ex(true)]) }],
     half: { x: maxR, y: mid, z: maxR },
     // A shade slimmer than the belly so that packed goods do not start out touching.
     shape: cylinder(maxR * 0.94, h),
@@ -154,7 +186,7 @@ function basket(h: number, r0: number, r1: number, load: string | null, seed: nu
       const cone = (seg: number) => { const g = new THREE.SphereGeometry(r1 * 0.93, seg, 5, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 0.42, 1); g.translate(0, y - 0.01, 0); return paint(g, (x, _y, z) => (Math.sin(x * 190) * Math.sin(z * 170) > 0 ? 0xd9b861 : 0xc49a48)); };
       heap.push(cone(18)); lo.push(cone(8));
     } else {
-      const spec = { dates: [0.02, 0x5a2c14, 0x7c4020, 1.6], onions: [0.034, 0xc98f58, 0xe6d3b0, 0.9], bread: [0.08, 0xb98448, 0xd2a263, 0.3], fish: [0.03, 0x8d9698, 0xb4bab4, 0.5] }[load] ?? [0.03, 0x99774d, 0xbb9966, 1];
+      const spec = { dates: [0.02, 0x5a2c14, 0x7c4020, 1.6], onions: [0.034, 0xc98f58, 0xe6d3b0, 0.9], bread: [0.08, 0xb98448, 0xd2a263, 0.3], fish: [0.03, 0x4a463c, 0x6a6456, 0.5] }[load] ?? [0.03, 0x99774d, 0xbb9966, 1];
       const [r, a, b, sy] = spec as [number, number, number, number];
       const n = load === 'bread' ? 7 : load === 'dates' ? 34 : 20;
       const under = (seg: number, k: number) => { const g = new THREE.SphereGeometry(r1 * 0.88, seg, 4, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, k, 1); g.translate(0, y - 0.03, 0); return paint(g, a); };
@@ -163,7 +195,7 @@ function basket(h: number, r0: number, r1: number, load: string | null, seed: nu
         const q = Math.sqrt((i + 0.4) / n) * (r1 - r * 0.9), an = i * 2.4, up = (1 - (q / r1) ** 2) * 0.05;
         const t = R.chance(0.5) ? a : b;
         heap.push(load === 'fish'
-          ? place(fishGeo(0.17, false, i), Math.cos(an) * q * 0.6, y + up + i * 0.0015, Math.sin(an) * q * 0.6, 0, R() * 6, 0)
+          ? place(fishGeo(0.17, true, i), Math.cos(an) * q * 0.6, y + up + i * 0.0015, Math.sin(an) * q * 0.6, 0, R() * 6, 0)
           : place(ball(r, load === 'bread' ? 9 : 5, t, sy === 1.6 ? 0.8 : sy, sy === 1.6 ? 1.5 : 1), Math.cos(an) * q, y + up, Math.sin(an) * q, R.range(-0.4, 0.4), R() * 6, R.range(-0.4, 0.4)));
       }
     }
@@ -173,11 +205,12 @@ function basket(h: number, r0: number, r1: number, load: string | null, seed: nu
 }
 
 function sack(upright: boolean): Model {
-  const cloth: Tint = (_x, y) => (Math.sin(y * 90) > 0.96 ? 0xcdb890 : 0xffffff);
+  const tmp = new THREE.Color();
+  const cloth: Tint = (x, y, z) => { const a = Math.atan2(z, x); return tmp.setScalar(0.9 + 0.1 * Math.sin(a * 9 + y * 9) + (y > 0.12 ? -0.22 * Math.abs(Math.sin(a * 7)) : 0)); };
   if (upright) {
     const make = (n: number) => merge([
       wobble(pillow(0.42, 0.5, 0.34, n, 1.7, cloth), 0.012, 13, 3).translate(0, -0.05, 0),
-      cyl(0.1, 0.045, 0.1, n * 2, 0xe8dcc0).translate(0, 0.25, 0),
+      cyl(0.1, 0.045, 0.1, n * 2, 0xe0d4b8).translate(0, 0.25, 0),
       cyl(0.052, 0.052, 0.025, n * 2, 0x6a5030).translate(0, 0.205, 0),
     ]);
     return { parts: [{ mat: 'cloth', hi: make(4), lo: make(2) }], half: { x: 0.21, y: 0.3, z: 0.17 }, shape: boxShape(0.19, 0.3, 0.155), tag: 'upright' };
@@ -240,8 +273,8 @@ export function fishGeo(len: number, lo: boolean, seed = 0): Geo {
   g.computeVertexNormals();
   const warm = (seed % 3) * 0.05, col = new THREE.Color();
   const body = paint(g, (_x, y, z) => {
-    const back = Math.max(0, z / (len * 0.15));
-    col.setRGB(0.36 + warm, 0.38 + warm * 0.6, 0.33).lerp(new THREE.Color(0.75, 0.7, 0.58), 1 - back * 0.9);
+    const back = Math.min(1, Math.max(0, 0.42 + z / (len * 0.24)));
+    col.setRGB(0.07 + warm * 0.6, 0.075 + warm * 0.35, 0.05).lerp(new THREE.Color(0.42, 0.37, 0.26), Math.pow(1 - back, 1.6));
     if (Math.sin(z * 600 + _x * 300) > 0.6) col.multiplyScalar(0.82);
     void y; return col;
   });
@@ -409,10 +442,10 @@ function cage(): Model {
 }
 function quern(): Model {
   const make = (n: number) => {
-    const base = pillow(0.48, 0.13, 0.24, n, 2, 0x8a8078), p = base.getAttribute('position') as THREE.BufferAttribute;
+    const base = pillow(0.48, 0.13, 0.24, n, 2, 0xe8e0d4), p = base.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, p.getY(i) * (0.35 + 1.1 * (p.getX(i) / 0.24) ** 2)); // the saddle
     base.computeVertexNormals();
-    return merge([base.translate(0, -0.03, 0), place(ball(0.045, n + 3, 0x6e6660, 0.75, 1, 2.3), 0.02, 0.028, 0)]);
+    return merge([base.translate(0, -0.03, 0), place(ball(0.045, n + 3, 0xb8b0a4, 0.75, 1, 2.3), 0.02, 0.028, 0)]);
   };
   return { parts: [{ mat: 'stone', hi: make(4), lo: make(2) }], half: { x: 0.24, y: 0.095, z: 0.12 }, shape: boxShape(0.23, 0.09, 0.115) };
 }
@@ -422,11 +455,12 @@ function stone(seed: number): Model {
 }
 function net(): Model {
   const make = (n: number) => {
-    const g = [wobble(pillow(0.72, 0.2, 0.6, n, 1.15, (x, y, z) => (Math.sin(x * 70) * Math.sin(z * 70 + y * 60) > 0 ? 0xd8c69a : 0x6d5c3c)), 0.035, 13, 2)];
-    if (n > 3) for (let i = 0; i < 9; i++) { const a = i * 0.7, r = 0.3 - (i % 3) * 0.05; g.push(ball(0.028, 6, i % 2 ? 0xb07a4a : 0x8c6a44, 0.7).translate(Math.cos(a) * r, 0.03 + (i % 2) * 0.03, Math.sin(a) * r * 0.85)); }
+    const tmp = new THREE.Color();
+    const g = [wobble(wobble(pillow(0.74, 0.19, 0.6, n, 1.1, (x, y, z) => { const k = Math.sin(x * 105 + y * 60) * Math.sin(z * 105 - y * 60); return tmp.set(0x8a7a58).multiplyScalar(k > 0.25 ? 1.15 : k < -0.25 ? 0.5 : 0.8); }), 0.03, 11, 2), 0.012, 31, 6)];
+    if (n > 3) for (let i = 0; i < 11; i++) { const a = i * 0.62, r = 0.3 - (i % 3) * 0.06; g.push(ball(0.026, 6, i % 2 ? 0xb07a4a : 0x6c5234, 0.7).translate(Math.cos(a) * r, 0.045 + (i % 2) * 0.02, Math.sin(a) * r * 0.8)); }
     return merge(g);
   };
-  return { parts: [{ mat: 'reed', hi: make(6), lo: make(3) }], half: { x: 0.36, y: 0.1, z: 0.3 }, shape: boxShape(0.33, 0.09, 0.28) };
+  return { parts: [{ mat: 'goods', hi: make(8), lo: make(3) }], half: { x: 0.36, y: 0.1, z: 0.3 }, shape: boxShape(0.33, 0.09, 0.28) };
 }
 
 /** Four bowls one inside another. */
@@ -442,8 +476,22 @@ function copperBowl(): Model {
   const m = pot({ paint: 'plain', p: [[0, 0], [0.05, 0.002], [0.085, 0.03], [0.1, 0.065], [0.108, 0.072]], depth: 0.065, wall: 0.004, tag: 'copper' }, 35);
   const plain = (g: Geo) => paint(g, (_x, _y, _z, n) => (n.y > 0.35 ? 0xc89a80 : 0xffeadc));
   m.parts = [{ mat: 'copper', hi: plain(m.parts[0]!.hi), lo: plain(m.parts[0]!.lo) }];
-  m.shards = undefined;
+  m.shards = undefined; m.tough = true;
   return m;
+}
+/** A bowl with a string of carnelian beads coiled in it. */
+function beadBowl(): Model {
+  const m = pot({ ...BOWLS[2]!, tag: 'beads' }, 36), g = (n: number, s: number) => merge(Array.from({ length: n }, (_, i) => { const a = i * (6.283 / 13), r = 0.068 - i * 0.0013; return ball(0.0105, s, i % 7 === 3 ? 0xd8c890 : i % 2 ? 0xa8321c : 0xc2482a, 1, 1.15).translate(Math.cos(a) * r, 0.012 + (i > 12 ? 0.012 : 0) + (i > 25 ? 0.01 : 0), Math.sin(a) * r); }));
+  m.parts.push({ mat: 'goods', hi: g(38, 6), lo: g(12, 4) });
+  return m;
+}
+/** A pair of leather sandals, side by side. */
+function sandals(): Model {
+  const make = (n: number) => merge([-1, 1].flatMap((s) => [
+    pillow(0.09, 0.014, 0.25, n, 1.5, 0x8a5a34).translate(s * 0.055, -0.018, 0),
+    ...(n > 2 ? [strut([s * 0.055 - 0.035, -0.012, 0.02], [s * 0.055, 0.022, 0.03], 0.005, 4, 0x5c3a20), strut([s * 0.055 + 0.035, -0.012, 0.02], [s * 0.055, 0.022, 0.03], 0.005, 4, 0x5c3a20), strut([s * 0.055, 0.022, 0.03], [s * 0.055, -0.012, 0.09], 0.005, 4, 0x5c3a20), strut([s * 0.055 - 0.03, -0.01, -0.08], [s * 0.055 + 0.03, 0.02, -0.1], 0.005, 4, 0x5c3a20)] : []),
+  ]));
+  return { parts: [{ mat: 'goods', hi: make(4), lo: make(2) }], half: { x: 0.105, y: 0.025, z: 0.125 }, shape: boxShape(0.1, 0.025, 0.12), tag: 'sandals', tough: true };
 }
 /** A haft with a head of copper or stone, lying down. */
 function hafted(axe: boolean): Model {
@@ -458,12 +506,12 @@ export function buildKinds(): Record<PropKind, KindSpec> {
   return {
     jar: { noun: 'jar', models: JARS.map((s, i) => pot(s, 11 + i)), mass: 3, breakAt: 4.4, carry: 'hand', size: 'medium', value: 3, tints: CLAY },
     pot: { noun: 'cooking pot', models: POTS.map((s, i) => pot(s, 21 + i)), mass: 2.5, breakAt: 4.6, carry: 'hand', size: 'small', value: 2, tints: CLAY },
-    bowl: { noun: 'bowl', models: [...BOWLS.map((s, i) => pot(s, 31 + i)), bowlStack(), copperBowl()], mass: 0.5, breakAt: 4.2, carry: 'hand', size: 'small', value: 1, tints: CLAY },
+    bowl: { noun: 'bowl', models: [...BOWLS.map((s, i) => pot(s, 31 + i)), bowlStack(), copperBowl(), beadBowl(), sandals()], mass: 0.5, breakAt: 4.2, carry: 'hand', size: 'small', value: 1, tints: CLAY },
     storage_jar: { noun: 'storage jar', models: STORAGE.map((s, i) => pot(s, 41 + i)), mass: 24, breakAt: 4.0, carry: 'arms', size: 'large', value: 15, tints: CLAY },
     beer_jug: { noun: 'beer jug', models: [pot(JUG, 51)], mass: 2.5, breakAt: 4.4, carry: 'hand', size: 'small', value: 5, tints: CLAY },
     lamp: { noun: 'oil lamp', models: [lamp()], mass: 0.2, breakAt: 5.5, bag: true, carry: 'hand', size: 'small', value: 1, tints: CLAY },
-    basket: { noun: 'basket', models: [null, 'barley', 'dates', 'onions', 'bread', 'fish'].map((l, i) => basket(i % 2 ? 0.27 : 0.3, 0.15, 0.21, l, 60 + i)), mass: 5, breakAt: 6.5, carry: 'arms', size: 'medium', value: 3, tints: PLAIN, spills: 'date' },
-    sack: { noun: 'sack', models: [sack(false), sack(true)], mass: 26, carry: 'arms', size: 'medium', value: 24, tints: [[0.9, 0.78, 0.6], [0.82, 0.7, 0.52], [0.95, 0.84, 0.68]], spills: 'grain', friction: 1 },
+    basket: { noun: 'basket', models: [null, 'barley', 'dates', 'onions', 'bread', 'fish'].map((l, i) => basket(i % 2 ? 0.27 : 0.3, 0.15, 0.21, l, 60 + i)), mass: 5, breakAt: 6.5, carry: 'arms', size: 'medium', value: 3, tints: STRAW, spills: 'date' },
+    sack: { noun: 'sack', models: [sack(false), sack(true)], mass: 26, carry: 'arms', size: 'medium', value: 24, tints: [[0.62, 0.47, 0.3], [0.52, 0.4, 0.26], [0.7, 0.55, 0.38]], spills: 'grain', friction: 1 },
     crate: { noun: 'chest', models: [chest(false), chest(true)], mass: 11, breakAt: 9, carry: 'arms', size: 'medium', value: 20, tints: PLAIN, spills: 'splinter' },
     stool: { noun: 'stool', models: [stool(false), stool(true)], mass: 3, breakAt: 11, carry: 'hand', size: 'medium', value: 6, tints: PLAIN, spills: 'splinter' },
     table: { noun: 'table', models: [table(TABLE.w), table(1.2)], mass: 20, carry: 'no', size: 'large', value: 20, tints: PLAIN },
@@ -472,15 +520,15 @@ export function buildKinds(): Record<PropKind, KindSpec> {
     dates: { noun: 'dates', models: [dates()], mass: 0.6, bag: true, carry: 'hand', size: 'small', value: 1, tints: PLAIN },
     onions: { noun: 'onions', models: [onions()], mass: 0.6, bag: true, carry: 'hand', size: 'small', value: 1, tints: PLAIN },
     tablet: { noun: 'tablet', models: [tablet(0.09, 0.07), tablet(0.06, 0.09), tablet(0.075, 0.1)], mass: 0.3, breakAt: 6.5, bag: true, carry: 'hand', size: 'small', value: 0, tints: PLAIN },
-    bundle_reeds: { noun: 'bundle of reeds', models: [reeds(), matRoll()], mass: 9, carry: 'arms', size: 'large', value: 3, tints: PLAIN },
+    bundle_reeds: { noun: 'bundle of reeds', models: [reeds(), matRoll()], mass: 9, carry: 'arms', size: 'large', value: 3, tints: STRAW },
     bundle_wool: { noun: 'bale of wool', models: [wool()], mass: 10, carry: 'arms', size: 'medium', value: 360, tints: [[1, 1, 1], [0.72, 0.6, 0.46], [0.9, 0.84, 0.74]] },
     ingot: { noun: 'copper ingot', models: [ingot()], mass: 2, bag: true, carry: 'hand', size: 'small', value: 45, tints: PLAIN },
     brick: { noun: 'mudbrick', models: [brick(0xffffff), brick(0xe6d8c4)], mass: 6, breakAt: 9, carry: 'hand', size: 'small', value: 0, tints: PLAIN, spills: 'clay' },
     stick: { noun: 'stick', models: [stick(1.25, 0.017, false), stick(1.6, 0.02, false), hafted(true), hafted(false)], mass: 0.9, carry: 'hand', size: 'small', value: 1, tints: PLAIN },
     cloth: { noun: 'folded cloth', models: [cloth()], mass: 2, carry: 'hand', size: 'small', value: 540, tints: [[1, 0.95, 0.84], [0.62, 0.2, 0.14], [0.78, 0.52, 0.2], [0.5, 0.4, 0.3], [0.86, 0.78, 0.62], [0.36, 0.38, 0.42]] },
     chicken_cage: { noun: 'caged duck', models: [cage()], mass: 4, breakAt: 5, carry: 'arms', size: 'medium', value: 6, tints: PLAIN, spills: 'reedbit' },
-    quern: { noun: 'quern', models: [quern()], mass: 18, carry: 'arms', size: 'medium', value: 12, tints: PLAIN },
-    stone: { noun: 'stone', models: [stone(1), stone(2)], mass: 0.9, carry: 'hand', size: 'small', value: 0, tints: PLAIN },
+    quern: { noun: 'quern', models: [quern()], mass: 18, carry: 'arms', size: 'medium', value: 12, tints: [[1.7, 1.65, 1.6]] },
+    stone: { noun: 'stone', models: [stone(1), stone(2)], mass: 0.9, carry: 'hand', size: 'small', value: 0, tints: [[1.7, 1.6, 1.45], [1.3, 1.25, 1.2]] },
     net: { noun: 'net', models: [net()], mass: 5, carry: 'arms', size: 'medium', value: 20, tints: PLAIN },
     oar: { noun: 'oar', models: [stick(2.6, 0.024, true)], mass: 4, carry: 'arms', size: 'medium', value: 5, tints: PLAIN },
   };

@@ -37,7 +37,7 @@ the same moment), `crime-witnessed` (the thief cry), `animal-mounted`, `boat-boa
 whose `kind` is one of the names above.
 
 **Places** come from the plan: `work` anchors by words in `what` (copper, brick, boat, loom, quern …),
-`fire` and `oven` crackle, `stall` anchors cry their goods while a vendor stands by, `mooring` hears the
+`fire` and `oven` crackle when lit (house ovens at meal times), `prop_cluster` querns and looms work, `stall` anchors cry their goods while a vendor stands by, cargo `mooring`s hear the
 tow gang, `school` buildings recite, water and marsh sound from their nearest edge.
 
 ## How it works

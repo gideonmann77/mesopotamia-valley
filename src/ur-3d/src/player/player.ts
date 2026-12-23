@@ -10,7 +10,7 @@ import {
   airVelocity, clamp, fallDamage, fallFrom, groundVelocity, lerp, mantlePath, mantleTime, smooth,
   vaultPath, visibilityOf, wrapAngle,
 } from './motion';
-import { Mover } from './mover';
+import { blocked, Mover } from './mover';
 import { JUMP_SPEED, T } from './tuning';
 
 const DT = 1 / 60;
@@ -39,6 +39,7 @@ export class Player implements System, PlayerApi {
   crouching = false;
   sprinting = false;
   visibility = 1;
+  tipsy = 0;
   mount: number | null = null;
   boat: number | null = null;
   /** Where the course (or a test) wants him to begin, instead of the plan's start. */
@@ -182,6 +183,8 @@ export class Player implements System, PlayerApi {
     this.resetAir();
   }
 
+  restoreStamina() { this.stamina = 1; this.exhausted = false; }
+
   ride(id: number): boolean {
     if (this._mode !== 'foot' || !this.game.animals.mount(id)) return false;
     this.beginRide(id);
@@ -222,6 +225,7 @@ export class Player implements System, PlayerApi {
 
     const free = !FROZEN.has(this._mode);
     if (input.pressed('camera') && free) this.rig.thirdPerson = !this.rig.thirdPerson;
+    if (input.pressed('whistle') && free && this._mode !== 'swimming') this.game.events.emit('noise', { at: this.eye, radius: 40, kind: 'whistle' });
     const eye = this.eye, look = this.forward();
     const onFeet = free && !this.script && (this._mode === 'foot' || this._mode === 'sliding' || this._mode === 'swimming');
     const vehicle = this._mode === 'riding' || this._mode === 'boating';
@@ -262,11 +266,14 @@ export class Player implements System, PlayerApi {
       if (dt === DT || n >= 5 || this.acc < -1e-4 || this.acc > DT * 1.5) this.acc = n >= 5 || dt === DT ? 0 : clamp(this.acc, 0, DT);
       if (dt !== DT) alpha = clamp(this.acc / DT, 0, 1);
     }
-    this.rig.render(this.game, this.game.camera, alpha, this.yaw, this.pitch, dt, this.position.y);
+    this.rig.render(this.game, this.game.camera, alpha, this.yaw + this.sway(0.31, 0.030), this.pitch + this.sway(0.47, 0.018), dt, this.position.y);
     const hidden = this.rig.thirdPerson || this._mode === 'boating' || this._mode === 'riding' || FROZEN.has(this._mode);
     const reaching = !!this.script && this.script.kind !== 'vault' || this._mode === 'climbing' || this._mode === 'ladder' || this._mode === 'swimming';
     this.hands.draw(dt, hidden ? 'hidden' : reaching ? 'reach' : this.sprinting ? 'run' : 'rest', this.stride, Math.hypot(this.vel.x, this.vel.z), !!this.game.props.held);
   }
+
+  /** Beer: the view wanders a little. */
+  private sway(rate: number, size: number) { return this.tipsy > 0 ? Math.sin((this.game.tick / 60) * rate * Math.PI * 2) * size * clamp(this.tipsy, 0, 1) : 0; }
 
   private takeLook() {
     const l = this.game.input.consumeLook();
@@ -291,7 +298,7 @@ export class Player implements System, PlayerApi {
     if (Math.abs(h - height) < 1e-3) return true;
     if (height > h) {
       const f = this.position;
-      if (this.game.physics.capsuleBlocked({ x: f.x, y: f.y + 0.03, z: f.z }, T.radius - 0.02, height)) return false;
+      if (blocked(this.game.physics, { x: f.x, y: f.y + 0.03, z: f.z }, T.radius - 0.02, height)) return false;
     }
     this.body.setHeight(height);
     return true;
@@ -462,6 +469,7 @@ export class Player implements System, PlayerApi {
     const rolled = drop > 2 && !FROZEN.has(this._mode) && (input.down('crouch') || this.crouchPressT < T.rollWindow);
     if (rolled) {
       this.rollT = T.rollTime; this.crouchPressT = 9;
+      this.game.audio.play('roll', { at: p });
       const s = Math.hypot(this.vel.x, this.vel.z), w = this.wish();
       const m = Math.hypot(w.x, w.z);
       if (s < 5.5 && m > 0.2) { this.vel.x = (w.x / m) * 5.5; this.vel.z = (w.z / m) * 5.5; }
@@ -579,7 +587,7 @@ export class Player implements System, PlayerApi {
     if (r.delta.y < T.climbSpeed * dt * 0.2) this.climbed += 0.05;
     this.grounded = false;
     this.takeoffY = this.peakY = this.position.y;
-    this.stride += dt * 2.2;
+    this.pace(dt * 2.6, 'climb');
   }
 
   private resetAirAt(y: number) { this.takeoffY = y; this.peakY = y; this.airTime = 0; this.grounded = false; this.vel = { x: 0, y: 0, z: 0 }; }
@@ -613,7 +621,7 @@ export class Player implements System, PlayerApi {
         if (this.grounded && below && below.distance > 0.02 && below.point.y < f.y - 1.8) {
           if (this.sprinting) return false;
           const to = { x: l.point.x + dir.x * 0.46, y: f.y - 1.1, z: l.point.z + dir.z * 0.46 };
-          if (ph.capsuleBlocked({ ...to, y: to.y + 0.03 }, T.radius - 0.03, T.height)) return false;
+          if (blocked(ph, { ...to, y: to.y + 0.03 }, T.radius - 0.03, T.height)) return false;
           this.begin({ kind: 'descend', t: 0, dur: 0.55, from: f, peakY: f.y + 0.7, to, exit: { x: 0, y: 0, z: 0 }, crouch: false, ladder: { nx: dir.x, nz: dir.z } });
           this.yaw = Math.atan2(dir.x, dir.z); // turn to face the rungs
           return true;
@@ -664,7 +672,7 @@ export class Player implements System, PlayerApi {
     const r = this.body.move({ x: dir.x * gap * 0.3 - dir.z * side, y: vy * dt, z: dir.z * gap * 0.3 + dir.x * side }, { snap: 0, stepHeight: 0 });
     this.vel = { x: 0, y: vy, z: 0 };
     this.takeoffY = this.peakY = this.position.y;
-    this.stride += Math.abs(vy) * dt * 1.6;
+    this.pace(Math.abs(vy) * dt * 1.6, 'ladder');
     if (vy < -0.1 && r.grounded) { this._mode = 'foot'; this.grounded = true; this.ladderCool = 0.5; this.resetAir(); return; }
     if (vy > 0.1 && r.delta.y < vy * dt * 0.2) {
       const l = findLedge(ph, f, dir, { minRise: 0.05, maxRise: T.mantleStand, reach: 1.0 });
@@ -709,7 +717,7 @@ export class Player implements System, PlayerApi {
     const want = { x: (this.vel.x + flow.x) * dt, y: this.vel.y * dt, z: (this.vel.z + flow.z) * dt };
     const r = this.body.move(want, { snap: 0, stepHeight: T.stepUp });
     if (r.hitWall && Math.hypot(r.delta.x, r.delta.z) < Math.hypot(want.x, want.z) * 0.85) { this.vel.x = r.delta.x / dt - flow.x; this.vel.z = r.delta.z / dt - flow.z; }
-    this.stride += (0.35 + Math.hypot(this.vel.x, this.vel.z) * 0.35) * dt;
+    this.pace((0.35 + Math.hypot(this.vel.x, this.vel.z) * 0.35) * dt, 'swim_stroke');
     this.grounded = r.grounded;
     this.takeoffY = this.peakY = this.position.y;
     const now = this.waterHere(this.position);
@@ -806,7 +814,7 @@ export class Player implements System, PlayerApi {
     const g = ph.raycast({ x: p.x, y: p.y + up, z: p.z }, { x: 0, y: -1, z: 0 }, up + down, Layer.World);
     if (!g || g.distance < 1e-3 || g.normal.y < 0.6) return false;
     const y = g.point.y + 0.03;
-    if (ph.capsuleBlocked({ x: p.x, y: y + 0.04, z: p.z }, T.radius - 0.02, this.body.height)) return false;
+    if (blocked(ph, { x: p.x, y: y + 0.04, z: p.z }, T.radius - 0.02, this.body.height)) return false;
     // Not through a wall from where he is.
     const f = this.position, d = Math.hypot(p.x - f.x, p.z - f.z);
     if (d > 0.1 && d < 4 && ph.raycast({ x: f.x, y: f.y + 1, z: f.z }, { x: p.x - f.x, y: 0, z: p.z - f.z }, d, Layer.World)) return false;
@@ -836,6 +844,14 @@ export class Player implements System, PlayerApi {
     if (tag && tag.surface && tag.part !== 'ground') return tag.surface;
     if (this.onTerrain(p)) return this.game.city.surfaceAt(p.x, p.z) ?? tag?.surface ?? 'dust';
     return tag?.surface ?? 'dust';
+  }
+
+  /** Advance the stride of hands on rungs, walls or water, with a sound to each reach. */
+  private pace(d: number, sound: string) {
+    const n = Math.floor(this.stride);
+    this.stride += d;
+    if (Math.floor(this.stride) !== n) this.game.audio.play(sound, { at: this.position, volume: 0.5 });
+    this.lastStep = Math.floor(this.stride);
   }
 
   private emitStep(at: Vec3, surface: Surface, loud: number) {
@@ -882,7 +898,7 @@ export class Player implements System, PlayerApi {
   }
 
   private blockedAt(f: Vec3) {
-    return this.game.physics.capsuleBlocked({ x: f.x, y: f.y + 0.12, z: f.z }, T.radius * 0.72, Math.max(0.5, this.body.height - 0.2));
+    return blocked(this.game.physics, { x: f.x, y: f.y + 0.12, z: f.z }, T.radius * 0.72, Math.max(0.5, this.body.height - 0.2));
   }
 
   private unstick(dt: number, a: Vec3, b: Vec3) {
@@ -916,11 +932,17 @@ export class Player implements System, PlayerApi {
       const g = ph.raycast({ x: q.x, y: q.y + 0.6, z: q.z }, { x: 0, y: -1, z: 0 }, 4, Layer.World);
       if (!g || g.distance < 1e-3) continue;
       const y = Math.max(g.point.y + 0.03, q.y);
-      if (ph.capsuleBlocked({ x: q.x, y: y + 0.04, z: q.z }, T.radius - 0.02, this.body.height)) continue;
+      if (blocked(ph, { x: q.x, y: y + 0.04, z: q.z }, T.radius - 0.02, this.body.height)) continue;
       this.setFeet({ x: q.x, y, z: q.z });
       return true;
     }
-    return false;
+    // Deep inside something solid: out by the top.
+    const top = ph.raycast({ x: p.x, y: p.y + 60, z: p.z }, { x: 0, y: -1, z: 0 }, 64, Layer.World);
+    if (!top || top.distance < 1e-3 || top.point.y < p.y - 0.5) return false;
+    this.setFeet({ x: p.x, y: top.point.y + 0.03, z: p.z });
+    this.grounded = false; this.vel = { x: 0, y: 0, z: 0 };
+    this.resetAir();
+    return true;
   }
 
   private safeSpot(): Vec3 { return this.grounded && !this.script && this._mode === 'foot' ? this.position : { ...this.safe }; }

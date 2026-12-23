@@ -1,4 +1,5 @@
 import { Layer, type ColliderTag, type PhysicsApi, type Vec3 } from '../core/api';
+import { blocked } from './mover';
 import { T } from './tuning';
 
 /**
@@ -143,7 +144,7 @@ function overFace(ph: PhysicsApi, feet: Vec3, f: { d: number; y: number; p: Vec3
         if (!g || Math.abs(g.point.y - y) > 0.3) break;
         y = g.point.y;
       }
-      if (!ph.capsuleBlocked({ x, y: y + 0.05, z }, T.radius - 0.02, h)) {
+      if (!blocked(ph, { x, y: y + 0.05, z }, T.radius - 0.02, h)) {
         return { ...p, rise, stand: { x, y: y + 0.02, z }, normal: { x: f.nx, z: f.nz }, faceDistance: f.d, crouch, tag: f.tag };
       }
     }

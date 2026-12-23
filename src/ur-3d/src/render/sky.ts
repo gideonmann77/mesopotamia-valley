@@ -38,7 +38,7 @@ export class Sky {
             float n = textureLod( urNoise, vec2( lon * 3.0, lat * 0.9 ), 0.0 ).r, n2 = textureLod( urNoise, vec2( lon * 7.0, lat * 2.0 + 0.3 ), 0.0 ).g;
             float band = exp( - lat * lat / 0.022 ) * ( 0.35 + 0.65 * exp( - lon * lat * 0.0 - lon * lon * 14.0 ) );
             float rift = smoothstep( 0.42, 0.70, n2 ) * exp( - lat * lat / 0.004 );
-            col += vec3( 0.050, 0.056, 0.074 ) * band * ( 0.35 + n ) * ( 1.0 - 0.75 * rift ) * uStars * up;
+            col += vec3( 0.085, 0.094, 0.120 ) * band * ( 0.10 + 0.9 * n * ( 0.55 + 0.9 * textureLod( urNoise, vec2( lon * 19.0, lat * 5.0 ), 0.0 ).b ) ) * ( 1.0 - 0.75 * rift ) * uStars * uStars * up;
           }
 
           // Moon: a sphere lit from where the sun really is, so phase and tilt come out by themselves.
@@ -107,10 +107,10 @@ export class Sky {
           float tw = sin( urAtm[4].w * ( 3.0 + fract( star.r * 7.0 + position.x * 91.0 ) * 5.0 ) + position.y * 400.0 );
           float k = 1.0 + tw * 0.35 * ( 1.0 - smoothstep( 0.05, 0.7, d.y ) );
           // Faint stars drown first: in twilight, in moonlight, in the haze low down.
-          float veil = smoothstep( 0.0, 0.32, d.y ) * uStars * uStars;
+          float veil = smoothstep( 0.0, 0.32, d.y ) * uStars;
           float limit = mix( 0.05, 1.0, uStars );
-          float size = clamp( 1.25 + 1.15 * sqrt( flux ), 1.25, 3.8 );
-          vC = star.rgb * min( 0.30 + flux * 0.55, 2.4 ) * min( flux * 9.0, 1.0 ) * k * veil * limit * step( dot( d, uMoon ), 0.99985 );
+          float size = clamp( 1.5 + 1.5 * sqrt( flux ), 1.5, 4.6 );
+          vC = star.rgb * min( 0.42 + flux * 0.9, 3.2 ) * min( 0.25 + flux * 9.0, 1.0 ) * k * veil * limit * step( dot( d, uMoon ), 0.99985 );
           vec4 p = projectionMatrix * vec4( mat3( viewMatrix ) * d, 1.0 );
           gl_Position = p.xyww; gl_PointSize = size * uPx;
           if ( d.y < 0.0 || uStars < 0.01 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
