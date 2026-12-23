@@ -181,8 +181,8 @@ export class Poser {
     const s = Math.sin(k * Math.PI * 2);
     switch (name) {
       case 'shout':
-        this.at(J.head, -0.1, 1.6, 0.17, u); this.reach(true, u[0], u[1], u[2], -0.35, -0.2, 0.1, w);
-        this.at(J.head, 0.1, 1.6, 0.17, u); this.reach(false, u[0], u[1], u[2], 0.35, -0.2, 0.1, w); break;
+        this.at(J.head, -0.1, 1.49, 0.21, u); this.reach(true, u[0], u[1], u[2], -0.35, -0.2, 0.1, w);
+        this.at(J.head, 0.1, 1.49, 0.21, u); this.reach(false, u[0], u[1], u[2], 0.35, -0.2, 0.1, w); break;
       case 'pray': // the right hand raised before the mouth, the left at the waist, as on the seals
         this.at(J.head, -0.075, 1.48 + s * 0.008, 0.235, u); this.reach(true, u[0], u[1], u[2], -0.22, -0.4, 0.05, w);
         this.at(J.spine2, 0.0, 1.17, 0.21, u); this.reach(false, u[0], u[1], u[2], 0.35, -0.2, -0.05, w); break;
@@ -230,6 +230,13 @@ export class Poser {
       this.turn(0, 0, 1, -e, J.thighL, J.ballL + 1); this.turn(0, 0, 1, e, J.thighR, J.ballR + 1);
     }
     if (vr.stoop) { this.turn(1, 0, 0, vr.stoop, 1, 26); this.turn(1, 0, 0, vr.stoop * 0.5, 2, 26); this.turn(1, 0, 0, -vr.stoop * 1.1, 4, 6); }
+    const wg = (la === 'stagger' ? 1 - w : 0) * Math.sin(Math.min(1, ka) * Math.PI) + (lb === 'stagger' ? w * Math.sin(Math.min(1, kb) * Math.PI) : 0);
+    if (wg > 0) { // pushed off balance: folds forward over one leg, arms out
+      this.turn(1, 0, 0, 0.55 * wg, 1, 26); this.turn(0, 0, 1, 0.16 * wg, 0, B);
+      this.turn(1, 0, 0, -0.6 * wg, J.thighL, J.ballL + 1); this.turn(1, 0, 0, 0.35 * wg, J.thighR, J.ballR + 1); this.turn(1, 0, 0, 0.55 * wg, J.calfL, J.ballL + 1);
+      this.turn(0, 0, 1, 0.8 * wg, J.upL, J.clavR); this.turn(0, 0, 1, -0.9 * wg, J.upR, J.thighL);
+      pel[1] -= 0.05 * wg;
+    }
     let yaw = s.lookYaw;
     if (la === 'search') yaw += Math.sin(ka * Math.PI) * 0.9 * (1 - w);
     if (yaw || s.lookPitch) {
@@ -347,9 +354,12 @@ export class Poser {
     // ankles
     // Walking, the hem keeps to the planted foot; the lifted one only pushes at it.
     const lift = P[J.footL * 3 + 1] - P[J.footR * 3 + 1], wl = 0.5 - Math.max(-0.38, Math.min(0.38, lift * 2.2)), wR = 1 - wl;
-    const ax = P[J.footL * 3] * 0.5 + P[J.footR * 3] * 0.5, ay = P[J.footL * 3 + 1] * wl + P[J.footR * 3 + 1] * wR, az = P[J.footL * 3 + 2] * wl + P[J.footR * 3 + 2] * wR;
+    let ax = P[J.footL * 3] * 0.5 + P[J.footR * 3] * 0.5, ay = P[J.footL * 3 + 1] * wl + P[J.footR * 3 + 1] * wR, az = P[J.footL * 3 + 2] * wl + P[J.footR * 3 + 2] * wR;
     const a0y = mid(J.footL, J.footR, R, 1), a0z = mid(J.footL, J.footR, R, 2);
     rot(q1, 0, 0, a0y - k0y, a0z - k0z, v);
+    // On his feet, cloth hangs rather than follows the shins; seated or down, it lies along them.
+    const legs = Math.hypot(hx - kx, hy - ky, hz - kz) || 1, m = 0.4 + 0.6 * Math.min(1, Math.max(0, (0.93 - (hy - ky) / legs) * 4));
+    ax = (kx + v[0]) * (1 - m) + ax * m; ay = (ky + v[1]) * (1 - m) + ay * m; az = (kz + v[2]) * (1 - m) + az * m;
     fromTo(v[0], v[1], v[2], ax - kx, ay - ky, az - kz, q2); pre(q2, q1, 0);
     this.ring(out, off + J.hem * 12, J.footL, J.footR, ax, ay, az, a0y, a0z, swayX, swayZ, 0.6);
   }

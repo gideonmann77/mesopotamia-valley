@@ -1,7 +1,7 @@
 import type { AnimName } from './api';
 
 /** What the hands do on top of a clip (pose.ts `layer`). */
-export type LayerName = 'shout' | 'pray' | 'wave' | 'cower' | 'pole' | 'ride' | 'search' | 'point';
+export type LayerName = 'shout' | 'pray' | 'wave' | 'cower' | 'pole' | 'ride' | 'search' | 'point' | 'stagger';
 
 export interface AnimDef {
   clip: string;
@@ -42,7 +42,7 @@ export const ANIMS: Record<AnimName, AnimDef> = {
   sit: { ease: 1, clip: 'Sitting_Idle_Loop', loop: true, carry: 'away', fade: 0.4 },
   sleep: { clip: 'LayToIdle', from: 0, to: 0.02, loop: true, rate: 0.02, carry: 'away', fade: 0.5 },
   cower: { clip: 'Crouch_Idle_Loop', layer: 'cower', loop: true, rate: 1.8, carry: 'away', fade: 0.2 },
-  stumble: { clip: 'Hit_Knockback', from: 0, to: 0.3, loop: false, rate: 0.55, carry: 'fist', fade: 0.12 },
+  stumble: { clip: 'Hit_Head', layer: 'stagger', loop: false, rate: 0.55, carry: 'fist', fade: 0.12 },
   down: { clip: 'Hit_Knockback', loop: false, hold: true, carry: 'away', fade: 0.08 },
   getup: { clip: 'LayToIdle', loop: false, carry: 'away', fade: 0.15 },
   punch: { clip: 'Punch_Cross', alt: 'Punch_Jab', loop: false, rate: 1.35, carry: 'away', fade: 0.08 },

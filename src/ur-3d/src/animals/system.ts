@@ -15,7 +15,7 @@ import { ploughGeometry, ropeGeometry } from './tackle';
  * The animals of the city (docs/v2/play.md §4): where they are, what they do near the player,
  * and riding. Far ones stand still and cost nothing but a place in the draw list.
  */
-const ACTIVE = 40, WAKE = 75, SIGHT = 230, SEAT = 1.08, LOADS = 2;
+const ACTIVE = 40, WAKE = 75, SIGHT = 230, SEAT = 1.04, LOADS = 2;
 const FLOCKING = new Set<AnimalKind>(['sheep', 'goat', 'goose']);
 
 interface Flock { id: string; members: Beast[]; goal: { x: number; z: number } | null; home: { x: number; z: number }; range: number; next: number; herder: NpcId | null; herd: number; wantsHerder: boolean }
@@ -220,7 +220,7 @@ export class AnimalsSystem implements System, AnimalsApi {
     b.roll += (Math.max(-0.16, Math.min(0.16, s.turning * s.speed * 0.022)) - b.roll) * Math.min(1, 6 * dt);
     if (s.speed > 4.5) this.trample(b, s, dt);
     this.hoofs(b, s, dt);
-    const back = 0.12;
+    const back = 0.38; // men sat a donkey well back, on the rump
     out.position.x = s.x + Math.sin(s.yaw) * back; out.position.z = s.z + Math.cos(s.yaw) * back;
     out.position.y = s.y + SEAT * b.scale + s.pitch * back * -1; out.yaw = s.yaw; out.speed = s.speed;
     return out;

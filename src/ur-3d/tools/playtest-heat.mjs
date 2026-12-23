@@ -229,17 +229,28 @@ await fresh(100);
 const has = await ev(() => {
   const g = window.__ur.game, items = g.interact.items;
   g.wallet.give('good.tin', 3);
+  const u = window.__ur, s = g.city.plan.start;
+  u.tp(s.x, s.y, s.z); u.step(130);
   const chest = items?.get('home:chest');
-  let stored = null;
-  if (chest) { chest.onUse(); const away = g.wallet.items.size; chest.onUse(); stored = { away, back: g.wallet.items.get('good.tin') }; }
+  let stored = null, bed = null;
+  if (chest) {
+    // Through the E key: look at it, press, press again.
+    const c = chest.position, yaw = Math.atan2(-(c.x - s.x), -(c.z - s.z)) * 180 / Math.PI;
+    u.tp(s.x, s.y, s.z, yaw, -40); u.step(10);
+    const prompt = g.interact.current?.prompt();
+    u.press('use'); const away = g.wallet.items.size; u.step(10); u.press('use');
+    stored = { prompt, away, back: g.wallet.items.get('good.tin') };
+    u.tp(s.x, s.y, s.z, yaw + 180, -40); u.step(10); bed = g.interact.current?.prompt();
+  }
   g.player.health = 40; window.__night = g.clock.day;
   items?.get('home:sleep:0')?.onUse();
-  return { stored, sleep: !!items?.get('home:sleep:0') };
+  return { stored, bed, sleep: !!items?.get('home:sleep:0') };
 });
 await page.waitForTimeout(2200); await step(0.2);
 const slept = await ev(() => { const g = window.__ur.game; return { day: g.clock.day - window.__night, hour: g.clock.hour, health: g.player.health, mode: g.player.mode, saved: g.save.hasSave() }; });
 if (has.stored) check('the chest keeps his goods and gives them back', has.stored.away === 0 && has.stored.back >= 3, JSON.stringify(has.stored));
 else console.log('SKIP  chest: no floor beside the bed in this city');
+if (has.stored) check('looking away from the chest, the bed is offered', has.bed === 'Sleep until dawn', has.bed);
 check('sleep passes to dawn, heals and saves', slept.day === 1 && Math.abs(slept.hour - 5.5) < 0.1 && slept.health === 100 && slept.mode === 'foot' && slept.saved, JSON.stringify(slept));
 
 // ── a save keeps the trouble he is in ──

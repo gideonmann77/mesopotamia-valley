@@ -132,7 +132,7 @@ export class Menu {
 
 /** Headings, lists, tables and paragraphs; everything else as it is written. */
 function plainMarkdown(t: string): HTMLElement[] {
-  const clean = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/[*`]+/g, '').trim();
+  const clean = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/\*\*|`/g, '').trim();
   const out: HTMLElement[] = [];
   for (const block of t.split(/\n\s*\n/)) {
     let para = '';

@@ -2,7 +2,7 @@
 //   node tools/playtest-npc.mjs [--url http://localhost:5180/] [--skip ui,audio] [--no-shots]
 // Exit 0 only if every check passes. Screenshots go to shots/npc/.
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -22,12 +22,12 @@ await page.waitForFunction(() => window.__ur?.ready, null, { timeout: 240000 });
 
 let failed = 0;
 const check = (name, ok, more = '') => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${more !== '' ? '  — ' + more : ''}`); };
+// Read straight from the canvas in the task that drew it: the page's own screenshot can wait minutes for
+// the software compositor. (So the pictures have no HUD.)
 const shot = async (name) => {
   if (!shots) return;
-  await page.evaluate(() => { __ur.step(2); __ur.render(); });
-  await page.waitForTimeout(200);
-  await page.evaluate(() => __ur.render());
-  await page.screenshot({ path: `shots/npc/${name}.png`, timeout: 240000 });
+  const data = await page.evaluate(() => { __ur.step(2); __ur.render(); __ur.render(); return document.getElementById('view').toDataURL('image/png'); });
+  writeFileSync(`shots/npc/${name}.png`, Buffer.from(data.split(',')[1], 'base64'));
 };
 
 // Helpers that live in the page.

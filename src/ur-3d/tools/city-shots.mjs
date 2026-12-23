@@ -11,6 +11,8 @@ const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-un
 const page = await b.newPage({ viewport: { width: w, height: h } });
 page.on('console', (m) => { if (m.type() !== 'debug' && !/GPU stall|vite/.test(m.text())) console.log(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => console.log('[pageerror] ' + e.message));
+// No live reload: other people edit this tree while the pictures are taken.
+await page.routeWebSocket(/.*/, () => {});
 await page.goto(url.href, { timeout: 120000 });
 await page.waitForFunction(() => window.__ur?.ready, null, { timeout: 240000 });
 await page.evaluate((hh) => { window.__ur.time(hh); window.__ur.step(2); }, hour);

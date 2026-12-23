@@ -40,15 +40,19 @@ function poles(lo: boolean): Geo {
   return merge(g);
 }
 
-/** Knocked down: the mat in a slumped heap over broken poles. */
+/** Knocked down: two poles gone on one side, so the mat slopes from the pole that stands to the ground, over the goods. */
 function awningDown(lo: boolean): Part[] {
-  const g = new THREE.PlaneGeometry(w * 0.98, d * 0.95, lo ? 6 : 16, lo ? 4 : 12).rotateX(-Math.PI / 2);
+  const g = new THREE.PlaneGeometry(w * 0.98, d * 0.95, lo ? 6 : 18, lo ? 4 : 12).rotateX(-Math.PI / 2);
   const p = g.getAttribute('position') as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, 0.14 + 0.3 * Math.max(0, Math.sin(x * 2.1 + 0.6) * Math.cos(z * 1.7 - 0.3)) + 0.05 * Math.sin(x * 7 + z * 5) - 0.13 * (Math.abs(x) / (w / 2)) ** 4); p.setX(i, x * 0.94 + z * 0.12); }
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), u = x / w + 0.5, v = z / d + 0.5; // u 0 = on the ground, 1 = on the pole
+    const y = 0.04 + 1.62 * Math.pow(u, 1.25) - 0.75 * u * v * v + 0.09 * Math.sin(x * 6 + z * 3) * (1 - u) + 0.05 * Math.sin(z * 8 + x * 2) * u;
+    p.setXYZ(i, x * 0.86 + 0.12, Math.max(0.03, y), z * (0.94 + 0.1 * u) + 0.1 * Math.sin(u * 5));
+  }
   g.computeVertexNormals();
-  const under = g.clone(); { const i = under.index!; for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 1)); i.setX(k + 1, a); } under.computeVertexNormals(); under.translate(0, -0.01, 0); }
-  const mat = merge([paint(g, 0xf0e2c0), paint(under, 0xb8a888)]), n = lo ? 4 : 6;
-  const wood = merge([strut([-1.3, 0.03, -0.7], [0.6, 0.5, -0.4], 0.03, n, 0xe0ccb0), strut([1.1, 0.03, -0.9], [1.25, 0.9, -0.5], 0.03, n, 0xe0ccb0), strut([-0.9, 0.03, 0.9], [0.9, 0.12, 1.15], 0.028, n, 0xd8c4a8), strut([1.3, 0.03, 0.2], [0.7, 0.4, 1.0], 0.028, n, 0xe0ccb0)]);
+  const under = g.clone(); { const i = under.index!; for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 1)); i.setX(k + 1, a); } under.computeVertexNormals(); under.translate(0, -0.012, 0); }
+  const mat = merge([paint(g, 0xe8d8b4), paint(under, 0xb8a888)]), n = lo ? 4 : 6;
+  const wood = merge([strut([1.22, -0.1, -0.85], [1.34, back - 0.3, -0.78], 0.033, n, 0xe0ccb0, 0.024), strut([1.5, 0.03, 1.2], [1.2, 1.02, 0.72], 0.031, n, 0xe0ccb0, 0.024), strut([-1.75, 0.03, -0.5], [0.1, 0.05, -1.05], 0.028, n, 0xd8c4a8), strut([-1.5, 0.03, 1.25], [0.35, 0.04, 0.95], 0.028, n, 0xe0ccb0)]);
   return [{ mat: 'reed_mat', hi: mat, lo: mat }, { mat: 'wood', hi: wood, lo: wood }];
 }
 

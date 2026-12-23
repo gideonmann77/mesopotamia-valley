@@ -180,11 +180,13 @@ describe('the queries', () => {
   });
   it('crosses every bridge above the water', () => {
     const bridges = plan.edges.filter((e) => e.kind === 'bridge');
+    const wet: string[] = [];
     expect(bridges.length).toBeGreaterThanOrEqual(5);
     for (const e of bridges) {
-      for (const n of [plan.nodes[e.a]!, plan.nodes[e.b]!]) expect(plan.water.some((w) => inside(w.outline, n.x, n.z)), `${e.name} ends in the water at ${n.x},${n.z}`).toBe(false);
+      for (const n of [plan.nodes[e.a]!, plan.nodes[e.b]!]) if (plan.water.some((w) => inside(w.outline, n.x, n.z))) wet.push(`${e.name} ends in the water at ${n.x},${n.z}`);
       const a = plan.nodes[e.a]!, b = plan.nodes[e.b]!, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
       expect(api.heightAt(x, z)).toBeGreaterThan(0.5); expect(api.walkable(x, z)).toBe(true);
     }
+    expect(wet).toEqual([]);
   });
 });

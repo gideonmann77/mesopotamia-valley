@@ -409,8 +409,10 @@ export class PropsSystem implements System, PropsApi {
       const nv = { x: dx * want + (rx / len) * want * side, y: Math.max(v.y, 0) + (0.9 + j() * 1.3) * Math.min(1, heavy * 1.3), z: dz * want + (rz / len) * want * side };
       r.body!.setLinvel(nv); r.pv.set(nv.x, nv.y, nv.z); r.rest = 0; r.woke = this.game.tick;
       // Over it goes: spin about the axis across the way he runs.
-      const s = wide ? 2.6 : 5 + j() * 5;
-      r.body!.setAngvel({ x: dz * s, y: j.range(-2, 2), z: -dx * s });
+      const s = wide ? 3.6 : 5 + j() * 5;
+      const roll = wide ? j.pick([-1, 1]) * 2.6 : 0; // a table caught on its end twists over sideways
+      if (wide && speed > 5.5) { nv.y = 2.6; r.body!.setLinvel(nv); r.pv.y = nv.y; }
+      r.body!.setAngvel({ x: dz * s + dx * roll, y: j.range(-2, 2), z: -dx * s + dz * roll });
       if (wide) for (const o of this.onTopOf(r)) { const k = 0.25 + j() * 0.5; o.body?.setLinvel({ x: nv.x * k, y: 1.2 + j() * 1.6, z: nv.z * k }); o.pv.set(nv.x * k, 1.2, nv.z * k); o.rest = 0; }
       if (this.game.tick - this.lastKnock > 8) {
         this.lastKnock = this.game.tick;

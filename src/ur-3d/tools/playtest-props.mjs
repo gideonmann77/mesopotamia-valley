@@ -87,10 +87,11 @@ await scene('sprint', async ({ ev, shot }) => {
     window.__before = before; return { from: x0, to: u.game.player.position.x, cost, physics: u.game.cost.get('physics'), stats: window.__sys.stats() };
   });
   await shot('sprint');
-  const m = await ev(() => { const u = window.__ur; u.hold('forward', false); u.hold('sprint', false); u.step(200); let moved = 0, gone = 0; for (const [id, p] of window.__before) { const n = u.game.props.get(id); if (!n) gone++; else if (Math.hypot(n.position.x - p.x, n.position.y - p.y, n.position.z - p.z) > 0.15) moved++; } return { moved, gone, crimes: window.__ev.filter((e) => e.type === 'crime').length, awake: window.__sys.stats() }; });
+  const m = await ev(() => { const u = window.__ur; u.hold('forward', false); u.hold('sprint', false); u.step(200); let moved = 0, gone = 0; const over = window.__near(76, 56, 14, 'table').filter((t) => 1 - 2 * (t.q.x ** 2 + t.q.z ** 2) < 0.5).length; for (const [id, p] of window.__before) { const n = u.game.props.get(id); if (!n) gone++; else if (Math.hypot(n.position.x - p.x, n.position.y - p.y, n.position.z - p.z) > 0.15) moved++; } return { moved, gone, over, crimes: window.__ev.filter((e) => e.type === 'crime').length, awake: window.__sys.stats() }; });
   check('sprint: he gets through', r.to - r.from > 6, r);
   check('sprint: at least five things displaced', m.moved + m.gone >= 5, m);
   check('sprint: some break, some only roll', m.gone >= 1 && m.moved >= 3, m);
+  check('sprint: a table goes over', m.over >= 1, m.over);
   await ev(() => { window.__ur.look(180, -10); window.__ur.step(2); }); await shot('wake');
 });
 

@@ -62,6 +62,7 @@ export class HomeSystem implements System {
     g.physics.addStaticBox(box.position, { x: 0.425, y: 0.225, z: 0.225 }, 0, { layer: Layer.World, surface: 'wood', part: 'chest' });
     g.interact.add({
       id: 'home:chest', position: { x: at.x, y: at.y + 0.6, z: at.z }, radius: 2,
+      priority: 1, // the bed is under his feet: looking at the chest must mean the chest
       prompt: () => (g.wallet.items.size ? 'Put your goods in the chest' : this.chest.size ? 'Take your goods from the chest' : null),
       onUse: () => (g.wallet.items.size ? this.store() : this.fetch()),
     });

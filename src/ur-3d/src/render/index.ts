@@ -147,7 +147,7 @@ export class RenderSystem implements System, LookApi {
     this.night = smooth(3, -6, alt); this.day = smooth(-2, 8, alt);
     this.moonlight = full * moonUp;
     // Air thick enough to show the light: most when the sun is low, a little by the moon.
-    this.dust = alt > -2 ? 0.0045 + 0.010 * smooth(30, 4, alt) : 0.006;
+    this.dust = alt > -2 ? 0.0030 + 0.0065 * smooth(30, 4, alt) : 0.006;
     const moonK = this.moonlight * dark;
 
     // Key light: the sun, then nothing for a while, then the moon.

@@ -21,11 +21,11 @@ export class RideDemo implements System {
     for (const w of water) if (w.kind === 'canal') w.outline = box(-120, -70, 120, -44);
     const a = (id: string, kind: Anchor['kind'], x: number, z: number, rot: number, what?: string): Anchor => ({ id, kind, x, y: 0, z, rot, district: 'old_quarter', what });
     const anchors: Anchor[] = [];
-    for (let i = 0; i < 6; i++) anchors.push(a(`h${i}`, 'hitch', -46 + i * 2.4, 34, Math.PI));
+    for (let i = 0; i < 6; i++) anchors.push(a(`h${i}`, 'hitch', -54, 28 + i * 2.4, Math.PI / 2));
     for (let i = 0; i < 4; i++) anchors.push(a(`r${i}`, 'prop_cluster', -70 - i * 9, 40, 0, 'rubbish'));
     anchors.push(a('m0', 'mooring', -30, -46.5, Math.PI / 2, 'cargo_boat'), a('m1', 'mooring', -14, -45.2, Math.PI / 2, 'reed_boat'), a('m2', 'mooring', -4, -45.4, 0, 'coracle'),
       a('m3', 'mooring', 4, -45.2, Math.PI / 2, 'reed_boat'), a('m4', 'mooring', 14, -45.4, 0, 'coracle'), a('m5', 'mooring', 74, 26.2, Math.PI / 2, 'reed_boat'));
-    anchors.push(a('w0', 'well', 40, 25, 0), a('w1', 'well', -20, 25, 0), a('w2', 'well', 20, 28, 0));
+    anchors.push(a('w0', 'well', 58, 0, 0), a('w1', 'well', -60, 0, 0), a('w2', 'well', 56, 100, 0));
     plan.water.push(...water); plan.anchors.push(...anchors);
     plan.districts.push({ id: 'demo_field', name: 'Field', kind: 'fields', outline: box(-160, 130, 160, 330), blurb: '' });
     const waterAt = (x: number, z: number) => water.find((w) => insidePolygon(x, z, w.outline)) ?? null;
