@@ -405,6 +405,8 @@ export interface Anchor {
   building?: number;
   /** For round open places and groups: radius in metres. */
   radius?: number;
+  /** Moorings: where the boat floats (the anchor itself is on the water's edge) and how deep it is there, metres. */
+  berth?: { x: number; z: number; depth: number };
 }
 
 export interface CityPlan {
@@ -453,6 +455,8 @@ export interface CityApi {
   buildingsNear(x: number, z: number, radius: number): Building[];
   /** Water body at the point, or null. */
   waterAt(x: number, z: number): WaterBody | null;
+  /** Depth of the water at a point, metres; 0 where it is dry. (`WaterBody.depth` is only the body's greatest.) */
+  depthAt?(x: number, z: number): number;
   /** 0..1: how well the plants at a point hide a man (standing reeds). Set by the scenery module; > 0.4 counts as 'in the reeds'. */
   coverAt?(x: number, z: number): number;
   /** True where a person on foot may stand at ground level (street, square, field: not inside walls or water). */
@@ -463,6 +467,10 @@ export interface CityApi {
   /** A random point on a street in the district (or anywhere), by the caller's rng. */
   randomStreetPoint(rand: () => number, district?: DistrictId): Vec3;
   anchors(kind?: Anchor['kind'], district?: DistrictId): Anchor[];
+  /** Put in, take out or move an anchor after the plan is made, keeping `anchors()` right. (One pushed onto `plan.anchors` directly is seen too.) */
+  addAnchor?(a: Anchor): void;
+  removeAnchor?(a: Anchor | string): void;
+  moveAnchor?(a: Anchor, to: Partial<Pick<Anchor, 'x' | 'y' | 'z' | 'rot' | 'district' | 'building'>>): void;
   /** The building and door for a v1 place id. */
   place(id: string): { building: Building; door: Door | null; anchor: Vec3 } | null;
   landmark(id: string): Landmark | null;

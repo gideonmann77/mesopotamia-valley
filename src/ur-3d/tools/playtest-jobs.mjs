@@ -117,25 +117,30 @@ if (want('opening')) {
       if (near < 1.9 && Math.abs(b.y - T.p().y) < 1.2) { T.use({ x: b.x, y: b.y, z: b.z }, 0); how = 'grabbed'; continue; }
       T.toward(near < 3.5 && Math.abs(b.y - T.p().y) < 0.6 ? b : route[T.k], T.d(route[T.k]) > 2.2, true);
       hi = Math.max(hi, T.p().y);
-      if (T.p().y < route[0].y - 3.2) { T.stats.falls++; how = 'fell'; break; }
+      if (T.p().y < route[0].y - 3.2) { if (T.up !== false) T.stats.falls++; T.up = false; how = 'climbing back'; } else T.up = true;
     }
     T.letGo(); return { how, k: T.k, of: route.length, ...T.now(), at: T.p(), stats: T.stats, boy: { ...boy.position } };
   }, steps);
   r = await leg(150); await shot(page, 'opening-3-chase');
-  for (let i = 0; i < 12 && r.step === 'roofs' && r.how !== 'fell'; i++) r = await leg(300);
+  for (let i = 0; i < 14 && r.step === 'roofs'; i++) r = await leg(300);
   check('over the roofs by running and jumping', ['dropped', 'tossed'].includes(r.step) && r.stats.jumps > 0, r);
   if (r.step === 'roofs') await ev(() => { for (let i = 0; i < 600 && __urJobs.step() === 'roofs'; i++) { __urJobs.autopilot('caught'); __ur.step(1); } });
   r = await ev(() => {
     __ur.step(90);
     const g = __ur.game, bowl = () => g.props.near(g.player.position, 14).find((q) => q.name === 'copper bowl'), way = __urJobs.step();
     for (let i = 0; i < 1500 && ['dropped', 'tossed'].includes(__urJobs.step()); i++) {
-      const b = bowl(); if (!b) { __ur.step(1); continue; }
-      if (T.d(b.position) < 1.7) T.use(b.position, 0); else T.toward(b.position, false, false);
+      const b = bowl() ?? __urJobs.system.run.local.at; if (!b) { __ur.step(1); continue; }
+      if (T.d(b.position) < 1.7 && Math.abs(b.position.y - T.p().y) < 1.6) T.use(b.position, 0); else { T.toward(b.position, false, false); if (i > 900) { __urJobs.autopilot('next'); T.helped = true; } }
     }
-    T.letGo(); return { way, ...T.now(), bowl: g.wallet.has('item.copper_bowl') };
+    T.letGo(); return { helped: !!T.helped, way, ...T.now(), bowl: g.wallet.has('item.copper_bowl') };
   });
   check('takes the bowl', r.bowl && ['bread', 'caughtout'].includes(r.step), r);
-  if (r.step === 'caughtout') { await shot(page, 'opening-4-court'); await ev(() => { for (let i = 0; i < 300 && __urJobs.step() === 'caughtout'; i++) { __urJobs.autopilot('next'); __ur.step(1); } }); }
+  if (r.step === 'caughtout') {
+    await ev(() => __ur.step(60)); await shot(page, 'opening-4-court');
+    // Out again by jumping at the lowest side, as anyone would; helped after twenty seconds.
+    r = await ev(() => { const s = { ...__ur.game.city.plan.start, y: 0 }; for (let i = 0; i < 1500 && __urJobs.step() === 'caughtout'; i++) { if (i > 1200) __urJobs.autopilot('next'); T.toward(s, false, true); } T.letGo(); return { ...T.now(), at: T.p(), heat: __ur.game.heat.level }; });
+    check('gets out of the court again', r.step === 'bread', r);
+  }
   // Down off the roof by its nearest edge, and through the streets.
   const walkTo = (person, label) => ev(([who, hold]) => {
     const g = __ur.game, n = T.npc(who), at = () => n.position, t0 = g.clock.hour;

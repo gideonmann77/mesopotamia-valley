@@ -35,8 +35,8 @@ for (const a of args) {
     const ri = g.renderer.info; ri.autoReset = false;
     const cost = (fn) => { ri.reset(); fn(); return [ri.render.calls, ri.render.triangles]; };
     for (let i = 0; i < 2; i++) draw();
-    let mine = '';
-    if (sc) { const all = cost(() => g.renderer.render(g.scene, c)), off = [...sc.flocks.map((f) => f.group), sc.stage.group]; off.forEach((o) => (o.visible = false)); const non = cost(() => g.renderer.render(g.scene, c)); off.forEach((o) => (o.visible = true)); mine = ` | scenery ${all[0] - non[0]} calls ${((all[1] - non[1]) / 1000).toFixed(0)}k tris of ${all[0]}/${(all[1] / 1000).toFixed(0)}k`; }
+    let mine = sc ? ` | lamps ${sc.lights.counts.lamps}, smokes ${sc.lights.counts.plumes}` : '';
+    if (sc) { const all = cost(() => g.renderer.render(g.scene, c)), off = [...sc.flocks.map((f) => f.group), sc.stage.group]; off.forEach((o) => (o.visible = false)); const non = cost(() => g.renderer.render(g.scene, c)); off.forEach((o) => (o.visible = true)); mine += ` | scenery ${all[0] - non[0]} calls ${((all[1] - non[1]) / 1000).toFixed(0)}k tris of ${all[0]}/${(all[1] / 1000).toFixed(0)}k`; }
     if (sc && x === x && window.__parts) mine += ' | ' + [...sc.flocks.flatMap((f) => f.group.children).filter((m) => m.visible).map((m) => [m.name, m.count * m.geometry.index.count / 3])].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, t]) => `${n} ${(t / 1000).toFixed(0)}k`).join(', ');
     draw(); if (post) draw();
     return [g.renderer.domElement.toDataURL('image/jpeg', 0.92), `y ${Y.toFixed(1)}${mine}`];

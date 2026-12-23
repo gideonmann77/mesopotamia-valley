@@ -10,16 +10,17 @@ import { dice } from './site';
 interface Held { remove(): void }
 const LAMP: Record<Glow['kind'], { color: number; intensity: number; radius: number; flicker: boolean }> = {
   door: { color: 0xffb25a, intensity: 1.3, radius: 3.6, flicker: true }, court: { color: 0xffae58, intensity: 1.4, radius: 4, flicker: true }, shrine: { color: 0xffa64c, intensity: 0.7, radius: 2.2, flicker: true },
+  roof: { color: 0xffb25a, intensity: 1.5, radius: 4, flicker: true },
   oven: { color: 0xff7a30, intensity: 1.0, radius: 2.6, flicker: true }, fire: { color: 0xff8a3a, intensity: 2.1, radius: 7, flicker: true }, kiln: { color: 0xff6a24, intensity: 2.2, radius: 6, flicker: true },
 };
 export const baking = (hour: number) => (hour >= 4.5 && hour < 8) || (hour >= 15.5 && hour < 19.5);
 /** Is this one burning at this hour? `n` tells it from its neighbours. */
 export function lit(kind: Glow['kind'], hour: number, n: number): boolean {
   if (kind === 'oven') return baking(hour) && dice(n, 7, 1) < 0.42;
-  if (kind === 'door' || kind === 'court') { const out = 21.5 + 7 * dice(n, 3, 2), h = hour < 12 ? hour + 24 : hour; return hour >= 16 ? h < out : hour < 6 ? h < out || (hour > 4.4 && dice(n, 5, 4) < 0.4) : false; }
+  if (kind === 'door' || kind === 'court' || kind === 'roof') { const out = 21.5 + 7 * dice(n, 3, 2), h = hour < 12 ? hour + 24 : hour; return hour >= 16 ? h < out : hour < 6 ? h < out || (hour > 4.4 && dice(n, 5, 4) < 0.4) : false; }
   return true;
 }
-const REACH = 330, SMOKE = 260, MOST = 300, PLUMES = 24;
+const REACH = 330, SMOKE = 260, MOST = 420, PLUMES = 24;
 
 export class Lights {
   private lamps = new Map<number, Held>(); private plumes = new Map<number, Held>();
@@ -28,7 +29,7 @@ export class Lights {
   refresh(x: number, z: number) {
     const { look, clock } = this.game, hour = clock.hour;
     for (let i = 0; i < this.glows.length; i++) {
-      const g = this.glows[i]!, d = Math.hypot(g.x - x, g.z - z), have = this.lamps.get(i), far = g.kind === 'fire' || g.kind === 'kiln' ? REACH * 3 : g.kind === 'oven' ? 90 : REACH, want = d < far + (have ? 30 : 0) && lit(g.kind, hour, i) && (!!have || this.lamps.size < MOST);
+      const g = this.glows[i]!, d = Math.hypot(g.x - x, g.z - z), have = this.lamps.get(i), far = g.kind === 'fire' || g.kind === 'kiln' ? REACH * 3 : g.kind === 'oven' || g.kind === 'court' ? 90 : g.kind === 'door' ? 170 : REACH, want = d < far + (have ? 30 : 0) && lit(g.kind, hour, i) && (!!have || this.lamps.size < MOST);
       if (want && !have) this.lamps.set(i, look.addLamp(g, LAMP[g.kind])); else if (!want && have) { have.remove(); this.lamps.delete(i); }
     }
     if (!look.addSmoke) return;

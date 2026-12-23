@@ -9,7 +9,7 @@ const home = (c: Run) => c.game.city.plan.buildings[c.game.city.plan.home]!;
 /** The boy's way over the roofs, worked out once and kept; by the lanes if this city has no roofs to run. */
 function flight(c: Run) {
   if (!c.vars.flight) {
-    const g = c.game, s = g.city.plan.start, r = roofRun(g.city, s, 35, 75, probe(g));
+    const g = c.game, s = g.city.plan.start, r = roofRun(g.city, s, 52, 95, probe(g));
     const p = r?.points ?? way(g.city, c.door(HOUSE), spot(g.city, { x: s.x + 60, z: s.z }));
     c.vars.flight = p; c.vars.end = r?.end?.id ?? null;
   }
@@ -59,7 +59,7 @@ export const opening: JobDef = {
       say: [['man', '!Mannum atta? Who is in my court?'], ['man', '!Neighbours! A man in the house!'], ['man', '!Wait. Nanna-mansum\'s boy? Use the DOOR!']],
       codex: ['codex.houses'],
       // The first time he is only shouted at, if he did nothing worse on the way.
-      leave: (c) => { if (!c.game.heat.record?.length) c.game.heat.clear(); },
+      leave: (c) => { if (c.game.heat.level <= 1) c.game.heat.clear(); },
       next: 'bread', timeout: 180, late: 'bread',
     }),
     bread: press({

@@ -10,7 +10,7 @@ import { Cells, dice, fieldOf, isMeadow, Site, toLocal, toWorld, type P } from '
  */
 export interface Tree { sp: 'palm' | Species; x: number; y: number; z: number; /** Palms: metres to the crown. Others: size against the model. */ h: number; k: number; yaw: number; lx: number; lz: number; t: number }
 export interface Bed { x: number; y: number; z: number; yaw: number }
-export interface Glow { x: number; y: number; z: number; kind: 'door' | 'court' | 'shrine' | 'oven' | 'fire' | 'kiln' }
+export interface Glow { x: number; y: number; z: number; kind: 'door' | 'court' | 'roof' | 'shrine' | 'oven' | 'fire' | 'kiln' }
 export interface Smoke { x: number; y: number; z: number; when: 'always' | 'meals'; size: number }
 export interface Span { a: number; b: number; at: P; length: number; rise: number; y: number }
 export interface Arrangement { site: Site; trees: Tree[]; beds: Bed[]; puts: Put[]; solids: Solid[]; glows: Glow[]; smokes: Smoke[]; planks: Span[] }
@@ -297,6 +297,7 @@ class Arranger {
       if (r.chance(water ? 0.28 : 0.03)) { const p = on('fish_rack', 0.95); if (p) this.solid(p, 0, 0, 0.9, 0.1, 0, 1.4, 'rack', 'wood'); }
       if (r.chance(0.4)) { const p = on('drying_rack', 0.9); if (p) this.solid(p, 0, 0, 0.88, 0.45, 0.6, 0.77, 'rack', 'reed'); }
       if (r.chance(0.42)) { const p = on('roof_jars', 0.6); if (p) this.solid(p, 0.2, -0.05, 0.4, 0.35, 0, 0.62, 'jars', 'mudbrick'); }
+      if (r.chance(0.24)) { const p = on('lamp_dish', 0.35); if (p) this.glows.push({ x: p.x, y: y + 0.36, z: p.z, kind: 'roof' }); }
       if (r.chance(0.13)) on('roof_poles', 1.3); if (r.chance(0.13)) { const p = on('reed_screen', 1.1); if (p) this.solid(p, 0, 0, 1.2, 0.04, 0, 1.4, 'screen', 'reed'); }
       if (r.chance(0.22)) { // a line between two posts
         const w = spot(1.6); if (w) { const rot = turn(), n = r.chance(0.3) ? 'skeins' : 'washing' + r.int(0, 1), len = 2.9; this.puts.push({ model: n, x: w.x, y: y + 1.75, z: w.z, rot, sx: len, sy: 1, sz: 1 }); for (const s of [-1, 1]) this.puts.push({ model: 'hitch', x: w.x + Math.cos(rot) * s * len / 2, y, z: w.z - Math.sin(rot) * s * len / 2, rot, sx: 0.7, sy: 1.72, sz: 0.7 }); }

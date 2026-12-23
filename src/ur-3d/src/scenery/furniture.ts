@@ -103,6 +103,8 @@ export function models(): Record<string, Model> {
   out.dung_wall = model(70, [pen('mud', (p) => { const r = rng(6); for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) if (r() < 0.85) { const x = -1 + i * 0.25 + r.range(-0.03, 0.03), y = 0.55 + j * 0.26 + r.range(-0.03, 0.03); p.paint(T('mud', r() < 0.5 ? '#5a4a34' : '#6f5c40')); p.group(x, y, 0.01, Math.PI / 2, 0, 0, () => p.lathe([[0.105, 0], [0.09, 0.025], [0, 0.032]], 7)); } }, null)], false);
 
   // ── heaps and stacks (fixed) ──
+  // A saucer lamp on an upturned pot, up on the roof where people sit in the cool.
+  out.lamp_dish = model(60, [pen('pottery', (p, lo) => { const t = T('pottery', '#b5764c'), n = lo ? 6 : 10; p.lathe([[0.13, 0], [0.12, 0.12], [0.08, 0.24], [0.08, 0.27], [0, 0.27]], n, 0, 0, () => t); p.lathe([[0.03, 0.27], [0.085, 0.3], [0.09, 0.32], [0.06, 0.305], [0, 0.3]], n, 0, 0, () => t); })]);
   out.haystack = model(420, [pen('reed', (p, lo) => {
     const r = rng(9), s = lo ? 9 : 22, prof: [number, number][] = [[1.5, -0.1], [1.72, 0.3], [1.68, 0.8], [1.42, 1.35], [1.0, 1.85], [0.5, 2.22], [0.12, 2.42], [0, 2.44]];
     p.lathe(lo ? prof.filter((_, i) => i !== 1 && i !== 3 && i !== 6) : prof, s, 0, 0, (i, a) => T('reed', ['#a8905c', '#b9a068', '#c2aa72'][Math.abs(Math.round(Math.sin(a * 9 + i * 2.1) * 1.4)) % 3]!, 0.72 + 0.05 * i));

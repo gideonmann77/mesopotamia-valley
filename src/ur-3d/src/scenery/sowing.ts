@@ -64,7 +64,7 @@ export function flocks(a: Arrangement, ground: (x: number, z: number) => number)
   const yards = a.puts.filter((p) => p.model === 'threshing' || p.model === 'brick_row' || p.model === 'clay_pit' || p.model === 'kiln' || p.model === 'boat_frame'), yc = new Cells(16); yards.forEach((p, i) => yc.put(i, p.x, p.z));
   const works = (x: number, z: number) => { let hit = false; yc.each(x, z, 10, (i) => { const p = yards[i]!, R = p.model === 'threshing' ? 10 : p.model === 'brick_row' ? 3.2 : 6; if (Math.hypot(p.x - x, p.z - z) < R) hit = true; }); return hit; };
   const cover = (name: string, geo: Level['parts'], to: number, sow: Level['sow'], tall = 0.5) => defs.push({ name, cell: 16, block: 2, tall, levels: [{ to, parts: geo, sow, fade: true }] });
-  cover('stubble', [{ geo: stubblePatch(), mat: BUSH }], 46, crop('stubble', 1.5, 90, 0.06, 1));
+  cover('stubble', [{ geo: stubblePatch(), mat: BUSH }], 46, crop('stubble', 1.62, 90, 0.06, 1));
   cover('barley', [{ geo: barleyPatch(), mat: BUSH }], 60, crop('green', 1.8, 94, 0.04, 1));
   cover('furrows', [{ geo: furrows(), mat: 'field' }], 62, crop('plough', 4, 98, 0, 1, (o, x, z, r, rot) => { const [gx, gz] = slope(x, z); o.add(x, ground(x, z), z, rot, 1.01, 0.85 + 0.3 * r, 1.01, 0.9 + 0.2 * r); tilt(o, gx, gz); }));
   cover('stooks', [{ geo: stook(), mat: BUSH }], 170, crop('sesame', 3.4, 102, 0.15, 1), 1.4);

@@ -46,7 +46,7 @@ export function viewHelpers() {
     const br = P.wall.breaches[1], cr = P.nodes.filter((n) => pt.flat(n, br) > 6 && pt.flat(n, br) < 60 && c.districtAt(n.x, n.z) === 'rampart').sort((a, b) => Math.abs(pt.flat(a, br) - 16) - Math.abs(pt.flat(b, br) - 16))[0] ?? beside(br, 12, 20);
     add('rampart-breach', 'the rampart at a breach', 16, { ...from(cr, br), pitch: -4 });
 
-    add('karum', 'the kārum quay with its boats', 8, quay('karum', 0.35, 4, 40, 6));
+    add('karum', 'the kārum quay with its boats', 8, quay('karum', 0.35, 1.5, 40, 6));
 
     const tf = c.landmark('threshing_floor'), trees = P.anchors.filter((a) => a.kind === 'tree' && a.what === 'date_palm');
     const grove = trees.filter((t) => c.districtAt(t.x, t.z) === 'fields' && pt.flat(t, tf) > 60 && pt.flat(t, tf) < 220)[0] ?? trees[0];

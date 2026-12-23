@@ -132,6 +132,8 @@ export function roofRun(city: CityApi, from: Vec3, min = 35, max = 75, look?: Pr
     }
     return ys[k]!;
   };
+  /** Sides from which one would fall: a runner keeps off the brink. */
+  const edges = (i: number, j: number, y: number) => +(roof(i + 1, j) < y - 1.2) + +(roof(i - 1, j) < y - 1.2) + +(roof(i, j + 1) < y - 1.2) + +(roof(i, j - 1) < y - 1.2);
   const cost = new Float32Array(W * W).fill(Infinity), prev = new Int32Array(W * W).fill(-1), leap = new Uint8Array(W * W);
   const heap: [number, number][] = [], push = (c: number, k: number) => {
     let i = heap.length; heap.push([c, k]);
@@ -161,7 +163,7 @@ export function roofRun(city: CityApi, from: Vec3, min = 35, max = 75, look?: Pr
       const go = (n: number, extra: number, jump: number) => {
         const ii = i + dx * n, jj = j + dz * n, y2 = roof(ii, jj);
         if (!(y2 > -Infinity) || Math.abs(y2 - y) > (jump ? 0.7 : 0.9)) return false;
-        const kk = ii * W + jj, nc = c + n * L + extra + Math.abs(y2 - y) * 2;
+        const kk = ii * W + jj, nc = c + n * L + extra + Math.abs(y2 - y) * 2 + (jump ? 0 : 1.5 * edges(ii, jj, y2));
         if (nc < cost[kk]! - 1e-3) { cost[kk] = nc; prev[kk] = k; leap[kk] = Math.min(9, leap[k]! + jump); push(nc, kk); }
         return true;
       };
