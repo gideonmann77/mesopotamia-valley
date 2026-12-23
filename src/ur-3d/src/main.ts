@@ -49,6 +49,8 @@ async function boot() {
   game.add(...systems);
 
   await game.init((name) => { stepEl.textContent = name; });
+  // Compile every shader behind the loading screen, or the first seconds of play hitch.
+  if (!params.has('tool')) { stepEl.textContent = 'light'; try { await game.look.prewarm?.(); } catch (e) { console.warn('[prewarm]', e); } }
   canvas.addEventListener('click', () => { if (!game.ui.modal) game.input.requestLock(); });
   if (params.has('tool')) loading.remove();
   else { loading.style.opacity = '0'; setTimeout(() => loading.remove(), 900); }

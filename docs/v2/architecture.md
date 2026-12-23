@@ -75,8 +75,10 @@ get the same result.
 ### Boot order
 
 `main.ts` registers systems in dependency order and awaits each `init`:
-physics → content → city → render → audio → ui → player → props → npcs → animals →
-boats → play (wallet, codex, heat, jobs) → debug. A slot with no system yet holds a
+physics → content → render → city → houses → monuments → scenery → audio → ui →
+player → props → npcs → animals → boats → play (wallet, codex, heat, trade) → jobs →
+debug. Render comes before anything that builds geometry, because materials come from it.
+Each module's `index.ts` exports its `order` and `createSystems()`; `main.ts` discovers them. A slot with no system yet holds a
 stub (`core/stubs.ts`) so the game always boots.
 
 ### Coordinates

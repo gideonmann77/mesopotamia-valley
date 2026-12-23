@@ -59,7 +59,7 @@ export class GameImpl implements Game {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * this.settings.resolution);
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
-    this.camera = new THREE.PerspectiveCamera(this.settings.fov, window.innerWidth / window.innerHeight, 0.08, 4000);
+    this.camera = new THREE.PerspectiveCamera(this.settings.fov, window.innerWidth / window.innerHeight, 0.12, 4000);
     this.camera.rotation.order = 'YXZ';
     this.scene.add(this.camera);
     this.input = new Input(canvas);
