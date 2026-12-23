@@ -82,8 +82,10 @@ export class Puppet {
     const upset = this.able && !!(n as { react?: object | null }).react;
     if (this.g.npcs.orderOf && (upset || this.g.npcs.orderOf(this.id) !== this.order)) this.g.npcs.order(this.id, this.order);
     const p = n.position, d = Math.hypot(x - p.x, z - p.z), step = 3 / 60;
-    if (firm || d <= step * 1.5 || d > 12) { p.x = x; p.y = y; p.z = z; return true; }
-    p.x += ((x - p.x) / d) * step; p.z += ((z - p.z) / d) * step; p.y = y;
+    // On land the people module has set his feet on what is built there; only a boat's deck or a long way off is ours to say.
+    if (firm || d > 12 || Math.abs(y - p.y) > 3.5) { p.x = x; p.y = y; p.z = z; return true; }
+    if (d <= step * 1.5) { p.x = x; p.z = z; return true; }
+    p.x += ((x - p.x) / d) * step; p.z += ((z - p.z) / d) * step;
     this.order.anim = 'walk'; this.order.face = Math.atan2(-(x - p.x), -(z - p.z));
     return true;
   }

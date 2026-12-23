@@ -9,7 +9,7 @@ import { flocks } from './sowing';
 import { Solids, Stage } from './stage';
 
 /** How far detail reaches, and how thick the ground cover is, by quality. */
-const REACH = { low: 0.55, medium: 0.8, high: 1 } as const, THICK = { low: 0.45, medium: 0.75, high: 1 } as const;
+const REACH = { low: 0.55, medium: 0.72, high: 1 } as const, THICK = { low: 0.45, medium: 0.75, high: 1 } as const;
 
 /** Everything fixed that is neither ground nor building: trees, reeds, crops, wells, ovens, washing (docs/v2/city.md §8). */
 export class ScenerySystem implements System {

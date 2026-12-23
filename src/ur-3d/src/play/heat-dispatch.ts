@@ -4,6 +4,8 @@ import { rosterFor, searchSeconds } from './heat-rules';
 
 const NEAR_ENOUGH = 90;          // men on duty this near are called before new ones are made
 const MAX_SQUAD = 11;
+/** Heat 2: seconds before the first man is on him, and between one and the next. */
+const HEAD_START = 2, APART = 3;
 const MAX_PATROLS = 4;
 /** The post of those who came to the cry and have not seen him yet. */
 const CRY = 'cry';
@@ -21,6 +23,8 @@ export class Dispatch {
   private made = new Set<NpcId>();
   private leaving = new Map<NpcId, number>();
   private count = 0;
+  /** Ticks (seconds) since the cry went up. */
+  private since = 0;
 
   constructor(private game: Game) {}
 
@@ -58,6 +62,9 @@ export class Dispatch {
     if (level >= 5) this.patrolHere();
     const want = rosterFor(level);
     if (!want.count || !hot) return;
+    // The ward's men are neighbours with sticks: they come one after another, not all at once.
+    this.since++;
+    const fresh = level > 2 || (this.since >= HEAD_START && (this.since - HEAD_START) % APART === 0);
 
     if (seen) for (const [id, post] of [...this.posted]) {
       const n = g.npcs.get(id);
@@ -72,15 +79,15 @@ export class Dispatch {
       if (order ? order === 'default' || order === 'stay' : !['chasing', 'searching', 'fighting', 'walking'].includes(n.state)) this.chase(n.id, level);
     }
     let need = want.count - mine.filter((n) => n.role === want.role).length;
-    if (need <= 0 || mine.length >= MAX_SQUAD) return;
+    if (need <= 0 || mine.length >= MAX_SQUAD || !fresh) return;
     const at = (n: Npc) => flat(n.position, me);
     const near = (g.npcs.near(me, NEAR_ENOUGH, (n) => n.role === want.role && !this.squad.has(n.id) && !this.posted.has(n.id)) ?? [])
-      .filter((n) => alive(n) && n.state !== 'sleeping').sort((a, b) => at(a) - at(b));
-    for (const n of near.slice(0, need)) { if (seen) this.join(n, level); else this.toTheCry(n, known); need--; }
-    if (need <= 0) return;
+      .filter((n) => alive(n) && n.state !== 'sleeping' && (level > 2 || !this.inHisWay(n.position))).sort((a, b) => at(a) - at(b));
+    for (const n of near.slice(0, level > 2 ? need : 1)) { if (seen) this.join(n, level); else this.toTheCry(n, known); need--; }
+    if (need <= 0 || (level <= 2 && near.length)) return;
     // One new man a second; the first come from behind, the last from in front.
     const ahead = seen && need <= want.ahead;
-    const spot = this.hiddenSpot(ahead, me);
+    const spot = this.hiddenSpot(ahead, me, level <= 2);
     const n = spot && this.bring(want.role, spot);
     if (!n) return;
     if (!seen) { this.toTheCry(n, known); return; }
@@ -111,6 +118,12 @@ export class Dispatch {
     return n;
   }
 
+  /** Before him as he runs: at the lower level nobody steps out there, that is the gate watch's trick. */
+  private inHisWay(p: Vec3): boolean {
+    const me = this.game.player, v = me.velocity, s = Math.hypot(v.x, v.z), d = flat(p, me.position) || 1;
+    return s > 3 && ((p.x - me.position.x) * v.x + (p.z - me.position.z) * v.z) / (s * d) > 0.1;
+  }
+
   /** Where he will be in some seconds if he keeps on. */
   private onward(): Vec3 {
     const p = this.game.player, v = p.velocity, s = Math.hypot(v.x, v.z);
@@ -125,7 +138,7 @@ export class Dispatch {
   }
 
   /** A street point 40–70 m off that he cannot see, from which there is a way to him. */
-  private hiddenSpot(ahead: boolean, me: Vec3): Vec3 | null {
+  private hiddenSpot(ahead: boolean, me: Vec3, fair = false): Vec3 | null {
     const g = this.game, c = g.city;
     const aim = ahead ? this.onward() : null;
     const rank = (n: StreetNode) => (aim ? flat(n, aim) : ((n.id * 7919 + this.count * 104729) % 1000));
@@ -138,6 +151,7 @@ export class Dispatch {
     for (const p of tries) {
       // Ahead of him only a wall hides a man; behind him his own back does.
       if (ahead ? !behindWall(g, g.player.eye, p) : inPlayersView(g, p)) continue;
+      if (fair && this.inHisWay(p)) continue;
       const path = c.findPath(p, me);
       if (path && path.length < 170) return p;
     }
@@ -192,7 +206,7 @@ export class Dispatch {
       const node = g.city.nearestNode(away.x, away.z);
       g.npcs.order(id, node ? { kind: 'goto', to: { x: node.x, y: node.y, z: node.z } } : { kind: 'default' });
     }
-    this.squad.clear(); this.posted.clear();
+    this.squad.clear(); this.posted.clear(); this.since = 0;
   }
 
   /** Once a second always: take away those who have walked out of sight. */

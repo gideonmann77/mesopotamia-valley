@@ -34,8 +34,7 @@ class Monuments implements System {
     city.releasePlaceholders?.((b) => s.taken.has(b.id));
     city.zoneAt = gateHalls(s.closed);
     w.seal(); w.update(game.camera.position.x, game.camera.position.z, 1, true);
-    let near = 0; for (const p of w.placed) p.mesh.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (g?.index) near += g.index.count / 3; });
-    console.info(`[monuments] ${(performance.now() - t0).toFixed(0)} ms, ${w.placed.length} works, ${w.colliders} colliders, ${this.made} anchors, ${(near / 1000).toFixed(0)}k triangles near, ${(w.farTriangles / 1000).toFixed(1)}k far`);
+    console.info(`[monuments] ${(performance.now() - t0).toFixed(0)} ms, ${w.placed.length} works, ${w.colliders} colliders, ${this.made} anchors, ${(w.nearTriangles / 1000).toFixed(0)}k triangles near, ${(w.farTriangles / 1000).toFixed(1)}k far`);
   }
 
   /** Lights, smoke and places for people that the masonry carries. */

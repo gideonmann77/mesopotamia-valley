@@ -88,6 +88,16 @@ export class Places {
     return { at: this.spot(d.x + nx, d.z + nz, k), out: yawTo(nx, nz) };
   }
 
+  /** The nearest house door that is some way off. */
+  lodging(p: Vec3): Vec3 | null {
+    let best: Building | null = null, bd = 60;
+    for (const l of this.houses.values()) for (const b of l) {
+      const d = Math.hypot(b.doors[0]!.x - p.x, b.doors[0]!.z - p.z);
+      if (d > 12 && d < bd) { bd = d; best = b; }
+    }
+    return best && this.door(best, best.doors[0]).at;
+  }
+
   settle(a: Agent) {
     const p = a.data, c = this.city, d = p?.district ?? 'old_quarter';
     const at = p?.home ? this.find(p.home) : null;
@@ -150,6 +160,12 @@ export class Places {
     return best;
   }
 
+  /** Who keeps each stall by day, by the stall's id. */
+  readonly keepers = new Map<string, Agent>();
+  unkept(): Anchor[] { return this.stalls.filter((q) => !this.keepers.has(q.id)); }
+  /** Give him this very stall. */
+  keep(a: Agent, q: Anchor) { a.post = this.behind(a, q); a.posts.set('', a.post); this.keepers.set(q.id, a); }
+
   private stall(a: Agent, x: number, z: number, place: string | undefined, d: string): Post | null {
     let best: Anchor | null = null, bs = Infinity;
     for (const q of this.stalls) {
@@ -159,12 +175,20 @@ export class Places {
     }
     if (!best || bs > 500) return null;
     this.takenStalls.add(best.id);
+    // One whose own day takes him elsewhere for part of it leaves it to another: somebody else keeps it too.
+    const l = a.data?.schedule;
+    const allDay = !l?.length || ['morning', 'midday', 'afternoon'].every((w) => { const at = l.find((q) => q.watch === w)?.at; return at !== undefined && at !== 'home' && at !== a.data!.home && at === (a.data!.work ?? at); });
+    if (allDay) this.keepers.set(best.id, a);
+    return this.behind(a, best, !allDay);
+  }
+
+  private behind(a: Agent, best: Anchor, second = false): Post {
     // Behind the stall if there is room, else beside it; either way he faces the street.
     const c = this.city, nx = Math.cos(best.rot), nz = -Math.sin(best.rot), side = a.seed & 1 ? 1 : -1;
     const face = yawTo(nx, nz);
     let at: Vec3 | null = null;
     // Table and goods take up the front (stalls.ts); where a wall is close he squeezes in behind them.
-    for (const [o, w] of [[-1.15, 0], [-0.85, 0], [-0.7, 0], [-0.7, 0.8 * side], [-0.7, -0.8 * side], [0, 1.75 * side], [0, -1.75 * side], [1.7, 0]] as const) {
+    for (const [o, w] of [...(second ? [[0, 1.75 * side], [0, -1.75 * side]] as const : []), [-1.15, 0], [-0.85, 0], [-0.7, 0], [-0.7, 0.8 * side], [-0.7, -0.8 * side], [0, 1.75 * side], [0, -1.75 * side], [1.7, 0]] as const) {
       const px = best.x + nx * o - nz * w, pz = best.z + nz * o + nx * w;
       if (c.walkable(px, pz)) { at = { x: px, y: c.heightAt(px, pz), z: pz }; break; }
     }
@@ -258,6 +282,7 @@ export function whereNow(s: NpcSystem, a: Agent): Where {
   return w;
 }
 
+const dark = (s: NpcSystem) => { const h = s.game.clock.hour; return h >= 18.6 || h < 5; };
 const stop = (p: Vec3, pose: AnimName, state: Stop['state'], secs: number, more?: Partial<Stop>): Stop => ({ x: p.x, y: p.y, z: p.z, pose, state, secs, ...more });
 
 function chooseStop(s: NpcSystem, a: Agent): Stop {
@@ -296,7 +321,11 @@ function chooseStop(s: NpcSystem, a: Agent): Stop {
       if (leg === 0) return stop(s.places.spot(l[0]!.x, l[0]!.z, a.file % 10), 'pray', 'idle', 0);
       return stop(l[leg % l.length]!, 'pray', 'idle', 8, { speed: 0.95 });
     }
-    case 'home': return stop(a.home, 'idle', 'sleeping', 1e9, { indoors: true });
+    case 'home': {
+      // After dark nobody dawdles; and one with half the city still to cross asks a neighbour for a corner.
+      const late = dark(s), far = late && a.active && Math.hypot(a.home.x - a.position.x, a.home.z - a.position.z) > 60;
+      return stop((far && s.places.lodging(a.position)) || a.home, 'idle', 'sleeping', 1e9, { indoors: true, speed: late ? a.walk * 1.35 : undefined });
+    }
     default: return visit(s, a);
   }
 }
@@ -439,6 +468,8 @@ export function tickDayFar(s: NpcSystem, a: Agent, dt: number) {
   const st = a.stop!;
   if (a.phase === 'do') { a.state = st.state; return; }
   a.state = 'walking';
+  // Nobody sees them on their way home in the dark, so they are there.
+  if (a.where === 'home' && dark(s)) { a.position.x = st.x; a.position.y = st.y; a.position.z = st.z; return arrive(s, a); }
   if (!a.route) {
     const r = s.path(a.position, st, false);
     if (r === undefined) return;

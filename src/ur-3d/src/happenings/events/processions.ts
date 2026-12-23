@@ -135,7 +135,7 @@ export const beer: Happening = {
     if (!a || !b) return;
     let up = true;
     s.carry(a, () => (up ? col.walker(0, 0)() : null)); s.carry(b, () => (up ? col.walker(2.1, 0)() : null));
-    s.each(() => { if (up) { const p = col.at(1.05), sway = Math.sin(col.s * 4.4) * 0.03; pole.set(p.x, p.y + 1.47 + sway, p.z, p.yaw); } });
+    s.each(() => { if (up) { const p = col.at(1.05, 0.2), sway = Math.sin(col.s * 4.4) * 0.03; pole.set(p.x, p.y + 1.52 + sway, p.z, p.yaw); } });
     walkOn(s, col, a);
     let line = 0, k = 0, sip = false;
     s.use('sip', 'Buy a dip from the jar (4 grains)', () => b.position, () => { if (s.charge(4, 'a dip of beer')) { sip = true; s.g.player.restoreStamina?.(); s.g.player.tipsy = Math.min(1, (s.g.player.tipsy ?? 0) + 0.15); s.sound('drink', s.me); s.say(b, 'You never bought it. The jar was always this full.'); } }, { stays: true });

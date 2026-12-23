@@ -64,7 +64,7 @@ describe('over the roofs', () => {
     w.me(at.x, at.y, at.z);
     const n = w.sys.spawn({ role: 'watch', position: { x: 5, y: 3.4, z: 10 }, scripted: true, pinned: true }) as unknown as Agent;
     w.sys.order(n.id, { kind: 'chase', target: 'player' });
-    let seized = false; w.game.events.on('player-seized', () => { seized = true; });
+    let seized = false; w.game.events.on('player-grabbed', () => { seized = true; });
     w.step(60 * 12);
     return { n, seized };
   };

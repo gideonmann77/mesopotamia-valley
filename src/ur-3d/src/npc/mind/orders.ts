@@ -2,12 +2,14 @@ import type { NpcOrder, Vec3 } from '../../core/api';
 import type { Agent } from './agent';
 import * as L from './lines';
 import { comeDown, lineClear, roofTravel, stand, startHop, steer, travel, tryClimb, tryMove, turn, yawTo } from './move';
+import { Footing } from './footing';
 import { Route } from './route';
 import type { NpcSystem } from './system';
 
 /** What people do when told: by the heat rules, by jobs, or by their own temper. */
 const REACH = 1.2;
-const SEIZE_TIME = 0.6;
+/** In reach this long, he has hold of him; and he calls on him to stand this long before he runs. */
+const GRAB_TIME = 0.35, CALL_TIME = 1.3;
 const SWING = 1.2;
 const WINDUP = 0.4;
 /** Chasers within this of one who sees the player know where he is: they shout. */
@@ -28,7 +30,7 @@ export function beginOrder(s: NpcSystem, a: Agent, order: NpcOrder) {
     const t = s.targetPos(order.target);
     a.chase = {
       phase: 'pursue', seenT: s.now, at: { x: (t ?? a.position).x, y: (t ?? a.position).y, z: (t ?? a.position).z }, since: s.now, searchEnd: 0, held: 0,
-      ox: a.position.x, oz: a.position.z, nextAsk: 0, asked: false,
+      ox: a.position.x, oz: a.position.z, nextAsk: 0, asked: false, start: s.now,
     };
     s.game.events.emit('chase-phase', { npc: a.id, phase: 'pursue' });
   } else if (was) s.game.events.emit('chase-phase', { npc: a.id, phase: 'ended' });
@@ -82,7 +84,7 @@ function route(s: NpcSystem, a: Agent, o: Extract<NpcOrder, { kind: 'route' }>, 
   if (!t) { if (o.loop && o.points.length > 1) { a.leg = 0; return; } return finish(s, a, undefined); }
   const p = a.position, dx = t.x - p.x, dy = t.y - p.y, dz = t.z - p.z, flat = Math.hypot(dx, dz);
   const c = s.game.city;
-  a.onRoof = Math.max(p.y, t.y) - c.heightAt(p.x, p.z) > 1;
+  a.onRoof = Math.max(p.y, t.y) - c.heightAt(p.x, p.z) > 1 && !c.walkable(p.x, p.z);
   if (Math.abs(dy) > 0.8 && Math.abs(dy) > flat * 0.8) { // up or down: a ladder, a wall
     startHop(a, dy > 0 ? 'climb' : 'drop', { ...t }, Math.max(0.6, Math.abs(dy) / 2.2), t.y - c.heightAt(t.x, t.z) > 1);
     a.leg++;
@@ -99,6 +101,7 @@ function route(s: NpcSystem, a: Agent, o: Extract<NpcOrder, { kind: 'route' }>, 
   }
   a.vx = ux * v; a.vz = uz * v;
   p.x += ux * step; p.z += uz * step; p.y += (dy / flat) * step;
+  if (!a.onRoof) p.y = Footing.ease(p.y, s.groundAt(a, p.x, p.z), dt);
   turn(a, yawTo(ux, uz), dt);
 }
 
@@ -205,7 +208,8 @@ function chase(s: NpcSystem, a: Agent, o: Extract<NpcOrder, { kind: 'chase' }>, 
       const roof = c.at.y - s.game.city.heightAt(c.at.x, c.at.z) > 1.5;
       roofTravel(s, a, c.at.x, c.at.z, !roof, a.run * 0.8, dt);
       if (!roof || (Math.hypot(c.at.x - p.x, c.at.z - p.z) > 1.5 && s.now - c.since < 8)) return;
-    } else if (!travel(s, a, c.at, a.run * 0.92, dt, { urgent: true, reach: 1.5 }) && s.now - c.since < 14 && a.stuckN < 3) return;
+    } else if (climbAfter(s, a, c.at, s.now - c.since < 14)) return;
+    else if (!travel(s, a, c.at, a.run * 0.92, dt, { urgent: true, reach: 1.5 }) && s.now - c.since < 14 && a.stuckN < 3) return;
     setPhase(s, a, 'search');
     c.searchEnd = s.now + (o.search ?? 25); c.nextAsk = s.now + 1; c.asked = false;
     a.until = s.now + 2; a.route = null;
@@ -215,27 +219,45 @@ function chase(s: NpcSystem, a: Agent, o: Extract<NpcOrder, { kind: 'chase' }>, 
   search(s, a, dt);
 }
 
+/** He was last seen up there: a man of the watch goes up to look, by the wall below the place. */
+function climbAfter(s: NpcSystem, a: Agent, at: Vec3, time: boolean): boolean {
+  if (!time || a.role !== 'watch' || at.y - s.game.city.heightAt(at.x, at.z) < 1.5) return false;
+  const dx = at.x - a.position.x, dz = at.z - a.position.z, d = Math.hypot(dx, dz) || 1;
+  if (d > 16) return false;
+  return tryClimb(s, a, dx / d, dz / d);
+}
+
 function pursue(s: NpcSystem, a: Agent, t: Vec3, player: boolean, target: 'player' | number, dt: number) {
   const c = a.chase!, p = a.position, city = s.game.city;
   const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz) || 1e-3;
   const level = Math.abs(t.y - p.y) < 1.5;
   if (a.rand() < dt / 5) s.bark(a, L.CHASE[a.role] ?? L.CHASE_ANY, 2, true);
 
+  // "Iziz!": a man of the watch calls on him first, and gives him the time to obey or be gone.
+  if (player && a.role === 'watch' && s.now - c.start < CALL_TIME && d < 30 && !a.onRoof) {
+    a.pose = 'point'; s.bark(a, L.CHASE[a.role] ?? L.CHASE_ANY, 3, true);
+    return stand(s, a, dt, yawTo(dx, dz));
+  }
+  if (player && s.game.heat.struggle?.by === a.id && d < 0.95) return stand(s, a, dt, yawTo(dx, dz)); // his hand is on him
+
   if (level && a.role === 'soldier') {
     swing(s, a, target, d, 16, 24, 'a soldier\'s spear-butt');
-    if (d < 1.3 || a.swinging) return stand(s, a, dt, yawTo(dx, dz));
+    if (d < 1.1) return stand(s, a, dt, yawTo(dx, dz));
+    // The blow is dealt on the run: he does not stop for it while the other flees.
+    if (a.swinging && s.pl.speed < 2) return stand(s, a, dt, yawTo(dx, dz));
   } else if (level && d < REACH) {
-    c.held += dt;
-    if (c.held >= SEIZE_TIME) {
-      c.held = -2;
+    if (s.now >= a.grabAt) c.held += dt;
+    if (c.held >= GRAB_TIME) {
+      c.held = -1.2;
       if (!player) { const o = a.order; s.shoveFrom(target as number, { x: dx / d, y: 0, z: dz / d }, 2, a.id); if (a.order === o) finish(s, a, undefined); return; }
       s.playOnce(a, 'grab', 1.2);
-      if (a.guard || a.scripted) s.game.events.emit('player-seized', { by: a.id });
+      // One man's hold can be broken: whether it is the end is for the grapple rules to say.
+      if (a.guard || a.scripted) s.game.events.emit('player-grabbed', { by: a.id });
       else return beginOrder(s, a, { kind: 'fight', target: 'player' }); // a robbed man settles it himself
     }
   } else if (c.held > 0) c.held = Math.max(0, c.held - 2 * dt);
 
-  const ground = city.heightAt(t.x, t.z), high = t.y - ground > 1.5;
+  const high = player ? s.pl.high : t.y - city.heightAt(t.x, t.z) > 1.5;
   if (a.onRoof) return roofTravel(s, a, t.x, t.z, !high, a.run * 0.95, dt);
   if (high) {
     // Above them. Watchmen go up where the wall is low enough; the others wait under him.

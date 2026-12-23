@@ -57,6 +57,8 @@ export interface CrimeEvent {
   victim?: NpcId;
   /** Free text for the codex/judgment, e.g. "a jar of sesame oil". */
   what?: string;
+  /** Who did it (absent = the player). What others do is seen and cried over, but is not held against him. */
+  by?: 'player' | NpcId;
 }
 
 /** Every event on the bus. Add new ones here; keep payloads plain data. */
@@ -82,7 +84,11 @@ export interface GameEvents {
   'npc-down': { npc: NpcId };
   'npc-spoke': { npc: NpcId; text: string };
   /** A chaser held the player within arm's reach for long enough: he has him. The heat rules decide what follows. */
+  /** Two men have him: it is over (docs/v2/play.md §5 "Caught"). */
   'player-seized': { by: NpcId };
+  /** One man has laid hold of him, and he may still break free. */
+  'player-grabbed': { by: NpcId };
+  'player-loose': { by: NpcId; how: 'broke' | 'shoved' | 'lost' };
   /** A bystander who saw the player shows a searcher where he went. */
   'player-pointed-out': { by: NpcId; to: NpcId; at: Vec3 };
   /** A chaser changed phase: lost sight, began to search, saw him again, gave up. */
@@ -543,6 +549,8 @@ export interface PlayerApi {
   /** Mount an animal / board a boat and take the reins: calls animals.mount / boats.board. False if refused. */
   ride?(animal: number): boolean;
   boardBoat?(boat: number): boolean;
+  /** What is left of his pace while somebody holds him, 0..1 (1 = free). Set by the grapple rules. */
+  hindered?: number;
   /** 0 sober … 1 very drunk: a mild sway of the view. Set by the needs rules. */
   tipsy?: number;
   /** While riding: breath left in the beast, 0..1; `stamina` then gives the same. */
@@ -742,6 +750,10 @@ export interface NpcApi {
   strike(id: NpcId, damage: number, dir: Vec3): void;
   /** Knocked over by someone other than the player, or by nobody (his own id: he slipped). No crime. */
   shoveFrom?(id: NpcId, dir: Vec3, force: number, by: 'player' | NpcId): void;
+  /** Who keeps this stall (by anchor id), whether or not he stands there now; null = nobody, it is shut. */
+  keeperOf?(stall: string): NpcId | null;
+  /** The player tore himself out of this man's hands: he staggers and cannot grab for so many seconds. No crime. */
+  loosen?(id: NpcId, seconds: number): void;
   /** Can this person see that point right now (range, cone, walls, light)? */
   canSee(id: NpcId, p: Vec3, visibility?: number): boolean;
   /** Count of people on duty of a role currently chasing the player. */
@@ -866,6 +878,8 @@ export interface HeatApi {
   readonly gatesBarred?: boolean;
   /** Raw points behind the level (play.md §5). */
   readonly points?: number;
+  /** While one man has hold of him: who, and how much of the grip is left (1 fast … 0 loose). */
+  readonly struggle?: { by: NpcId; left: number } | null;
 }
 
 /** Prices and selling (play.md §6). Prices are whole grains. */

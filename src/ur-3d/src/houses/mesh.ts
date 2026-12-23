@@ -7,8 +7,9 @@ export type Rgb = readonly [number, number, number];
 export type V3 = readonly [number, number, number];
 
 export class Buf {
-  pos = new Float32Array(3 * 2048); nor = new Int8Array(4 * 2048); col = new Uint8Array(4 * 2048); ix = new Uint32Array(6 * 1024);
+  pos: Float32Array; nor: Int8Array; col: Uint8Array; ix: Uint32Array;
   nv = 0; ni = 0;
+  constructor(verts = 2048) { this.pos = new Float32Array(3 * verts); this.nor = new Int8Array(4 * verts); this.col = new Uint8Array(4 * verts); this.ix = new Uint32Array(3 * verts); }
   private roomV(n: number) {
     if ((this.nv + n) * 3 <= this.pos.length) return;
     const k = Math.max(this.nv + n, this.nv * 2);
@@ -38,39 +39,31 @@ export class Buf {
     this.ix[this.ni++] = a; this.ix[this.ni++] = d >= 0 ? b : c; this.ix[this.ni++] = d >= 0 ? c : b;
   }
   quad(a: number, b: number, c: number, d: number) { this.tri(a, b, c); this.tri(a, c, d); }
-
-  geometry(index?: Uint32Array): THREE.BufferGeometry {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, this.nv * 3), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(this.nor.slice(0, this.nv * 4), 4, true));
-    g.setAttribute('color', new THREE.BufferAttribute(this.col.slice(0, this.nv * 4), 4, true));
-    const ix = index ?? this.ix.subarray(0, this.ni);
-    g.setIndex(new THREE.BufferAttribute(this.nv < 65536 ? Uint16Array.from(ix) : ix.slice(), 1));
-    g.computeBoundingSphere();
-    return g;
-  }
 }
 
 /** Timber lying east and west, or north and south: the wood's grain runs along a mesh's own Y, so these are hung as meshes laid down. */
 export type Layer3 = MaterialName | 'wood>x' | 'wood>z';
 export const LAID = { 'wood>x': new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2), 'wood>z': new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2) };
 
-/** The finished mesh of one layer. */
-export function hang(name: Layer3, b: Buf, material: (m: MaterialName) => THREE.Material): THREE.Mesh {
-  const g = b.geometry(), laid = name === 'wood>x' || name === 'wood>z', mesh = new THREE.Mesh(g, material(laid ? 'wood' : (name as MaterialName)));
-  mesh.name = `houses ${name}`; mesh.matrixAutoUpdate = false;
+/** One layer ready for a batch: its vertices in the frame of its timber, and how it is then turned. Borrows the arrays of `b`. */
+export function geometryOf(name: Layer3, b: Buf): { geometry: THREE.BufferGeometry; turn: THREE.Quaternion | null; material: MaterialName } {
+  const laid = name === 'wood>x' || name === 'wood>z', p = b.pos.subarray(0, b.nv * 3), n = b.nor.subarray(0, b.nv * 4), g = new THREE.BufferGeometry();
   if (laid) {
-    const p = g.attributes.position!.array as Float32Array, n = g.attributes.normal!.array as Int8Array, x = name === 'wood>x';
+    const x = name === 'wood>x';
     for (let i = 0; i < p.length; i += 3) { const a = p[i]!, c = p[i + 1]!, d = p[i + 2]!; if (x) { p[i] = -c; p[i + 1] = a; } else { p[i + 1] = d; p[i + 2] = -c; } }
     for (let i = 0; i < n.length; i += 4) { const a = n[i]!, c = n[i + 1]!, d = n[i + 2]!; if (x) { n[i] = -c; n[i + 1] = a; } else { n[i + 1] = d; n[i + 2] = -c; } }
-    g.computeBoundingSphere(); mesh.quaternion.copy(LAID[name]); mesh.updateMatrix();
   }
-  return mesh;
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(b.col.subarray(0, b.nv * 4), 4, true));
+  g.setIndex(new THREE.BufferAttribute(b.ix.subarray(0, b.ni), 1)); g.computeBoundingSphere();
+  return { geometry: g, turn: laid ? LAID[name] : null, material: laid ? 'wood' : name };
 }
 
 export class Out {
   readonly bufs = new Map<Layer3, Buf>();
-  get(m: Layer3): Buf { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
+  /** What only someone at the door or inside can see (ceiling beams, furniture): drawn close by. The same as this one unless set apart. */
+  fine: Out = this;
+  constructor(private verts = 2048) {}
+  get(m: Layer3): Buf { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf(this.verts))); return b; }
   get tris() { let n = 0; for (const b of this.bufs.values()) n += b.ni / 3; return n; }
 }
 

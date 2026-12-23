@@ -7,6 +7,7 @@ import { Agent, type ReactKind } from './agent';
 import { fillerCast, guard, looksFor, placeholderCast } from './cast';
 import { absent, Places, placeByHour, tickDay, tickDayFar } from './daily';
 import { StreetGraph } from './graph';
+import { Footing } from './footing';
 import { SpatialHash } from './hash';
 import * as L from './lines';
 import { followRoute, lineClear, tickHop } from './move';
@@ -27,7 +28,7 @@ import { Route } from './route';
 const ACTIVE_IN = 125, ACTIVE_OUT = 150;
 const HEAR = 14, HEAR_SHOUT = 30;
 /** Invented neighbours that fill out the named cast. */
-const FILL = 620;
+const FILL = 540;
 
 export interface NpcOptions {
   bodies: CreateBodies;
@@ -62,6 +63,7 @@ export class NpcSystem implements System, NpcApi {
   /** Thefts nobody saw: the owner will notice within the minute. */
   readonly missed: { id: NpcId; at: number }[] = [];
 
+  private footing!: Footing;
   private ids = new Map<NpcId, Agent>();
   private persons = new Map<string, Agent>();
   private nextId = 1;
@@ -86,6 +88,7 @@ export class NpcSystem implements System, NpcApi {
 
   async init(game: Game) {
     this.game = game;
+    this.footing = new Footing(game);
     this.seed = game.city.plan.seed;
     this.rand = mulberry32(hash32(this.seed, 'npcs'));
     this.graph = new StreetGraph(game.city.plan);
@@ -140,10 +143,23 @@ export class NpcSystem implements System, NpcApi {
     const all: PersonData[] = [...people, ...fillerCast(this.opts.fill ?? FILL, quarters.length ? quarters : ['old_quarter'], used, this.seed)];
     for (const p of all) used.add(p.name);
     for (const p of all) this.enrol(p);
+    if ((this.opts.fill ?? FILL) > 0) this.staff(used);
     // Sixteen priests are procession enough for a street; those of the named cast first.
     this.list.filter((a) => a.role === 'priest').forEach((a, i) => { a.file = i < 16 ? i : -1; });
     if (this.opts.guards !== false) this.post(used);
   }
+
+  /** Every stall that is dressed with goods has its keeper: the vendors take theirs, invented neighbours the rest. */
+  private staff(used: Set<string>) {
+    for (const a of this.list) if (a.role === 'vendor') this.places.postFor(a, a.data?.schedule?.length ? a.data.work ?? '' : '');
+    for (const q of this.places.unkept()) {
+      const [p] = fillerCast(1, [q.district ?? this.game.city.districtAt(q.x, q.z) ?? 'old_quarter'], used, hash32(this.seed, q.id), `neighbour.${q.id}`, 'vendor');
+      used.add(p!.name);
+      const a = this.enrol(p!); this.places.keep(a, q); placeByHour(this, a);
+    }
+  }
+  /** Who keeps this stall (by anchor id), whether or not he is there now; null = nobody, and it stays shut. */
+  keeperOf(stall: string): NpcId | null { return this.places.keepers.get(stall)?.id ?? null; }
 
   /** Districts where people live, the crowded ones more than once. */
   private quarters(): string[] {
@@ -251,7 +267,7 @@ export class NpcSystem implements System, NpcApi {
     const a = new Agent(id, { person: def.person ?? null, name: def.name ?? known?.name ?? key, role: def.role, looks, position: def.position, seed: this.seed, data: known ?? undefined });
     a.yaw = def.yaw ?? 0; a.pinned = !!def.pinned; a.scripted = !!def.scripted; a.speed = def.speed;
     const c = this.game.city;
-    a.onRoof = def.position.y - c.heightAt(def.position.x, def.position.z) > 1.5;
+    a.onRoof = def.position.y - c.heightAt(def.position.x, def.position.z) > 1.5 && !c.walkable(def.position.x, def.position.z);
     a.district = c.districtAt(def.position.x, def.position.z);
     // Someone with this person's id may already keep his day; the actor stands in for him.
     a.slot = this.list.length; this.list.push(a); this.ids.set(id, a);
@@ -310,6 +326,13 @@ export class NpcSystem implements System, NpcApi {
   }
   shoveFrom(id: NpcId, dir: Vec3, force: number, by: 'player' | NpcId) { const a = this.ids.get(id); if (a) { this.wake(a); shoved(this, a, dir, force, by); } }
   hurt(id: NpcId, damage: number, dir: Vec3, by: 'player' | NpcId) { const a = this.ids.get(id); if (a) { this.wake(a); struck(this, a, damage, dir, by); } }
+
+  loosen(id: NpcId, seconds: number) {
+    const a = this.ids.get(id);
+    if (!a || a.react?.kind === 'down') return;
+    a.grabAt = this.now + seconds + 2; if (a.chase) a.chase.held = 0;
+    setReact(this, a, 'stumble', seconds, a.position.x, a.position.z);
+  }
 
   pursuers(): Npc[] { return this.list.filter((a) => a.order.kind === 'chase' && a.order.target === 'player'); }
 
@@ -412,7 +435,11 @@ export class NpcSystem implements System, NpcApi {
   playerHeld() { const m = this.game.player.mode; return m === 'seized' || m === 'cutscene' || m === 'sleeping'; }
   playerOut() { return this.playerHeld() || this.game.player.mode === 'down' || this.game.player.health <= 0; }
 
-  groundAt(a: Agent, x: number, z: number): number {
+  /** The floor under him: what is built there when the player is near, the plan's ground when he is not. */
+  groundAt(a: Agent, x: number, z: number, force = false): number {
+    return this.footing.at(a, x, z, a.onRoof ? this.game.city.topAt(x, z) : this.planGround(a, x, z), this.now, force);
+  }
+  private planGround(a: Agent, x: number, z: number): number {
     if (a.yard) return a.yard.y;
     const h = this.game.city.heightAt(x, z), r = a.route;
     if (!r || r.done || r.i < 1 || this.game.city.walkable(x, z)) return h;
@@ -580,7 +607,9 @@ export class NpcSystem implements System, NpcApi {
     a.active = true; this.active.push(a);
     a.vx = a.vz = 0; a.stuckT = a.stuckN = 0;
     a.dx = a.position.x; a.dy = a.position.y; a.dz = a.position.z; a.dyaw = a.yaw;
-    if (!a.onRoof) a.position.y = this.groundAt(a, a.position.x, a.position.z);
+    a.footT = -1e9; a.d2 = dist2(a.position, this.pl);
+    if (!a.onRoof) a.position.y = this.groundAt(a, a.position.x, a.position.z, a.d2 < 6400);
+    a.dy = a.position.y;
   }
 
   private rest(a: Agent) {
@@ -625,13 +654,15 @@ export class NpcSystem implements System, NpcApi {
     const p = this.game.player.position, v = this.game.player.velocity, q = this.pl, c = this.game.city;
     q.x = p.x; q.y = p.y; q.z = p.z; q.vx = v.x; q.vz = v.z; q.speed = Math.hypot(v.x, v.z);
     q.away = this.playerHeld();
-    q.high = p.y - c.heightAt(p.x, p.z) > 1.5;
+    // On a roof or a wall, not merely on a quay or a stair.
+    q.high = p.y - c.heightAt(p.x, p.z) > 1.5 && !c.walkable(p.x, p.z);
   }
 
   fixedUpdate(dt: number) {
     const g = this.game;
     this.now += dt; this.tick++;
     this.paths = 0;
+    this.footing.begin();
     this.look();
     const jump = g.clock.elapsed - this.lastElapsed;
     this.lastElapsed = g.clock.elapsed;
@@ -658,6 +689,8 @@ export class NpcSystem implements System, NpcApi {
       const a = l[i]!;
       if (a.active) { a.d2 = dist2(a.position, this.pl); continue; }
       if (a.order.kind === 'default') tickDayFar(this, a, 1);
+      // Near by, but one too many to be simulated in full: others still reckon with where he stands.
+      if (!a.indoors && !a.active) { a.d2 = dist2(a.position, this.pl); if (a.d2 < 6400) a.position.y = this.groundAt(a, a.position.x, a.position.z); }
       if (a.body && this.now - a.bodyLast > 45) { a.body.dispose(); a.body = null; }
     }
     if (this.tick % 10 === 0) { this.runChats(); this.runMissed(); }

@@ -45,6 +45,8 @@ export class Player implements System, PlayerApi {
   sprinting = false;
   visibility = 1;
   tipsy = 0;
+  /** Someone has hold of him: this much of his pace is left, and he does not leave the ground. */
+  hindered = 1;
   mount: number | null = null;
   boat: number | null = null;
   /** Where the course (or a test) wants him to begin, instead of the plan's start. */
@@ -344,7 +346,7 @@ export class Player implements System, PlayerApi {
     this.wasInWater = !!water;
 
     // ── posture ──
-    const wantCrouch = !frozen && input.down('crouch');
+    const wantCrouch = !frozen && input.down('crouch') && this.hindered >= 1;
     const surf = this.groundSurface(f);
     const wading = (water && water.sub > 0.3) || (this.grounded && (surf === 'mud' || (surf === 'reed' && this.onTerrain(f))));
     if (this._mode === 'sliding') {
@@ -368,6 +370,7 @@ export class Player implements System, PlayerApi {
     if (this.crouching && this.rollT <= 0) target = T.crouch;
     if (wading) target = Math.min(target, water ? lerp(T.walk, T.wade, smooth((water.sub - 0.25) / 0.3)) : T.wade);
     if (this.stumbleT > 0) target *= 0.35;
+    if (this.hindered < 1) { target *= this.hindered; this.buffer = 0; }
     if (this.rollT > 0) target = Math.max(5.5, target);
 
     // ── ladders, vaults, jumps ──

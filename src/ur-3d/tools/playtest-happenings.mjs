@@ -87,9 +87,9 @@ if (want('train')) {
   ok(r.made, `a train of four in a lane ${r.width} m wide`); await pic('train', 60);
   const stop = await run(() => { let held = 0; for (let i = 0; i < 40; i++) { __ur.step(30); held = Math.max(held, ...H.st().trains.map((t) => t.stopped)); if (held > 1) break; } return held; });
   ok(stop > 1, 'it stops for a man who stands in its way'); await pic('train_stopped', 5);
-  const sc = await run(() => { const g = __ur.game; g.animals.startle(g.player.position, 9); __ur.step(110); return H.st().trains.map((t) => t.scattered); });
+  const sc = await run(() => { const g = __ur.game; g.animals.startle(g.player.position, 9); __ur.step(110); window.LOST = H.st().trains.find((t) => t.scattered > 0)?.n; return H.st().trains.map((t) => t.scattered); });
   ok(sc.some((s) => s > 0), 'startled, it scatters'); await pic('train_scattered', 5);
-  const back = await run(() => { const g = __ur.game; for (let i = 0; i < 90; i++) { __ur.step(60); const t = H.st().trains.find((q) => q.beasts); if (t && !t.scattered) return { i, n: t.beasts }; } return null; });
+  const back = await run(() => { const g = __ur.game; for (let i = 0; i < 90; i++) { __ur.step(60); const t = H.st().trains.find((q) => q.n === window.LOST && q.beasts); if (t && !t.scattered) return { i, n: t.beasts }; } return null; });
   ok(!!back, `the driver gathers them again (${back ? `${back.i} s, ${back.n} beasts` : 'not in 90 s'})`);
 }
 if (want('herd')) {

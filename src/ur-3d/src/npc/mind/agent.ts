@@ -39,6 +39,8 @@ export interface Chase {
   ox: number; oz: number;
   nextAsk: number;
   asked: boolean;
+  /** When he took it up: he calls on the player to stand before he runs. */
+  start: number;
 }
 
 /** Work as the city lets him do it. */
@@ -101,6 +103,8 @@ export class Agent implements Npc {
   chase: Chase | null = null;
   swingAt = 0; swinging = false;
   calmAt = 0;
+  /** Thrown off: no laying hold of anyone before this. */
+  grabAt = 0;
 
   // reactions
   react: React | null = null;
@@ -135,6 +139,9 @@ export class Agent implements Npc {
   callAt = 0;
   greetedDay = -1;
 
+  // underfoot (footing.ts): when and where last looked, and how far the floor lies above the plan's ground
+  footT = -1e9; footX = 0; footZ = 0; footPlan = 0; footLift = 0; footSlope = false;
+
   // eyes
   losT = -1e9; losX = 0; losY = 0; losZ = 0; los = false;
   seesT = -1e9; seesX = 0; seesZ = 0; sees = false;
@@ -168,7 +175,7 @@ export class Agent implements Npc {
   get run() {
     if (this.speed) return this.speed;
     if (this.role === 'watch') return 6.4;
-    if (this.role === 'soldier') return 5.6;
+    if (this.role === 'soldier') return 6.8; // drilled men: he gains on them only while his breath lasts, and that slowly
     if (this.looks.age === 'old') return 3.2 * this.fit;
     if (this.looks.age === 'child') return 5.2 * this.fit;
     return (this.looks.sex === 'f' ? 4.8 : 5.4) * this.fit;

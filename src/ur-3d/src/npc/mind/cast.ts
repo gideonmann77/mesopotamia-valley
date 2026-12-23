@@ -100,12 +100,12 @@ function pickRole(r: Rng, mix: Mix): NpcRole {
 }
 
 /** Neighbours who live in the city beside the named cast. */
-export function fillerCast(n: number, districts: string[], usedNames: Set<string>, seed: number, prefix = 'neighbour'): PersonData[] {
+export function fillerCast(n: number, districts: string[], usedNames: Set<string>, seed: number, prefix = 'neighbour', only?: NpcRole): PersonData[] {
   const used = new Set(usedNames), out: PersonData[] = [];
   for (let i = 0; i < n; i++) {
     const r = rng(hash32(seed, prefix, i));
     const d = districts[i % districts.length]!;
-    const role = pickRole(r, MIX_BY_DISTRICT[d] ?? CITY_MIX);
+    const role = only ?? pickRole(r, MIX_BY_DISTRICT[d] ?? CITY_MIX);
     const age: Looks['age'] = role === 'child' ? 'child' : r.pick(['young', 'adult', 'adult', 'old']);
     const woman = role === 'townsperson' ? 0.62 : role === 'child' || role === 'slave' ? 0.45 : role === 'vendor' ? 0.35 : 0;
     out.push(make(r, `${prefix}.${i}`, role, r.chance(woman) ? 'f' : 'm', age, d, used));

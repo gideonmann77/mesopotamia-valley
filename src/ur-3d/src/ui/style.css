@@ -67,6 +67,10 @@
 .prompt.holding .key { transform: scale(.94); }
 .holdhint { display: none; font-size: .84em; opacity: .75; margin-right: -.2em; }
 .prompt.hold .holdhint { display: inline; }
+.prompt.struggle { font-size: 1.35em; top: 58%; }
+.prompt.struggle .key { width: auto; padding: 0 .6em; animation: hammer .24s ease-in-out infinite alternate; }
+.prompt.struggle .holdhint { display: none; }
+@keyframes hammer { from { transform: none; } to { transform: translateY(.14em) scale(.95); } }
 .price { color: var(--lamp); }
 .price:empty { display: none; }
 

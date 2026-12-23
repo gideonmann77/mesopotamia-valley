@@ -33,8 +33,10 @@ export class HeatSystem implements System, HeatApi {
   private chase = { evaded: false, caller: null as NpcId | null, calledAt: 0, running: 0, nextCall: 0, cloak: 'none' as 'none' | 'ready' | 'worn' | 'spent' };
   private lastTrespass = -Infinity;
   private quiet = 0;
-  /** Set by the judgment system: who has a hand on him; and while he stands before the judges. */
+  /** Who has a hand on him (set by the grapple); and while he stands before the judges. */
   seizing: NpcId | null = null;
+  /** Set by the grapple: one man has hold of him. */
+  struggle: { by: NpcId; left: number } | null = null;
   frozen = false;
 
   init(game: Game) {
@@ -173,7 +175,7 @@ export class HeatSystem implements System, HeatApi {
     if (this.chase.cloak === 'worn') return true;
     if (isHidden(g.player.visibility, g.player.crouching, g.clock.daylight) || g.city.waterAt(p.x, p.z)?.kind === 'marsh') return true;
     if (g.city.buildingAt(p.x, p.z) === g.city.plan.home) return true;
-    return g.player.grounded && p.y - g.city.heightAt(p.x, p.z) > 2.5;
+    return g.player.grounded && p.y - g.city.heightAt(p.x, p.z) > 2.5 && !g.city.walkable(p.x, p.z);
   }
 
   /** Men on duty call on him to stand; if he then runs, that is one more thing against him. */

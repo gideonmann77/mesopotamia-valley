@@ -168,7 +168,7 @@ function floors(h: House, out: Out, rooms: readonly Room[]) {
       const beamed = q.kind !== 'pass' && q.kind !== 'door' && !shut;
       f.face(out.get(beamed ? 'reed_mat' : 'wood'), flat(shut ? q : { x0: q.x0 - 0.06, x1: q.x1 + 0.06, z0: q.z0 - 0.06, z1: q.z1 + 0.06 }, q.hi), DOWN, [0.72, 0.66, 0.6], ...(k.map((v) => v * 0.75) as [number, number, number, number]));
       if (beamed) {
-        const X = q.x1 - q.x0, Z = q.z1 - q.z0, long = X > Z, n = Math.floor((long ? X : Z) / 0.75), W = out.get(f.lying(!long));
+        const X = q.x1 - q.x0, Z = q.z1 - q.z0, long = X > Z, n = Math.floor((long ? X : Z) / 0.75), W = out.fine.get(f.lying(!long));
         for (let i = 0; i < n; i++) {
           const o = (long ? q.x0 : q.z0) + ((i + 0.5) * (long ? X : Z)) / n;
           if (long) f.box(W, o - 0.06, o + 0.06, q.hi - 0.12, q.hi, q.z0, q.z1, WOOD, dim(h, o, (q.z0 + q.z1) / 2), 'tzZ'); else f.box(W, q.x0, q.x1, q.hi - 0.12, q.hi, o - 0.06, o + 0.06, WOOD, dim(h, (q.x0 + q.x1) / 2, o), 'txX');
@@ -296,8 +296,8 @@ function gallery(h: House, put: (x0: number, x1: number, y0: number, y1: number,
 
 function fixtures(h: House, out: Out) {
   const { f } = h, inside = (x: number, z: number, y: number) => y < h.H - 0.5 && Math.abs(x) < h.b.hx && Math.abs(z) < h.b.hz && h.b.kind !== 'ruin' && !(h.court && x > h.court.x0 && x < h.court.x1 && z > h.court.z0 && z < h.court.z1);
-  for (const q of h.fixes) { if (q.mat === 'shadow_door' && h.b.kind === 'ruin') continue; const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2; f.box(out.get(q.mat === 'wood' && q.y1 - q.y0 < 0.3 ? f.lying(q.x1 - q.x0 > q.z1 - q.z0) : q.mat), q.x0, q.x1, q.y0, q.y1, q.z0, q.z1, q.tone ?? [1, 1, 1], inside(x, z, q.y0) ? dim(h, x, z) : 1, q.skip ?? 'b'); }
-  for (const t of h.turned) f.lathe(out.get(t.mat), t.x, t.z, t.rings, t.seg, t.tone ?? [1, 1, 1], (i) => (inside(t.x, t.z, 0) ? dim(h, t.x, t.z) + 0.1 : 1) * (i === 0 ? 0.75 : i >= t.rings.length - 2 && t.mat !== 'pottery' ? 0.2 : 1));
+  for (const q of h.fixes) { if (q.mat === 'shadow_door' && h.b.kind === 'ruin') continue; const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2, within = inside(x, z, q.y0); f.box((within && q.mat !== 'shadow_door' ? out.fine : out).get(q.mat === 'wood' && q.y1 - q.y0 < 0.3 ? f.lying(q.x1 - q.x0 > q.z1 - q.z0) : q.mat), q.x0, q.x1, q.y0, q.y1, q.z0, q.z1, q.tone ?? [1, 1, 1], within ? dim(h, x, z) : 1, q.skip ?? 'b'); }
+  for (const t of h.turned) f.lathe((inside(t.x, t.z, 0) ? out.fine : out).get(t.mat), t.x, t.z, t.rings, t.seg, t.tone ?? [1, 1, 1], (i) => (inside(t.x, t.z, 0) ? dim(h, t.x, t.z) + 0.1 : 1) * (i === 0 ? 0.75 : i >= t.rings.length - 2 && t.mat !== 'pottery' ? 0.2 : 1));
   for (const r of h.ramps) steps(f, out, r);
   for (const l of h.ladders) ladder(h, out, l);
 }

@@ -5,7 +5,6 @@ import { judge, summarise, type Charge, type JudgmentData } from './judgment-rul
 import { dublamahGate, flat } from './heat-util';
 import type { TradeSystem } from './trade';
 
-const HOLD = 0.6, REACH = 1.2;
 /** If the screen never fades (no ui), the judgment goes ahead after this long. */
 const FADE_LIMIT = 8;
 const HIGH_OFFICE = /\b(general|governor|judge|mayor|colonel|overseer of the ward|officer)\b/i;
@@ -17,7 +16,6 @@ const CODEX: Partial<Record<string, string>> = {
 export class JudgmentSystem implements System {
   readonly name = 'judgment';
   private game!: Game;
-  private held = 0;
   private downFor = -1;
   private pending: { run: () => void; t: number } | null = null;
 
@@ -25,6 +23,7 @@ export class JudgmentSystem implements System {
 
   init(game: Game) {
     this.game = game;
+    // By two of them (the grapple); soldiers do not hold a man, they knock him down.
     game.events.on('player-seized', () => this.seize());
     game.events.on('player-down', () => { if (!this.pending && this.downFor < 0) this.downFor = 1.5; });
   }
@@ -40,25 +39,11 @@ export class JudgmentSystem implements System {
       if (this.downFor < 0) this.wakeOrJudge();
       return;
     }
-    if (this.heat.level < 2 || this.heat.truce) { this.held = 0; this.heat.seizing = null; return; }
-    const by = this.holder();
-    this.held = by === null ? 0 : this.held + dt;
-    this.heat.seizing = by !== null && this.held > HOLD / 2 ? by : null;
-    if (this.held >= HOLD) this.seize();
-  }
-
-  private holder(): NpcId | null {
-    const p = this.game.player.position;
-    for (const n of this.heat.chasers()) {
-      // Soldiers do not hold a man, they knock him down: that comes in as 'player-down'.
-      if (n.role === 'watch' && flat(n.position, p) <= REACH && Math.abs(n.position.y - p.y) < 1.6) return n.id;
-    }
-    return null;
   }
 
   private seize() {
     if (this.pending || this.heat.truce || (this.heat.points <= 0 && !this.heat.record.length)) return;
-    this.held = 0; this.downFor = -1;
+    this.downFor = -1;
     this.heat.frozen = true;
     this.game.player.setMode('seized');
     this.behindTheDark(1.4, () => this.sitInJudgment());

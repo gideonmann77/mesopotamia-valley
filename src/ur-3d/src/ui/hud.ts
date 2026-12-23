@@ -38,7 +38,8 @@ export class Hud {
 
   private reticle = h('div', 'reticle');
   private prompt = h('div', 'prompt');
-  private promptKey = h('span', 'key', 'E');
+  private promptKey = h('span', 'key');
+  private promptKeyText = h('span', '', 'E');
   private promptText = h('span', 'what');
   private promptPrice = h('span', 'price');
   private promptHold = h('span', 'holdhint', 'hold');
@@ -72,7 +73,7 @@ export class Hud {
 
   constructor(private game: Game) {
     this.ring = svg('0 0 40 40', '<rect x="2" y="2" width="36" height="36" rx="7" pathLength="100"/>', 'ring');
-    this.promptKey.append(this.ring);
+    this.promptKey.append(this.promptKeyText, this.ring);
     this.prompt.append(this.promptKey, this.promptHold, this.promptText, this.promptPrice);
     for (let i = 0; i < 5; i++) {
       const s = svg('0 0 12 23', `<path d="${SPEAR}"/>`, 'spear');
@@ -244,8 +245,20 @@ export class Hud {
   private updatePrompt(playing: boolean) {
     const g = this.game, mode = g.player.mode;
     const able = playing && mode !== 'down' && mode !== 'seized' && mode !== 'sleeping' && mode !== 'cutscene';
+    // A man has hold of him: nothing else matters just now.
+    const grip = able ? g.heat.struggle ?? null : null;
+    this.prompt.classList.toggle('struggle', !!grip);
+    if (grip) {
+      this.reticle.classList.remove('on', 'usable');
+      this.prompt.classList.add('on', 'hold'); this.prompt.classList.remove('holding');
+      setText(this.promptKeyText, 'Space'); setText(this.promptText, 'Break free! Again, again!'); setText(this.promptPrice, 'or shove him — R');
+      setStyle(this.ring, '--p', String(Math.round(Math.max(0, Math.min(1, grip.left)) * 100)));
+      return;
+    }
+    setText(this.promptKeyText, 'E');
     const cur = able ? g.interact.current : null, text = cur?.prompt() ?? null;
-    this.reticle.classList.toggle('on', able);
+    // The dot is there for aiming at something: with nothing to use or throw, the view is his own (§10).
+    this.reticle.classList.toggle('on', !!text || (able && ((g.player.throwCharge ?? 0) > 0 || g.input.down('strike'))));
     this.reticle.classList.toggle('usable', !!text);
     this.prompt.classList.toggle('on', !!text);
     if (!text) return;

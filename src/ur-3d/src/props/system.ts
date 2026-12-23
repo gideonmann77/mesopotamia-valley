@@ -50,7 +50,7 @@ export class Rec implements Prop, Drawn {
 interface Site {
   d: Dressing; seller: NpcId | null; recs: Set<Rec>; fixtures: (Drawn & { cell: number; name: Fixture['shape'] })[]; solids: number[];
   awning: { drawn: Drawn; handle: number; down: boolean; fall: number } | null;
-  table: Rec | null; stale: boolean;
+  table: Rec | null; stale: boolean; shut: boolean;
 }
 interface BitData { slot: Slot; tint: THREE.Color }
 interface Puddle { drawn: Slot; m: THREE.Matrix4; p: THREE.Vector3; r: number; age: number; oil: boolean; slipped: NpcId[] }
@@ -116,7 +116,8 @@ export class PropsSystem implements System, PropsApi {
     for (const a of anchors) {
       const an = a as Anchor, d = dress(an, this.inCourt(an, an.x, an.z) ? () => an.y : (x, z) => this.game.city.heightAt(x, z), (x, z, r) => this.clearFor(an, x, z, r));
       if (!d) continue;
-      const site: Site = { d, seller: null, recs: new Set(), fixtures: [], solids: [], awning: null, table: null, stale: false };
+      const site: Site = { d, seller: null, recs: new Set(), fixtures: [], solids: [], awning: null, table: null, stale: false, shut: false };
+      site.shut = this.shutNow(site);
       this.sites.push(site);
       this.stock(site);
     }
@@ -139,6 +140,13 @@ export class PropsSystem implements System, PropsApi {
     return out < 0.3 || open(x + fx * (r + 1.5), z + fz * (r + 1.5));
   }
 
+  /** A stall is open by day if it has a keeper; otherwise the goods are indoors. */
+  private shutNow(site: Site): boolean {
+    if (!site.d.stall) return false;
+    const h = this.game.clock.hour;
+    return h < 5.8 || h >= 18.5 || this.game.npcs?.keeperOf?.(site.d.anchor.id) === null;
+  }
+
   private stock(site: Site) {
     const g = this.game, d = site.d;
     for (const f of d.fixtures) {
@@ -153,6 +161,7 @@ export class PropsSystem implements System, PropsApi {
       if (s.part === 'awning' && site.awning) site.awning.handle = h;
     }
     for (const it of d.items) {
+      if (site.shut && it.forSale && it.kind !== 'storage_jar') continue; // taken in for the night
       const r = this.make(it.kind, it.variant, hash32(d.anchor.id, site.recs.size));
       this.standAt(r, it);
       const lot = it.good ? g.content.good(it.good) : null;
@@ -711,12 +720,16 @@ export class PropsSystem implements System, PropsApi {
     }
   }
 
-  /** Who keeps this stall; and dawn's fresh goods, laid out when the player is not looking. */
+  /** Who keeps this stall; its goods brought out and taken in, and dawn's fresh ones, when the player is not looking on. */
   private tendSites(me: Vec3) {
     const g = this.game;
+    let hands = 6; // so many stalls are packed up or laid out at a time
     for (const s of this.sites) {
       const a = s.d.anchor, d = Math.hypot(a.x - me.x, a.z - me.z);
-      if (s.stale && d > 30) { s.stale = false; this.unstock(s); this.stock(s); }
+      if (hands > 0 && (d > 30 || s.shut && d > 8 || s.d.stall && (a.x - me.x) * -Math.sin(g.player.yaw) + (a.z - me.z) * -Math.cos(g.player.yaw) < -3)) {
+        const shut = this.shutNow(s);
+        if (s.stale || shut !== s.shut) { hands--; s.stale = false; s.shut = shut; this.unstock(s); this.stock(s); }
+      }
       if (d > 45 || s.seller !== null && g.npcs.get(s.seller)) continue;
       let best: NpcId | null = null, bd = s.d.stall ? 1.9 : 3.5;
       for (const n of g.npcs.near(a, bd)) {

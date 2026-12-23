@@ -192,20 +192,22 @@ describe('orders', () => {
     w.step(60 * 15, (i) => put(w.game, Math.min(60, i * DT * 4), 0));
     expect(Math.hypot(n.position.x - 60, n.position.z)).toBeLessThan(4);
   });
-  it('a watchman runs the player down and seizes him after 0.6 s in reach, not before', async () => {
+  it('a watchman calls on the player to stand, runs him down and lays hold of him; alone he does not seize him', async () => {
     const w = await world();
     const n = w.npcs.spawn(actor({ role: 'watch' }));
     put(w.game, 0, -12);
     w.npcs.order(n.id, { kind: 'chase', target: 'player' });
     let reach = -1, seized = -1;
+    w.step(60, () => {}); expect(Math.hypot(n.position.x, n.position.z)).toBeLessThan(1); // "Iziz!", and time to be gone
     w.step(60 * 8, (i) => {
       if (reach < 0 && Math.hypot(n.position.x, n.position.z + 12) < 1.2) reach = i;
-      if (seized < 0 && count(w.game, 'player-seized')) seized = i;
+      if (seized < 0 && count(w.game, 'player-grabbed')) seized = i;
       if (i === 10) expect(w.npcs.pursuers().map((q) => q.id)).toEqual([n.id]);
     });
     expect(reach).toBeGreaterThan(0);
-    expect((seized - reach) * DT).toBeGreaterThan(0.5);
-    expect((seized - reach) * DT).toBeLessThan(1.0);
+    expect((seized - reach) * DT).toBeGreaterThan(0.25);
+    expect((seized - reach) * DT).toBeLessThan(0.7);
+    expect(count(w.game, 'player-seized')).toBe(0);
   });
   it('loses him, goes where he was last seen, searches, and gives up', async () => {
     const w = await world();
@@ -239,7 +241,7 @@ describe('orders', () => {
     w.step(60 * 14, () => { topB = Math.max(topB, b.position.y); });
     expect(a.position.y).toBeCloseTo(3.4, 1);
     expect(topB).toBe(0);
-    expect(count(w.game, 'player-seized')).toBeGreaterThan(0);
+    expect(count(w.game, 'player-grabbed')).toBeGreaterThan(0);
   });
   it('a soldier strikes to stun instead of seizing', async () => {
     const w = await world();

@@ -1,3 +1,4 @@
+import { Footing } from './footing';
 import { roundStall } from './stalls';
 import type { Vec3 } from '../../core/api';
 import type { Agent, Hop } from './agent';
@@ -69,9 +70,8 @@ export function tryMove(s: NpcSystem, a: Agent, mx: number, mz: number): number 
 }
 
 export function settle(s: NpcSystem, a: Agent, dt: number) {
-  const c = s.game.city, p = a.position;
-  if (a.onRoof) { p.y += (c.topAt(p.x, p.z) - p.y) * Math.min(1, 12 * dt); return; }
-  p.y = s.groundAt(a, p.x, p.z);
+  const p = a.position;
+  p.y = Footing.ease(p.y, s.groundAt(a, p.x, p.z), dt);
 }
 
 /**

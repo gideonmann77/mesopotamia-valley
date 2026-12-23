@@ -39,6 +39,32 @@ describe('the cast in the city of Ur', () => {
     expect(w.all.filter((a) => !a.indoors).length).toBeLessThan(w.all.length * 0.15);
   }, 60000);
 
+  it('every stall has its keeper behind it by day', async () => {
+    const w = await world(9.5), stalls = city.plan.anchors.filter((a) => a.kind === 'stall');
+    expect(stalls.length).toBeGreaterThan(40);
+    for (const h of [9.5, 12.5, 15]) {
+      w.game.clock.set(2, h); w.step(90);
+      const alone = stalls.filter((q) => !w.all.some((a) => !a.indoors && a.where === 'work' && Math.hypot(a.position.x - q.x, a.position.z - q.z) < 1.9));
+      expect(alone.map((q) => q.id), `${h}: ${alone.length} of ${stalls.length} stand alone`).toEqual([]);
+    }
+  }, 60000);
+
+  it('after dark nobody under age is out, and by midnight only the watch and the soldiers at their posts', async () => {
+    const w = await world(9.5);
+    go(w.game, { x: 412, z: 330 });
+    // The evening lived through, not jumped into: 48 game seconds to the second.
+    w.game.clock.set(2, 17.2);
+    w.step(60 * 75 * 2);
+    const kids = w.all.filter((a) => !a.indoors && a.looks.age === 'child');
+    expect(kids.map((a) => a.name), `at ${w.game.clock.hour}`).toEqual([]);
+    w.step(60 * 75 * 4.8);
+    const out = w.all.filter((a) => !a.indoors), folk = out.filter((a) => a.role !== 'watch' && a.role !== 'soldier');
+    expect(folk.map((a) => `${a.name} ${a.role} ${a.where} ${a.phase}`), `at ${w.game.clock.hour}`).toEqual([]);
+    expect(out.length).toBeGreaterThan(8);
+    const near = out.filter((a) => ['old_quarter', 'east_quarter'].includes(city.districtAt(a.position.x, a.position.z) ?? ''));
+    expect(near.length).toBeLessThan(10);
+  }, 120000);
+
   it('people are found where the player goes, in every quarter', async () => {
     const w = await world(10);
     const seen: Record<string, number> = {};

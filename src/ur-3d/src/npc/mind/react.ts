@@ -3,6 +3,7 @@ import type { Agent, ReactKind } from './agent';
 import * as L from './lines';
 import { beginOrder, flee } from './orders';
 import { stand, travel, tryMove, yawTo } from './move';
+import { Footing } from './footing';
 import type { NpcSystem } from './system';
 
 /** What happens to people, and what they do about it without being told. */
@@ -108,7 +109,8 @@ function knocked(s: NpcSystem, a: Agent, dt: number) {
   const p = a.position, c = s.game.city;
   if (a.fall !== 0) {
     a.fall += 16 * dt; p.y -= a.fall * dt; p.x += a.kx * dt; p.z += a.kz * dt;
-    const g = c.walkable(p.x, p.z) ? c.heightAt(p.x, p.z) : c.topAt(p.x, p.z);
+    a.onRoof = !c.walkable(p.x, p.z);
+    const g = s.groundAt(a, p.x, p.z, true);
     if (p.y <= g) {
       p.y = g; const hard = a.fall; a.fall = 0; a.kx = a.kz = 0;
       a.onRoof = g - c.heightAt(p.x, p.z) > 1;
@@ -123,7 +125,7 @@ function knocked(s: NpcSystem, a: Agent, dt: number) {
   const x = p.x + a.kx * dt, z = p.z + a.kz * dt;
   if (a.onRoof && c.topAt(x, z) < p.y - 1.2) { p.x = x; p.z = z; a.fall = 0.5; return; }
   tryMove(s, a, a.kx * dt, a.kz * dt);
-  if (!a.onRoof) p.y = s.groundAt(a, p.x, p.z);
+  if (!a.onRoof) p.y = Footing.ease(p.y, s.groundAt(a, p.x, p.z), dt);
   const f = Math.exp(-4.5 * dt);
   a.kx *= f; a.kz *= f;
   if (v > 2 && a.react?.kind === 'stumble') {

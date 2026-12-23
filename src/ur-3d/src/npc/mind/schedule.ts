@@ -46,9 +46,12 @@ export function whereabouts(p: Sched, hour: number, day: number): Where {
   const j = draw(p, day, 'jitter') - 0.5;
   const work = p.at === undefined ? workHours(p) : null;
   if (p.at === 'away') return 'home';
+  const onDuty = p.role === 'watch' || p.role === 'soldier';
+  // Children are called in as the light goes; and after the first watch of the night nobody is about but the guards.
+  if (p.age === 'child' && (hour < 5 || hour >= 17.6 + j * 0.5)) return 'home';
+  if (!onDuty && p.role !== 'alewife' && (hour < 4.8 || hour >= 21 + j * 0.8)) return 'home';
   if (p.role === 'priest' && between(hour, PROCESSION[0], PROCESSION[1]) && !p.bystander) return 'procession';
   if (p.at !== undefined && p.at !== 'home') return 'work';
-  const onDuty = p.role === 'watch' || p.role === 'soldier';
   if (work && between(hour, (work[0] + j * 0.4 + 24) % 24, (work[1] + j * 0.6 + 24) % 24)) {
     // Bread at noon: an hour off for those whose work can wait.
     const canLeave = !onDuty && p.role !== 'vendor' && p.role !== 'alewife' && p.role !== 'farmer' && p.role !== 'beggar';
@@ -57,14 +60,14 @@ export function whereabouts(p: Sched, hour: number, day: number): Where {
   }
   if (onDuty && (work || p.at)) return 'home';
   const rise = 5.7 + j;
-  const bed = p.age === 'child' ? 18.9 + j * 0.6 : p.age === 'old' ? 19 + j : 19.3 + j * 1.6;
+  const bed = p.age === 'old' ? 18.3 + j * 0.8 : 18.7 + j;
   if (hour >= rise && hour < bed) {
     // Those with no trade spend part of the day at home: about half of them out at any time.
     if (!work && p.age !== 'child' && draw(p, day, `h${Math.floor(hour / 2)}`) < 0.42) return 'home';
     if (hour > 18.2 && drinks(p, day)) return 'tavern';
     return 'about';
   }
-  if (hour >= bed && hour < 21.4 + j * 2 && drinks(p, day)) return 'tavern';
+  if (hour >= bed && hour < 20.6 + j * 1.2 && drinks(p, day)) return 'tavern';
   return 'home';
 }
 

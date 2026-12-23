@@ -132,7 +132,7 @@ export interface Roster { role: 'watch' | 'soldier'; count: number; /** How many
 
 export function rosterFor(level: number): Roster {
   if (level >= 5) return { role: 'soldier', count: 8, ahead: 3 };
-  if (level === 4) return { role: 'soldier', count: 7, ahead: 2 };
+  if (level === 4) return { role: 'soldier', count: 8, ahead: 3 };
   if (level === 3) return { role: 'watch', count: 5, ahead: 2 };
   if (level === 2) return { role: 'watch', count: 3, ahead: 0 };
   return { role: 'watch', count: 0, ahead: 0 };
