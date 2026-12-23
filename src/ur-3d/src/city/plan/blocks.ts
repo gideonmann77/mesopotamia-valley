@@ -1,6 +1,6 @@
 import type { Door } from '../../core/api';
 import type { Rng } from '../../core/rng';
-import { area, centroid, clamp, cross, dist, Hash, inside, lerp, projT, rectSegDist, toWorld, type P, type Rect } from './geom';
+import { area, centroid, clamp, corners, cross, dist, Hash, inside, lerp, projT, rectOverlap, rectSegDist, toLocal, toWorld, type P, type Rect } from './geom';
 import type { Face, Network, PolyEdge } from './network';
 
 /**
@@ -190,6 +190,46 @@ function reach(q: readonly P[], u0: number, u1: number, vc: number): [number, nu
   return lo === -Infinity || hi === Infinity ? null : [lo, hi];
 }
 
+/** Nothing already stands here: no street, open place or reserved building. */
+export function isClear(pk: Packer, x: Rect): boolean {
+  const R = Math.hypot(x.hx, x.hz) + 5;
+  for (const k of pk.keep) if (rectOverlap(x, k) > 0.01) return false;
+  for (const sq of pk.squares) if (Math.abs(sq.c.x - x.x) < R + sq.r && Math.abs(sq.c.z - x.z) < R + sq.r && rectSegDist(x, sq.c, sq.c) < sq.r) return false;
+  let ok = true;
+  pk.hash.query(x.x - R, x.z - R, x.x + R, x.z + R, (i) => { if (ok) { const g = pk.streets[i]!; if (rectSegDist(x, g.a, g.b) < g.hw - 0.05) ok = false; } });
+  return ok;
+}
+export type Side = 'v+' | 'v-' | 'u+' | 'u-';
+/** A door on the given face (v = local z, u = local x), if a street lies before it. */
+export function doorOn(pk: Packer, x: Rect, side: Side, r: Rng, width = 1, max = 5.6): Door | null {
+  const onV = side[0] === 'v', h = onV ? x.hx : x.hz, off = r.range(-1, 1) * Math.max(0, h - 1.3), sg = side[1] === '+' ? 1 : -1;
+  for (const o of [off, 0, h - 1, 1 - h]) {
+    const d = onV ? toWorld(x, o, sg * x.hz) : toWorld(x, sg * x.hx, o);
+    let bd = Infinity;
+    pk.hash.query(d.x - max, d.z - max, d.x + max, d.z + max, (i) => {
+      const g = pk.streets[i]!, t = projT(g.a, g.b, d.x, d.z), qx = lerp(g.a.x, g.b.x, t), qz = lerp(g.a.z, g.b.z, t), l = toLocal(x, qx, qz);
+      // The street must lie on this side of the wall.
+      if ((onV ? l.z * sg - x.hz : l.x * sg - x.hx) > 0.3) bd = Math.min(bd, Math.hypot(qx - d.x, qz - d.z));
+    });
+    if (bd <= max) {
+      const f = onV ? x.rot - (sg * Math.PI) / 2 : x.rot + (sg > 0 ? 0 : Math.PI);
+      return { x: d.x, z: d.z, facing: Math.atan2(Math.sin(f), Math.cos(f)), width, open: false };
+    }
+  }
+  return null;
+}
+/** The largest rectangle up to w × d standing square to the block round its middle, clear of its lanes. */
+export function bigRect(pk: Packer, f: Face, w: number, d: number): Rect | null {
+  const b = tightBox(f.v), ring = inset(f, 0.3), g = centroid(ring), rot = -Math.atan2(b.uz, b.ux);
+  for (let k = 1; k > 0.45; k -= 0.06) {
+    for (const [ox, oz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]] as const) {
+      const x: Rect = { x: g.x + ox, z: g.z + oz, hx: (w * k) / 2, hz: (d * k) / 2, rot };
+      if (corners(x).every((c) => inside(ring, c.x, c.z)) && isClear(pk, x)) return x;
+    }
+  }
+  return null;
+}
+
 export function packBlock(pk: Packer, block: Block, st: Style, r: Rng, lots: Lot[]): void {
   const f = block.face, ring = inset(f, 0.12);
   if (area(ring) < 45) return;
@@ -225,38 +265,10 @@ export function packBlock(pk: Packer, block: Block, st: Style, r: Rng, lots: Lot
   const world = (u: number, v: number): P => ({ x: u * c + v * s, z: -u * s + v * c });
 
   const make = (a0: number, a1: number, v0: number, v1: number): Rect => ({ ...world((a0 + a1) / 2, (v0 + v1) / 2), hx: (a1 - a0) / 2, hz: (v1 - v0) / 2, rot });
-  const clear = (x: Rect): boolean => {
-    const R = Math.hypot(x.hx, x.hz) + 5;
-    for (const sq of pk.squares) if (Math.abs(sq.c.x - x.x) < R + sq.r && Math.abs(sq.c.z - x.z) < R + sq.r && rectSegDist(x, sq.c, sq.c) < sq.r) return false;
-    let ok = true;
-    pk.hash.query(x.x - R, x.z - R, x.x + R, x.z + R, (i) => { if (ok) { const g = pk.streets[i]!; if (rectSegDist(x, g.a, g.b) < g.hw - 0.05) ok = false; } });
-    return ok;
-  };
-  /** A door on the ±v face (or a ±u face), if a street lies before it. */
-  const doorOn = (x: Rect, side: 'v+' | 'v-' | 'u+' | 'u-'): Door | null => {
-    const h = side[0] === 'v' ? x.hx : x.hz, off = r.range(-1, 1) * Math.max(0, h - 1.3), sg = side[1] === '+' ? 1 : -1;
-    for (const o of [off, 0, h - 1, 1 - h]) {
-      const d = side[0] === 'v' ? toWorld(x, o, sg * x.hz) : toWorld(x, sg * x.hx, o);
-      let bd = Infinity;
-      pk.hash.query(d.x - 6, d.z - 6, d.x + 6, d.z + 6, (i) => {
-        const g = pk.streets[i]!, t = projT(g.a, g.b, d.x, d.z), qx = lerp(g.a.x, g.b.x, t), qz = lerp(g.a.z, g.b.z, t);
-        const l = toLocalOff(x, qx, qz);
-        // The street must lie on this side of the wall.
-        const front = side[0] === 'v' ? l.z * sg - x.hz : l.x * sg - x.hx;
-        if (front > 0.3) bd = Math.min(bd, Math.hypot(qx - d.x, qz - d.z));
-      });
-      if (bd <= 5.6) {
-        const facing = side[0] === 'v' ? rot - (sg * Math.PI) / 2 : rot + (sg > 0 ? 0 : Math.PI);
-        return { x: d.x, z: d.z, facing: Math.atan2(Math.sin(facing), Math.cos(facing)), width: 1, open: false };
-      }
-    }
-    return null;
-  };
-  const toLocalOff = (x: Rect, wx: number, wz: number) => { const dx = wx - x.x, dz = wz - x.z; return { x: dx * c - dz * s, z: dx * s + dz * c }; };
-  const push = (x: Rect, sides: ('v+' | 'v-' | 'u+' | 'u-')[]): boolean => {
-    if (!clear(x)) return false;
+  const push = (x: Rect, sides: Side[]): boolean => {
+    if (!isClear(pk, x)) return false;
     for (const sd of sides) {
-      const door = doorOn(x, sd);
+      const door = doorOn(pk, x, sd, r);
       if (!door) continue;
       const A = 4 * x.hx * x.hz, cls: SizeClass = A > 176 ? 'large' : A > 84 && Math.min(x.hx, x.hz) > 4 ? 'court' : 'linear';
       lots.push({ r: x, cls, block: block.id, door });
@@ -266,7 +278,7 @@ export function packBlock(pk: Packer, block: Block, st: Style, r: Rng, lots: Lot
   };
 
   /** Plots side by side from `a` to `b`; `span` gives the near and far bounds of a column. */
-  const strip = (a: number, b: number, span: (x0: number, x1: number) => [number, number] | null, sides: ('v+' | 'v-' | 'u+' | 'u-')[], cap: number, near: 1 | -1 | 0) => {
+  const strip = (a: number, b: number, span: (x0: number, x1: number) => [number, number] | null, sides: Side[], cap: number, near: 1 | -1 | 0) => {
     for (let u = a; u < b - 3.6;) {
       const probe = span(u, Math.min(b, u + 6)), deep = probe ? probe[1] - probe[0] : 0;
       const [wl, wc, wg] = st.mix, big = deep > 12.2 ? wg : 0, roll = r() * (wl + wc + big);

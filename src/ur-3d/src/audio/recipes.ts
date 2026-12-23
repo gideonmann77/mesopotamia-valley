@@ -208,6 +208,17 @@ def('land', { db: -9, near: 2.5, far: 28, gap: 0.12 }, (r, sr) => {
   D.add(o, D.burst(r, sr, 0.25, 'bp', 900, 0.6, 0.004, 0.2), sr, 0, 0.9); grit(o, r, sr, 8, 2400, 0.28, 0.2);
   return o;
 });
+def('jump', { db: -15, near: 2, far: 14, gap: 0.12, prio: 3 }, (r, sr) => {
+  const o = D.buf(sr, 0.3); // a push off the ground and the clothes going with it
+  D.partial(o, sr, 0, 190, 110, 0.07, 0.7); D.add(o, D.burst(r, sr, 0.12, 'bp', 1300, 0.7, 0.004, 0.09), sr, 0, 1);
+  return D.add(o, D.shape(D.filt(D.noise(r, sr, 0.24), sr, 'bp', 2300, 0.7), sr, (t) => D.hump(t, 0.24, 0.08, 0.14)), sr, 0.04, 0.4);
+});
+def('crash', { db: -7, near: 4, far: 70, gap: 0.15, prio: 6 }, (r, sr) => {
+  const o = D.buf(sr, 1.1); // a stall going over: poles, matting, small wares
+  D.partial(o, sr, 0, 190, 75, 0.2, 1);
+  for (let i = 0; i < 9; i++) { const at = 0.8 * Math.pow(r(), 1.6), g = 0.9 * Math.exp(-2.2 * at); D.modes(o, r, sr, at, r.range(260, 620), [1, 1.9, 2.8], 0.1, g); D.add(o, D.burst(r, sr, 0.04, 'bp', r.range(1000, 2600), 0.8, 0.0005, 0.03), sr, at, g); }
+  return D.add(o, D.burst(r, sr, 0.9, 'bp', 2200, 0.5, 0.02, 0.7), sr, 0, 0.35);
+});
 def('roll', { db: -12, near: 2.5, far: 22, gap: 0.2 }, (r, sr) => {
   const o = D.buf(sr, 0.6);
   for (let i = 0; i < 4; i++) { D.partial(o, sr, i * 0.12, 130, 75, 0.09, 0.9 - i * 0.18); D.add(o, D.shape(D.filt(D.noise(r, sr, 0.15), sr, 'bp', 1000, 0.6), sr, (t) => D.hump(t, 0.15, 0.04, 0.1)), sr, i * 0.12, 0.8 - i * 0.14); }
@@ -496,6 +507,7 @@ export const LOOPS = NAMES.filter((n) => R[n]!.loop);
 export const ALIAS: Record<string, string> = {
   bark: 'dog_bark', bray: 'donkey_bray', silver: 'coins', break: 'pot_break', smash: 'jar_smash', step: 'footstep_dust',
   footstep: 'footstep_dust', shove: 'thud', hit: 'punch', strike: 'punch', throw: 'whoosh', gong: 'lilissu', kettledrum: 'lilissu', creak: 'wood_creak',
+  hurt: 'grunt', vault: 'climb', swing: 'whoosh',
 };
 
 /** Compute one take of a sound, levelled and safe to play. Deterministic. */

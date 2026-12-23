@@ -65,6 +65,8 @@ export class Bank {
     const s = render(name, k)!;
     return this.store(`${name}#${k}`, s.data, s.sr);
   }
+  /** Sounds ready to play. */
+  get size() { return this.map.size; }
   takes(name: string): number { return (RECIPES[name]?.variants ?? 1) + (this.files.get(name)?.length ?? 0); }
 
   speech(k: SpeechKey): AudioBuffer {

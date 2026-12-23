@@ -56,7 +56,7 @@ const boxShape = (x: number, y: number, z: number): ShapeDesc => ({ kind: 'box',
 type Paint = 'plain' | 'zigzag' | 'drip' | 'band' | 'soot';
 
 /** Bitumen on the shoulder: crude zigzags, drips and bands; soot on a cooking pot's foot. */
-function potPaint(kind: Paint, maxR: number, top: number, bottom: number, seed: number): Tint {
+function potPaint(kind: Paint, top: number, bottom: number, seed: number): Tint {
   const R = rng(seed), phase = R() * 6, tmp = new THREE.Color();
   return (x, y, z) => {
     const a = Math.atan2(z, x), t = (y - bottom) / (top - bottom);
@@ -68,7 +68,6 @@ function potPaint(kind: Paint, maxR: number, top: number, bottom: number, seed: 
     const mottled = 0.94 + 0.08 * Math.sin(a * 3 + y * 11 + phase) + 0.05 * Math.sin(y * 60);
     const grime = t < 0.12 ? 0.85 : 1;
     tmp.copy(WHITE).multiplyScalar(mottled * grime).lerp(BITUMEN, dark * 0.92);
-    void maxR;
     return tmp;
   };
 }
@@ -81,7 +80,7 @@ function pot(s: PotSpec, seed: number): Model {
   const wall = s.wall ?? Math.max(0.006, maxR * 0.07), depth = s.depth ?? h * 0.4;
   const shift = (p: Profile): Profile => p.map(([r, y]) => [r, y - mid] as [number, number]);
   const hiP = shift(smooth(s.p, 15)), loP = shift(smooth(s.p, 7));
-  const tint = potPaint(s.paint, maxR, mid, -mid, seed);
+  const tint = potPaint(s.paint, mid, -mid, seed);
   const hi = vessel(hiP, s.seg ?? 16, wall, depth, tint);
   const lo = vessel(loP, 8, wall, depth * 0.5, tint);
   const ex = (l: boolean) => (s.extra ? s.extra(l).map((g) => g.translate(0, -mid, 0)) : []);
@@ -430,11 +429,36 @@ function net(): Model {
   return { parts: [{ mat: 'reed', hi: make(6), lo: make(3) }], half: { x: 0.36, y: 0.1, z: 0.3 }, shape: boxShape(0.33, 0.09, 0.28) };
 }
 
+/** Four bowls one inside another. */
+function bowlStack(): Model {
+  const m = pot({ ...BOWLS[0]!, tag: 'stack' }, 34), p = m.parts[0]!, up = 0.026;
+  p.hi = merge([0, 1, 2, 3].map((i) => p.hi.clone().rotateY(i).translate((i % 2) * 0.004, i * up - 1.5 * up, 0)));
+  p.lo = merge([0, 2, 3].map((i) => p.lo.clone().translate(0, i * up - 1.5 * up, 0)));
+  m.half = { ...m.half, y: m.half.y + 1.5 * up };
+  m.shape = cylinder(m.half.x * 0.94, m.half.y * 2);
+  return m;
+}
+function copperBowl(): Model {
+  const m = pot({ paint: 'plain', p: [[0, 0], [0.05, 0.002], [0.085, 0.03], [0.1, 0.065], [0.108, 0.072]], depth: 0.065, wall: 0.004, tag: 'copper' }, 35);
+  const plain = (g: Geo) => paint(g, (_x, _y, _z, n) => (n.y > 0.35 ? 0xc89a80 : 0xffeadc));
+  m.parts = [{ mat: 'copper', hi: plain(m.parts[0]!.hi), lo: plain(m.parts[0]!.lo) }];
+  m.shards = undefined;
+  return m;
+}
+/** A haft with a head of copper or stone, lying down. */
+function hafted(axe: boolean): Model {
+  const L = axe ? 0.62 : 0.6, haft = (n: number) => place(cyl(0.014, 0.017, L, n, 0xf0dcc0), 0, 0, 0, 0, 0, Math.PI / 2);
+  const head = (n: number) => axe
+    ? merge([box(0.05, 0.03, 0.05, 0xe8c8b0).translate(L / 2 - 0.05, 0, 0), place(box(0.075, 0.012, 0.1, 0xffe0cc), L / 2 - 0.05, 0, 0.065, 0, 0, 0)])
+    : ball(0.042, n, 0xe8e0d4, 0.95, 1.2).translate(L / 2 - 0.05, 0, 0);
+  return { parts: [{ mat: 'wood', hi: haft(8), lo: haft(4) }, { mat: axe ? 'copper' : 'stone', hi: head(9), lo: head(5) }], half: { x: L / 2, y: 0.02, z: axe ? 0.06 : 0.045 }, shape: boxShape(L / 2, 0.02, 0.05), tag: axe ? 'axe' : 'club' };
+}
+
 export function buildKinds(): Record<PropKind, KindSpec> {
   return {
     jar: { noun: 'jar', models: JARS.map((s, i) => pot(s, 11 + i)), mass: 3, breakAt: 4.4, carry: 'hand', size: 'medium', value: 3, tints: CLAY },
     pot: { noun: 'cooking pot', models: POTS.map((s, i) => pot(s, 21 + i)), mass: 2.5, breakAt: 4.6, carry: 'hand', size: 'small', value: 2, tints: CLAY },
-    bowl: { noun: 'bowl', models: BOWLS.map((s, i) => pot(s, 31 + i)), mass: 0.5, breakAt: 4.2, carry: 'hand', size: 'small', value: 1, tints: CLAY },
+    bowl: { noun: 'bowl', models: [...BOWLS.map((s, i) => pot(s, 31 + i)), bowlStack(), copperBowl()], mass: 0.5, breakAt: 4.2, carry: 'hand', size: 'small', value: 1, tints: CLAY },
     storage_jar: { noun: 'storage jar', models: STORAGE.map((s, i) => pot(s, 41 + i)), mass: 24, breakAt: 4.0, carry: 'arms', size: 'large', value: 15, tints: CLAY },
     beer_jug: { noun: 'beer jug', models: [pot(JUG, 51)], mass: 2.5, breakAt: 4.4, carry: 'hand', size: 'small', value: 5, tints: CLAY },
     lamp: { noun: 'oil lamp', models: [lamp()], mass: 0.2, breakAt: 5.5, bag: true, carry: 'hand', size: 'small', value: 1, tints: CLAY },
@@ -452,7 +476,7 @@ export function buildKinds(): Record<PropKind, KindSpec> {
     bundle_wool: { noun: 'bale of wool', models: [wool()], mass: 10, carry: 'arms', size: 'medium', value: 360, tints: [[1, 1, 1], [0.72, 0.6, 0.46], [0.9, 0.84, 0.74]] },
     ingot: { noun: 'copper ingot', models: [ingot()], mass: 2, bag: true, carry: 'hand', size: 'small', value: 45, tints: PLAIN },
     brick: { noun: 'mudbrick', models: [brick(0xffffff), brick(0xe6d8c4)], mass: 6, breakAt: 9, carry: 'hand', size: 'small', value: 0, tints: PLAIN, spills: 'clay' },
-    stick: { noun: 'stick', models: [stick(1.25, 0.017, false), stick(1.6, 0.02, false)], mass: 0.9, carry: 'hand', size: 'small', value: 1, tints: PLAIN },
+    stick: { noun: 'stick', models: [stick(1.25, 0.017, false), stick(1.6, 0.02, false), hafted(true), hafted(false)], mass: 0.9, carry: 'hand', size: 'small', value: 1, tints: PLAIN },
     cloth: { noun: 'folded cloth', models: [cloth()], mass: 2, carry: 'hand', size: 'small', value: 540, tints: [[1, 0.95, 0.84], [0.62, 0.2, 0.14], [0.78, 0.52, 0.2], [0.5, 0.4, 0.3], [0.86, 0.78, 0.62], [0.36, 0.38, 0.42]] },
     chicken_cage: { noun: 'caged duck', models: [cage()], mass: 4, breakAt: 5, carry: 'arms', size: 'medium', value: 6, tints: PLAIN, spills: 'reedbit' },
     quern: { noun: 'quern', models: [quern()], mass: 18, carry: 'arms', size: 'medium', value: 12, tints: PLAIN },

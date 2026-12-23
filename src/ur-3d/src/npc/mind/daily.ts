@@ -1,0 +1,398 @@
+import type { Anchor, Building, CityApi, Door, PersonData, Vec3 } from '../../core/api';
+import { hash32 } from '../../core/rng';
+import type { AnimName } from '../body/api';
+import type { Agent, Post, Stop } from './agent';
+import * as L from './lines';
+import { comeDown, followRoute, stand, steer, tryMove, yawTo } from './move';
+import { whereabouts, type Sched, type Where } from './schedule';
+import type { NpcSystem } from './system';
+
+/** The daily round: where each person lives and works, and what he does when he gets there. */
+
+/** People nobody is watching cover ground faster, so that a day of 30 minutes has room for its walks. */
+export const FAR_PACE = 3.5;
+/** Anchors worth a visit when out and about, and what is done there. */
+const VISIT: Partial<Record<Anchor['kind'], { pose: AnimName; secs: [number, number]; weight: number }>> = {
+  well: { pose: 'work', secs: [8, 16], weight: 3 }, stall: { pose: 'talk', secs: [8, 22], weight: 4 },
+  shrine: { pose: 'pray', secs: [8, 18], weight: 1.5 }, seat: { pose: 'sit', secs: [25, 70], weight: 2 },
+  oven: { pose: 'work', secs: [10, 25], weight: 1 }, tree: { pose: 'idle', secs: [10, 30], weight: 0.15 },
+  fire: { pose: 'idle', secs: [10, 25], weight: 1 }, game_board: { pose: 'sit', secs: [30, 80], weight: 3 },
+  stand: { pose: 'idle', secs: [10, 30], weight: 1 },
+};
+
+/** What the city offers, sorted once. */
+export class Places {
+  readonly visits: Anchor[] = [];
+  readonly stalls: Anchor[];
+  readonly houses = new Map<string, Building[]>();
+  readonly taverns: Building[] = [];
+  readonly playgrounds = new Map<string, Vec3[]>();
+  private takenStalls = new Set<string>();
+  private perPlace = new Map<string, number>();
+
+  constructor(readonly city: CityApi) {
+    const plan = city.plan;
+    for (const a of plan.anchors) if (VISIT[a.kind] && this.nearWalk(a.x, a.z)) this.visits.push(a);
+    this.stalls = plan.anchors.filter((a) => a.kind === 'stall');
+    for (const b of plan.buildings) {
+      if (b.kind === 'tavern') this.taverns.push(b);
+      if (b.ruined || !b.doors.length) continue;
+      if (b.kind === 'house' || b.kind === 'big_house' || b.kind === 'hut' || b.kind === 'reed_hut') {
+        const l = this.houses.get(b.district);
+        if (l) l.push(b); else this.houses.set(b.district, [b]);
+      }
+    }
+  }
+
+  private nearWalk(x: number, z: number) {
+    const c = this.city;
+    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (c.walkable(x + dx * 1.1, z + dz * 1.1)) return true;
+    return false;
+  }
+
+  /** The nearest spot to stand by a point, ringed out from it; `k` spreads several people round it. */
+  spot(x: number, z: number, k = 0): Vec3 {
+    const c = this.city;
+    for (let ring = 0; ring < 9; ring++) {
+      const r = k === 0 ? ring * 0.6 : 0.9 + ring * 0.6, n = ring === 0 && k === 0 ? 1 : 10;
+      for (let i = 0; i < n; i++) {
+        const w = ((i * 3 + k * 7) % 10) * 0.628;
+        const px = x + Math.cos(w) * r, pz = z + Math.sin(w) * r;
+        if (c.walkable(px, pz)) return { x: px, y: c.heightAt(px, pz), z: pz };
+      }
+    }
+    const n = c.nearestNode(x, z);
+    return { x: n.x, y: n.y, z: n.z };
+  }
+
+  /** In front of a door, on the street side. */
+  door(b: Building, d: Door | null | undefined, k = 0): { at: Vec3; out: number } {
+    if (!d) return { at: this.spot(b.x, b.z + b.hz + 1, k), out: 0 };
+    const nx = Math.cos(d.facing), nz = -Math.sin(d.facing);
+    const along = k === 0 ? 0 : (k % 2 ? 1 : -1) * (0.9 + 0.8 * Math.floor((k - 1) / 2));
+    for (const o of [0.8, 1.2, 0.5, 1.8]) {
+      const x = d.x + nx * o - nz * along, z = d.z + nz * o + nx * along;
+      if (this.city.walkable(x, z)) return { at: { x, y: this.city.heightAt(x, z), z }, out: yawTo(nx, nz) };
+    }
+    return { at: this.spot(d.x + nx, d.z + nz, k), out: yawTo(nx, nz) };
+  }
+
+  settle(s: NpcSystem, a: Agent) {
+    const p = a.data, c = this.city, d = p?.district ?? 'old_quarter';
+    const at = p?.home ? c.place(p.home) : null;
+    let house: Building | null = at?.building ?? null, door = at?.door ?? null;
+    if (!house) {
+      const l = this.houses.get(d) ?? [...this.houses.values()][0];
+      if (l?.length) { house = l[hash32(a.seed, 'home') % l.length]!; door = house.doors[0] ?? null; }
+    }
+    if (house) { a.home = this.door(house, door).at; a.homeKnown = true; }
+    else { const q = c.randomStreetPoint(a.rand, d); a.home = this.spot(q.x, q.z); }
+    a.district = d;
+    a.post ??= this.post(s, a, p, d);
+  }
+
+  private anchorNear(kind: Anchor['kind'], x: number, z: number, d?: string): Anchor | null {
+    let best: Anchor | null = null, bd = Infinity;
+    for (const q of this.city.plan.anchors) {
+      if (q.kind !== kind || (d && q.district !== d)) continue;
+      const e = Math.hypot(q.x - x, q.z - z);
+      if (e < bd) { bd = e; best = q; }
+    }
+    return best;
+  }
+
+  private stall(a: Agent, x: number, z: number, place: string | undefined, d: string): Post | null {
+    let best: Anchor | null = null, bs = Infinity;
+    for (const q of this.stalls) {
+      if (this.takenStalls.has(q.id)) continue;
+      const e = Math.hypot(q.x - x, q.z - z) - (place && q.place === place ? 1e5 : 0) + (q.district === d ? 0 : 150);
+      if (e < bs) { bs = e; best = q; }
+    }
+    if (!best || bs > 500) return null;
+    this.takenStalls.add(best.id);
+    // Behind the stall if there is room, else beside it; he faces across it to the street.
+    const c = this.city, sx = Math.sin(best.rot), sz = Math.cos(best.rot);
+    let at: Vec3 | null = null, face = 0;
+    for (const [ox, oz] of [[-sx, -sz], [sx, sz], [sz, -sx], [-sz, sx]] as const) {
+      const px = best.x + ox * 1.05, pz = best.z + oz * 1.05;
+      if (c.walkable(px, pz)) { at = { x: px, y: c.heightAt(px, pz), z: pz }; face = yawTo(-ox, -oz); break; }
+    }
+    at ??= this.spot(best.x, best.z, 1);
+    a.callAt = 0;
+    return { kind: 'stall', pts: [at], face, what: best.what };
+  }
+
+  private post(s: NpcSystem, a: Agent, p: PersonData | undefined, d: string): Post | null {
+    const c = this.city, r = a.rand;
+    const w = p?.work ? c.place(p.work) : null;
+    const ref = w?.anchor ?? a.home;
+    const roam = (dist: string, n: number): Vec3[] => Array.from({ length: n }, () => { const q = c.randomStreetPoint(r, dist); return this.spot(q.x, q.z); });
+    switch (a.role) {
+      case 'vendor': { const t = this.stall(a, ref.x, ref.z, p?.work, d); if (t) return t; break; }
+      case 'porter': case 'boatman': {
+        const m = this.anchorNear('mooring', ref.x, ref.z) ?? this.anchorNear('hitch', ref.x, ref.z);
+        const from = m ? this.spot(m.x, m.z, 1 + Math.floor(r() * 5)) : roam(d, 1)[0]!;
+        const to = w ? this.door(w.building, w.door, Math.floor(r() * 4)).at : roam(d, 1)[0]!;
+        return { kind: 'haul', pts: [from, to] };
+      }
+      case 'slave': if (!w) { const q = this.anchorNear('well', a.home.x, a.home.z); return { kind: 'haul', pts: [q ? this.spot(q.x, q.z, 1) : roam(d, 1)[0]!, a.home] }; } break;
+      case 'farmer': case 'herder': case 'fisher': {
+        if (!w) {
+          const dist = a.role === 'fisher' ? ['marsh', 'karum', 'river'] : ['fields'];
+          const has = dist.find((q) => c.plan.nodes.some((n) => n.district === q)) ?? d;
+          return { kind: 'field', pts: roam(has, 1) };
+        }
+        return { kind: 'field', pts: [this.spot(w.anchor.x, w.anchor.z, 1 + Math.floor(r() * 6))] };
+      }
+      case 'beggar': {
+        const q = this.anchorNear('shrine', a.home.x, a.home.z) ?? this.anchorNear('seat', a.home.x, a.home.z);
+        return { kind: 'stand', pts: [q ? this.spot(q.x, q.z, 2) : roam(d, 1)[0]!] };
+      }
+      case 'scribe': case 'merchant': if (!w) return { kind: 'haul', pts: roam(d, 3) }; break;
+      case 'priest': if (!w) return { kind: 'beat', pts: roam(c.plan.nodes.some((n) => n.district === 'precinct') ? 'precinct' : d, 4) }; break;
+      case 'watch': case 'soldier': return { kind: 'beat', pts: roam(d, 5) };
+    }
+    if (!w) return null;
+    const k = this.perPlace.get(p!.work!) ?? 0;
+    this.perPlace.set(p!.work!, k + 1);
+    // A door has room for a few; the rest of the household works inside.
+    if (k >= 4) return { kind: 'inside', pts: [this.door(w.building, w.door).at] };
+    const q = w.door ? this.door(w.building, w.door, k + 1) : { at: this.spot(w.anchor.x, w.anchor.z, k + 1), out: 0 };
+    return { kind: 'stand', pts: [q.at], face: q.out + (k % 2 ? 0.5 : -0.5) };
+  }
+
+  /** Three small places in each district where the children of the lanes meet. */
+  playground(a: Agent): Vec3 {
+    const d = a.district ?? '';
+    let l = this.playgrounds.get(d);
+    if (!l) {
+      l = [0, 1, 2].map((i) => {
+        const h = hash32(d, 'play', i);
+        let k = 0;
+        const q = this.city.randomStreetPoint(() => hash32(h, k++) / 4294967296, a.district ?? undefined);
+        return this.spot(q.x, q.z);
+      });
+      this.playgrounds.set(d, l);
+    }
+    return l[a.seed % 3]!;
+  }
+}
+
+function sched(a: Agent): Sched {
+  return { role: a.role, sex: a.looks.sex, age: a.looks.age, hours: a.data?.hours, seed: a.seed };
+}
+
+function whereNow(s: NpcSystem, a: Agent): Where {
+  const h = s.game.clock.hour, day = s.game.clock.day;
+  if (a.hurtDay >= 0) { if (day > a.hurtDay && h > 6) a.hurtDay = -1; else return 'home'; }
+  return whereabouts(sched(a), h, day);
+}
+
+const stop = (p: Vec3, pose: AnimName, state: Stop['state'], secs: number, more?: Partial<Stop>): Stop => ({ x: p.x, y: p.y, z: p.z, pose, state, secs, ...more });
+
+function chooseStop(s: NpcSystem, a: Agent): Stop {
+  const r = a.rand, leg = a.leg++;
+  switch (a.where) {
+    case 'work': {
+      const w = a.post;
+      if (!w) return visit(s, a);
+      switch (w.kind) {
+        case 'inside': return stop(w.pts[0]!, 'idle', 'working', 1e9, { indoors: true });
+        case 'stall': return stop(w.pts[0]!, r() < 0.6 ? 'idle' : 'work', 'working', 6 + r() * 10, { face: w.face });
+        case 'stand': return a.role === 'beggar' ? stop(w.pts[0]!, 'sit', 'idle', 60) : stop(w.pts[0]!, r() < 0.75 ? 'work' : 'idle', 'working', 15 + r() * 25, { face: w.face });
+        case 'haul': {
+          const load = a.role === 'slave' ? 'jar' : a.role === 'scribe' || a.role === 'merchant' ? 'tablet' : (['sack', 'basket', 'jar'] as const)[a.seed % 3]!;
+          const out = leg % 2 === 1;
+          return stop(w.pts[leg % w.pts.length]!, out || a.role === 'slave' ? 'work' : 'idle', 'working', 4 + r() * 7, { carry: out || load === 'tablet' ? load : 'none' });
+        }
+        case 'field': {
+          const c = w.pts[0]!, p = s.places.spot(c.x + (r() - 0.5) * 16, c.z + (r() - 0.5) * 16);
+          return stop(p, 'work', 'working', 18 + r() * 25);
+        }
+        case 'beat': return stop(w.pts[leg % w.pts.length]!, a.role === 'priest' ? 'pray' : 'search', 'idle', a.role === 'priest' ? 12 + r() * 20 : 4 + r() * 8, { face: w.pts.length === 1 ? w.face : undefined, speed: a.guard ? 1.25 : undefined });
+      }
+    }
+    // eslint-disable-next-line no-fallthrough
+    case 'tavern': {
+      const t = tavernFor(s, a);
+      if (t) return stop(s.places.door(t, t.doors[0], 1 + (hash32(a.seed, s.game.clock.day) % 9)).at, r() < 0.55 ? 'drink' : 'talk', 'talking', 14 + r() * 30);
+      return visit(s, a);
+    }
+    case 'procession': {
+      const l = s.processionWay();
+      if (l.length < 2) return visit(s, a);
+      // Muster at the head of the way, then walk it in file: each starts a little after the one before.
+      if (leg === 0) return stop(s.places.spot(l[0]!.x, l[0]!.z, a.id % 7), 'pray', 'idle', 0);
+      return stop(l[leg % l.length]!, 'pray', 'idle', 6 + (a.id % 9) * 1.3, { speed: 0.95 });
+    }
+    case 'home': return stop(a.home, 'idle', 'sleeping', 1e9, { indoors: true });
+    default: return visit(s, a);
+  }
+}
+
+function tavernFor(s: NpcSystem, a: Agent): Building | null {
+  let best: Building | null = null, bd = 260;
+  for (const t of s.places.taverns) {
+    const d = Math.hypot(t.x - a.home.x, t.z - a.home.z);
+    if (d < bd) { bd = d; best = t; }
+  }
+  return best;
+}
+
+/** Out and about: the well, a stall, a shrine, a seat in the shade, a street. */
+function visit(s: NpcSystem, a: Agent): Stop {
+  const r = a.rand;
+  if (a.looks.age === 'child') {
+    const g = s.places.playground(a), w = r() * 6.28, d = 2 + r() * 9;
+    const x = g.x + Math.cos(w) * d, z = g.z + Math.sin(w) * d;
+    const near = Math.hypot(a.position.x - g.x, a.position.z - g.z) < 20;
+    const p = s.game.city.walkable(x, z) ? { x, y: g.y, z } : { ...g };
+    return stop(p, r() < 0.3 ? 'wave' : 'idle', 'idle', r() < 0.2 ? 3 : 0.4, { speed: near ? 4.2 * a.fit : 2.6 });
+  }
+  // People drift to where there are people; and so there are people where the player is.
+  const pl = s.pl, close = !pl.away && Math.hypot(pl.x - a.home.x, pl.z - a.home.z) < 380 && r() < 0.65;
+  const cx = close ? pl.x : a.home.x, cz = close ? pl.z : a.home.z, reach = close ? 75 : 130;
+  let total = 0, got: Anchor | null = null;
+  if (r() < 0.75) for (const q of s.places.visits) {
+    const d = Math.abs(q.x - cx) + Math.abs(q.z - cz);
+    if (d > reach || d < 4) continue;
+    let w = VISIT[q.kind]!.weight;
+    if (q.kind === 'well' && a.looks.sex === 'f') w *= 3;
+    total += w;
+    if (r() * total < w) got = q;
+  }
+  if (got) {
+    const v = VISIT[got.kind]!, p = s.places.spot(got.x, got.z, 1 + (a.seed % 9));
+    const face = yawTo(got.x - p.x, got.z - p.z);
+    const fetch = got.kind === 'well' && (a.looks.sex === 'f' || a.role === 'slave');
+    if (fetch) a.leg = -1; // the next stop is home, with the water
+    return stop(p, v.pose, v.pose === 'talk' ? 'talking' : 'idle', v.secs[0] + r() * (v.secs[1] - v.secs[0]), { face, carry: fetch ? 'jar' : undefined });
+  }
+  for (let i = 0; i < 6; i++) {
+    const n = s.game.city.nearestNode(cx + (r() - 0.5) * reach * 1.8, cz + (r() - 0.5) * reach * 1.8);
+    if (Math.hypot(n.x - a.position.x, n.z - a.position.z) < 12) continue;
+    return stop(s.places.spot(n.x, n.z, a.seed % 5), 'idle', 'idle', 3 + r() * 10);
+  }
+  const q = s.game.city.randomStreetPoint(r, a.district ?? undefined);
+  return stop(s.places.spot(q.x, q.z), 'idle', 'idle', 4 + r() * 8);
+}
+
+function setStop(a: Agent, st: Stop) {
+  a.stop = st; a.phase = 'go'; a.route = null; a.routeAt = -1e9; a.stuckN = 0;
+  a.carry = st.carry ?? a.looks.carries ?? 'none';
+}
+
+function nextStop(s: NpcSystem, a: Agent) {
+  if (a.where === 'about' && a.leg === -1) { a.leg = 0; setStop(a, stop(a.home, 'idle', 'idle', 3, { carry: 'jar' })); return; }
+  setStop(a, chooseStop(s, a));
+}
+
+/** Common to both tiers: has the hour moved him on, is he done here? */
+function plan(s: NpcSystem, a: Agent) {
+  if (s.now >= a.thinkAt) {
+    a.thinkAt = s.now + 1.5 + (a.id % 7) * 0.1;
+    const w = whereNow(s, a);
+    if (w !== a.where) { a.where = w; a.leg = 0; if (a.indoors && w !== 'home') s.comeOut(a); setStop(a, chooseStop(s, a)); }
+  }
+  if (!a.stop) setStop(a, chooseStop(s, a));
+  if (a.phase === 'do' && s.now >= a.until) {
+    if (a.where === 'procession' && a.leg === 1 && s.game.clock.hour < 17.75) { a.until = s.now + 1; return; }
+    nextStop(s, a);
+  }
+}
+
+function arrive(s: NpcSystem, a: Agent) {
+  const st = a.stop!;
+  a.phase = 'do'; a.route = null;
+  a.until = s.now + st.secs;
+  if (st.indoors) s.goIn(a);
+}
+
+/** Near the player: walks every step of it. */
+export function tickDay(s: NpcSystem, a: Agent, dt: number) {
+  if (a.onRoof) return comeDown(s, a, dt);
+  plan(s, a);
+  const st = a.stop!, p = a.position;
+  const dx = st.x - p.x, dz = st.z - p.z, d = Math.hypot(dx, dz);
+  if (a.phase === 'do') {
+    if (d > 1.3) { a.phase = 'go'; return; }
+    a.state = st.state; a.pose = st.pose;
+    if (d > 0.45) steer(s, a, st.x, st.z, 0.7, dt); else stand(s, a, dt, st.face);
+    if (a.post?.kind === 'stall' && a.where === 'work') callWares(s, a);
+    else if (a.role === 'beggar' && a.d2 < 36) s.bark(a, L.BEG, 0, false, 25);
+    else if (a.where === 'procession' && a.d2 < 400) s.bark(a, L.HYMN, 0, true, 20);
+    return;
+  }
+  a.state = 'walking'; a.pose = 'idle';
+  const speed = st.speed ?? a.walk;
+  if (d < 0.5) return arrive(s, a);
+  if (d < 9 && !a.route && s.straight(a, st)) {
+    steer(s, a, st.x, st.z, speed, dt);
+    unstick(s, a, dt);
+    return;
+  }
+  if (!a.route) {
+    if (s.now - a.routeAt < 0.5) return stand(s, a, dt);
+    const r = s.path(p, st, false);
+    if (r) { a.route = r; a.routeAt = s.now; }
+    else if (r === null) { a.routeAt = s.now; if (++a.stuckN > 3) nextStop(s, a); }
+    if (!a.route) return stand(s, a, dt);
+  }
+  if (followRoute(s, a, speed, dt)) { a.route = null; if (d < 2.5) arrive(s, a); }
+  else if (!a.route) unstick(s, a, 2); // followRoute gave the way up
+}
+
+function unstick(s: NpcSystem, a: Agent, dt: number) {
+  a.stuckT += dt;
+  if (a.stuckT < 1.5) return;
+  const p = a.position, made = Math.hypot(p.x - a.mx, p.z - a.mz);
+  a.stuckT = 0; a.mx = p.x; a.mz = p.z;
+  if (made > 0.35) { a.stuckN = 0; return; }
+  if (++a.stuckN < 2) { a.slide = -a.slide; tryMove(s, a, Math.cos(a.id) * 0.1, Math.sin(a.id) * 0.1); return; }
+  a.stuckN = 0;
+  // Close enough will do; otherwise somewhere else, unless it is home or work he must reach.
+  const st = a.stop!;
+  if (Math.hypot(st.x - p.x, st.z - p.z) < 1.6) { st.x = p.x; st.z = p.z; arrive(s, a); }
+  else if (a.where === 'about') nextStop(s, a);
+  else { a.route = null; a.routeAt = -1e9; }
+}
+
+/** Far away: once a second, along the same streets, with no body. */
+export function tickDayFar(s: NpcSystem, a: Agent, dt: number) {
+  plan(s, a);
+  const st = a.stop!;
+  if (a.phase === 'do') { a.state = st.state; return; }
+  a.state = 'walking';
+  if (!a.route) {
+    const r = s.path(a.position, st, false);
+    if (r === undefined) return;
+    if (r === null) { a.position.x = st.x; a.position.y = st.y; a.position.z = st.z; return arrive(s, a); }
+    a.route = r; a.routeAt = s.now;
+  }
+  const x = a.position.x, z = a.position.z;
+  if (a.route.advance((st.speed ?? a.walk) * FAR_PACE * dt, a.position)) { a.position.x = st.x; a.position.y = st.y; a.position.z = st.z; arrive(s, a); }
+  else if (a.position.x !== x || a.position.z !== z) a.yaw = yawTo(a.position.x - x, a.position.z - z);
+}
+
+/** Put him where the hour wants him, at once (the start, a night slept through). */
+export function placeByHour(s: NpcSystem, a: Agent) {
+  a.where = whereNow(s, a);
+  a.leg = Math.floor(a.rand() * 4); a.route = null; a.react = null; a.partner = null; a.chatAt = s.now + a.rand() * 30;
+  if (a.where === 'procession') a.leg = 0;
+  if (a.looks.age === 'child' && a.where === 'about') { const g = s.places.playground(a); a.position.x = g.x; a.position.z = g.z; }
+  const st = chooseStop(s, a);
+  setStop(a, st);
+  a.position.x = st.x; a.position.y = st.y; a.position.z = st.z;
+  a.onRoof = false; a.hop = null; a.fall = 0; a.vx = a.vz = a.kx = a.kz = 0;
+  a.yaw = st.face ?? a.rand() * 6.28;
+  a.indoors = false; a.state = st.state;
+  a.thinkAt = s.now + a.rand() * 1.5;
+  arrive(s, a);
+  if (!st.indoors) a.until = s.now + a.rand() * Math.min(st.secs, 40);
+}
+
+function callWares(s: NpcSystem, a: Agent) {
+  if (a.d2 > 900 || s.now < a.callAt) return;
+  a.callAt = s.now + 14 + a.rand() * 22;
+  s.bark(a, L.wareLines(a.post?.what), 0, true);
+}

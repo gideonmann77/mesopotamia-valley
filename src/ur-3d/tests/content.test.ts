@@ -203,7 +203,7 @@ describe('nothing hidden gets out', () => {
     // (a street's name, an idiom, news a boatman tells openly).
     const open: string[] = [
       'on the last day of the month', 'by the life of the king it is', 'the wall of the ladies burial ground',
-      'to the lane of the oven men', 'at Larsa in a goldsmith s house', 'collect it and I can pay what I', 'house on the lane of the booths', 'the elders at the gate of Nanna',
+      'to the lane of the oven men', 'at Larsa in a goldsmith s house', 'house on the lane of the booths', 'the elders at the gate of Nanna',
     ];
     for (const p of [...v1('people'), ...v1('townspeople')] as any[]) {
       open.push(...Object.values(p.public) as string[]);

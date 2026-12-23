@@ -30,7 +30,7 @@ export class NeedsSystem implements System {
     this.game = game;
     game.events.on('day-started', () => this.warmed.clear());
     game.interact.add({
-      id: 'needs:hand', radius: 2, priority: -1, hold: 0.4,
+      id: 'needs:hand', radius: 2, priority: -0.8, hold: 0.4,
       position: () => beforeEyes(game),
       prompt: () => {
         const h = game.props.held, f = h && FARE[h.kind];
@@ -46,7 +46,7 @@ export class NeedsSystem implements System {
       },
     });
     game.interact.add({
-      id: 'needs:bag', radius: 2, priority: -5, hold: 0.4,
+      id: 'needs:bag', radius: 2, priority: -0.95, hold: 0.4,
       position: () => beforeEyes(game),
       // Offered only when it would do him good, so that it does not nag.
       prompt: () => { const f = game.player.health < 70 && !game.props.held && this.fromBag(); return f ? `${f.fare.verb} ${f.fare.name}` : null; },

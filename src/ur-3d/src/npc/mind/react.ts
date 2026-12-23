@@ -2,7 +2,7 @@ import type { CrimeEvent, NpcState, Vec3 } from '../../core/api';
 import type { Agent, ReactKind } from './agent';
 import * as L from './lines';
 import { beginOrder, flee } from './orders';
-import { stand, startHop, travel, tryMove, yawTo } from './move';
+import { stand, travel, tryMove, yawTo } from './move';
 import type { NpcSystem } from './system';
 
 /** What happens to people, and what they do about it without being told. */
@@ -132,7 +132,7 @@ function knocked(s: NpcSystem, a: Agent, dt: number) {
 }
 
 /** Pushed by the player or by another man falling against him. */
-export function shoved(s: NpcSystem, a: Agent, dir: Vec3, force: number, by: 'player' | number) {
+export function shoved(s: NpcSystem, a: Agent, dir: Vec3, force: number, by: 'player' | number, bump = false) {
   if (a.indoors || a.react?.kind === 'down') return;
   const l = Math.hypot(dir.x, dir.z) || 1;
   a.hop = null;
@@ -143,8 +143,8 @@ export function shoved(s: NpcSystem, a: Agent, dir: Vec3, force: number, by: 'pl
   a.falls = a.rand() < (force - 2) / 7 - steady;
   setReact(s, a, 'stumble', 0.7, a.position.x - dir.x, a.position.z - dir.z);
   if (by === 'player') {
-    a.regard = Math.max(-100, a.regard - 6);
-    a.after = !a.fighter || a.brave < 0.75 ? 'angry' : 'fight';
+    a.regard = Math.max(-100, a.regard - (bump ? 1 : 6));
+    a.after = bump || !a.fighter || a.brave < 0.75 ? 'angry' : 'fight';
   } else a.after = 'angry';
   s.game.events.emit('npc-shoved', { npc: a.id, by });
 }
@@ -239,7 +239,7 @@ export function dodge(s: NpcSystem, a: Agent) {
   const cross = ox * -uz + oz * ux;
   if (Math.abs(cross) > 1.15) return;
   if (d < 0.62) { // too late
-    shoved(s, a, { x: ux + ox * 0.6, y: 0, z: uz + oz * 0.6 }, 2.4, a.id);
+    shoved(s, a, { x: ux + ox * 0.6, y: 0, z: uz + oz * 0.6 }, 2.4, 'player', true);
     return;
   }
   const side = cross === 0 ? a.slide : Math.sign(cross), v = 3.6;
@@ -247,5 +247,3 @@ export function dodge(s: NpcSystem, a: Agent) {
   a.kx = -uz * side * v; a.kz = ux * side * v;
   s.bark(a, L.DODGE, 1, true);
 }
-
-export { startHop };

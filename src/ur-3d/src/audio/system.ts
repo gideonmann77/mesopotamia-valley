@@ -97,7 +97,7 @@ export class AudioSystem implements System, AudioApi {
   /** For the debug console and tools. */
   status() {
     const m = this.mix;
-    return { state: this.ctx?.state ?? 'none', live: m?.live ?? 0, played: m?.played ?? 0, beds: m?.bedLevels() ?? {}, place: this.scene?.place ?? null, sites: this.scene?.sites.map((s) => s.sound) ?? [], tension: this.tension };
+    return { state: this.ctx?.state ?? 'none', live: m?.live ?? 0, played: m?.played ?? 0, ready: m?.bank.size ?? 0, beds: m?.bedLevels() ?? {}, place: this.scene?.place ?? null, sites: this.scene?.sites.map((s) => s.sound) ?? [], tension: this.tension };
   }
   private get tension() { return this.told ?? tensionOf(this.heat); }
 
@@ -160,7 +160,7 @@ export class AudioSystem implements System, AudioApi {
     mix.listener(this.p, this.f, this.u);
     const quiet = g.paused, mv = clamp(g.settings.music ?? 0.8, 0, 1);
     // Under a chase the town falls back a little.
-    mix.setBus('ambience', quiet ? 0.2 : 1 - 0.3 * this.tension); mix.setBus('voice', quiet ? 0 : 1); mix.setBus('music', quiet ? mv * 0.3 : mv);
+    mix.setBus('ambience', quiet ? 0.15 : 0.75 - 0.22 * this.tension); mix.setBus('voice', quiet ? 0 : 1); mix.setBus('music', quiet ? mv * 0.3 : mv);
     mix.bank.pump();
     if ((this.senseIn -= dt) <= 0 || !this.scene) { this.senseIn = 0.5; try { this.scene = this.sense(); } catch (e) { if (!this.warned) { this.warned = true; console.warn('[audio] cannot read the scene', e); } } }
     this.speakLines();

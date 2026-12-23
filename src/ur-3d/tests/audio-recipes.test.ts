@@ -54,6 +54,17 @@ describe('character', () => {
     expect(f('m', 'adult', true).band(500, 3000)).toBeGreaterThan(man.band(500, 3000));
     expect(man.dur).toBeGreaterThan(0.6); expect(man.dur).toBeLessThan(2.2);
   });
+  it('strings and pipe are in tune within 8 cents', () => {
+    for (const [n, f] of [['lyre_low', 110], ['lyre_mid', 220], ['lyre_high', 440], ['pipe', 330]] as const) {
+      const { data, sr } = render(n)!, from = Math.round(sr * 0.4), W = 12000, p = sr / f;
+      const ac = (lag: number) => { let s = 0; for (let i = 0; i < W; i++) s += data[from + i]! * data[from + i + lag]!; return s; };
+      // Look eight periods out, so one sample of lag is a small fraction of a cent-scale error.
+      let best = 0, at = 0;
+      for (let lag = Math.floor(p * 8 * 0.97); lag <= Math.ceil(p * 8 * 1.03); lag++) { const v = ac(lag); if (v > best) { best = v; at = lag; } }
+      const a = ac(at - 1), b = ac(at), c = ac(at + 1), lag = at + (a - c) / (2 * (a - 2 * b + c));
+      expect(Math.abs(1200 * Math.log2(((sr * 8) / lag) / f)), n).toBeLessThan(8);
+    }
+  });
   it('loops join without a click', () => {
     for (const n of NAMES.filter((x) => RECIPES[x]!.loop)) {
       const { data } = render(n)!; let step = 0;

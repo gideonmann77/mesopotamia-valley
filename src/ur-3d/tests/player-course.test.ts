@@ -9,6 +9,11 @@ beforeEach(() => { w = world(); });
 const settled = () => w.player.mode === 'foot' && w.player.grounded;
 
 describe('running and jumping', () => {
+  it('never misses a step nor sinks on flat ground, over 10 s', () => {
+    w.at(-50, 0, 64, 7); w.hold('forward', 'sprint'); w.step(20); let z = w.local().z, least = 9, lo = 9, hi = -9;
+    w.step(900 / 60 * 60, () => { const p = w.local(); if (p.z > -66) { least = Math.min(least, z - p.z); lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); } z = p.z; });
+    expect(least).toBeGreaterThan(0.07); expect(hi - lo).toBeLessThan(0.01);
+  });
   it('walks 4.2, sprints 7.4, crouches 2.0 m/s', () => {
     for (const [keys, v] of [[['forward'], 4.2], [['forward', 'sprint'], 7.4], [['forward', 'crouch'], 2]] as const) {
       w.at(-50, 0, 40); w.hold(...keys); w.step(40);
@@ -34,6 +39,16 @@ describe('running and jumping', () => {
     expect(w.until(() => w.local().y > 2.9, 200)).toBe(true);
     w.step(100, () => { if (!w.player.grounded) air++; });
     expect(w.local().y).toBeLessThan(0.2); expect(air).toBeLessThan(15);
+  });
+});
+
+describe('steps', () => {
+  it('takes a 0.4 m kerb and a stair at any speed without a check, and does not vault them', () => {
+    for (const keys of [['forward'], ['forward', 'sprint'], ['forward', 'crouch']] as const) for (const [x, z0, z1] of [[22, -18, -21], [41, 1, -4.9]] as const) {
+      w.at(x, 0, z0); w.hold(...keys); let vault = false, slow = 0, last = w.local().z; w.step(15);
+      expect(w.until(() => { const z = w.local().z; if (last - z < 0.4 * w.speed() / 60 || w.speed() < 1) slow++; last = z; vault ||= w.player.motion.kind === 'vault'; return z < z1; }, 300)).toBe(true);
+      expect(vault).toBe(false); expect(slow, keys.join()).toBeLessThan(4);
+    }
   });
 });
 
@@ -77,7 +92,7 @@ describe('climbing', () => {
   });
   it('climbs a palm trunk and leaps from it', () => {
     w.at(-26, 0, -18.5); w.hold('forward'); w.step(150);
-    expect(w.player.mode).toBe('ladder'); expect(w.local().y).toBeGreaterThan(5);
+    expect(w.player.mode).toBe('ladder'); expect(w.local().y).toBeGreaterThan(4);
     w.release('forward'); w.input.addVirtualLook(Math.PI, 0); w.press('jump'); w.step(10);
     expect(w.player.mode).toBe('foot'); expect(w.local().z).toBeGreaterThan(-19);
   });

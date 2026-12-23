@@ -10,7 +10,7 @@ async function world(opts: Parameters<typeof fakeGame>[0] & { fill?: number; gua
   const sys = new NpcSystem({ bodies: nullBodies, fill: opts.fill ?? 0, guards: opts.guards ?? false, placeholder: 0 });
   await sys.init(game);
   const step = (n: number, each?: (i: number) => void) => {
-    for (let i = 0; i < n; i++) { each?.(i); game.clock.advance(DT); sys.fixedUpdate(DT); (game as any).tick++; }
+    for (let i = 0; i < n; i++) { each?.(i); (game.clock as any).advance(DT); sys.fixedUpdate(DT); (game as any).tick++; }
   };
   return { game, sys, step, npcs: game.npcs };
 }
@@ -186,7 +186,7 @@ describe('orders', () => {
   });
   it('loses him, goes where he was last seen, searches, and gives up', async () => {
     const w = await world();
-    const n = w.npcs.spawn(actor({ role: 'watch' }));
+    const n = w.npcs.spawn(actor({ role: 'watch', scripted: false }));
     put(w.game, 0, -20);
     w.npcs.order(n.id, { kind: 'chase', target: 'player', search: 6 });
     w.step(40);

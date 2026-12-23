@@ -98,7 +98,7 @@ function charge(c: Charge, tariff: readonly PenaltyData[]) {
   if (!p) return l;
   const due = p.basis === 'all_silver' ? 0
     : p.basis === 'value' ? Math.ceil(Math.max(0, c.value) * (p.multiple ?? 1)) : p.grains ?? l.due;
-  return { ...l, due, law: p.ref ? `${p.ref}: ${p.law}` : p.law };
+  return { ...l, due, law: p.ref ?? 'the judges’ own fine' };
 }
 
 export function judge(charges: readonly Charge[], purse: Purse, tariff: readonly PenaltyData[] = []): JudgmentData {

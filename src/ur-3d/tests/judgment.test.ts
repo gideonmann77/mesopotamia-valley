@@ -89,7 +89,7 @@ describe('the content\'s tariff', () => {
   ];
   const one = (x: Partial<Charge> & Pick<Charge, 'offence'>) => judge([c(x)], rich, tariff);
   it('sets the amounts where it has a line, by victim and owner', () => {
-    expect(one({ offence: 'theft', value: 10 }).lines[0]).toMatchObject({ due: 50, law: 'LH 8: x' });
+    expect(one({ offence: 'theft', value: 10 }).lines[0]).toMatchObject({ due: 50, law: 'LH 8' });
     expect(one({ offence: 'temple_theft', value: 10 })).toMatchObject({ total: 0, fromPurse: rich.grains, labourDays: 30 });
     expect(one({ offence: 'strike', victimClass: 'wardum' }).total).toBe(42);
     expect(one({ offence: 'strike', superior: true }).lashes).toBe(60);

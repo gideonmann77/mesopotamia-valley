@@ -130,7 +130,6 @@ export class TradeSystem implements System, TradeApi {
     this.sold.set(k, (this.sold.get(k) ?? 0) + qty / this.batch(good));
     g.wallet.add(pay, `sold ${good.name.toLowerCase()}`);
     if (n.id !== this.fence) n.regard = Math.min(100, n.regard + 1);
-    g.audio.play('silver', { at: n.position });
   }
 
   fixedUpdate() {

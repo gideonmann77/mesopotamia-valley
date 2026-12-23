@@ -32,7 +32,7 @@ export class Mixer {
   private beds = new Map<string, Bed>();
   private rate = new RateLimit();
   private ear: Vec3 = { x: 0, y: 0, z: 0 };
-  private busLevel: Record<Bus, number> = { ambience: 1, sfx: 1, voice: 1, music: 0.8 };
+  private busLevel: Record<Bus, number> = { ambience: 0.75, sfx: 1, voice: 1, music: 0.8 };
   /** True if a wall stands between the ear and a point (set by the system; optional). */
   occluded: ((p: Vec3) => boolean) | null = null;
   /** Source nodes alive now, for leak checks. */
@@ -45,7 +45,11 @@ export class Mixer {
     this.limiter = ctx.createDynamicsCompressor();
     this.limiter.threshold.value = -9; this.limiter.knee.value = 6; this.limiter.ratio.value = 14; this.limiter.attack.value = 0.003; this.limiter.release.value = 0.18;
     this.master = ctx.createGain();
-    this.master.connect(this.limiter); this.limiter.connect(ctx.destination);
+    // Peaks faster than the limiter's attack are rounded off, so the output cannot exceed 0.94.
+    const round = ctx.createWaveShaper(), curve = new Float32Array(1025);
+    for (let i = 0; i < 1025; i++) { const x = i / 512 - 1, a = Math.abs(x); curve[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.24 * Math.sin(((a - 0.7) / 0.3) * (Math.PI / 2))); }
+    round.curve = curve;
+    this.master.connect(this.limiter); this.limiter.connect(round); round.connect(ctx.destination);
     this.wet = ctx.createGain(); this.wet.gain.value = 0.1;
     const rev = ctx.createConvolver(); rev.normalize = true; rev.buffer = this.impulse();
     this.wet.connect(rev); rev.connect(this.master);

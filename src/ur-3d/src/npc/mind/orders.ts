@@ -71,7 +71,7 @@ function follow(s: NpcSystem, a: Agent, o: Extract<NpcOrder, { kind: 'follow' }>
   const d = Math.hypot(t.x - a.position.x, t.z - a.position.z), keep = o.distance ?? 2.2;
   if (d < keep) return stand(s, a, dt, yawTo(t.x - a.position.x, t.z - a.position.z));
   // Hurries only as much as the gap asks.
-  const speed = d > keep + 5 && o.run !== false ? a.run : Math.min(a.run, a.walk * 1.15 + Math.max(0, d - keep) * 0.9);
+  const speed = d > keep + 5 && o.run !== false ? a.run : Math.min(a.run, a.walk * 1.15 + Math.max(0, d - keep) * 1.7);
   travel(s, a, t, speed, dt, { replan: 0.5, reach: keep * 0.9 });
 }
 
@@ -275,7 +275,7 @@ function search(s: NpcSystem, a: Agent, dt: number) {
     const w = s.whoSaw(a);
     if (w) {
       c.at.x = w.sawX; c.at.y = w.sawY; c.at.z = w.sawZ;
-      s.setReact(w, 'gawk', 2.5, w.sawX, w.sawZ, true);
+      if (!w.react && (w.order.kind === 'default' || w.order.kind === 'stay')) s.setReact(w, 'gawk', 2.5, w.sawX, w.sawZ, true);
       s.bark(w, L.POINTED, 3, true);
       s.game.events.emit('player-pointed-out', { by: w.id, to: a.id, at: { ...c.at } });
       w.sawPlayerT = -1e9; // told once

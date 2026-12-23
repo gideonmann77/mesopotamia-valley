@@ -31,7 +31,7 @@ export const FIRST = 0.03;
  * `h[i]` is the ground height at FIRST + i*SAMPLE behind the face; Infinity where solid
  * reaches above the hands; -Infinity where there is no floor in range.
  */
-export function readProfile(h: readonly number[], maxY: number, maxDrop: number): Profile | null {
+export function readProfile(h: readonly number[], maxY: number, maxDrop: number, flat = 0.55): Profile | null {
   const at = (i: number) => FIRST + i * SAMPLE;
   if (!h.length || h[0]! > maxY || h[0] === -Infinity) return null;
   let i = 0, peak = h[0]!;
@@ -41,7 +41,7 @@ export function readProfile(h: readonly number[], maxY: number, maxDrop: number)
     peak = Math.max(peak, h[i]!, h[j]!);
     const len = at(j) - at(i);
     const next = h[j + 1];
-    if (next === undefined || len >= 0.55) {
+    if (next === undefined || len >= flat) {
       const k = Math.min(j, i + 3);
       return { s: at(k), standY: h[k]!, peakY: peak, over: i > 0 && h[k]! < peak - 0.2, depth: i > 0 ? at(i) : at(j), dropBeyond: 0 };
     }
@@ -72,7 +72,9 @@ export interface Ledge extends Profile {
   tag: ColliderTag;
 }
 
-export interface LedgeQuery { maxRise: number; minRise: number; reach: number; maxDrop?: number; skipLadders?: boolean }
+export interface LedgeQuery { maxRise: number; minRise: number; reach: number; maxDrop?: number; skipLadders?: boolean;
+  /** Depth from which a top is a place to stand on rather than a thing to go over (default 0.55). */
+  flat?: number }
 
 export function findLedge(ph: PhysicsApi, feet: Vec3, dir: { x: number; z: number }, q: LedgeQuery): Ledge | null {
   const up = ph.raycast({ x: feet.x, y: feet.y + 0.9, z: feet.z }, UP, q.maxRise + 1.4, Layer.World);
@@ -115,7 +117,10 @@ function overFace(ph: PhysicsApi, feet: Vec3, f: { d: number; y: number; p: Vec3
   }
   // A thin rail or a ladder's stile can slip between the first sample and the face.
   if (profile[0]! < f.y - 0.06) return null;
-  const p = readProfile(profile, maxY, maxDrop);
+  // A stair: the next tread is an ordinary step up from the one before it.
+  const tread = ph.raycast({ x: f.p.x - inX * 0.08, y: y0, z: f.p.z - inZ * 0.08 }, DOWN, y0 - feet.y + 0.5, Layer.World);
+  if (tread && tread.normal.y > 0.6 && profile[0]! - tread.point.y <= T.stepUp + 0.02) return null;
+  const p = readProfile(profile, maxY, maxDrop, q.flat);
   if (!p) return null;
   const rise = p.peakY - feet.y;
   if (rise < q.minRise || rise > q.maxRise + 0.02) return null;

@@ -18,7 +18,10 @@ const all = await page.evaluate(() => window.__uiDemo.names);
 for (const n of opt('names') ? opt('names').split(',') : all) {
   await page.evaluate((name) => { window.__uiDemo.show(name); window.__ur.step(2); window.__ur.step(1); window.__ur.render(); }, n);
   await page.waitForTimeout(1000);
-  await page.screenshot({ path: `shots/ui/${tag}-${n}.png` });
+  for (let i = 0; i < 3; i++) {
+    try { await page.screenshot({ path: `shots/ui/${tag}-${n}.png`, timeout: 60000 }); break; }
+    catch (e) { console.log(`[retry] ${n}: ${String(e.message).split('\n')[0]}`); }
+  }
   // let banners and notices run out before the next one
   await page.evaluate(() => { window.__uiDemo.show('quiet'); for (let i = 0; i < 4; i++) window.__ur.step(1000); });
 }

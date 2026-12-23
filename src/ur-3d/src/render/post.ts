@@ -1,0 +1,44 @@
+import * as THREE from 'three';
+import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, FXAAEffect, KernelSize, RenderPass, SMAAEffect, SMAAPreset } from 'postprocessing';
+import { N8AOPostPass } from 'n8ao';
+import { TONE_GLSL } from './chunks';
+
+class FilmEffect extends Effect {
+  constructor() {
+    super('UrFilm', 'uniform float uExposure; uniform float uVignette;\n' + TONE_GLSL + /* glsl */`
+      void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor ) {
+        vec3 c = urGrade( urFilm( inputColor.rgb * uExposure ) );
+        vec2 q = ( uv - 0.5 ) * vec2( 1.0, 0.86 );
+        c *= 1.0 - uVignette * smoothstep( 0.10, 0.62, dot( q, q ) * 2.0 );
+        outputColor = vec4( c, inputColor.a );
+      }`, { blendFunction: BlendFunction.SET, uniforms: new Map<string, THREE.Uniform>([['uExposure', new THREE.Uniform(1)], ['uVignette', new THREE.Uniform(0.34)]]) });
+  }
+  set exposure(v: number) { this.uniforms.get('uExposure')!.value = v; }
+}
+
+/** Ambient occlusion → bloom + film curve → edge smoothing. */
+export class Post {
+  readonly composer: EffectComposer;
+  private film = new FilmEffect(); private bloom: BloomEffect; readonly ao: any;
+
+  constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, high: boolean) {
+    this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0, stencilBuffer: false });
+    this.composer.addPass(new RenderPass(scene, camera));
+    const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+    this.ao = new (N8AOPostPass as any)(scene, camera, s.x, s.y);
+    const c = this.ao.configuration;
+    c.transparencyAware = false; c.gammaCorrection = false; c.halfRes = true; c.depthAwareUpsampling = true;
+    this.ao.setQualityMode(high ? 'Medium' : 'Performance');
+    c.aoRadius = 1.7; c.distanceFalloff = 1; c.intensity = high ? 2.6 : 2.3; c.color = new THREE.Color(0x1a0f08);
+    this.composer.addPass(this.ao);
+    this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.95, luminanceSmoothing: 0.35, intensity: 0.5, radius: 0.72, levels: high ? 7 : 6, kernelSize: KernelSize.MEDIUM, blendFunction: BlendFunction.ADD });
+    const grade = new EffectPass(camera, this.bloom, this.film);
+    this.composer.addPass(grade);
+    const aa = new EffectPass(camera, high ? new SMAAEffect({ preset: SMAAPreset.MEDIUM }) : new FXAAEffect());
+    aa.dithering = true;
+    this.composer.addPass(aa);
+  }
+  setSize(w: number, h: number) { this.composer.setSize(w, h, false); }
+  render(dt: number, exposure: number, bloom: number) { this.film.exposure = exposure; this.bloom.intensity = bloom; this.composer.render(dt); }
+  dispose() { this.composer.dispose(); }
+}

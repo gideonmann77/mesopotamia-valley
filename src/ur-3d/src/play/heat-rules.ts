@@ -145,3 +145,12 @@ export function isEvading(me: Vec2, vel: Vec2, caller: Vec2): boolean {
   const dx = me.x - caller.x, dz = me.z - caller.z, d = Math.hypot(dx, dz) || 1;
   return (vel.x * dx + vel.z * dz) / (speed * d) > 0.3;
 }
+
+/**
+ * Hidden, as opposed to merely crouching or out at night: in reeds or a crowd, which halve
+ * `visibility` once more (player module). Thresholds sit just above those products.
+ */
+export function isHidden(visibility: number, crouching: boolean, daylight: number): boolean {
+  const cover = daylight > 0.35 ? 0.51 : 0.28;
+  return visibility <= (crouching ? cover / 2 : cover);
+}

@@ -1,12 +1,14 @@
-import { appendFileSync } from 'node:fs';
-const L=(x:any)=>appendFileSync('/tmp/claude-1000/s/038360846410/scratchpad/dbg.txt',x+'\n');
+import { appendFileSync, writeFileSync } from 'node:fs';
+const F='/tmp/claude-1000/s/038360846410/scratchpad/dbg.txt'; writeFileSync(F,'');
+const L=(x:any)=>appendFileSync(F,x+'\n');
 import { it } from 'vitest';
 import { initRapier } from '../src/physics/world';
 import { world } from './player-harness';
-it('dbg', async () => { await initRapier(); const w = world();
- for (const z0 of [6,-7]) { w.at(22,0,z0); w.hold('forward','sprint'); const out:string[]=[];
- for (let i=0;i<75;i++){ w.step(); const p=w.local(); out.push(`${p.z.toFixed(2)},${p.y.toFixed(2)},${w.speed().toFixed(1)},${w.player.mode[0]}${w.player.motion.kind[0]}`);} L(out.join(' ')); } 
- w.at(57,-1,-10); w.step(30); const O={x:0,y:150,z:0}; const shore = { x: 62, y: O.y + 1.2, z: - 10 };
- w.game.boats = { near: () => [{ id: 9, position: w.player.position }], board: () => true, leave: () => { w.game.events.emit('boat-left', { boat: 9 }); return shore; }, drive: () => ({ position: { x: O.x + 57, y: O.y, z: O.z - 10 }, yaw: 0, speed: 0 }) } as any;
- w.press('use'); w.step(10); w.hold('use'); for(let i=0;i<12;i++){w.step(); L(JSON.stringify(w.local())+w.player.mode+w.player.grounded);}
+it('dbg', async () => { await initRapier(); const w=world();
+ const trace=(n:number)=>{const o:string[]=[]; for(let i=0;i<n;i++){w.step(); const p=w.local(); o.push(`${p.x.toFixed(1)},${p.y.toFixed(2)},${p.z.toFixed(2)},${w.speed().toFixed(1)},${w.player.mode[0]}${w.player.motion.kind[0]}${w.player.grounded?'':'^'}`);} L(o.join(' ')+'\n');};
+ L('guard'); w.at(-18,3.4,-5); w.hold('forward','sprint'); trace(50);
+ L('stairs'); w.at(41,0,1.5); w.hold('forward','sprint'); trace(60);
+ L('kerb'); w.at(22,0,-17); w.hold('forward','sprint'); trace(60);
+ L('stairs walk'); w.at(41,0,0.8); w.hold('forward'); trace(60); L('house'); w.at(-18,0,5); w.hold('forward','sprint'); w.until(()=>w.local().z<1.5); w.press('jump'); trace(60);
+ L('roofline'); w.at(-18,3.4,-2); w.hold('forward','sprint'); w.until(()=>w.local().z<-6.9); w.press('jump'); trace(50);
 });

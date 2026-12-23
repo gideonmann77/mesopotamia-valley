@@ -10,6 +10,7 @@ import {
   airVelocity, clamp, fallDamage, fallFrom, groundVelocity, lerp, mantlePath, mantleTime, smooth,
   vaultPath, visibilityOf, wrapAngle,
 } from './motion';
+import { Mover } from './mover';
 import { JUMP_SPEED, T } from './tuning';
 
 const DT = 1 / 60;
@@ -45,6 +46,7 @@ export class Player implements System, PlayerApi {
 
   private game!: Game;
   private body!: CharacterBody;
+  private mover!: Mover;
   private rig = new CameraRig();
   private hands!: Hands;
   private interact!: Interact;
@@ -91,6 +93,7 @@ export class Player implements System, PlayerApi {
     this.game = game;
     const s = this.startAt ?? game.city.plan.start;
     this.body = game.physics.createCharacter({ x: s.x, y: s.y + T.height / 2 + 0.05, z: s.z }, T.radius, T.height);
+    this.mover = new Mover(game.physics, this.body);
     this.yaw = s.yaw;
     this.interact = new Interact(game);
     this.hands = new Hands(game);
@@ -344,14 +347,14 @@ export class Player implements System, PlayerApi {
     if (this.grounded) this.coyote = T.coyote; else this.coyote = Math.max(0, this.coyote - dt);
 
     if (!frozen && this.buffer > 0 && (this.grounded || this.coyote > 0)) {
-      const l = findLedge(ph, f, dir, { minRise: T.stepUp + 0.02, maxRise: T.mantleStand, reach: T.radius + 0.4 + speed * 0.08, maxDrop: 2.2, skipLadders: true });
+      const l = findLedge(ph, f, dir, { minRise: T.stepUp + 0.02, maxRise: T.mantleStand, reach: T.radius + 0.4 + speed * 0.08, maxDrop: 2.2, skipLadders: true, flat: speed > 3 ? 1.05 : undefined });
       if (l && this.takeLedge(l, f, speed, dir, true)) return;
       if (this._mode === 'sliding' || this.crouching) {
         if (this.stand(T.height)) { if (this._mode === 'sliding') this._mode = 'foot'; this.crouching = false; }
       }
       if (this.body.height > T.crouchHeight) { this.jump(f); }
     } else if (this.grounded && pushing && speed > 4.6 && this._mode === 'foot' && !this.crouching && this.vel.x * dir.x + this.vel.z * dir.z > 4) {
-      const l = findLedge(ph, f, dir, { minRise: T.stepUp + 0.02, maxRise: T.vaultHeight + 0.05, reach: T.radius + 0.12 + speed * 0.07, maxDrop: 2.2, skipLadders: true });
+      const l = findLedge(ph, f, dir, { minRise: T.stepUp + 0.02, maxRise: T.vaultHeight + 0.05, reach: T.radius + 0.12 + speed * 0.07, maxDrop: 2.2, skipLadders: true, flat: 1.05 });
       // A roof's edge with a street below it holds him back unless he jumps.
       if (l && l.dropBeyond < 1.9 && this.takeLedge(l, f, speed, dir, false)) return;
     }
@@ -402,14 +405,14 @@ export class Player implements System, PlayerApi {
     const wasGrounded = this.grounded, vy0 = this.vel.y;
     const rising = this.vel.y > 0;
     let dy: number;
-    if (wasGrounded && !rising) { this.vel.y = -2; dy = -2 * dt; }
+    if (wasGrounded && !rising) { this.vel.y = 0; dy = 0; }
     else {
       const g = rising ? T.gravityUp : T.gravityDown;
       dy = this.vel.y * dt - 0.5 * g * dt * dt;
       this.vel.y = Math.max(-T.maxFall, this.vel.y - g * dt);
     }
     const want = { x: (this.vel.x + (flow?.x ?? 0)) * dt, y: dy, z: (this.vel.z + (flow?.z ?? 0)) * dt };
-    const r = this.body.move(want, { snap: wasGrounded && !rising ? 0.35 : 0, stepHeight: wasGrounded ? T.stepUp : 0.12 });
+    const r = wasGrounded && !rising ? this.mover.walk(want.x, want.z, 0.35) : this.mover.fly(want);
     this.bump(r, want, dt);
     const p = this.position;
     this.grounded = r.grounded && !(rising && this.vel.y > 0.5);
@@ -422,7 +425,7 @@ export class Player implements System, PlayerApi {
       if (!wasGrounded) this.land(p, vy0);
       this.resetAir();
     } else {
-      if (wasGrounded && !this.jumped) { this.takeoffY = f.y; this.peakY = f.y; this.vel.y = Math.min(0, this.vel.y + 2); }
+      if (wasGrounded && !this.jumped) { this.takeoffY = f.y; this.peakY = f.y; }
       this.airTime += dt;
       this.peakY = Math.max(this.peakY, p.y);
     }
@@ -488,9 +491,15 @@ export class Player implements System, PlayerApi {
       return true;
     }
     if (jumping && fast && l.rise < 0.95 && !l.over) return false; // a jump clears it
-    const out = Math.min(keep, l.rise > 1.2 ? 3.4 : keep) || 0;
-    const dur = l.rise <= T.vaultHeight && fast ? clamp(run / keep, 0.14, mantleTime(l.rise)) : mantleTime(l.rise);
-    this.begin({ kind: 'mantle', t: 0, dur, from: f, peakY: Math.max(l.peakY, f.y), to: l.stand, exit: { x: dir.x * out, y: 0, z: dir.z * out }, crouch: l.crouch });
+    // He comes over the edge already moving, if that is what the player is asking for.
+    const wants = this.wish().m > 0.3;
+    const out = wants ? (this.game.input.down('sprint') ? 4.6 : 3) : 0;
+    if (fast && l.rise <= T.vaultHeight + 0.05 && !l.crouch) {
+      // Bounding up onto something low without breaking stride.
+      this.begin({ kind: 'vault', t: 0, dur: clamp(run / keep, 0.1, 0.45), from: f, peakY: l.peakY, to: l.stand, exit: { x: dir.x * keep, y: 0, z: dir.z * keep }, crouch: false });
+      return true;
+    }
+    this.begin({ kind: 'mantle', t: 0, dur: mantleTime(l.rise), from: f, peakY: Math.max(l.peakY, f.y), to: l.stand, exit: { x: dir.x * out, y: 0, z: dir.z * out }, crouch: l.crouch });
     return true;
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HeatMeter, bandTop, bribePrice, canBribe, classify, isEvading, levelOf, pointsFor, rosterFor, searchSeconds,
+  HeatMeter, bandTop, bribePrice, canBribe, classify, isEvading, isHidden, levelOf, pointsFor, rosterFor, searchSeconds,
 } from '../src/play/heat-rules';
 import type { CrimeEvent } from '../src/core/api';
 
@@ -115,4 +115,10 @@ describe('running from the watch', () => {
     expect(isEvading(me, { x: 3, z: 0 }, him)).toBe(false);
     expect(isEvading(me, { x: -7, z: 0 }, him)).toBe(false);
   });
+});
+
+it('hidden means cover, not only crouching', () => {
+  expect(isHidden(1, false, 1)).toBe(false); expect(isHidden(0.5, true, 1)).toBe(false);
+  expect(isHidden(0.5, false, 1)).toBe(true); expect(isHidden(0.25, true, 1)).toBe(true);
+  expect(isHidden(0.4, false, 0)).toBe(false); expect(isHidden(0.2, false, 0)).toBe(true);
 });

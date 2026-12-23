@@ -1,7 +1,7 @@
 import type { CrimeEvent, Game, GameEvents, HeatApi, Npc, NpcId, System } from '../core/api';
 import { Dispatch } from './heat-dispatch';
 import {
-  BRIBE_REACH, HeatMeter, bribePrice, canBribe, classify, isEvading, pointsFor, type HeatRecord,
+  BRIBE_REACH, HeatMeter, bribePrice, canBribe, classify, isEvading, isHidden, pointsFor, type HeatRecord,
 } from './heat-rules';
 import { beforeEyes, flat } from './heat-util';
 
@@ -55,7 +55,7 @@ export class HeatSystem implements System, HeatApi {
       onUse: () => { this.bribe(); },
     });
     game.interact.add({
-      id: 'heat:cloak', radius: 2, priority: -2, hold: 0.8,
+      id: 'heat:cloak', radius: 2, priority: -0.9, hold: 0.8,
       position: () => beforeEyes(game),
       prompt: () => (this.level > 0 && !this._seen && this.chase.cloak === 'none' && [...CLOAKS].some((c) => game.wallet.has(c)) ? 'Change your cloak' : null),
       onUse: () => this.gotCloak(),
@@ -77,7 +77,6 @@ export class HeatSystem implements System, HeatApi {
     const n = this.bribable(), g = this.game;
     if (!n || !g.wallet.pay(bribePrice(this.level), 'a gift to the watchman')) return false;
     g.npcs.say(n.id, 'I saw a man run the other way. Atlak! Go!');
-    g.audio.play('silver', { at: n.position });
     this.quiet = 6;
     this.clear();
     if (g.codex.entry('codex.bribery')) g.codex.discover('codex.bribery');
@@ -169,7 +168,7 @@ export class HeatSystem implements System, HeatApi {
   private wellHidden(): boolean {
     const g = this.game, p = g.player.position;
     if (this.chase.cloak === 'worn') return true;
-    if (g.player.visibility < 0.25) return true;
+    if (isHidden(g.player.visibility, g.player.crouching, g.clock.daylight) || g.city.waterAt(p.x, p.z)?.kind === 'marsh') return true;
     if (g.city.buildingAt(p.x, p.z) === g.city.plan.home) return true;
     return g.player.grounded && p.y - g.city.heightAt(p.x, p.z) > 2.5;
   }

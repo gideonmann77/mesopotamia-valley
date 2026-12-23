@@ -1,0 +1,681 @@
+import type {
+  Game, Looks, Npc, NpcApi, NpcId, NpcOrder, PersonData, SpawnNpc, System, Vec3,
+} from '../../core/api';
+import { hash32, mulberry32 } from '../../core/rng';
+import type { AnimName, Bodies, CreateBodies } from '../body/api';
+import { Agent, type ReactKind } from './agent';
+import { fillerCast, guard, looksFor, placeholderCast } from './cast';
+import { Places, placeByHour, tickDay, tickDayFar } from './daily';
+import { StreetGraph } from './graph';
+import { SpatialHash } from './hash';
+import * as L from './lines';
+import { followRoute, lineClear, tickHop } from './move';
+import { beginOrder, tickOrder } from './orders';
+import { inCone, sightRange } from './perception';
+import { dodge, endReact, endTalk, onCrime, setReact, shoved, struck, tickReact } from './react';
+import { rng } from '../../core/rng';
+import { Route } from './route';
+
+/**
+ * The people of Ur (docs/v2/play.md §5, §8): who they are, where they are at this hour, what
+ * they see and what they do about it. Near the player each is simulated in full; the rest
+ * keep their day in the abstract, a position moved along the streets once a second.
+ */
+const ACTIVE_IN = 125, ACTIVE_OUT = 150;
+const HEAR = 14, HEAR_SHOUT = 30;
+/** Invented neighbours that fill out the named cast. */
+const FILL = 240;
+
+export interface NpcOptions {
+  bodies: CreateBodies;
+  /** How many invented neighbours (default 240). */
+  fill?: number;
+  /** Spawn the watch and the soldiers (default yes). */
+  guards?: boolean;
+  /** Size of the stand-in cast when no content is loaded (default 120). */
+  placeholder?: number;
+}
+
+interface PlayerView extends Vec3 { vx: number; vz: number; speed: number; high: boolean; away: boolean }
+interface Chat { a: Agent; b: Agent; at: number; step: number; until: number }
+
+export class NpcSystem implements System, NpcApi {
+  readonly name = 'npcs';
+  game!: Game;
+  now = 0;
+  readonly list: Agent[] = [];
+  readonly hash = new SpatialHash(3, 1024);
+  graph!: StreetGraph;
+  places!: Places;
+  bodies: Bodies | null = null;
+  rand: () => number = () => 0.5;
+  /** The player as the people see him, refreshed each step. */
+  readonly pl: PlayerView = { x: 0, y: 0, z: 0, vx: 0, vz: 0, speed: 0, high: false, away: false };
+  /** Where a chaser stood when one last had the player in sight. */
+  readonly sighting = { t: -1e9, x: 0, z: 0 };
+  readonly goal: Vec3 = { x: 0, y: 0, z: 0 };
+  readonly witnesses: Agent[] = [];
+  /** Thefts nobody saw: the owner will notice within the minute. */
+  readonly missed: { id: NpcId; at: number }[] = [];
+
+  private ids = new Map<NpcId, Agent>();
+  private persons = new Map<string, Agent>();
+  private nextId = 1;
+  private seed = 1;
+  private tick = 0;
+  private paths = 0;
+  private lastElapsed = 0;
+  private order_: Agent[] = [];
+  private active: Agent[] = [];
+  private chats: Chat[] = [];
+  private barkAt = -1e9; private barkPri = 0;
+  private range = 35;
+  private saved: Record<string, [number, number, number]> | null = null;
+  private way: Vec3[] | null = null;
+  private scratch = new Int32Array(48);
+  private chasing = 0;
+
+  constructor(private opts: NpcOptions) {}
+
+  // ───────────── boot ─────────────
+
+  async init(game: Game) {
+    this.game = game;
+    this.seed = game.city.plan.seed;
+    this.rand = mulberry32(hash32(this.seed, 'npcs'));
+    this.graph = new StreetGraph(game.city.plan);
+    this.places = new Places(game.city);
+    this.bodies = await this.opts.bodies(game);
+    this.populate();
+    game.npcs = this;
+    game.events.on('crime', (e) => onCrime(this, e));
+    game.events.on('hour', () => this.gossipHour());
+    game.save.register('npcs', () => this.toSave(), (d) => this.fromSave(d));
+    game.interact.add({
+      id: 'npc:talk', priority: -5, radius: 2.4,
+      position: () => { const a = this.talkable(); return a ? { x: a.position.x, y: a.position.y + 1.3, z: a.position.z } : { x: 0, y: -1000, z: 0 }; },
+      prompt: () => { const a = this.talkable(); return a ? `Talk to ${a.met ? a.name : lower(L.roleLabel(a))}` : null; },
+      onUse: () => { const a = this.talkable(); if (a) this.greet(a, true); },
+    });
+    this.lastElapsed = game.clock.elapsed;
+    this.look();
+    this.retier();
+  }
+
+  private populate() {
+    const g = this.game, quarters = this.quarters();
+    let people: readonly PersonData[] = g.content.people ?? [];
+    if (!people.length) people = placeholderCast(this.opts.placeholder ?? 120, quarters.length ? quarters : ['old_quarter'], this.seed);
+    const used = new Set(people.map((p) => p.name));
+    const all: PersonData[] = [...people, ...fillerCast(this.opts.fill ?? FILL, quarters.length ? quarters : ['old_quarter'], used, this.seed)];
+    for (const p of all) used.add(p.name);
+    for (const p of all) this.enrol(p);
+    if (this.opts.guards !== false) this.post(used);
+  }
+
+  /** Districts where people live, the crowded ones more than once. */
+  private quarters(): string[] {
+    const out: string[] = [], plan = this.game.city.plan;
+    for (const d of plan.districts) {
+      if (!plan.nodes.some((n) => n.district === d.id)) continue;
+      const w = d.id === 'old_quarter' || d.id === 'east_quarter' ? 4 : d.kind === 'quarter' ? 3 : d.id === 'karum' || d.kind === 'precinct' || d.kind === 'harbour' ? 2 : d.kind === 'fields' ? 2 : d.kind === 'marsh' ? 1 : 0;
+      for (let i = 0; i < w; i++) out.push(d.id);
+    }
+    return out;
+  }
+
+  private enrol(p: PersonData): Agent {
+    const looks: Looks = { ...looksFor(rng(hash32(this.seed, p.id, 'looks')), p.role, p.looks.sex ?? 'm', p.looks.age ?? 'adult'), sex: 'm', age: 'adult', ...strip(p.looks) };
+    const a = this.add(new Agent(this.nextId++, { person: p.id.startsWith('neighbour.') || p.id.startsWith('ward.') ? null : p.id, name: p.name, role: p.role, looks, position: { x: 0, y: 0, z: 0 }, seed: this.seed, data: p }));
+    this.places.settle(this, a);
+    placeByHour(this, a);
+    return a;
+  }
+
+  /** The ward's men, the gate watch and the General's soldiers. All invented: the record keeps no roster. */
+  private post(used: Set<string>) {
+    const c = this.game.city, plan = c.plan;
+    const man = (role: 'watch' | 'soldier', id: string, district: string, hours: [number, number], pts?: Vec3[], face?: number) => {
+      const p = guard(role, `ward.${id}`, district, used, this.seed);
+      p.hours = hours;
+      const looks = p.looks as Looks;
+      const a = this.add(new Agent(this.nextId++, { person: null, name: p.name, role, looks, position: { x: 0, y: 0, z: 0 }, seed: this.seed, data: p }));
+      if (pts) a.post = { kind: 'beat', pts, face };
+      this.places.settle(this, a);
+      placeByHour(this, a);
+      return a;
+    };
+    for (const d of plan.districts) {
+      if ((d.kind !== 'quarter' && d.id !== 'karum') || !plan.nodes.some((n) => n.district === d.id)) continue;
+      const day = d.id === 'old_quarter' || d.id === 'east_quarter' ? 3 : 2;
+      for (let i = 0; i < day; i++) man('watch', `${d.id}.day${i}`, d.id, [6, 18.6]);
+      man('watch', `${d.id}.night`, d.id, [18.2, 6.2]);
+    }
+    for (const g of plan.wall.gates) {
+      const role = /great/.test(g.id + g.name.toLowerCase()) ? 'soldier' as const : 'watch' as const;
+      const d = c.districtAt(g.x, g.z) ?? 'rampart';
+      for (let i = 0; i < 4; i++) {
+        const side = i % 2 ? 1 : -1, x = g.x + Math.cos(g.rot) * side * (g.width / 2 - 0.5), z = g.z - Math.sin(g.rot) * side * (g.width / 2 - 0.5);
+        man(i < 2 || role === 'watch' ? role : 'soldier', `gate.${g.id}.${i}`, d, i < 2 ? [5.8, 18.4] : [18.2, 6], [this.places.spot(x, z)], g.rot + (side > 0 ? 0.3 : -0.3));
+      }
+    }
+    const barracks = plan.buildings.find((b) => b.kind === 'barracks');
+    const great = plan.wall.gates.find((g) => /great/.test(g.id + g.name.toLowerCase()));
+    if (barracks) for (let i = 0; i < 4; i++) man('soldier', `barracks.${i}`, barracks.district, i < 3 ? [5.5, 19] : [18.5, 6], [this.places.door(barracks, barracks.doors[0], i + 1).at], this.places.door(barracks, barracks.doors[0]).out);
+    const dub = c.landmark('dublamah') ?? c.place('place.dublamah')?.anchor ?? null;
+    if (great) {
+      const a = this.places.spot(great.x, great.z, 3), b = dub ? this.places.spot(dub.x, dub.z, 3) : this.places.spot(0, 60, 3);
+      const first = man('soldier', 'patrol.0', 'east_quarter', [6, 19], [a, b]);
+      const second = man('soldier', 'patrol.1', 'east_quarter', [6, 19], [a, b]);
+      second.post = { kind: 'beat', pts: [a, b] };
+      second.position.x = first.position.x; second.position.z = first.position.z;
+    }
+  }
+
+  private add(a: Agent): Agent {
+    a.slot = this.list.length;
+    this.list.push(a);
+    this.ids.set(a.id, a);
+    if (a.person) this.persons.set(a.person, a);
+    return a;
+  }
+
+  // ───────────── the api ─────────────
+
+  get all(): readonly Npc[] { return this.list; }
+  byId(id: NpcId): Agent | null { return this.ids.get(id) ?? null; }
+  get(id: NpcId): Npc | null { return this.byId(id); }
+  byPerson(person: string): Npc | null { return this.persons.get(person) ?? null; }
+
+  near(p: Vec3, radius: number, filter?: (n: Npc) => boolean): Npc[] {
+    const out: { a: Agent; d: number }[] = [], r2 = radius * radius;
+    for (const a of this.list) {
+      if (a.indoors) continue;
+      const dx = a.position.x - p.x, dy = a.position.y - p.y, dz = a.position.z - p.z, d = dx * dx + dy * dy + dz * dz;
+      if (d <= r2 && (!filter || filter(a))) out.push({ a, d });
+    }
+    return out.sort((x, y) => x.d - y.d).map((o) => o.a);
+  }
+
+  spawn(def: SpawnNpc): Npc {
+    const id = this.nextId++;
+    const known = def.person ? this.game.content.person(def.person) : null;
+    const key = def.person ?? def.name ?? `spawn.${id}`;
+    const sex = def.looks?.sex ?? known?.looks.sex ?? 'm', age = def.looks?.age ?? known?.looks.age ?? (def.role === 'child' ? 'child' : 'adult');
+    const looks: Looks = { ...looksFor(rng(hash32(this.seed, key, 'looks')), def.role, sex, age), ...strip(known?.looks ?? {}), ...strip(def.looks ?? {}), sex, age };
+    const a = new Agent(id, { person: def.person ?? null, name: def.name ?? known?.name ?? key, role: def.role, looks, position: def.position, seed: this.seed, data: known ?? undefined });
+    a.yaw = def.yaw ?? 0; a.pinned = !!def.pinned; a.scripted = !!def.scripted; a.speed = def.speed;
+    const c = this.game.city;
+    a.onRoof = def.position.y - c.heightAt(def.position.x, def.position.z) > 1.5;
+    a.district = c.districtAt(def.position.x, def.position.z);
+    // Someone with this person's id may already keep his day; the actor stands in for him.
+    a.slot = this.list.length; this.list.push(a); this.ids.set(id, a);
+    if (def.person && !this.persons.has(def.person)) this.persons.set(def.person, a);
+    if (a.scripted) a.order = { kind: 'stay' };
+    else { this.places.settle(this, a); a.thinkAt = this.now + 2; }
+    if (a.pinned) this.wake(a);
+    a.d2 = dist2(a.position, this.pl);
+    return a;
+  }
+
+  despawn(id: NpcId) {
+    const a = this.ids.get(id);
+    if (!a) return;
+    if (a.partner) endTalk(this, a);
+    a.body?.dispose(); a.body = null;
+    a.active = false;
+    const last = this.list.pop()!;
+    if (last !== a) { this.list[a.slot] = last; last.slot = a.slot; }
+    this.ids.delete(id);
+    if (a.person && this.persons.get(a.person) === a) {
+      this.persons.delete(a.person);
+      const other = this.list.find((b) => b.person === a.person);
+      if (other) this.persons.set(a.person, other);
+    }
+    this.active = this.active.filter((b) => b !== a);
+    this.chats = this.chats.filter((c) => c.a !== a && c.b !== a);
+  }
+
+  order(id: NpcId, order: NpcOrder) {
+    const a = this.ids.get(id);
+    if (!a) return;
+    beginOrder(this, a, order);
+    if (order.kind !== 'default') this.wake(a);
+  }
+  orderOf(id: NpcId): NpcOrder { return this.ids.get(id)?.order ?? { kind: 'default' }; }
+
+  shove(id: NpcId, dir: Vec3, force: number) { this.shoveFrom(id, dir, force, 'player'); }
+  strike(id: NpcId, damage: number, dir: Vec3) { this.hurt(id, damage, dir, 'player'); }
+  shoveFrom(id: NpcId, dir: Vec3, force: number, by: 'player' | NpcId) { const a = this.ids.get(id); if (a) { this.wake(a); shoved(this, a, dir, force, by); } }
+  hurt(id: NpcId, damage: number, dir: Vec3, by: 'player' | NpcId) { const a = this.ids.get(id); if (a) { this.wake(a); struck(this, a, damage, dir, by); } }
+
+  pursuers(): Npc[] { return this.list.filter((a) => a.order.kind === 'chase' && a.order.target === 'player'); }
+
+  label(id: NpcId): string { const a = this.ids.get(id); return a ? (a.met ? a.name : L.roleLabel(a)) : 'Someone'; }
+
+  // ───────────── eyes ─────────────
+
+  canSee(id: NpcId, p: Vec3, visibility = 1): boolean {
+    const a = this.ids.get(id);
+    if (!a || a.indoors || a.react?.kind === 'down') return false;
+    const dx = p.x - a.position.x, dy = p.y - a.position.y, dz = p.z - a.position.z;
+    const r = this.eyes() * visibility;
+    return dx * dx + dy * dy + dz * dz <= r * r && inCone(a.yaw, dx, dz) && this.line(a, p);
+  }
+  private eyes() { const c = this.game.clock; return sightRange(c.daylight, c.moonAge, c.hour); }
+
+  /** Clear line from his eyes to about a metre above the point. The last answer is kept 0.15 s. */
+  private line(a: Agent, p: Vec3): boolean {
+    if (this.now - a.losT < 0.15 && Math.abs(p.x - a.losX) + Math.abs(p.y - a.losY) + Math.abs(p.z - a.losZ) < 0.5) return a.los;
+    const h = a.looks.age === 'child' ? 1.05 : 1.55;
+    const o = { x: a.position.x, y: a.position.y + h, z: a.position.z };
+    const d = { x: p.x - o.x, y: p.y + 1 - o.y, z: p.z - o.z }, l = Math.hypot(d.x, d.y, d.z);
+    a.losT = this.now; a.losX = p.x; a.losY = p.y; a.losZ = p.z;
+    a.los = l < 0.6 || !this.game.physics.raycast(o, d, l - 0.35, 1 /* Layer.World */);
+    return a.los;
+  }
+
+  seesPlayer(id: NpcId): boolean {
+    const a = this.ids.get(id);
+    if (!a) return false;
+    return a.chase ? this.watchesPlayer(a) : this.canSee(id, this.game.player.position, this.game.player.visibility ?? 1);
+  }
+
+  /** A chaser looks round as he runs: no cone, a little farther than a man at his ease. Four times a second. */
+  watchesPlayer(a: Agent): boolean {
+    if (this.now - a.seesT < 0.25) return a.sees;
+    a.seesT = this.now;
+    const p = this.pl, d = Math.sqrt(dist2(a.position, p));
+    const vis = Math.max(this.game.player.visibility ?? 1, d < 4 ? 0.6 : 0);
+    return (a.sees = d <= this.range * 1.25 * vis && a.react?.kind !== 'down' && this.line(a, p));
+  }
+
+  /** Someone standing near a searcher who saw the player go by, and does not mind saying so. */
+  whoSaw(a: Agent): Agent | null {
+    const n = this.hash.query(a.position.x, a.position.z, 16, this.scratch);
+    let best: Agent | null = null;
+    for (let i = 0; i < n; i++) {
+      const b = this.list[this.scratch[i]!]!;
+      if (b === a || b.chase || b.indoors || this.now - b.sawPlayerT > 12 || b.regard > 40 || b.react?.kind === 'down') continue;
+      if (!best || b.sawPlayerT > best.sawPlayerT) best = b;
+    }
+    return best;
+  }
+
+  // ───────────── voice ─────────────
+
+  say(id: NpcId, text: string, opts: { shout?: boolean; seconds?: number } = {}) {
+    const a = this.ids.get(id);
+    if (!a) return;
+    const d = Math.sqrt(dist2(a.position, this.game.player.position));
+    if (d <= (opts.shout ? HEAR_SHOUT : HEAR)) {
+      this.game.ui.subtitle(this.label(id), text, opts.seconds ?? 1.6 + text.length * 0.05);
+      this.game.audio.voice({ x: a.position.x, y: a.position.y + 1.5, z: a.position.z }, a.looks, opts.shout);
+      this.barkAt = this.now; this.barkPri = 5;
+    }
+    if (opts.shout) this.playOnce(a, 'shout', 1);
+    this.game.events.emit('npc-spoke', { npc: id, text });
+  }
+
+  /**
+   * A line of his own accord. Few get through: the louder business wins, and quiet follows
+   * each line. `pri`: 0 street noise, 1 passing remarks, 2 the chase, 3 the hurt, 4 the cry.
+   */
+  bark(a: Agent, lines: readonly string[], pri = 1, shout = false, gap = 0): boolean {
+    if (!lines.length) return false;
+    if (gap && this.now < a.callAt) return false;
+    const quiet = pri > this.barkPri ? 0.7 : pri >= 3 ? 1.2 : pri === 2 ? 3 : 4;
+    if (this.now - this.barkAt < quiet) return false;
+    const r = shout ? HEAR_SHOUT : HEAR;
+    if (dist2(a.position, this.game.player.position) > r * r) return false;
+    if (gap) a.callAt = this.now + gap * (0.7 + a.rand() * 0.6);
+    const text = lines[Math.floor(a.rand() * lines.length)]!.replaceAll('{n}', L.PLAYER_NAME);
+    this.say(a.id, text, { shout });
+    this.barkPri = pri;
+    return true;
+  }
+
+  // ───────────── helpers for the behaviours ─────────────
+
+  setReact(a: Agent, kind: ReactKind, secs: number, x: number, z: number, point = false) { setReact(this, a, kind, secs, x, z, point); }
+  endReact(a: Agent) { endReact(this, a); }
+  follow(a: Agent, speed: number, dt: number) { return followRoute(this, a, speed, dt); }
+  straight(a: Agent, p: { x: number; z: number }) { return lineClear(this, a, p.x, p.z); }
+
+  playOnce(a: Agent, name: AnimName, secs: number) { a.once = name; a.onceUntil = this.now + secs; a.onceNew = true; }
+
+  targetPos(t: 'player' | NpcId): Vec3 | null { return t === 'player' ? this.pl : this.ids.get(t)?.position ?? null; }
+  playerHeld() { const m = this.game.player.mode; return m === 'seized' || m === 'cutscene' || m === 'sleeping'; }
+  playerOut() { return this.playerHeld() || this.game.player.mode === 'down' || this.game.player.health <= 0; }
+
+  groundAt(a: Agent, x: number, z: number): number {
+    const h = this.game.city.heightAt(x, z), r = a.route;
+    if (!r || r.done || r.i < 1 || this.game.city.walkable(x, z)) return h;
+    const p = r.pts[r.i - 1]!, q = r.pts[r.i]!, dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / l2));
+    return Math.max(h, p.y + (q.y - p.y) * t);
+  }
+
+  /** Is this step out of a wall, for someone who has got into one? */
+  outward(a: Agent, x: number, z: number): boolean {
+    const n = this.game.city.nearestNode(a.position.x, a.position.z);
+    return Math.hypot(n.x - x, n.z - z) < Math.hypot(n.x - a.position.x, n.z - a.position.z);
+  }
+
+  touching(a: Agent, r: number): Agent | null {
+    const n = this.hash.query(a.position.x, a.position.z, r, this.scratch);
+    for (let i = 0; i < n; i++) { const b = this.list[this.scratch[i]!]!; if (b !== a && Math.abs(b.position.y - a.position.y) < 1) return b; }
+    return null;
+  }
+
+  /** A way through the streets: null when there is none, undefined when others are before him this step. */
+  path(from: Vec3, to: { x: number; z: number }, urgent: boolean): Route | null | undefined {
+    if (this.paths >= (urgent ? 4 : 1)) return undefined;
+    this.paths++;
+    const p = this.game.city.findPath(from, to);
+    if (!p || p.points.length < 1) return null;
+    const pts = p.points.slice();
+    if (Math.hypot(pts[0]!.x - from.x, pts[0]!.z - from.z) > 0.3) pts.unshift({ x: from.x, y: from.y, z: from.z });
+    const e = pts[pts.length - 1]!;
+    if (Math.hypot(e.x - to.x, e.z - to.z) > 0.3) pts.push({ x: to.x, y: this.game.city.heightAt(to.x, to.z), z: to.z });
+    return new Route(pts);
+  }
+
+  goIn(a: Agent) { a.indoors = true; a.state = 'sleeping'; this.rest(a); }
+  comeOut(a: Agent) { a.indoors = false; a.state = 'idle'; a.d2 = dist2(a.position, this.pl); }
+
+  /** The way of the evening procession: across the precinct. */
+  processionWay(): Vec3[] {
+    if (this.way) return this.way;
+    const n = this.game.city.plan.nodes.filter((q) => q.district === 'precinct');
+    let best = 0;
+    this.way = [];
+    for (let i = 0; i < n.length; i += Math.max(1, n.length >> 5)) for (let j = i + 1; j < n.length; j += Math.max(1, n.length >> 5)) {
+      const d = Math.hypot(n[i]!.x - n[j]!.x, n[i]!.z - n[j]!.z);
+      if (d > best) { best = d; this.way = [n[i]!, n[j]!].map((q) => ({ x: q.x, y: q.y, z: q.z })); }
+    }
+    return this.way;
+  }
+
+  /** Talk in the lanes: what one saw, his neighbours think of by the next hour. */
+  gossip(district: string, weight: number) { this.talk.set(district, Math.min(20, (this.talk.get(district) ?? 0) + weight)); }
+  private talk = new Map<string, number>();
+  private gossipHour() {
+    if (this.talk.size) for (const a of this.list) {
+      const w = a.district ? this.talk.get(a.district) : undefined;
+      if (w) a.regard = Math.max(-100, a.regard - w * (0.3 + 0.4 * a.brave));
+    }
+    this.talk.clear();
+    // Time wears it down, slowly.
+    for (const a of this.list) { a.regard += a.regard < 0 ? Math.min(-a.regard, 0.4) : -Math.min(a.regard, 0.1); if (a.health < 100 && a.state !== 'down') a.health = Math.min(100, a.health + 12); }
+  }
+
+  /** A cry in the lane brings one or two to their doors. */
+  neighbours(at: Vec3) {
+    let n = 0;
+    for (const a of this.list) {
+      if (n >= 2) return;
+      if (!a.indoors || a.order.kind !== 'default' || !a.homeKnown || dist2(a.position, at) > 900) continue;
+      if (a.position.x === this.pl.x || dist2(a.position, this.pl) < 9) continue;
+      this.comeOut(a); this.wake(a); a.phase = 'go'; a.route = null;
+      setReact(this, a, 'gawk', 6 + a.rand() * 5, at.x, at.z);
+      n++;
+    }
+  }
+
+  // ───────────── meeting the player ─────────────
+
+  private talkable(): Agent | null {
+    const p = this.pl, f = this.game.player.forward();
+    let best: Agent | null = null, bs = 0.55;
+    for (const a of this.active) {
+      if (a.indoors || a.d2 > 9 || a.chase || (a.react && a.react.kind !== 'talk' && a.react.kind !== 'gawk') || a.order.kind === 'fight') continue;
+      const dx = a.position.x - p.x, dz = a.position.z - p.z, d = Math.hypot(dx, dz) || 1;
+      if (d > 2.4 || Math.abs(a.position.y - p.y) > 1.5) continue;
+      const dot = (dx * f.x + dz * f.z) / (d * (Math.hypot(f.x, f.z) || 1));
+      if (dot > bs) { bs = dot; best = a; }
+    }
+    return best;
+  }
+
+  /** He speaks to the player: a greeting, or if asked, what he has on his mind. */
+  greet(a: Agent, asked = false) {
+    const cold = a.regard <= -20, warm = a.regard >= 30, own = a.data;
+    const fresh = a.greetedDay !== this.game.clock.day;
+    a.greetedDay = this.game.clock.day;
+    let lines: readonly string[];
+    if (cold) lines = L.GREET_COLD;
+    else if (asked && !fresh && own && own.gossip.length + own.barks.length) lines = (a.leg + this.tick) % 3 && own.gossip.length ? own.gossip : own.barks.length ? own.barks : own.gossip;
+    else if (warm) lines = L.GREET_WARM;
+    else if (own?.barks.length && a.rand() < 0.5) lines = own.barks;
+    else lines = a.met ? L.GREET_KNOWN : L.GREET_STRANGER;
+    if (asked) {
+      this.say(a.id, lines[Math.floor(a.rand() * lines.length)]!.replaceAll('{n}', a.met ? L.PLAYER_NAME : 'stranger'));
+      if (!a.scripted && a.order.kind === 'default' && a.role !== 'vendor') setReact(this, a, 'gawk', 3.5, this.pl.x, this.pl.z);
+      if (!cold) a.regard = Math.min(100, a.regard + (fresh ? 2 : 0));
+    } else if (!this.bark(a, lines, 1)) { a.greetedDay = -1; return; }
+    if (this.facing(a) || asked) a.met = true;
+  }
+
+  private facing(a: Agent): boolean {
+    const f = this.game.player.forward(), dx = a.position.x - this.pl.x, dz = a.position.z - this.pl.z, d = Math.hypot(dx, dz) || 1;
+    return d < 4 && (dx * f.x + dz * f.z) / d > 0.6;
+  }
+
+  /** Twice a second, those near the player: greetings, getting out of the way, gossip, what they saw. */
+  private notice(a: Agent) {
+    if (a.indoors || a.hop || a.fall) return;
+    const free = !a.react && !a.scripted && a.order.kind === 'default';
+    if (this.chasing && a.d2 < 1600 && !a.chase && this.canSee(a.id, this.pl, this.game.player.visibility ?? 1)) { a.sawPlayerT = this.now; a.sawX = this.pl.x; a.sawY = this.pl.y; a.sawZ = this.pl.z; }
+    if (!free) return;
+    if (a.d2 < 16 && this.pl.speed < 6 && a.greetedDay !== this.game.clock.day && this.facing(a)) this.greet(a);
+    if (a.d2 < 2500 && this.now > a.chatAt && a.where === 'about' && a.looks.age !== 'child' && a.role !== 'beggar') this.chat(a);
+  }
+
+  private chat(a: Agent) {
+    const n = this.hash.query(a.position.x, a.position.z, 2.6, this.scratch);
+    for (let i = 0; i < n; i++) {
+      const b = this.list[this.scratch[i]!]!;
+      if (b === a || b.react || b.scripted || b.order.kind !== 'default' || b.where !== 'about' || b.looks.age === 'child' || this.now < b.chatAt || b.onRoof) continue;
+      if (a.rand() < 0.5) { a.chatAt = this.now + 4; return; }
+      const secs = 10 + a.rand() * 15;
+      a.partner = b; b.partner = a;
+      setReact(this, a, 'talk', secs, b.position.x, b.position.z); setReact(this, b, 'talk', secs, a.position.x, a.position.z);
+      this.chats.push({ a, b, at: this.now + 2, step: 0, until: this.now + secs });
+      return;
+    }
+  }
+
+  private runChats() {
+    for (let i = this.chats.length - 1; i >= 0; i--) {
+      const c = this.chats[i]!;
+      if (c.a.partner !== c.b || this.now > c.until || c.step > 1) { this.chats.splice(i, 1); continue; }
+      if (this.now < c.at) continue;
+      const w = c.step ? c.b : c.a, lines = w.data?.gossip.length ? w.data.gossip : w.data?.barks ?? [];
+      if (w.d2 < 144 && this.bark(w, lines, 1)) { c.step++; c.at = this.now + 4.2; } else c.at = this.now + 1;
+    }
+  }
+
+  // ───────────── the two tiers ─────────────
+
+  private wake(a: Agent) {
+    if (a.active || a.indoors) return;
+    a.active = true; this.active.push(a);
+    a.vx = a.vz = 0; a.stuckT = a.stuckN = 0;
+    a.dx = a.position.x; a.dy = a.position.y; a.dz = a.position.z; a.dyaw = a.yaw;
+    if (!a.onRoof) a.position.y = this.groundAt(a, a.position.x, a.position.z);
+  }
+
+  private rest(a: Agent) {
+    if (!a.active) return;
+    a.active = false; a.bodyLast = this.now;
+    if (a.partner) endTalk(this, a);
+    if (a.react) endReact(this, a);
+    a.hop = null; a.kx = a.kz = 0;
+    a.body?.setVisible(false);
+    const i = this.active.indexOf(a);
+    if (i >= 0) { this.active[i] = this.active[this.active.length - 1]!; this.active.pop(); }
+  }
+
+  private mustRun(a: Agent) { return a.pinned || (a.order.kind !== 'default' && !(a.order.kind === 'stay' && !a.scripted)) || a.react?.kind === 'down'; }
+
+  private retier() {
+    const o = this.order_;
+    o.length = 0;
+    this.chasing = 0;
+    for (const a of this.list) {
+      a.d2 = dist2(a.position, this.pl);
+      if (a.order.kind === 'chase') this.chasing++;
+      if (a.indoors) continue;
+      if (this.mustRun(a)) { this.wake(a); continue; }
+      if (a.d2 < (a.active ? ACTIVE_OUT * ACTIVE_OUT : ACTIVE_IN * ACTIVE_IN)) o.push(a);
+      else if (a.active) this.rest(a);
+    }
+    let room = this.game.settings.crowd;
+    for (const a of this.active) if (this.mustRun(a)) room--;
+    // Those already in the street keep their place against those only a little nearer.
+    if (o.length > room) o.sort((a, b) => (a.active ? a.d2 * 0.8 : a.d2) - (b.active ? b.d2 * 0.8 : b.d2) || a.id - b.id);
+    for (let i = 0; i < o.length; i++) if (i >= room) this.rest(o[i]!);
+    for (let i = 0; i < o.length && i < room; i++) this.wake(o[i]!);
+    this.active.sort((a, b) => a.id - b.id);
+  }
+
+  private look() {
+    const p = this.game.player.position, v = this.game.player.velocity, q = this.pl, c = this.game.city;
+    q.x = p.x; q.y = p.y; q.z = p.z; q.vx = v.x; q.vz = v.z; q.speed = Math.hypot(v.x, v.z);
+    q.away = this.playerHeld();
+    q.high = p.y - c.heightAt(p.x, p.z) > 1.5;
+  }
+
+  fixedUpdate(dt: number) {
+    const g = this.game;
+    this.now += dt; this.tick++;
+    this.paths = 0;
+    this.look();
+    const jump = g.clock.elapsed - this.lastElapsed;
+    this.lastElapsed = g.clock.elapsed;
+    if (jump > 1200 || jump < 0) this.replace();
+    if (this.tick % 15 === 0) { this.retier(); this.range = this.eyes(); }
+
+    const act = this.active;
+    this.hash.clear();
+    for (const a of act) this.hash.insert(a.slot, a.position.x, a.position.z);
+
+    // Newly risen, gone in or driven off while we go: walk a stable copy by index from the end.
+    for (let i = act.length - 1; i >= 0; i--) {
+      const a = act[i];
+      if (!a) continue;
+      const far = a.d2 > 2500 && !a.chase;
+      if (far && ((this.tick + a.id) & 1)) continue;
+      this.run(a, far ? dt * 2 : dt);
+      if ((this.tick + a.id * 7) % 30 === 0 && a.active) this.notice(a);
+      else if (this.pl.speed > 5.2 && a.d2 < 64 && (this.tick + a.id) % 4 === 0 && !a.react && !a.guard && a.order.kind === 'default' && !a.indoors) dodge(this, a);
+    }
+    // The rest, a sixtieth of them each step.
+    const l = this.list;
+    for (let i = this.tick % 60; i < l.length; i += 60) {
+      const a = l[i]!;
+      if (a.active) { a.d2 = dist2(a.position, this.pl); continue; }
+      if (a.order.kind === 'default') tickDayFar(this, a, 1);
+      if (a.body && this.now - a.bodyLast > 45) { a.body.dispose(); a.body = null; }
+    }
+    if (this.tick % 10 === 0) { this.runChats(); this.runMissed(); }
+  }
+
+  private run(a: Agent, dt: number) {
+    if (a.d2 < 400) a.d2 = dist2(a.position, this.pl);
+    if (a.hop) { a.state = a.chase ? 'chasing' : 'walking'; tickHop(a, dt); return; }
+    if (tickReact(this, a, dt)) return;
+    if (a.order.kind === 'default') tickDay(this, a, dt); else tickOrder(this, a, dt);
+  }
+
+  private runMissed() {
+    for (let i = this.missed.length - 1; i >= 0; i--) {
+      const m = this.missed[i]!;
+      if (this.now < m.at) continue;
+      this.missed.splice(i, 1);
+      const a = this.ids.get(m.id);
+      if (!a?.active || a.react || a.order.kind !== 'default') continue;
+      this.bark(a, L.NOTICED, 2, true);
+      setReact(this, a, 'alert', 5, a.position.x + 1, a.position.z);
+    }
+  }
+
+  /** The clock was moved (sleep, judgment): everyone is where the new hour has him. */
+  private replace() {
+    for (const a of this.list) {
+      if (a.scripted || a.pinned) continue;
+      if (a.order.kind !== 'default') beginOrder(this, a, { kind: 'default' });
+      if (a.active) this.rest(a);
+      placeByHour(this, a);
+      a.health = Math.max(a.health, 60);
+    }
+    this.chats.length = 0;
+    this.retier();
+  }
+
+  // ───────────── drawing ─────────────
+
+  update(dt: number) {
+    if (!this.bodies) return;
+    let made = 0;
+    for (const a of this.active) {
+      if (!a.body) {
+        if (made >= 3 && !a.pinned) continue; // a few a frame, so that a corner turned costs nothing
+        a.body = this.bodies.create(a.looks, a.seed);
+        a.bodyAnim = null; a.bodyCarry = a.looks.carries ?? 'none'; made++;
+      }
+      this.draw(a, a.body, dt);
+    }
+    this.bodies.update(dt);
+  }
+
+  private draw(a: Agent, b: NonNullable<Agent['body']>, dt: number) {
+    const p = a.position, k = Math.min(1, 18 * dt);
+    if (Math.abs(p.x - a.dx) + Math.abs(p.z - a.dz) > 3) { a.dx = p.x; a.dy = p.y; a.dz = p.z; a.dyaw = a.yaw; }
+    a.dx += (p.x - a.dx) * k; a.dy += (p.y - a.dy) * k; a.dz += (p.z - a.dz) * k;
+    let t = (a.yaw - a.dyaw) % (2 * Math.PI);
+    if (t > Math.PI) t -= 2 * Math.PI; else if (t < -Math.PI) t += 2 * Math.PI;
+    a.dyaw += t * k;
+    b.setTransform(a.dx, a.dy, a.dz, a.dyaw);
+    b.setVisible(true);
+    if (a.carry !== a.bodyCarry) { b.setCarry(a.carry); a.bodyCarry = a.carry; }
+
+    if (a.once && this.now >= a.onceUntil) a.once = null;
+    const v = Math.hypot(a.vx, a.vz);
+    const loaded = a.carry === 'jar' || a.carry === 'sack' || a.carry === 'basket';
+    let name: AnimName, speed = 1;
+    if (a.once) name = a.once;
+    else if (a.hop || a.react?.kind === 'down') name = a.pose;
+    else if (v > 5) { name = 'sprint'; speed = v / 6; }
+    else if (v > 2.2) { name = 'run'; speed = v / 3.8; }
+    else if (v > 0.3) { name = loaded ? 'carry_walk' : 'walk'; speed = v / 1.35; }
+    else name = a.pose === 'idle' && loaded ? 'carry_idle' : a.pose;
+    if (name !== a.bodyAnim || a.onceNew || Math.abs(speed - a.bodySpeed) > 0.12) {
+      b.setAnim(name, { speed, once: !!a.once, fade: a.once ? 0.08 : 0.2 });
+      a.bodyAnim = name; a.bodySpeed = speed; a.onceNew = false;
+    }
+  }
+
+  // ───────────── saving ─────────────
+
+  private toSave() {
+    const o: Record<string, [number, number, number]> = {};
+    for (const a of this.list) if (!a.scripted && (a.regard || a.met || a.health < 100)) o[a.key] = [Math.round(a.regard), Math.round(a.health), a.met ? 1 : 0];
+    return o;
+  }
+  private fromSave(d: Record<string, [number, number, number]>) {
+    this.saved = d;
+    for (const a of this.list) {
+      const s = this.saved[a.key];
+      a.regard = s?.[0] ?? 0; a.health = Math.max(20, s?.[1] ?? 100); a.met = !!s?.[2];
+    }
+    this.replace();
+  }
+
+  dispose() { for (const a of this.list) a.body?.dispose(); }
+}
+
+function dist2(a: Vec3, b: Vec3) { const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z; return x * x + y * y + z * z; }
+const lower = (s: string) => s[0]!.toLowerCase() + s.slice(1);
+function strip<T extends object>(o: T): T { return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T; }

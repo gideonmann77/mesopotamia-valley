@@ -60,7 +60,6 @@ export class JudgmentSystem implements System {
     this.held = 0; this.downFor = -1;
     this.heat.frozen = true;
     this.game.player.setMode('seized');
-    this.game.audio.play('seized', { at: this.game.player.position });
     this.behindTheDark(1.4, () => this.sitInJudgment());
   }
 
@@ -126,7 +125,7 @@ export class JudgmentSystem implements System {
     g.events.emit('player-arrested', {
       fines: j.total, crimes,
       judgment: {
-        lines: summarise(j.lines).map((l) => ({ text: `${l.crime}. ${l.law}`, grains: l.due })),
+        lines: summarise(j.lines).map((l) => ({ text: `${l.crime} — ${l.law}`, grains: l.due })),
         taken: taken || undefined, days: j.labourDays || undefined, beaten: j.lashes > 0 || undefined,
       },
     });
@@ -137,7 +136,8 @@ export class JudgmentSystem implements System {
   /** Days of forced work pass; without them the judges still take their time, and do not sit at night. */
   private serve(j: JudgmentData) {
     const c = this.game.clock;
-    for (let i = 0; i < j.labourDays; i++) c.skipTo(c.hour);
+    // One jump, so that a month's work is one new day to the rest of the game and not thirty.
+    if (j.labourDays) { const h = c.hour; if (j.labourDays > 1) c.set(c.day + j.labourDays - 1, h); c.skipTo((h + 23.99) % 24); }
     if (c.isNight()) c.skipTo(8);
     else if (!j.labourDays) c.skipTo((c.hour + 1) % 24);
   }

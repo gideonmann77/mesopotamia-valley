@@ -24,6 +24,7 @@ try {
   await page.goto(base + 'blank');
   await page.evaluate(async () => {
     const [rec, mix, amb, mus, dsp, core] = await Promise.all(['recipes', 'mixer', 'ambience', 'music', 'dsp'].map((m) => import(/* @vite-ignore */ `/src/audio/${m}.ts`)).concat(import(/* @vite-ignore */ '/src/core/rng.ts')));
+    const WARM = 0.3; // a compressor swallows whatever starts at the very first sample
     const pack = (b) => { // interleaved 16-bit, as base64
       const L = b.getChannelData(0), R = b.getChannelData(1), o = new Int16Array(L.length * 2);
       for (let i = 0; i < L.length; i++) { o[i * 2] = Math.max(-1, Math.min(1, L[i])) * 32767; o[i * 2 + 1] = Math.max(-1, Math.min(1, R[i])) * 32767; }
@@ -32,21 +33,21 @@ try {
     const measure = (b) => {
       const L = b.getChannelData(0), R = b.getChannelData(1), m = new Float32Array(L.length); let nan = 0, pk = 0, e = 0;
       for (let i = 0; i < m.length; i++) { m[i] = (L[i] + R[i]) / 2; if (!Number.isFinite(m[i])) nan++; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); e += (L[i] ** 2 + R[i] ** 2) / 2; }
-      let end = m.length; while (end > 0 && Math.abs(m[end - 1]) < 1e-4) end--;
-      const sp = dsp.spectrum(m.subarray(0, Math.max(end, 1)), b.sampleRate);
-      return { dur: end / b.sampleRate, peak: dsp.toDb(pk), rms: dsp.toDb(Math.sqrt(e / m.length)), centroid: sp.centroid, lo: sp.band(0, 300), mid: sp.band(300, 3000), hi: sp.band(3000, 20000), nan };
+      let end = m.length, from = 0; while (end > 0 && Math.abs(m[end - 1]) < 1e-4) end--; while (from < end && Math.abs(m[from]) < 1e-5) from++;
+      const sp = dsp.spectrum(m.subarray(from, Math.max(end, from + 1)), b.sampleRate);
+      return { dur: (end - from) / b.sampleRate, peak: dsp.toDb(pk), rms: dsp.toDb(Math.sqrt(e / m.length)), centroid: sp.centroid, lo: sp.band(0, 300), mid: sp.band(300, 3000), hi: sp.band(3000, 20000), nan };
     };
     window.R = {
       names: rec.NAMES.map((n) => ({ n, loop: !!rec.RECIPES[n].loop })),
       async sound(name, loop) {
         const ctx = new OfflineAudioContext(2, 44100 * (loop ? 6 : 7), 44100), m = new mix.Mixer(ctx, { rand: core.rng(1) });
         m.bank.pump(); m.bank.get(name, 0, true); for (let t = 1; t < m.bank.takes(name); t++) m.bank.get(name, t, true);
-        if (loop) m.bed(name, 1); else m.play(name);
+        if (loop) m.bed(name, 1); else m.play(name, { when: WARM });
         const b = await ctx.startRendering(); return { ...measure(b), wav: pack(b), live: m.live };
       },
       async speech(k) {
         const ctx = new OfflineAudioContext(2, 44100 * 4, 44100), m = new mix.Mixer(ctx, { rand: core.rng(1) });
-        m.speak({ syl: 6, take: 0, ...k }, { x: 0, y: 0, z: -2 }); const b = await ctx.startRendering(); return { ...measure(b), wav: pack(b), live: m.live };
+        ctx.suspend(WARM).then(() => { m.speak({ syl: 6, take: 0, ...k }, { x: 0, y: 0, z: -2 }); ctx.resume(); }); const b = await ctx.startRendering(); return { ...measure(b), wav: pack(b), live: m.live };
       },
       /** The living soundscape: the ambience and music players driven as in the game, offline. */
       async scene(s, seconds) {
@@ -73,7 +74,7 @@ try {
     console.log(`${fails.length ? 'FAIL' : 'ok  '} ${name.padEnd(22)} ${m.dur.toFixed(2).padStart(6)}s  peak ${m.peak.toFixed(1).padStart(6)}  rms ${m.rms.toFixed(1).padStart(6)}  centroid ${m.centroid.toFixed(0).padStart(5)}  <300 ${m.lo.toFixed(2)}  300-3k ${m.mid.toFixed(2)}  >3k ${m.hi.toFixed(2)}${m.played === undefined ? '' : `  played ${m.played} live≤${m.live}`}  ${fails.join(' ')}`);
   };
   if (doSounds) {
-    const expectOf = { pot_break: (m) => ({ short: m.dur < 1.2, bright: m.centroid > 2000 }), thud: (m) => ({ low: m.lo > 0.7 }), whistle: (m) => ({ pitch: m.mid > 0.7 }) };
+    const expectOf = { pot_break: (m) => ({ short: m.dur < 1.2, bright: m.centroid > 2000, level: m.peak > -14 }), thud: (m) => ({ low: m.lo > 0.7 }), whistle: (m) => ({ pitch: m.mid > 0.7 }) };
     for (const { n, loop } of await page.evaluate(() => window.R.names)) {
       if (only.length && !only.includes(n)) continue;
       const m = await page.evaluate(([n, l]) => window.R.sound(n, l), [n, loop]); save(n, m.wav);
