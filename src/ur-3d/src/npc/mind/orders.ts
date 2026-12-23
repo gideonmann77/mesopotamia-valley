@@ -10,6 +10,8 @@ import type { NpcSystem } from './system';
 const REACH = 1.2;
 /** In reach this long, he has hold of him; and he calls on him to stand this long before he runs. */
 const GRAB_TIME = 0.35, CALL_TIME = 1.3;
+/** Seconds of chase after which a man of the ward is winded. */
+const WIND = 40;
 const SWING = 1.2;
 const WINDUP = 0.4;
 /** Chasers within this of one who sees the player know where he is: they shout. */
@@ -234,6 +236,7 @@ function pursue(s: NpcSystem, a: Agent, t: Vec3, player: boolean, target: 'playe
   if (a.rand() < dt / 5) s.bark(a, L.CHASE[a.role] ?? L.CHASE_ANY, 2, true);
 
   // "Iziz!": a man of the watch calls on him first, and gives him the time to obey or be gone.
+  a.winded = s.now - c.start > WIND;
   if (player && a.role === 'watch' && s.now - c.start < CALL_TIME && d < 30 && !a.onRoof) {
     a.pose = 'point'; s.bark(a, L.CHASE[a.role] ?? L.CHASE_ANY, 3, true);
     return stand(s, a, dt, yawTo(dx, dz));

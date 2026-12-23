@@ -48,6 +48,7 @@ export class HousesSystem implements System {
   /** The world's own way of adding, with a note kept of every handle. */
   private recorder!: Solid;
   private order: Cell[] = [];
+  private frame = performance.now();
   stats = { houses: 0, colliders: 0, nearTris: 0, farTris: 0, initMs: 0, worstSlice: 0 };
 
   init(game: Game) {
@@ -194,7 +195,9 @@ export class HousesSystem implements System {
       const indoors = d < INDOORS + (c.indoors ? 4 : 0); if (c.near && c.indoors !== indoors) { c.indoors = indoors; for (const q of c.fine) this.near.show(q, indoors); }
       if (spent() >= 3) break;
     }
-    while (this.waiting.length && spent() < 4) this.plain(this.waiting.shift()!);
+    // A fifth of a frame where frames are long: else a slow machine would look at half a city for minutes.
+    const share = Math.min(40, Math.max(4, (t0 - this.frame) / 5)); this.frame = t0;
+    while (this.waiting.length && spent() < share) this.plain(this.waiting.shift()!);
     // Then the ground underfoot of places further off.
     for (const c of this.order) { if (this.dist(c) > SOLID || spent() >= 4) break; while (c.solid < c.houses.length && spent() < 4) this.solidify(c, 1); }
     // One quarter at a time.

@@ -96,7 +96,8 @@ export async function chase(city: CityApi, people: PersonData[], o: { seed: numb
             const q = { x: p.x + ux * 6, z: p.z + uz * 6 }, s = Math.min(60, ...all.map((m) => flat(m.position, q))) - gap + (dx * ux + dz * uz);
             if (s > bs) { bs = s; dx = ux; dz = uz; }
           }
-          if (bs === -Infinity) { roof = false; const n = city.nearestNode(p.x, p.z); p.x = n.x; p.z = n.z; }
+          // Nowhere left to run up here, or a man on the same roof at his elbow: down into the lane.
+          if (bs === -Infinity || (close < 3 && !held)) { roof = false; const n = city.nearestNode(p.x, p.z); p.x = n.x; p.z = n.z; }
         } else {
           const ahead = path[0] && all.some((m) => { const d = flat(m.position, p); return d < 14 && ((m.position.x - p.x) * (path[0]!.x - p.x) + (m.position.z - p.z) * (path[0]!.z - p.z)) / (d * (flat(path[0]!, p) || 1)) > 0.5; });
           if (!path.length || (ahead && t - planned > 1)) plan();

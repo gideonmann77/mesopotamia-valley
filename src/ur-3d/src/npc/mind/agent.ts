@@ -140,6 +140,8 @@ export class Agent implements Npc {
   greetedDay = -1;
 
   // underfoot (footing.ts): when and where last looked, and how far the floor lies above the plan's ground
+  /** Long enough in the chase to be short of breath. */
+  winded = false;
   footT = -1e9; footX = 0; footZ = 0; footPlan = 0; footLift = 0; footSlope = false;
 
   // eyes
@@ -174,7 +176,7 @@ export class Agent implements Npc {
   /** Flat out, m/s; the player sprints at 7.4. */
   get run() {
     if (this.speed) return this.speed;
-    if (this.role === 'watch') return 6.4;
+    if (this.role === 'watch') return this.chase && this.winded ? 6.05 : 6.4; // men of the ward, not runners: they tire
     if (this.role === 'soldier') return 6.8; // drilled men: he gains on them only while his breath lasts, and that slowly
     if (this.looks.age === 'old') return 3.2 * this.fit;
     if (this.looks.age === 'child') return 5.2 * this.fit;

@@ -9,6 +9,7 @@ import { chase, type Outcome } from './chase-sim';
 let city: CityApi;
 beforeAll(() => { city = createCityApi(generatePlan(1740)); });
 const cast = (people as unknown as PersonData[]).slice(0, 120);
+const RUNS = Number((globalThis as any).process?.env.CHASES ?? 20);
 
 async function table(level: number, runs = 20) {
   const out: Outcome[] = [];
@@ -22,8 +23,8 @@ async function table(level: number, runs = 20) {
 }
 
 describe('a competent player, twenty chases', () => {
-  it('gets away from the ward’s men at least seven times in ten', async () => { expect(await table(2)).toBeGreaterThanOrEqual(0.7); }, 900000);
-  it('gets away from the garrison four times in ten at most', async () => { expect(await table(4)).toBeLessThanOrEqual(0.4); }, 900000);
+  it('gets away from the ward’s men at least seven times in ten', async () => { expect(await table(2, RUNS)).toBeGreaterThanOrEqual(0.7); }, 900000);
+  it('gets away from the garrison four times in ten at most', async () => { expect(await table(4, RUNS)).toBeLessThanOrEqual(0.4); }, 900000);
   it('has a hard time of it with the gate watch', async () => { expect(await table(3, 10)).toBeLessThan(0.85); }, 900000);
   it('standing still, he is taken by two within a minute', async () => {
     for (const seed of [1, 2, 3, 4]) {

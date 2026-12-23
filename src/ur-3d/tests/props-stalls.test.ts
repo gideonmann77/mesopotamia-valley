@@ -18,12 +18,12 @@ it('goods lie on a stall by day; at night, and where nobody keeps it, it is shut
   const keeps: Record<string, number | null> = { a: 1, b: null };
   const g = propsGame(), props = new PropsSystem();
   g.npcs.keeperOf = (id: string) => keeps[id] ?? null;
-  g.clock = { hour: 10, day: 1 }; g.player.yaw = Math.PI / 2; g.player.position.x = 60;
+  g.clock = { hour: 10, day: 1 }; g.player.teleport({ x: 60, y: 0, z: 0 }, Math.PI / 2);
   props.init(g); props.dressAnchors([at('a', 0), at('b', 12)]);
   const small = (x: number) => [...(props as any).recs.values()].filter((r: any) => Math.abs(r.p.x - x) < 5 && r.forSale && r.kind !== 'storage_jar').length;
   const tick = (n = 200) => { for (let i = 0; i < n; i++) { g.tick++; props.fixedUpdate(1 / 60); } };
   tick(); expect(small(0)).toBeGreaterThan(10); expect(small(12)).toBe(0);
-  g.player.position.x = 20; g.clock.hour = 21; tick(); expect(small(0), 'not before his eyes').toBeGreaterThan(10);
-  g.player.position.x = 60; tick(); expect(small(0)).toBe(0);
+  g.player.teleport({ x: 20, y: 0, z: 0 }, Math.PI / 2); g.clock.hour = 21; tick(); expect(small(0), 'not before his eyes').toBeGreaterThan(10);
+  g.player.teleport({ x: 60, y: 0, z: 0 }, Math.PI / 2); tick(); expect(small(0)).toBe(0);
   g.clock.hour = 8; tick(); expect(small(0)).toBeGreaterThan(10);
 });

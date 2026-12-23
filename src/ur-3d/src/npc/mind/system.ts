@@ -193,7 +193,9 @@ export class NpcSystem implements System, NpcApi {
       placeByHour(this, a);
       return a;
     };
-    for (const d of plan.districts) {
+    // A quarter may be drawn in more than one piece; it has one ward.
+    const wards = new Map(plan.districts.map((d) => [d.id, d]));
+    for (const d of wards.values()) {
       if ((d.kind !== 'quarter' && d.id !== 'karum') || !plan.nodes.some((n) => n.district === d.id)) continue;
       const day = d.id === 'old_quarter' || d.id === 'east_quarter' ? 3 : 2;
       for (let i = 0; i < day; i++) man('watch', `${d.id}.day${i}`, d.id, [6, 18.6]);
@@ -201,6 +203,7 @@ export class NpcSystem implements System, NpcApi {
     }
     // Posts the city marks out: at the gates, the barracks, the temple doors.
     const marked = plan.anchors.filter((q) => q.kind === 'gate_post');
+    const nights: { x: number; z: number }[] = [];
     for (const q of marked) {
       const door = q.what !== 'watch' && q.what !== 'soldier';
       if (door && (q.district !== 'precinct' || hash32(q.id) % 2)) continue;
@@ -208,7 +211,8 @@ export class NpcSystem implements System, NpcApi {
       const role = q.what === 'soldier' || /great/.test(near?.id ?? '') ? 'soldier' as const : 'watch' as const;
       const at = [this.places.spot(q.x, q.z)], face = Math.atan2(-Math.cos(q.rot), Math.sin(q.rot));
       man(role, `${q.id}.day`, q.district, [5.8, 18.4], at, face);
-      if (!door || hash32(q.id) % 4 === 0) man(role, `${q.id}.night`, q.district, [18.2, 6], at, face);
+      // At night one man of each pair sleeps while the other keeps the gate shut.
+      if (door ? hash32(q.id) % 4 === 0 : !nights.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 14)) { nights.push(q); man(role, `${q.id}.night`, q.district, [18.2, 6], at, face); }
     }
     for (const g of marked.length ? [] : plan.wall.gates) {
       const role = /great/.test(g.id + g.name.toLowerCase()) ? 'soldier' as const : 'watch' as const;
