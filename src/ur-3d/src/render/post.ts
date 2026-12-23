@@ -18,7 +18,7 @@ class FilmEffect extends Effect {
         vec2 q = ( uv - 0.5 ) * vec2( 1.0, 0.86 );
         c *= 1.0 - uVignette * smoothstep( 0.10, 0.62, dot( q, q ) * 2.0 );
         outputColor = vec4( c, inputColor.a );
-      }`, { blendFunction: BlendFunction.SET, uniforms: new Map<string, THREE.Uniform>([['uExposure', new THREE.Uniform(1)], ['uVignette', new THREE.Uniform(0.34)], ['uShafts', new THREE.Uniform(null)], ['uShaftPx', new THREE.Uniform(new THREE.Vector2())]]) });
+      }`, { blendFunction: BlendFunction.SET, uniforms: new Map<string, THREE.Uniform>([['uExposure', new THREE.Uniform(1)], ['uVignette', new THREE.Uniform(0.2)], ['uShafts', new THREE.Uniform(null)], ['uShaftPx', new THREE.Uniform(new THREE.Vector2())]]) });
   }
   shafts(t: THREE.WebGLRenderTarget) { this.uniforms.get('uShafts')!.value = t.texture; (this.uniforms.get('uShaftPx')!.value as THREE.Vector2).set(1 / t.width, 1 / t.height); }
   set exposure(v: number) { this.uniforms.get('uExposure')!.value = v; }

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Game, LookApi, MaterialName, System, Vec3 } from '../core/api';
 import { atm, HAZE_GLSL, patchChunks } from './chunks';
 import { dayAngle, skyState } from './ephemeris';
-import { gradeAt, makeGrade, STORM } from './grades';
+import { gradeAt, HAZE, makeGrade, STORM } from './grades';
+import { Casters } from './casters';
 import { createLibrary, type Library } from './materials';
 import { Sky } from './sky';
 import { Lights } from './lights';
@@ -37,7 +38,7 @@ export class RenderSystem implements System, LookApi {
   private pmrem!: THREE.PMREMGenerator; private envScene = new THREE.Scene(); private env: THREE.WebGLRenderTarget | null = null; private envAlt = 1e9; private envAge = 0;
   private tool = false; private warmed = false; private warming: Promise<void> | null = null; private frames = 0;
   private scale = 1; private slow = 0; private fast = 0; private lastDraw = 0;
-  private lookMats = new Set<THREE.Material>();
+  private casters = new Casters(); private scanIn = 0;
 
   async init(game: Game) {
     this.game = game;
@@ -47,7 +48,6 @@ export class RenderSystem implements System, LookApi {
     r.info.autoReset = false;
     r.setClearColor(0x101420, 1);
     this.lib = createLibrary(Math.min(game.settings.quality === 'high' ? 8 : 4, r.capabilities.getMaxAnisotropy()), game.settings.quality === 'low');
-    for (const m of this.lib.all.values()) this.lookMats.add(m);
     this.adoptScene();
     game.look = this;
 
@@ -72,7 +72,7 @@ export class RenderSystem implements System, LookApi {
   // ── LookApi ──
   material(name: MaterialName) { return this.lib.get(name); }
   shadows(obj: THREE.Object3D, cast: boolean, receive: boolean) {
-    obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = cast; o.receiveShadow = receive; } });
+    obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = cast; o.receiveShadow = receive; if (cast) this.casters.sort(o as THREE.Mesh); } });
   }
   burst(kind: Parameters<LookApi['burst']>[0], at: Vec3, opts?: Parameters<LookApi['burst']>[2]) { this.particles.burst(kind, at, opts); }
   addLamp(at: Vec3, opts?: Parameters<LookApi['addLamp']>[1]) { return this.lamps.add(at, opts); }
@@ -176,11 +176,11 @@ export class RenderSystem implements System, LookApi {
     const belt = smooth(-8, -3, alt) * smooth(3, -1, alt);
     const put = (i: number, x: number, y: number, z: number, w: number) => { atm[i * 4] = x; atm[i * 4 + 1] = y; atm[i * 4 + 2] = z; atm[i * 4 + 3] = w; };
     put(0, G.zenith.r, G.zenith.g, G.zenith.b, G.density);
-    put(1, G.horizon.r, G.horizon.g, G.horizon.b, st > 0.3 ? 1 / 400 : 1 / 95);
-    put(2, G.glow.r, G.glow.g, G.glow.b, 0.985);
+    put(1, G.horizon.r, G.horizon.g, G.horizon.b, HAZE.heightScale + (1 / 400 - HAZE.heightScale) * st);
+    put(2, G.glow.r, G.glow.g, G.glow.b, HAZE.reach * (1 - st));
     // The afterglow follows the sun down; only when it is quite gone does the moon take this slot.
-    const L = alt > -16 ? s.sun.dir : s.moon.dir;
-    put(3, L.x, L.y, L.z, smooth(-16, -9, alt));
+    const L = alt > -19 ? s.sun.dir : s.moon.dir;
+    put(3, L.x, L.y, L.z, smooth(-19, -13, alt));
     put(4, hx / hl, hz / hl, belt, this.time);
     put(5, s.moon.dir.x, s.moon.dir.y, s.moon.dir.z, moonK);
     put(6, this.keyCol.r * this.keyI / Math.PI, this.keyCol.g * this.keyI / Math.PI, this.keyCol.b * this.keyI / Math.PI, wind);
@@ -216,6 +216,8 @@ export class RenderSystem implements System, LookApi {
     const g = this.game, cam = g.camera;
     cam.updateMatrixWorld();
     cam.getWorldDirection(this.fwd);
+    this.scanIn -= dt;
+    if (this.lights.nearReach && (this.scanIn <= 0 || this.jump)) { this.scanIn = 0.5; this.casters.scan(g.scene, cam.position, this.lights.nearReach); }
     this.lights.update(this.sunDir, this.keyCol, this.keyI, cam, this.jump);
     const px = 1 / (cam.projectionMatrix.elements[5]! * 0.5 * Math.max(1, g.renderer.getDrawingBufferSize(this.v2).y)); // world size of a pixel at 1 m
     this.lamps.update(dt, cam, this.fwd, this.night, this.time, px, this.jump);

@@ -12,13 +12,26 @@ import * as THREE from 'three';
 /**
  * vec4 × 8:
  *  0 zenith rgb, haze per metre      1 horizon rgb, haze height scale (1/m)
- *  2 glow rgb, greatest haze         3 direction of the sky's light (sun, else moon), glow strength
+ *  2 glow rgb, clear reach (m)       3 direction of the sky's light (sun, else moon), glow strength
  *  4 true sun horizontal x,z; dusk belt; time (s)
  *  5 moon direction, moon glow       6 key light colour × intensity, wind strength
  *  7 ambient sky colour × intensity, storm 0..1
  */
 export const atm = new Float32Array(32);
 export const atmUniform = { value: atm };
+
+/** Never quite all: the last of a far thing's shape. */
+export const HAZE_MOST = 0.985;
+/**
+ * How much of a thing the air hides, 0..1 (the same sum as `urHaze` below, kept here for tests and tools).
+ * Two bends make the city's own distances clear and leave the country beyond in haze: the air within
+ * the clear reach counts for little (d²/(d + reach) instead of d), and it lies low, thinning with height,
+ * so that what stands above the roofs, the ziggurat first, stands out of it.
+ */
+export function hazeAmount(o: { density: number; heightScale: number; reach: number }, eyeY: number, dy: number, dist: number): number {
+  const h = Math.max(eyeY, 0) * o.heightScale, k = dy * o.heightScale, through = Math.abs(k) > 0.002 ? (1 - Math.exp(-k)) / k : 1;
+  return Math.min(1 - Math.exp(-o.density * Math.exp(-h) * ((dist * dist) / (dist + o.reach)) * through), HAZE_MOST);
+}
 
 export const SKY_GLSL = /* glsl */`
 #ifndef UR_ATM
@@ -63,10 +76,17 @@ vec3 urHaze( vec3 col, vec3 rel ) {
 	vec3 d = rel / max( dist, 1e-3 );
 	float b = urAtm[1].w, h = max( cameraPosition.y, 0.0 ) * b, k = rel.y * b;
 	float through = abs( k ) > 0.002 ? ( 1.0 - exp( - k ) ) / k : 1.0;
-	float od = urAtm[0].w * exp( - h ) * dist * through;
-	float f = min( 1.0 - exp( - od ), urAtm[2].w );
+	float od = urAtm[0].w * exp( - h ) * dist * dist / ( dist + urAtm[2].w ) * through;
+	float f = min( 1.0 - exp( - od ), 0.985 );
 	// Below the horizon the air is seen against the ground: use the horizon's colour, a little under.
-	vec3 air = urSky( normalize( vec3( d.x, max( d.y, 0.0 ) + 0.015, d.z ) ) );
+	#ifdef TONE_MAPPING
+		// Straight to the screen, without the post passes: the low setting. The sky at the horizon only.
+		float az = dot( normalize( d.xz + 1e-5 ), urAtm[4].xy ) * 0.5 + 0.5; az *= az;
+		vec3 air = mix( urAtm[1].rgb, urAtm[0].rgb, 0.08 );
+		air = mix( air, urAtm[2].rgb * 0.85, 0.85 * az * az * urAtm[3].w * min( urAtm[2].r * 1.7, 1.0 ) );
+	#else
+		vec3 air = urSky( normalize( vec3( d.x, max( d.y, 0.0 ) + 0.015, d.z ) ) );
+	#endif
 	return mix( col, air, f );
 }
 `;
@@ -152,6 +172,21 @@ export function patchChunks() {
 #endif
 
 ` + src.slice(b);
+  // ── what sunlit walls and the afterglow give to the shade ──
+  must('lights_fragment_begin', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', /* glsl */`vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
+	#ifdef UR_ATM
+	{
+		vec3 urN = geometryNormal * mat3( viewMatrix );            // back to world axes
+		float urF = dot( urN.xz, urAtm[4].xy );                    // 1 = faces the sun's quarter of the sky
+		// A wall in shade looks at walls and ground in the sun: light the colour of mud, strongest where
+		// it faces away from the sun. Nothing is traced; in a city of lanes and courts it is nearly true.
+		float urB = 0.05 + 0.13 * max( - urF, 0.0 ) + 0.05 * max( - urN.y, 0.0 );
+		irradiance += urAtm[6].rgb * vec3( 2.05, 1.42, 0.86 ) * urB;
+		// At dawn and dusk one side of the sky does most of the lighting.
+		float urG = max( urF * 0.5 + 0.5, 0.0 );
+		irradiance += urAtm[2].rgb * urAtm[3].w * urG * urG * ( 0.42 - 0.2 * abs( urN.y ) );
+	}
+	#endif`);
   // Lamps out of reach cost one distance test, not a BRDF.
   const pa = C.lights_fragment_begin.indexOf('getPointLightInfo( pointLight'), call = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
   const pb = C.lights_fragment_begin.indexOf(call, pa);

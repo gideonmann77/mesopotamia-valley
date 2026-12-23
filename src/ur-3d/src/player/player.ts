@@ -915,7 +915,7 @@ export class Player implements System, PlayerApi {
     const low = this.crouching || this._mode === 'swimming';
     this.visibility = visibilityOf({
       daylight: g.clock.daylight, moonAge: g.clock.moonAge, crouching: low,
-      reeds: this.onTerrain(p) && g.city.surfaceAt(p.x, p.z) === 'reed',
+      reeds: this.onTerrain(p) && (g.city.surfaceAt(p.x, p.z) === 'reed' || (g.city.coverAt?.(p.x, p.z) ?? 0) > 0.4),
       crowd: g.npcs.near(p, 4).length,
     });
   }

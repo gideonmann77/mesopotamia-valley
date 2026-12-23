@@ -54,5 +54,5 @@ describe('where scenery stands', () => {
     expect(deep).toBe(0); expect(way).toBe(0); expect(thick / marsh).toBeGreaterThan(0.45); expect(thick / marsh).toBeLessThan(0.95); void w;
     const c = city.plan.water.find((q) => q.id === 'north_harbour')!.outline; let n = 0; for (let i = 0; i < 6000; i++) { const q = c[i % c.length]!, x = q.x + r.range(-40, 40), z = q.z + r.range(-40, 40); if (a.site.reeds(x, z) > 0.4) n++; } expect(n).toBeGreaterThan(80);
   });
-  it('keeps to its numbers', () => { expect(a.trees.length).toBeGreaterThan(2500); expect(a.trees.length).toBeLessThan(7000); expect(a.puts.length).toBeLessThan(16000); expect(a.beds.length).toBeGreaterThan(200); expect(a.glows.length).toBeLessThan(3500); });
+  it('keeps to its numbers', () => { expect(a.trees.length).toBeGreaterThan(2500); expect(a.trees.length).toBeLessThan(7000); expect(a.puts.length).toBeLessThan(16000); expect(a.beds.length).toBeGreaterThan(200); expect(a.glows.length).toBeLessThan(4500); /* sites; at most 420 burn at once */ });
 });

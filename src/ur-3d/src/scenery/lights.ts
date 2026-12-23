@@ -23,15 +23,21 @@ export function lit(kind: Glow['kind'], hour: number, n: number): boolean {
 const REACH = 330, SMOKE = 260, MOST = 420, PLUMES = 24;
 
 export class Lights {
-  private lamps = new Map<number, Held>(); private plumes = new Map<number, Held>();
+  private lamps = new Map<number, Held>(); private plumes = new Map<number, Held>(); private wanted: { i: number; d: number }[] = [];
   constructor(private game: Game, private glows: readonly Glow[], private smokes: readonly Smoke[]) {}
   get counts() { return { lamps: this.lamps.size, plumes: this.plumes.size }; }
   refresh(x: number, z: number) {
     const { look, clock } = this.game, hour = clock.hour;
+    // Nearest first, counted against each kind's reach, so that the cap only ever costs far ones.
+    const want = this.wanted; want.length = 0;
     for (let i = 0; i < this.glows.length; i++) {
-      const g = this.glows[i]!, d = Math.hypot(g.x - x, g.z - z), have = this.lamps.get(i), far = g.kind === 'fire' || g.kind === 'kiln' ? REACH * 3 : g.kind === 'oven' || g.kind === 'court' ? 90 : g.kind === 'door' ? 170 : REACH, want = d < far + (have ? 30 : 0) && lit(g.kind, hour, i) && (!!have || this.lamps.size < MOST);
-      if (want && !have) this.lamps.set(i, look.addLamp(g, LAMP[g.kind])); else if (!want && have) { have.remove(); this.lamps.delete(i); }
+      const g = this.glows[i]!, far = g.kind === 'fire' || g.kind === 'kiln' ? REACH * 3 : g.kind === 'oven' || g.kind === 'court' ? 90 : g.kind === 'door' ? 170 : REACH, d = Math.hypot(g.x - x, g.z - z);
+      if (d < far + (this.lamps.has(i) ? 30 : 0) && lit(g.kind, hour, i)) want.push({ i, d: d / far });
     }
+    want.sort((p, q) => p.d - q.d); if (want.length > MOST) want.length = MOST;
+    const burn = new Set(want.map((w) => w.i));
+    for (const [i, h] of this.lamps) if (!burn.has(i)) { h.remove(); this.lamps.delete(i); }
+    for (const i of burn) if (!this.lamps.has(i)) this.lamps.set(i, look.addLamp(this.glows[i]!, LAMP[this.glows[i]!.kind]));
     if (!look.addSmoke) return;
     // The nearest plumes: kilns and fires always, ovens at baking time.
     const bake = baking(hour), near: { i: number; d: number }[] = [];

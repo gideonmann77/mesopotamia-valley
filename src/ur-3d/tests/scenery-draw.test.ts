@@ -5,7 +5,7 @@ import { generatePlan } from '../src/city/plan';
 import type { Game } from '../src/core/api';
 import { Flock, Sow } from '../src/scenery/flock';
 import { models } from '../src/scenery/furniture';
-import { baking, lit } from '../src/scenery/lights';
+import { baking, Lights, lit } from '../src/scenery/lights';
 import { arrange, type Arrangement } from '../src/scenery/place';
 import { flocks } from '../src/scenery/sowing';
 import { Stage } from '../src/scenery/stage';
@@ -41,6 +41,11 @@ describe('what the scenery costs to draw', () => {
   });
 });
 describe('lamps and fires', () => {
+  it('lights the nearest lamps when there are more than the cap, and puts them all out again', () => {
+    let on = 0; const near = new Set<number>(), clock = { hour: 20 }, g = { clock, look: { addLamp: (p: { x: number }) => { on++; near.add(p.x); return { remove: () => { on--; near.delete(p.x); } }; } } } as unknown as Game;
+    const far = Array.from({ length: 1000 }, (_, i) => ({ x: 300 - i * 0.3, y: 0, z: 0, kind: 'roof' as const })), l = new Lights(g, far, []);
+    l.refresh(0, 0); expect(on).toBeLessThanOrEqual(420); expect(near.has(far[999]!.x)).toBe(true); expect(near.has(300)).toBe(false); l.refresh(9000, 0); expect(on).toBe(0);
+  });
   it('burn at their hours', () => {
     expect(baking(6)).toBe(true); expect(baking(12)).toBe(false); expect(lit('fire', 12, 1)).toBe(true); expect(lit('door', 12, 1)).toBe(false);
     const n = (h: number) => Array.from({ length: 200 }, (_, i) => lit('door', h, i)).filter(Boolean).length; expect(n(20)).toBe(200); expect(n(24.5 % 24)).toBeLessThan(150); expect(n(3)).toBeLessThan(80);
