@@ -59,6 +59,7 @@ export const SHOVED = ['Watch it!', 'Oaf!', 'Are you blind?', 'By Nanna, my elbo
 export const FIGHT_BACK = ['You want a fight? Here!', 'Come here, then!', 'I will crack your seal for you!'];
 export const RUN_AWAY = ['Help! Help me!', 'Leave me be!', 'Neighbours! Neighbours!'];
 export const DODGE = ['Hey! Slow down!', 'Mind the jars!', 'Imērka kīl! Hold your donkey, man!', 'The river is the other way!', 'Where is the fire?'];
+export const IN_THE_WAY = ['Out of the way!', 'Stand aside, man!', 'Move, or carry it yourself!'];
 export const JEER = ['Run! Run! They are behind you!', 'Fat legs! Fat legs!', 'Do it again!', 'He runs like a goose!', 'My sister is faster!'];
 export const CHASE: Partial<Record<NpcRole, string[]>> = {
   watch: ['Iziz! Stop!', 'Stop in the name of the ward!', 'Ṣabtāšu! Seize him!', 'Cut him off!'],

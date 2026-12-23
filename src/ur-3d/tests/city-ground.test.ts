@@ -9,13 +9,13 @@ import { City } from '../src/city/queries';
 import { Ground } from '../src/city/ground';
 import { Placeholders } from '../src/city/blocks-placeholder';
 
-let plan: CityPlan, city: City, phys: Physics, ground: Ground;
+let plan: CityPlan, city: City, phys: Physics, ground: Ground, early: number;
 beforeAll(async () => {
   await initRapier();
   phys = new Physics(); plan = generatePlan(1740); city = new City(plan);
   const game = { scene: new THREE.Scene(), physics: phys } as unknown as Game;
   installStubs(game);
-  ground = new Ground(game, city);
+  ground = new Ground(game, city); early = phys.world.colliders.len(); ground.settle();
   phys.step(1 / 60);
 }, 60000);
 
@@ -38,14 +38,32 @@ describe('the ground', () => {
     }
     expect(bad.slice(0, 10), `${bad.length} bad`).toEqual([]);
   });
-  it('is drawn without a hole: looking down one always sees it', () => {
+  it('is solid all round him from the first step, wherever he is set down, before the rest is made', () => {
+    expect(early).toBeLessThan(phys.world.colliders.len());
+    const p2 = new Physics(), g2 = { scene: new THREE.Scene(), physics: p2 } as unknown as Game; installStubs(g2); const g = new Ground(g2, city), r = rng(17), bad: string[] = [];
+    for (const at of [plan.start, { x: 90, z: 20 }, { x: 700, z: 150 }, { x: 340, z: 640 }]) {
+      g.footing(at.x, at.z); p2.step(1 / 60);
+      for (let i = 0; i < 300; i++) { const x = at.x + r.range(-140, 140), z = at.z + r.range(-140, 140), hit = p2.raycast({ x, y: 60, z }, { x: 0, y: -1, z: 0 }, 200), h = city.heightAt(x, z); if (!hit || Math.abs(hit.point.y - h) > 0.03) bad.push(`${x.toFixed(1)},${z.toFixed(1)} says ${h.toFixed(2)}, is ${hit?.point.y.toFixed(2)}`); }
+    }
+    expect(bad.slice(0, 10), `${bad.length} bad`).toEqual([]);
+    expect(g.settle(0)).toBe(false); expect(g.settle()).toBe(true); expect(p2.world.colliders.len()).toBe(phys.world.colliders.len());
+  }, 60000);
+  /** What is drawn of the ground, looking straight down: every height hit, by the mesh hit. */
+  const down = (x: number, z: number) => { const ray = new THREE.Raycaster(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0)), hits: { y: number; name: string }[] = []; for (const m of ground.group.children as THREE.Mesh[]) if (m.visible && m.name.startsWith('ground') && m.geometry.index) { (m.material as THREE.Material).side = THREE.FrontSide; const l: THREE.Intersection[] = []; if ((m as THREE.BatchedMesh).isBatchedMesh) THREE.BatchedMesh.prototype.raycast.call(m as THREE.BatchedMesh, ray, l); else ray.intersectObject(m, false, l); for (const h of l) hits.push({ y: h.point.y, name: m.name }); } return hits.sort((a, b) => b.y - a.y); };
+  it('is drawn without a hole: looking down one always sees it, close up as it is, further off nearly so', () => {
     ground.group.updateMatrixWorld(true);
-    const r = rng(14), ray = new THREE.Raycaster(), chunks = ground.group.children.filter((m) => m.name.startsWith('ground')) as THREE.Mesh[], bad: string[] = [];
-    for (const m of chunks) (m.material as THREE.Material).side = THREE.FrontSide;
-    for (let i = 0; i < 1200; i++) {
-      const x = r.range(-200, 760), z = r.range(-430, 740), over = chunks.filter((m) => { const b = m.geometry.boundingBox!; return x >= b.min.x - 0.01 && x <= b.max.x + 0.01 && z >= b.min.z - 0.01 && z <= b.max.z + 0.01; });
-      ray.set(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObjects(over, false)[0], h = city.ground.height(x, z), f = city.buildingAt(x, z) >= 0 ? city.heightAt(x, z) - 0.05 : h;
-      if (!hit || Math.abs(hit.point.y - f) > 0.06 + (city.bridges.some((b) => Math.hypot(b.a.x - x, b.a.z - z) < 40) ? 2 : 0)) bad.push(`${x.toFixed(1)},${z.toFixed(1)} ${hit?.point.y.toFixed(2)} not ${f.toFixed(2)}`);
+    const r = rng(14), bad: string[] = [], bridge = (x: number, z: number) => city.bridges.some((b) => Math.hypot(b.a.x - x, b.a.z - z) < 40);
+    for (let k = 0; k < 14; k++) {
+      const X = r.range(-200, 760), Z = r.range(-430, 740); ground.update(X, Z);
+      for (let i = 0; i < 90; i++) {
+        const far = i % 3, d = [75, 220, 700][far]!, x = X + r.range(-d, d), z = Z + r.range(-d, d), hits = down(x, z), hit = hits[0], h = city.ground.height(x, z), house = city.buildingAt(x, z) >= 0, f = house ? city.heightAt(x, z) - 0.05 : h;
+        const at = `${x.toFixed(1)},${z.toFixed(1)} from ${X.toFixed(0)},${Z.toFixed(0)}: ${hit?.name} ${hit?.y.toFixed(2)} not ${f.toFixed(2)}`;
+        if (!hit) { bad.push(at); continue; }
+        if (far === 0) { if (!hit.name.startsWith('ground near') || Math.abs(hit.y - f) > 0.06 + (bridge(x, z) ? 2 : 0)) bad.push(at); }
+        else if (!house && Math.abs(hit.y - h) > (hit.name.startsWith('ground near') ? 0.06 : hit.name.startsWith('ground middle') ? 0.7 : 1.6)) bad.push(at);
+        // One tile, one net: nothing is drawn twice over.
+        if (new Set(hits.map((q) => q.name.replace(/ -?[\d.]+,.*/, ''))).size > 1 && !house) bad.push('twice: ' + at + JSON.stringify(hits));
+      }
     }
     expect(bad.slice(0, 10), `${bad.length} bad`).toEqual([]);
   }, 60000);
@@ -68,9 +86,11 @@ describe('the ground', () => {
     p.release((o) => o >= 0); p.releaseWall();
     expect(p.group.children.length).toBe(0);
   });
-  it('keeps its draw count small', () => {
-    expect(ground.group.children.length).toBeLessThan(330);
-  });
+  it('is few meshes and little memory, however far he walks', () => {
+    const size = () => { let b = 0; for (const m of ground.group.children as THREE.Mesh[]) for (const a of [...Object.values(m.geometry.attributes), m.geometry.index]) if (a) b += (a as THREE.BufferAttribute).array.byteLength; return b / 1048576; };
+    for (let x = -300; x < 900; x += 20) ground.update(x, 150 + 200 * Math.sin(x / 90));
+    expect(ground.group.children.length).toBeLessThan(50); expect(size()).toBeLessThan(25);
+  }, 60000);
   it('can be walked on foot along the streets, over the bridges and through the gates', () => {
     const game = { scene: new THREE.Scene(), physics: phys } as unknown as Game; installStubs(game);
     new Placeholders(game, city); phys.step(1 / 60);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { CityPlan, Game } from '../core/api';
 import { hash32, rng } from '../core/rng';
 import { Pen, tone } from './geom';
-import { palmFar } from './flora';
+import { palmSpeck } from './flora';
 
 /**
  * Beyond the ±1500 m of the world: an apron of plain, broken lines of palms, low village mounds,
@@ -30,7 +30,7 @@ export function buildHorizon(game: Game, plan: CityPlan): THREE.Group {
   { const x = -1850, z = 2500; built.at(x, -6, z).paint(dark).mound(230, 20, 170, 16, 4, 0.1, 3); built.at(x, 8, z, 0, 0.7, 0).paint(mud); built.lathe([[62, 0], [54, 18], [46, 21], [34, 23], [27, 38], [16, 42], [5, 47], [0, 47]], 4); built.at(x + 40, 9, z - 22, 0, 0.4, 0).mound(40, 16, 30, 9, 3, 0.2, 8); built.at(); }
   add(built.build(), 'mudbrick');
 
-  const N = 620, palms = new THREE.InstancedMesh(palmFar(), game.look.material('palm_leaf'), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), t = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
+  const N = 620, palms = new THREE.InstancedMesh(palmSpeck(), game.look.material('palm_leaf'), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), t = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
   for (let i = 0; i < N; i++) { // in lines and clumps, as along canals
     const clump = Math.floor(i / 14), k = rng(clump * 77 + 5), a = k() * 6.283, R = 1620 + 620 * k(), dir = a + 1.57 + k.range(-0.5, 0.5), o = ((i % 14) - 7) * (9 + 9 * k()), x = Math.cos(a) * R + Math.cos(dir) * o + r.range(-7, 7), z = Math.sin(a) * R + Math.sin(dir) * o + r.range(-7, 7);
     if (Math.max(Math.abs(x), Math.abs(z)) < 1545 || (Math.abs(x + 1850) < 260 && z > 1500)) { m.makeScale(0, 0, 0); palms.setMatrixAt(i, m); palms.setColorAt(i, col.setRGB(1, 1, 1)); continue; }

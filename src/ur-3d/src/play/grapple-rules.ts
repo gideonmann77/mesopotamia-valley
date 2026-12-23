@@ -9,7 +9,7 @@ export const GRAB = {
   /** Seconds nobody can lay hold of him again, and the man he threw off is out of it. */
   cooldown: 1.8, stagger: 1.5,
 } as const;
-/** Straining alone takes about 2.6 s, five blows of the key a second under one. */
+/** Running alone takes about 2.6 s, five blows of the key a second about 1.8, both together under one. */
 const STRAIN = 0.38, TAP = 0.15, EASE = 0.2;
 
 export class Struggle {

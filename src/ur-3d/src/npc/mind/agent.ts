@@ -66,6 +66,8 @@ export class Agent implements Npc {
   health = 100;
   active = false;
   regard = 0;
+  /** What he holds against the player for the goods of this one incident, and when it last grew (react.ts, resent). */
+  grudge = 0; grudgeAt = -1e9;
   met = false;
   indoors = false;
 
@@ -137,6 +139,8 @@ export class Agent implements Npc {
   partner: Agent | null = null;
   chatAt = 0;
   callAt = 0;
+  /** How long the player has stood in his road. */
+  blockT = 0;
   greetedDay = -1;
 
   // underfoot (footing.ts): when and where last looked, and how far the floor lies above the plan's ground
@@ -177,7 +181,7 @@ export class Agent implements Npc {
   get run() {
     if (this.speed) return this.speed;
     if (this.role === 'watch') return this.chase && this.winded ? 6.05 : 6.4; // men of the ward, not runners: they tire
-    if (this.role === 'soldier') return 6.8; // drilled men: he gains on them only while his breath lasts, and that slowly
+    if (this.role === 'soldier') return 6.65; // drilled men: he gains on them only while his breath lasts, and that slowly
     if (this.looks.age === 'old') return 3.2 * this.fit;
     if (this.looks.age === 'child') return 5.2 * this.fit;
     return (this.looks.sex === 'f' ? 4.8 : 5.4) * this.fit;

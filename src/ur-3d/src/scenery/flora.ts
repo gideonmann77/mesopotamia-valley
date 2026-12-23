@@ -85,6 +85,17 @@ export function palmFar(): Geo {
   return p.build();
 }
 
+/** The same some way off, where it is ten pixels high: a stalk and an umbrella. */
+export function palmSpeck(): Geo {
+  const p = new Pen(true), h = 1 / 10, n = 7; p.paint(L('#7a5e3e', 0.85));
+  for (const [x, z] of [[0.2, 0], [0, 0.2]] as const) { const at = (k: number, y: number) => p.vert(k * x, y, k * z, z * 3, 0.5, x * 3, 0), v = at(-1, 0); at(1, 0); at(0.8, 1.02); at(-0.8, 1.02); p.tri(v, v + 1, v + 2).tri(v, v + 2, v + 3); }
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), age = i / (n - 1), up = 2.1 - 3 * age, o = 2.2 + 0.9 * Math.sin(age * 3.1), w = 0.95, k = leafTone(age, 0.62), nx = c * 0.5, nz = s * 0.5;
+    const v = p.vert(-c * 0.3, 1 + 0.02 * (1 - age), -s * 0.3, nx, 0.8, nz, 0, leafTone(age, 0.2)); p.vert(c * o - s * w, 1 + up * h, s * o + c * w, nx, 0.8, nz, 2, k); p.vert(c * o + s * w, 1 + (up - 0.5) * h, s * o - c * w, nx, 0.8, nz, 2, k); p.tri(v, v + 1, v + 2);
+  }
+  return p.build();
+}
+
 // ── broad-leaved trees ──
 export type Species = 'fig' | 'pomegranate' | 'tamarisk' | 'poplar';
 interface Habit { h: number; blobs: [number, number, number, number, number][]; stems: number; trunk: number; leaf: number; long: number; tones: string[]; bark: string; droop: number }
@@ -98,12 +109,14 @@ const HABIT: Record<Species, Habit> = {
 /** `leaves` blades spread over the outsides of the crown's masses, darker within and below. Trunk is a separate mesh near (wood), part of this one far. */
 export function crown(sp: Species, leaves: number, size: number, trunkIn: boolean): Geo {
   const H = HABIT[sp], p = new Pen(true), r = rng(31 + sp.length), T = H.tones.map((t) => F(t)), total = H.blobs.reduce((s, b) => s + b[3] * b[3], 0);
-  if (trunkIn) { p.paint(F(H.bark, 0.8)); p.lathe([[H.trunk * 1.6, 0], [H.trunk * 1.1, H.h * 0.6]], 3); }
+  const speck = leaves < 12, long = speck ? Math.min(H.long, 1.7) : H.long, leaf = speck ? Math.max(H.leaf, 0.075) : H.leaf; // a few great blades for a tree a dozen pixels high
+  if (speck) { p.paint(F(H.bark, 0.8)); for (const [a, b] of [[1.5, 0], [0, 1.5]] as const) { const v = p.vert(-a * H.trunk, 0, -b * H.trunk, b, 0.5, a, 0); p.vert(a * H.trunk, 0, b * H.trunk, b, 0.5, a, 0); p.vert(0, H.h * 0.7, 0, b, 0.5, a, 0); p.tri(v, v + 1, v + 2); } }
+  else if (trunkIn) { p.paint(F(H.bark, 0.8)); p.lathe([[H.trunk * 1.6, 0], [H.trunk * 1.1, H.h * 0.6]], 3); }
   H.blobs.forEach(([x, y, z, R, sq], bi) => {
-    const n = Math.round((leaves * R * R) / total);
+    const n = Math.max(1, Math.round((leaves * R * R) / total));
     for (let i = 0; i < n; i++) {
       const u = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + bi, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, k = R * (r() < 0.3 ? 0.62 : 0.86 + r() * 0.24);
-      const px = x + dx * k, py = y + u * k * sq, pz = z + dz * k, w = H.leaf * size * (0.75 + r() * 0.5), l = w * H.long, th = r() * 6.28;
+      const px = x + dx * k, py = y + u * k * sq, pz = z + dz * k, w = leaf * size * (0.75 + r() * 0.5), l = w * long, th = r() * 6.28;
       // The blade hangs roughly in the skin of the mass.
       const ax = -dz * Math.cos(th) + r.range(-0.4, 0.4), ay = Math.sin(th) * 0.7 - H.droop, az = dx * Math.cos(th) + r.range(-0.4, 0.4), al = Math.hypot(ax, ay, az) || 1, X = ax / al, Y = ay / al, Z = az / al;
       let bx = dy(Y, dz, Z, u), by = Z * dx - X * dz, bz = X * u - Y * dx; const bl = Math.hypot(bx, by, bz) || 1; bx /= bl; by /= bl; bz /= bl;
@@ -168,6 +181,15 @@ export function reedBed(): Geo {
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const rim = i === 0 || j === 0 || i === n || j === n, h = rim ? 0.02 : 0.7 + r() * 0.1, a = r() * 6.28, k = rim ? 0.4 : 0.5 + r() * 0.36; i0.push(p.vert((i / n - 0.5) * S + r.range(-1, 1) * (rim ? 1.4 : 1), h, (j / n - 0.5) * S + r.range(-1, 1) * (rim ? 1.4 : 1), Math.cos(a) * 0.14, 1, Math.sin(a) * 0.14, 2, mul(L((i + j) % 2 ? '#80784a' : '#9a8a58'), k))); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = i0[j * (n + 1) + i]!, b = i0[j * (n + 1) + i + 1]!, c = i0[(j + 1) * (n + 1) + i]!, d = i0[(j + 1) * (n + 1) + i + 1]!; p.tri(a, c, b).tri(b, c, d); }
   for (let i = 0; i < 16; i++) { const x = r.range(-6.6, 6.6), z = r.range(-6.6, 6.6), a = r() * 3.14, w = 0.7 + r() * 0.5, h = 0.74 + r() * 0.24, c = L(r() < 0.5 ? DRY : r() < 0.5 ? GREEN : PLUME, 0.8 + r() * 0.25), v = p.vert(x - Math.cos(a) * w, 0.25, z - Math.sin(a) * w, 0, 0.9, 0.3, 1, mul(c, 0.55)); p.vert(x + Math.cos(a) * w, 0.25, z + Math.sin(a) * w, 0, 0.9, 0.3, 1, mul(c, 0.55)); p.vert(x + r.range(-0.4, 0.4), h, z + r.range(-0.4, 0.4), 0, 0.9, 0.3, 4, c); p.tri(v, v + 1, v + 2); }
+  return p.build();
+}
+
+/** The same from further still. */
+export function reedSpeck(): Geo {
+  const p = new Pen(true), r = rng(4), S = 19, ids: number[] = [];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const mid = i === 1 && j === 1, rim = !mid; ids.push(p.vert((i / 2 - 0.5) * S + r.range(-1, 1), mid ? 0.86 : i === 1 || j === 1 ? 0.3 : 0.02, (j / 2 - 0.5) * S + r.range(-1, 1), 0, 1, 0, 2, mul(L((i + j) % 2 ? '#80784a' : '#9a8a58'), rim ? 0.52 : 0.8))); }
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const a = ids[j * 3 + i]!, b = a + 1, c = ids[(j + 1) * 3 + i]!, d = c + 1; if (i === j) p.tri(a, c, d).tri(a, d, b); else p.tri(a, c, b).tri(b, c, d); }
+  for (let i = 0; i < 6; i++) { const x = r.range(-6, 6), z = r.range(-6, 6), a = i * 0.55, w = 1.5, c = L(i % 3 ? DRY : GREEN, 0.85), v = p.vert(x - Math.cos(a) * w, 0.3, z - Math.sin(a) * w, 0, 0.9, 0.3, 1, mul(c, 0.6)); p.vert(x + Math.cos(a) * w, 0.3, z + Math.sin(a) * w, 0, 0.9, 0.3, 1, mul(c, 0.6)); p.vert(x, r.range(0.8, 0.97), z, 0, 0.9, 0.3, 4, c); p.tri(v, v + 1, v + 2); }
   return p.build();
 }
 

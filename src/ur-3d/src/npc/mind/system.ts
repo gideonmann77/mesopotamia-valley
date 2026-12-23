@@ -13,7 +13,7 @@ import * as L from './lines';
 import { followRoute, lineClear, tickHop } from './move';
 import { beginOrder, tickOrder } from './orders';
 import { inCone, sightRange } from './perception';
-import { onBroken, dodge, endReact, endTalk, onCrime, onNoise, setReact, shoved, struck, tickReact } from './react';
+import { appease, onBroken, dodge, endReact, endTalk, onCrime, onNoise, setReact, shoved, struck, tickReact } from './react';
 import { inStall, stallOf, type Stall } from './stalls';
 import { MUSTER, PROCESSION } from './schedule';
 import { rng } from '../../core/rng';
@@ -317,8 +317,9 @@ export class NpcSystem implements System, NpcApi {
   private wronged(id: NpcId, kind: 'shove' | 'assault') {
     const a = this.ids.get(id);
     if (!a || a.indoors || (a.order.kind === 'fight' && a.order.target === 'player' && !a.guard)) return;
-    this.game.events.emit('crime', { kind, at: { ...a.position }, victim: id });
+    this.game.events.emit('crime', { kind, at: { ...a.position }, victim: id, by: 'player' });
   }
+  appease(id: NpcId) { const a = this.ids.get(id); if (a) appease(this, a); }
   /** The same deed reported by two modules in one breath counts once. */
   private lastDeed = { kind: '', victim: -1 as NpcId | undefined, t: -1e9 };
   private onDeed(e: CrimeEvent) {

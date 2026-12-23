@@ -1,3 +1,4 @@
+import * as L from './lines';
 import { Footing } from './footing';
 import { roundStall } from './stalls';
 import type { Vec3 } from '../../core/api';
@@ -134,7 +135,19 @@ export function steer(s: NpcSystem, a: Agent, tx: number, tz: number, speed: num
   // The player: step aside when he walks at you, and never let him stand inside you.
   const pl = s.pl, ox = p.x - pl.x, oz = p.z - pl.z, q = Math.hypot(ox, oz);
   if (q < 2.4 && Math.abs(pl.y - p.y) < 1.4 && !pl.away) {
-    if (q < 0.65 && q > 0.01 ) { const k = ((0.65 - q) / 0.65) * 5; wx += (ox / q) * k; wz += (oz / q) * k; }
+    const after = !!a.chase || a.order.kind === 'fight', room = 0.85;
+    if (q < room && q > 0.01) { const k = ((room - q) / room) * 5; wx += (ox / q) * k; wz += (oz / q) * k; }
+    if (pl.speed <= 1.5 && !after && speed > 0.2 && !(brake && d < q + 0.4)) { // he stands in the road: round him
+      const ahead = -(ox * dx + oz * dz);
+      if (ahead > 0) {
+        const cross = ox * -dz + oz * dx, w = Math.abs(cross) < 0.12 ? a.slide : Math.sign(cross); // which side of him the line passes
+        if (Math.abs(cross) < 0.95) { const g = (0.95 - Math.abs(cross)) * speed * 1.7; wx += -dz * w * g; wz += dx * w * g; }
+        if (q < 1.5 && ahead > 0.5 * q && Math.hypot(a.vx, a.vz) < 0.5) {
+          a.blockT += dt;
+          if (a.blockT > 0.7) { s.bark(a, L.IN_THE_WAY, 2, false, 6); if (a.blockT > 1.6) { a.blockT = 0.7; a.slide = -a.slide; } }
+        }
+      }
+    } else a.blockT = Math.max(0, a.blockT - dt);
     if (pl.speed > 1.5 && !a.chase && a.order.kind !== 'fight') {
       const ux = pl.vx / pl.speed, uz = pl.vz / pl.speed;
       const along = ox * ux + oz * uz;
@@ -152,6 +165,12 @@ export function steer(s: NpcSystem, a: Agent, tx: number, tz: number, speed: num
   a.vx += (wx - a.vx) * k; a.vz += (wz - a.vz) * k;
   const v = Math.hypot(a.vx, a.vz);
   if (v > 0.03) tryMove(s, a, a.vx * dt, a.vz * dt);
+  // Whatever pushed him, he does not walk into the player's face.
+  if (q < 1.2 && !pl.away && Math.abs(pl.y - p.y) < 1.4) {
+    const nx = p.x - pl.x, nz = p.z - pl.z, l = Math.hypot(nx, nz);
+    const arm = a.chase || a.order.kind === 'fight' ? 0.72 : 0.62, r = Math.min(q, arm); // at arm's length, when it is him he is after
+    if (l < arm && l < q && l > 0.01) { const x = pl.x + (nx / l) * r, z = pl.z + (nz / l) * r; if (open(s, a, x, z)) { p.x = x; p.z = z; } else { p.x = pl.x + ox; p.z = pl.z + oz; } }
+  }
   if (face !== undefined) turn(a, face, dt);
   else if (speed > 0.1 && v > 0.25) turn(a, yawTo(a.vx, a.vz), dt);
   settle(s, a, dt);

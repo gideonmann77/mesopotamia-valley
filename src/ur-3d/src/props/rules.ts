@@ -105,6 +105,8 @@ export class DamageReports {
     this.open.set(this.key(d.owner), { owner: d.owner, value: 0, count: 0, at: { ...d.at }, what: d.what, left: this.window });
     return { owner: d.owner, value: d.value, count: 1, at: { ...d.at }, what: d.what };
   }
+  /** The owner has been paid: nothing more to report. */
+  forget(o: NpcId | null) { this.open.delete(this.key(o)); }
   step(dt: number): DamageTally[] {
     if (!this.open.size) return [];
     const out: DamageTally[] = [];

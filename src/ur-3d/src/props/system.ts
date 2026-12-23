@@ -4,7 +4,6 @@ import { hash32, rng } from '../core/rng';
 import { AWNING, dress, type Dressing, type Fixture, type Item } from './dress';
 import { demoAnchors } from './demo';
 import { POLES } from './fixtures';
-import { onBody } from '../play/heat-util';
 import { toSaved, type SavedProp } from './keep';
 import type { KindSpec, Model, ScatterName } from './models';
 import { Blame, DamageReports, takePrompt, TheftLedger, withArticle, type DamageTally } from './rules';
@@ -21,6 +20,7 @@ const G_STEP = (9.81 * 1.6) / 60;
 /** What goes into the bag when a small thing without a good id is taken. */
 const BAG_ITEM: Partial<Record<PropKind, [string, number]>> = { bread: ['item.bread', 1], fish: ['item.grilled_fish', 1], onions: ['item.onions', 1], dates: ['good.dates', 10], ingot: ['good.copper', 5] };
 const PAID_LINES = ['Weighed and good.', 'May Šamaš keep you.', 'The silver is good.', 'Go well.', 'Come again tomorrow.'];
+const MENDED_LINES = ['Weighed and right. I never saw it break.', 'Good. The potter will be glad of you. Now mind your elbows!', 'That mends it. Go in peace, and go slowly.'];
 
 export class Rec implements Prop, Drawn {
   // Prop
@@ -59,6 +59,13 @@ const V = () => new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** Loose things and market stalls (docs/v2/play.md §3, §5, §6; city.md §8). */
+/** The point of a man, waist to face, nearest to where he looks (as src/play has it: modules do not import each other). */
+function onBody(game: Game, feet: Vec3): Vec3 {
+  const e = game.player.eye, f = game.player.forward();
+  const y = e.y + (f.y / (Math.hypot(f.x, f.z) || 1e-3)) * Math.hypot(e.x - feet.x, e.z - feet.z);
+  return { x: feet.x, y: Math.min(feet.y + 1.65, Math.max(feet.y + 0.95, y)), z: feet.z };
+}
+
 export class PropsSystem implements System, PropsApi {
   readonly name = 'props';
   private game!: Game;
@@ -107,7 +114,7 @@ export class PropsSystem implements System, PropsApi {
     const demo = typeof location !== 'undefined' && new URLSearchParams(location.search).has('props_demo');
     this.dressAnchors(demo ? demoAnchors((x, z) => game.city.heightAt(x, z)) : [...game.city.anchors('stall'), ...game.city.anchors('prop_cluster')]);
     game.events.on('day-started', () => { for (const s of this.sites) s.stale = true; });
-    game.events.on('crime', (e) => { if (e.kind === 'assault') this.told = true; });
+    game.events.on('crime', (e) => { if (e.kind === 'assault' && (e.by === undefined || e.by === 'player')) this.told = true; });
     game.events.on('npc-shoved', (e) => this.onStumble(e.npc, e.by));
     game.save.register('props', () => this.toSave(), (d) => this.fromSave(d));
   }
@@ -140,12 +147,8 @@ export class PropsSystem implements System, PropsApi {
     return out < 0.3 || open(x + fx * (r + 1.5), z + fz * (r + 1.5));
   }
 
-  /** A stall is open by day if it has a keeper; otherwise the goods are indoors. */
-  private shutNow(site: Site): boolean {
-    if (!site.d.stall) return false;
-    const h = this.game.clock.hour;
-    return h < 5.8 || h >= 18.5 || this.game.npcs?.keeperOf?.(site.d.anchor.id) === null;
-  }
+  /** A stall nobody keeps is shut: its goods are indoors. (By night the kept ones lie as they were left, a thief's hour.) */
+  private shutNow(site: Site): boolean { return site.d.stall && this.game.npcs?.keeperOf?.(site.d.anchor.id) === null; }
 
   private stock(site: Site) {
     const g = this.game, d = site.d;
@@ -161,7 +164,7 @@ export class PropsSystem implements System, PropsApi {
       if (s.part === 'awning' && site.awning) site.awning.handle = h;
     }
     for (const it of d.items) {
-      if (site.shut && it.forSale && it.kind !== 'storage_jar') continue; // taken in for the night
+      if (site.shut && it.forSale && it.kind !== 'storage_jar') continue;
       const r = this.make(it.kind, it.variant, hash32(d.anchor.id, site.recs.size));
       this.standAt(r, it);
       const lot = it.good ? g.content.good(it.good) : null;
@@ -406,6 +409,16 @@ export class PropsSystem implements System, PropsApi {
         onUse: () => this.pay(o),
       });
     }
+    for (const [o, d] of this.debts) {
+      const n = g.npcs.get(o);
+      if (!n || g.tick > d.until) { this.debts.delete(o); continue; }
+      const id = `owe:${o}`; want.add(id);
+      if (!this.offered.has(id)) g.interact.add({
+        id, radius: 3.2, priority: 5, size: 0.3, position: () => onBody(g, g.npcs.get(o)?.position ?? n.position),
+        prompt: () => { const q = this.debts.get(o); return q && g.npcs.get(o) ? `Pay for the damage — ${g.wallet.format(q.value)}` : null; },
+        onUse: () => this.makeGood(o),
+      });
+    }
     for (const [pid, b] of this.bagged) {
       const id = `back:${pid}`; want.add(id);
       if (!this.offered.has(id)) g.interact.add({ id, radius: 2, priority: -1, position: b.def.position, prompt: () => (this.bagged.has(pid) ? `Put back ${b.noun}` : null), onUse: () => this.putBack(pid) });
@@ -632,7 +645,23 @@ export class PropsSystem implements System, PropsApi {
     this.drop(r);
     g.events.emit('prop-broken', { propId: r.id, kind: r.kind, at, owner: owner ?? undefined, value: r.value });
     g.events.emit('noise', { at, radius: r.kind === 'storage_jar' ? 20 : 13, kind: 'crash' });
-    if (guilty && theirs) { const now = this.reports.add({ owner, value: r.value, at, what: withArticle(r.noun) }); if (now) this.reportDamage(now); }
+    if (guilty && theirs) { if (owner !== null) this.owe(owner, r.value); const now = this.reports.add({ owner, value: r.value, at, what: withArticle(r.noun) }); if (now) this.reportDamage(now); }
+  }
+  /** What he has broken of each man's in the last half minute, and may still make good. */
+  private debts = new Map<NpcId, { value: number; until: number }>();
+  private owe(o: NpcId, value: number) {
+    const d = this.debts.get(o) ?? { value: 0, until: 0 };
+    d.value += Math.max(1, Math.round(value)); d.until = this.game.tick + 30 * 60; this.debts.set(o, d);
+  }
+  private makeGood(o: NpcId) {
+    const g = this.game, d = this.debts.get(o), n = g.npcs.get(o);
+    if (!d || !n) return;
+    if (!g.wallet.pay(d.value, 'for what was broken')) { g.ui.toast('Not enough silver', 'bad'); return; }
+    this.debts.delete(o); this.reports.forget(o);
+    g.npcs.appease?.(o);
+    g.events.emit('damage-paid', { owner: o, value: d.value });
+    g.audio.play('coins', { at: n.position });
+    g.npcs.say(o, this.rand.pick(MENDED_LINES));
   }
   private reportDamage(d: DamageTally) {
     this.game.events.emit('crime', { kind: 'damage', at: d.at, value: d.value, victim: d.owner ?? undefined, what: d.count > 1 ? `${d.count} things broken` : d.what });
@@ -664,7 +693,7 @@ export class PropsSystem implements System, PropsApi {
       if (u.age < 1.2 || u.age > 50) { const s = u.r * Math.min(1, Math.sqrt(u.age / 1.2)) * Math.min(1, (60 - u.age) / 10); u.m.compose(u.p, this.tq.identity(), this.t1.set(s, 1, s)); this.vis.pool.move(u.drawn, u.m); }
       if (!u.oil || tick % 6 !== i % 6) continue;
       // Oil: whoever runs through it goes over.
-      for (const n of g.npcs.near(u.p, u.r * 0.9)) if (!u.slipped.includes(n.id) && ['chasing', 'fleeing'].includes(n.state)) { u.slipped.push(n.id); g.npcs.shove(n.id, { x: -Math.sin(n.yaw), y: 0, z: -Math.cos(n.yaw) }, 5); }
+      for (const n of g.npcs.near(u.p, u.r * 0.9)) if (!u.slipped.includes(n.id) && ['chasing', 'fleeing'].includes(n.state)) { u.slipped.push(n.id); g.npcs.shoveFrom?.(n.id, { x: -Math.sin(n.yaw), y: 0, z: -Math.cos(n.yaw) }, 5, n.id); } // he slipped: nobody pushed him
       const me = g.player.position, v = g.player.velocity, sp = Math.hypot(v.x, v.z);
       if (sp > 5 && g.player.grounded && Math.hypot(me.x - u.p.x, me.z - u.p.z) < u.r * 0.8) { const s = this.jitter.pick([-1, 1]) * 0.45; g.player.impulse({ x: (v.z / sp) * s * 3 + v.x * 0.06, y: 0, z: (-v.x / sp) * s * 3 + v.z * 0.06 }); }
     }
@@ -715,18 +744,19 @@ export class PropsSystem implements System, PropsApi {
     g.events.emit('noise', { at: { x: p.x, y: p.y + 1, z: p.z }, radius: 22, kind: 'crash' });
     if (this.blame.guilty(p) || Math.hypot(p.x - g.player.position.x, p.z - g.player.position.z) < 3) {
       this.blame.mark(p);
+      if (s.seller !== null) this.owe(s.seller, 15);
       const now = this.reports.add({ owner: s.seller, value: 15, at: { x: p.x, y: p.y, z: p.z }, what: 'an awning' });
       if (now) this.reportDamage(now);
     }
   }
 
-  /** Who keeps this stall; its goods brought out and taken in, and dawn's fresh ones, when the player is not looking on. */
+  /** Who keeps this stall; its goods put out or taken in, and dawn's fresh ones, when the player is not looking on. */
   private tendSites(me: Vec3) {
     const g = this.game;
     let hands = 6; // so many stalls are packed up or laid out at a time
     for (const s of this.sites) {
       const a = s.d.anchor, d = Math.hypot(a.x - me.x, a.z - me.z);
-      if (hands > 0 && (d > 30 || s.shut && d > 8 || s.d.stall && (a.x - me.x) * -Math.sin(g.player.yaw) + (a.z - me.z) * -Math.cos(g.player.yaw) < -3)) {
+      if (hands > 0 && d > 30) {
         const shut = this.shutNow(s);
         if (s.stale || shut !== s.shut) { hands--; s.stale = false; s.shut = shut; this.unstock(s); this.stock(s); }
       }

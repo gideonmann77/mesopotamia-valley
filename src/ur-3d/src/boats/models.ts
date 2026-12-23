@@ -200,22 +200,42 @@ export function boatParts(key: BoatKind | 0 | 1 | 2): Partial<Record<MaterialNam
   return Object.fromEntries(Object.entries(p).filter(([, l]) => l!.length).map(([k, l]) => [k, merge(l!)]));
 }
 
+/** A boat some way off: the hull in one piece and one material, with the cabin's hump and the lading's; tinted to look as the whole does. */
+export function boatFar(kind: BoatKind): { material: MaterialName; geometry: THREE.BufferGeometry } {
+  const { length: L, beam: B } = HULLS[kind], parts: THREE.BufferGeometry[] = [], pitch = 0x1d1916, reed = 0x94845c;
+  /** An open hull of `n` ribs of five points, out and in; `half` and `sheer` along -1..1, prow first. */
+  const hull = (n: number, half: (t: number) => number, sheer: (t: number) => number, keel: (t: number) => number, floor: number, out: number, wale: number, inside: number) => {
+    const skin = (k: number, up: number) => (u: number, v: number, o: THREE.Vector3) => { const t = -1 + 2 * v, a = (u - 0.5) * 2, s = Math.sign(a) * Math.pow(Math.abs(a), 0.6), b = Math.max(keel(t), up); o.set(s * half(t) * k, b + (sheer(t) - b) * Math.abs(a) ** 2.5, t * L * 0.5); };
+    parts.push(paint(sheet(skin(1, -9), 6, n), (p) => new THREE.Color(p.y < 0.3 ? out : wale)), paint(sheet(skin(0.93, floor), 4, n, true), inside));
+  };
+  if (kind === 'coracle') hull(6, (t) => (B / 2) * Math.sqrt(Math.max(0.02, 1 - t * t)), () => 0.46, (t) => -0.17 + 0.4 * t ** 4, 0.08, pitch, reed, 0x6a5d40);
+  else if (kind === 'reed_boat') hull(10, (t) => (B / 2) * Math.pow(Math.max(0.01, 1 - Math.abs(t) ** 2.6), 0.8), (t) => 0.42 + (t < 0 ? 1.0 : 0.65) * Math.abs(t) ** 3.4, (t) => -0.15 + (t < 0 ? 1.2 : 0.85) * Math.abs(t) ** 3.4, 0.17, pitch, reed, 0x7e6f4d);
+  else {
+    hull(10, (t) => (B / 2) * Math.pow(Math.max(0, 1 - Math.abs(t) ** 2.7), 0.62) + 0.03, (t) => 0.78 + (t < 0 ? 0.85 : 0.6) * Math.abs(t) ** 2.7, (t) => -0.32 + (t < 0 ? 0.9 : 0.62) * t ** 4, HULLS.cargo_boat.deck, pitch, 0x8f7049, 0x8a6b46);
+    const deck = HULLS.cargo_boat.deck, arch = (r: number, h: number, z0: number, z1: number, n: number, c: number) => { const f = (u: number, z: number, o: THREE.Vector3) => { const a = u * Math.PI; o.set(-Math.cos(a) * r, deck + Math.pow(Math.sin(a), 0.75) * h, z); }; parts.push(paint(sheet((u, v, o) => f(u, z0 + v * (z1 - z0), o), n, 1, true), c)); for (const e of [z0, z1]) parts.push(paint(sheet((u, v, o) => { f(u, e, o); o.y = deck + (o.y - deck) * v; }, n, 1, e === z0), new THREE.Color(c).multiplyScalar(0.55).getHex())); };
+    arch(1.12, 1.42, 0.8, 3.5, 8, 0x93805a); arch(0.95, 0.62, -3, 0.45, 5, 0xa08660);
+    parts.push(paint(rod([V(0, 0.7, -L * 0.488), V(0, 2.15, -L * 0.525)], 0.09, 4), 0x7f6040), paint(rod([V(0.55, 1.75, L * 0.36), V(1.3, -0.25, L * 0.585)], 0.05, 3), 0xa5845a));
+  }
+  return { material: kind === 'cargo_boat' ? 'wood' : 'reed', geometry: merge(parts) };
+}
+
 export class BoatViews {
   private sets: { key: string; meshes: THREE.InstancedMesh[] }[] = [];
   private counts = new Map<string, number>();
   readonly pole: THREE.Mesh;
   constructor(game: Game, max: Record<BoatKind, number>) {
-    const build = (key: string, parts: ReturnType<typeof boatParts>, n: number) => {
+    const build = (key: string, parts: ReturnType<typeof boatParts>, n: number, cast = true) => {
       const meshes: THREE.InstancedMesh[] = [];
       for (const [name, geometry] of Object.entries(parts) as [MaterialName, THREE.BufferGeometry][]) {
         const mat = game.look.material(name), m = new THREE.InstancedMesh(asTint(geometry, mat), mat, Math.max(1, n));
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.name = `boat:${key}:${name}`;
-        game.scene.add(m); game.look.shadows?.(m, true, true); meshes.push(m);
+        game.scene.add(m); game.look.shadows?.(m, cast, true); meshes.push(m);
       }
       this.sets.push({ key, meshes });
     };
     for (const k of ['coracle', 'reed_boat', 'cargo_boat'] as const) build(k, boatParts(k), max[k]);
     for (const i of [0, 1, 2] as const) build('cargo' + i, boatParts(i), max.cargo_boat);
+    for (const k of ['coracle', 'reed_boat', 'cargo_boat'] as const) { const f = boatFar(k); build(k + ' far', { [f.material]: f.geometry }, max[k], false); }
     this.pole = new THREE.Mesh(asTint(paint(rod([V(0, -2.6, 0), V(0, 0, 0), V(0.01, 1.5, 0)], [0.026, 0.03, 0.022], 7), 0xb5925f), game.look.material('wood')), game.look.material('wood'));
     this.pole.visible = false; game.scene.add(this.pole); game.look.shadows?.(this.pole, true, false);
   }

@@ -26,7 +26,7 @@ export interface Level {
   /** Past this distance ever fewer are drawn (they hide one another). Needs the same. */
   thin?: number;
 }
-export interface FlockDef { name: string; cell: number; /** Cells along a block. */ block: number; levels: Level[] ; /** Level drawn for whole blocks beyond the cells' reach. */ far?: Level; /** Highest thing, for culling. */ tall: number }
+export interface FlockDef { name: string; cell: number; /** Cells along a block. */ block: number; levels: Level[] ; /** Levels drawn for whole blocks beyond the cells' reach, nearest first. */ far?: Level[]; /** No `far`, but another flock takes over beyond the reach, block by block: end with the block. */ whole?: boolean; /** Highest thing, for culling. */ tall: number }
 
 interface Bag { n: number; m: Float32Array; c: Float32Array; used: number; y: number }
 interface Draw { meshes: THREE.InstancedMesh[]; m: THREE.InstancedBufferAttribute; c: THREE.InstancedBufferAttribute; cap: number; n: number }
@@ -43,7 +43,7 @@ export class Flock {
     this.group.name = 'scenery:' + def.name;
     for (const l of this.levels()) this.draws.push(this.makeDraw(l, 64));
   }
-  private levels() { return this.def.far ? [...this.def.levels, this.def.far] : this.def.levels; }
+  private levels() { return [...this.def.levels, ...(this.def.far ?? [])]; }
   private makeDraw(l: Level, cap: number): Draw {
     const m = new THREE.InstancedBufferAttribute(new Float32Array(cap * 16), 16).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute, c = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
     const meshes = l.parts.map((p) => {
@@ -83,16 +83,18 @@ export class Flock {
 
   refresh(v: View, scale: number) {
     this.hungry = false;
-    const { cell, block, levels, far } = this.def, B = cell * block, last = levels.length - 1, reach = levels[last]!.to * scale, max = far ? far.to * (0.35 + 0.65 * scale) : reach;
+    const { cell, block, levels, far = [], whole } = this.def, B = cell * block, last = levels.length - 1, reach = levels[last]!.to * scale;
+    // The last of all reaches out to the horizon on every machine, or nearly.
+    const ends = far.map((l, i) => l.to * (i === far.length - 1 ? 0.35 + 0.65 * scale : scale)), max = ends[ends.length - 1] ?? reach;
     for (const d of this.draws) d.n = 0;
     for (let bx = Math.floor((v.x - max) / B); bx <= Math.floor((v.x + max) / B); bx++) for (let bz = Math.floor((v.z - max) / B); bz <= Math.floor((v.z + max) / B); bz++) {
       const cx = (bx + 0.5) * B, cz = (bz + 0.5) * B, D = Math.hypot(cx - v.x, cz - v.z);
       if (D > max + B * 0.71) continue;
-      if (far && D > reach) { this.put(last + 1, far, bx, bz, B, D, max, v); continue; }
+      if (D > reach && (whole || far.length)) { if (whole) continue; let k = 0; while (k < far.length - 1 && D > ends[k]!) k++; this.put(last + 1 + k, far[k]!, bx, bz, B, D, max, v); continue; }
       for (let i = 0; i < block; i++) for (let j = 0; j < block; j++) {
         const ix = bx * block + i, iz = bz * block + j, d = Math.hypot((ix + 0.5) * cell - v.x, (iz + 0.5) * cell - v.z);
         let li = 0; while (li < last && d > levels[li]!.to * scale) li++;
-        if (!far && d > reach) continue;
+        if (!far.length && !whole && d > reach) continue;
         this.put(li, levels[li]!, ix, iz, cell, d, reach, v);
       }
     }

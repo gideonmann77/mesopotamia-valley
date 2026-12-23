@@ -29,6 +29,14 @@ describe('the arms in view', () => {
     }
     for (const [kind, x, y, z] of HELD) for (const charge of [0, 0.5, 1]) { settle(a, { ...rest, charge, held: { kind, x, y, z } }); expect(cut(cam), kind).toBe(0); }
   });
+  it('are out of the picture unless they are doing something', () => {
+    const { cam, a } = made(), seen = () => { let n = 0; cam.updateMatrixWorld(true); cam.traverseVisible((o) => { if ((o as THREE.Mesh).geometry) n++; }); return n; };
+    for (const pose of ['rest', 'run', 'hidden'] as const) for (const stride of [0, 0.5, 1.5]) { settle(a, { ...rest, pose, stride, speed: 7 }); expect(seen(), pose).toBe(0); }
+    const inPicture = () => points(cam).some((p) => p.z < -0.05 && Math.abs(p.y / p.z) < Math.tan((FOV / 2) * (Math.PI / 180)));
+    a.draw(1 / 60, { ...rest, strike: 0.001 }); expect(inPicture()).toBe(false); // they come up from below, not out of nothing
+    a.draw(1 / 60, { ...rest, strike: 0.12 }); expect(inPicture()).toBe(true);
+    settle(a, { ...rest, pose: 'reach' }); expect(inPicture()).toBe(true);
+  });
   it('come forward to strike and to shove, one hand or both', () => {
     const { cam, a } = made(), far = () => [...a.hands].map((h) => h.getWorldPosition(new THREE.Vector3()).z);
     settle(a, rest); cam.updateMatrixWorld(true); const [l0, r0] = far();
@@ -47,7 +55,7 @@ describe('the arms in view', () => {
     const [l2, r2] = at(); expect(l2!.on).toBe(false); expect(r2!.p.distanceTo(new THREE.Vector3(0.27, -0.24, -0.55))).toBeLessThan(0.22);
   });
   it('cost little', () => {
-    const { cam, a } = made(); settle(a, { ...rest, pose: 'run' }); let n = 0, tris = 0;
+    const { cam, a } = made(); settle(a, { ...rest, pose: 'reach' }); let n = 0, tris = 0;
     cam.traverseVisible((o) => { const g = (o as THREE.Mesh).geometry; if (g) { n++; tris += (g.index?.count ?? g.getAttribute('position').count) / 3; } });
     expect(n).toBeLessThanOrEqual(4); expect(tris).toBeLessThan(5000);
   });

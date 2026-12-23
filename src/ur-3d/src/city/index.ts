@@ -40,5 +40,6 @@ class CitySystem implements System {
     city.releaseWorks = (what) => { if (what === 'wall') standIns?.releaseWall(); else this.ground.releaseBridges(); };
     console.info(`[city] plan ${(t1 - t0).toFixed(0)} ms, ground ${(t2 - t1).toFixed(0)} ms, stand-ins ${(performance.now() - t2).toFixed(0)} ms`);
   }
-  update() { const c = this.game.camera.position; this.ground.update(c.x, c.z); }
+  fixedUpdate() { const p = this.game.player?.position; if (p) this.ground.footing(p.x, p.z); }
+  update() { const c = this.game.camera.position; this.ground.settle(3); this.ground.update(c.x, c.z); }
 }

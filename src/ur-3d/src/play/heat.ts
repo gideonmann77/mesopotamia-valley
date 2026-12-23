@@ -3,7 +3,7 @@ import { Dispatch } from './heat-dispatch';
 import {
   BRIBE_REACH, HeatMeter, bribePrice, canBribe, classify, isEvading, isHidden, pointsFor, type HeatRecord,
 } from './heat-rules';
-import { beforeEyes, flat } from './heat-util';
+import { byPlayer, beforeEyes, flat } from './heat-util';
 
 const POLL = 12;                 // 5 Hz
 const CLOAKS = new Set(['item.shawl', 'item.tunic', 'good.textile']);
@@ -45,6 +45,9 @@ export class HeatSystem implements System, HeatApi {
     game.heat = this;
     game.save.register('heat', () => this.meter.toJSON(), (d) => { this.dispatch.standDown(); this.meter.fromJSON(d); this.changed(); });
     game.events.on('crime-witnessed', (e) => this.onWitnessed(e));
+    game.events.on('damage-paid', (e) => {
+      if (this.meter.withdraw((r) => r.kind === 'damage' && r.victim === e.owner, (r) => pointsFor(r.offence ?? 'damage', r.value))) { this.changed(); game.ui.toast('Paid for: they let it go', 'good'); }
+    });
     game.events.on('item-changed', (e) => { if (e.delta > 0 && CLOAKS.has(e.item)) this.gotCloak(); });
     game.events.on('prop-taken', (e) => { if (e.kind === 'cloth') this.gotCloak(); });
     game.events.on('npc-spoke', (e) => {
@@ -94,7 +97,7 @@ export class HeatSystem implements System, HeatApi {
 
   // ── events ──
   private onWitnessed(e: GameEvents['crime-witnessed']) {
-    if (this.frozen) return;
+    if (this.frozen || !byPlayer(e)) return;
     const g = this.game, now = g.tick / 60;
     if (e.kind === 'evading') { if (this.chase.evaded) return; this.chase.evaded = true; }
     const b = g.city.plan.buildings[g.city.buildingAt(e.at.x, e.at.z)];

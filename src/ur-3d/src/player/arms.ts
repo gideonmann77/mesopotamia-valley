@@ -60,18 +60,19 @@ function hand(side: number, curl: number): THREE.BufferGeometry {
   const digit = (at: THREE.Matrix4, lens: readonly number[], w: number, bend: number) => {
     m.copy(at);
     lens.forEach((l, k) => {
-      const g = limb([[w * 0.9, w * 0.5, w * 0.5], [w * 0.3, w * 0.95, w * 0.95], [-l * 0.5, w * 0.93, w * 0.9], [-l - w * 0.1, w * 0.95, w * 0.95], [-l - w * 0.65, w * 0.6, w * 0.6]], 8), tip = k === lens.length - 1;
-      parts.push(tint(g.applyMatrix4(m), SKIN, (_x, _y, _z) => 1 - k * 0.03));
+      const g = limb([[w * 0.7, w * 0.6, w * 0.6], [w * 0.2, w * 0.96, w * 0.94], [-l * 0.5, w * 0.95, w * 0.9], [-l, w * 0.93, w * 0.9], [-l - w * 0.6, w * 0.55, w * 0.5]], 8), tip = k === lens.length - 1;
+      parts.push(tint(g.applyMatrix4(m), SKIN, () => 1));
       if (tip) { const nail = new THREE.BoxGeometry(w * 1.1, w * 0.25, l * 0.5); nail.translate(0, w * 0.82, -l * 0.75); parts.push(tint(nail.applyMatrix4(m), NAIL)); }
       m.multiply(t.makeTranslation(0, 0, -l)).multiply(r.makeRotationX(-bend));
     });
   };
   for (let i = 0; i < 4; i++) {
-    const x = side * (i - 1.5) * 0.0205, k = [0.92, 1, 0.95, 0.76][i]!; // index finger beside the thumb
-    digit(new THREE.Matrix4().makeTranslation(x, 0, -0.088 + (i === 3 ? 0.008 : 0)).multiply(new THREE.Matrix4().makeRotationY(x * -1.2)).multiply(new THREE.Matrix4().makeRotationX(-curl)), [0.041 * k, 0.027 * k, 0.021 * k], 0.0108 - i * 0.0004, curl);
+    const x = side * (i - 1.5) * 0.0186, k = [0.92, 1, 0.95, 0.76][i]!; // index finger beside the thumb
+    digit(new THREE.Matrix4().makeTranslation(x, 0, -0.088 + (i === 3 ? 0.008 : 0)).multiply(new THREE.Matrix4().makeRotationY(x * -1.2)).multiply(new THREE.Matrix4().makeRotationX(-curl)), [0.041 * k, 0.027 * k, 0.021 * k], 0.0114 - i * 0.0004, curl);
   }
   digit(new THREE.Matrix4().makeTranslation(-side * 0.032, -0.006, -0.026).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.25 - curl * 0.25, side * (0.55 - curl * 0.3), 0))), [0.04, 0.032, 0.023], 0.0115, 0.12 + curl * 0.35);
-  return joined(parts);
+  // A porter's hands: broad, and read clearly at arm's length.
+  return joined(parts).scale(1.2, 1.15, 1.12);
 }
 function joined(parts: THREE.BufferGeometry[]): THREE.BufferGeometry { const g = mergeGeometries(parts, false); for (const p of parts) p.dispose(); return g; }
 
@@ -83,7 +84,7 @@ export class Arms {
   /** Left, right: origin at the wrist, the elbow along +z. */
   readonly hands: THREE.Group[] = [];
   private fingers: Record<Fingers, THREE.Mesh>[] = [];
-  private reach = 0; private run = 0; private hold = 0;
+  private reach = 0; private hold = 0;
   private pos = new THREE.Vector3(); private to = new THREE.Vector3(); private up = new THREE.Vector3(); private z = new THREE.Vector3(); private x = new THREE.Vector3(); private y = new THREE.Vector3(); private m = new THREE.Matrix4(); private q = new THREE.Quaternion();
 
   build(camera: THREE.Object3D) {
@@ -124,23 +125,24 @@ export class Arms {
     // Drawn small and close: the same picture, and the hands never sink into the wall he climbs.
     this.root.scale.setScalar(0.4);
     this.reach = approach(this.reach, v.pose === 'reach' ? 1 : 0, 16, dt);
-    this.run = approach(this.run, v.pose === 'run' ? clamp((v.speed - 3) / 4.4, 0, 1) : 0, 9, dt);
     const arc = (t: number, len: number) => (t < len ? Math.sin(Math.PI * Math.pow(t / len, 0.6)) : 0);
     const shove = arc(v.shove, 0.35), toss = v.thrown < 0.36 ? v.thrown / 0.36 : -1;
+    // Walking and running he does not see his own hands: they come up only to do something.
+    this.root.visible = this.reach > 0.02 || shove > 0 || toss >= 0 || arc(v.strike, 0.3) > 0;
     for (let i = 0; i < 2; i++) {
       const side = i ? 1 : -1, punch = toss < 0 && (side < 0) === v.left ? arc(v.strike, 0.3) : 0, act = Math.max(punch, shove), R = this.reach;
-      const swing = Math.sin(v.stride * Math.PI) * side * this.run, pull = Math.sin(v.stride * Math.PI) * side * R;
+      const pull = Math.sin(v.stride * Math.PI) * side * R;
       // Out of view at rest; up and forward when used.
-      const x = side * lerp(lerp(0.3, 0.23, R), shove > 0 ? 0.15 : 0.05, act), y = lerp(lerp(-0.47, -0.27, this.run) + swing * 0.07, 0.03 + pull * 0.07, R), z = lerp(-0.4 - swing * 0.12, -0.52 - pull * 0.04, R);
+      const x = side * lerp(lerp(0.3, 0.23, R), shove > 0 ? 0.15 : 0.05, act), y = lerp(-0.72, 0.03 + pull * 0.07, R), z = lerp(-0.4, -0.52 - pull * 0.04, R);
       this.pos.set(x, lerp(y, -0.13, act), lerp(z, -0.72, act));
-      let ex = side * lerp(0.4, 0.3, act), ey = lerp(lerp(-0.72, -0.62, this.run), -0.5, R * 0.6 + act * 0.4), ez = lerp(-0.02, -0.12, R);
-      let ux = side * lerp(0.25, 0.9, this.run), uy = 1, uz = 0;
+      let ex = side * lerp(0.4, 0.3, act), ey = lerp(-0.95, -0.5, Math.max(R, act)), ez = lerp(-0.02, -0.12, R);
+      let ux = side * 0.25, uy = 1, uz = 0;
       if (R > 0.5 || shove > 0.2) { uy = 0.55; uz = 1; ux = 0; } // palms to the wall, or to his chest
       if (toss >= 0 && side > 0) { // over the shoulder and out
         const s = Math.min(1, toss * 1.9), d = Math.max(0, (toss - 0.53) / 0.47);
         this.pos.set(lerp(0.44, 0.1, s), lerp(lerp(0.2, -0.02, s), -0.42, d), lerp(-0.42, -0.78, s) + d * 0.3); ex = lerp(0.66, 0.42, s); ey = -0.4 - d * 0.3; ez = -0.12; ux = 0; uy = 1; uz = 0.4;
       }
-      this.show(i, punch > 0.05 || (this.run > 0.4 && act < 0.1 && toss < 0) ? 'fist' : 'open');
+      this.show(i, punch > 0 ? 'fist' : 'open');
       this.hands[i]!.visible = true;
       this.put(i, this.pos, ex, ey, ez, ux, uy, uz, 1);
     }
@@ -151,9 +153,9 @@ export class Arms {
     const g = gripOf(h.kind), first = this.hold === 0;
     this.root.scale.setScalar(1);
     this.hold = Math.min(1, this.hold + dt / 0.14);
-    const k = first ? 1 : 1 - Math.exp(-30 * dt), back = v.charge * 0.05;
+    const follow = 1 - Math.exp(-30 * dt), back = v.charge * 0.05;
     for (let i = 0; i < 2; i++) {
-      const side = i ? 1 : -1, a = this.hands[i]!;
+      const side = i ? 1 : -1, a = this.hands[i]!, k = first || !a.visible ? 1 : follow; // a hand that was out of sight is simply there
       a.visible = g.how === 'both' || side > 0;
       if (!a.visible) continue;
       this.show(i, g.how === 'shaft' ? 'fist' : g.how === 'flat' ? 'open' : 'hold');

@@ -78,6 +78,15 @@ export class HeatMeter {
     this.restart();
   }
   witness(e: HeatRecord, points: number) { this.record.push(e); this.add(points); }
+  /** What has been made good is struck out, if nobody has been sent for yet. True if anything was. */
+  withdraw(which: (r: HeatRecord) => boolean, worth: (r: HeatRecord) => number): boolean {
+    const gone = this.level < 2 ? this.record.filter(which) : [];
+    if (!gone.length) return false;
+    this.record = this.record.filter((r) => !gone.includes(r));
+    this.points = Math.max(0, this.points - gone.reduce((n, r) => n + worth(r), 0));
+    if (!this.record.length) this.clear();
+    return true;
+  }
   clear() { this.points = 0; this.record = []; this.restart(); }
 
   private restart() { this.search = 0; this.cool = 0; this.searched = false; this.lead = 0; }

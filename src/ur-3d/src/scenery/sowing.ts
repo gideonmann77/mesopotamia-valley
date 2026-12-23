@@ -1,5 +1,5 @@
 import type { MaterialName } from '../core/api';
-import { barleyPatch, boughs, crown, furrows, gardenBed, gardenRows, grassPatch, lilies, palmCrown, palmFar, palmTrunk, reedBed, reedClump, reedStand, stook, stubblePatch, thornBush, type Species } from './flora';
+import { barleyPatch, boughs, crown, furrows, gardenBed, gardenRows, grassPatch, lilies, palmCrown, palmFar, palmSpeck, palmTrunk, reedBed, reedSpeck, reedClump, reedStand, stook, stubblePatch, thornBush, type Species } from './flora';
 import type { FlockDef, Level, Sow } from './flock';
 import type { Arrangement, Tree } from './place';
 import { Cells, clamp, dice, ease, fieldOf, isMeadow, type Site } from './site';
@@ -20,11 +20,11 @@ export function flocks(a: Arrangement, ground: (x: number, z: number) => number)
   const heads: Level['sow'] = (x, z, s, o) => inCell('palm', x, z, s, (t) => { const k = t.k * (0.9 + 0.14 * t.t), d = 0.86 + 0.28 * ((t.t * 7) % 1); o.add(t.x + t.lx * t.h, t.y + t.h, t.z + t.lz * t.h, t.yaw * 2.3, k, k, k, d * (0.94 + 0.14 * t.t), d, d * 0.92, t.lx * 1.5, t.lz * 1.5); });
   const whole: Level['sow'] = (x, z, s, o) => inCell('palm', x, z, s, (t) => { const d = 0.86 + 0.28 * ((t.t * 7) % 1); o.add(t.x, t.y, t.z, t.yaw, t.k, t.h, t.k, d * (0.94 + 0.14 * t.t), d, d * 0.92, t.lx, t.lz); });
   const tk = palmTrunk(9, 9), tm = palmTrunk(5, 3);
-  defs.push({ name: 'palm trunks', cell: 24, block: 4, tall: 16, levels: [{ to: 35, parts: [{ geo: tk, mat: 'palm_trunk', cast: true }], sow: trunk }, { to: 150, parts: [{ geo: tm, mat: 'palm_trunk' }], sow: trunk }] });
-  defs.push({ name: 'palms', cell: 24, block: 4, tall: 16, levels: [{ to: 35, parts: [{ geo: palmCrown(28, 21, true), mat: LEAF, cast: true }], sow: heads }, { to: 150, parts: [{ geo: palmCrown(20, 8, false), mat: LEAF }], sow: heads }], far: { to: 2400, parts: [{ geo: palmFar(), mat: LEAF }], sow: whole } });
+  defs.push({ name: 'palm trunks', cell: 24, block: 4, tall: 16, whole: true, levels: [{ to: 35, parts: [{ geo: tk, mat: 'palm_trunk', cast: true }], sow: trunk }, { to: 125, parts: [{ geo: tm, mat: 'palm_trunk' }], sow: trunk }] });
+  defs.push({ name: 'palms', cell: 24, block: 4, tall: 16, levels: [{ to: 35, parts: [{ geo: palmCrown(28, 21, true), mat: LEAF, cast: true }], sow: heads }, { to: 125, parts: [{ geo: palmCrown(20, 8, false), mat: LEAF }], sow: heads }], far: [{ to: 520, parts: [{ geo: palmFar(), mat: LEAF }], sow: whole }, { to: 2400, parts: [{ geo: palmSpeck(), mat: LEAF }], sow: whole }] });
   for (const [sp, n0, n1, n2] of [['fig', 1500, 170, 26], ['pomegranate', 1500, 150, 22], ['tamarisk', 1500, 160, 26], ['poplar', 1900, 210, 30]] as [Species, number, number, number][]) {
     const sow: Level['sow'] = (x, z, s, o) => inCell(sp, x, z, s, (t) => { const d = 0.84 + 0.32 * t.t; o.add(t.x, t.y, t.z, t.yaw, t.h, t.k, t.h, d * 1.02, d, d * 0.95); });
-    defs.push({ name: sp, cell: 24, block: 4, tall: sp === 'poplar' ? 14 : 5, levels: [{ to: 30, parts: [{ geo: crown(sp, n0, 1, false), mat: BUSH, cast: true }, { geo: boughs(sp), mat: 'wood', cast: true }], sow }, { to: 130, parts: [{ geo: crown(sp, n1, 2.9, true), mat: BUSH }], sow }], far: { to: 1500, parts: [{ geo: crown(sp, n2, 6.4, true), mat: BUSH }], sow } });
+    defs.push({ name: sp, cell: 24, block: 4, tall: sp === 'poplar' ? 14 : 5, levels: [{ to: 30, parts: [{ geo: crown(sp, n0, 1, false), mat: BUSH, cast: true }, { geo: boughs(sp), mat: 'wood', cast: true }], sow }, { to: 130, parts: [{ geo: crown(sp, n1, 2.9, true), mat: BUSH }], sow }], far: [{ to: 420, parts: [{ geo: crown(sp, n2, 6.4, true), mat: BUSH }], sow }, { to: 1500, parts: [{ geo: crown(sp, 8, 11, true), mat: BUSH }], sow }] });
   }
 
   // ── reeds ──
@@ -40,7 +40,7 @@ export function flocks(a: Arrangement, ground: (x: number, z: number) => number)
   const clumps: Level['sow'] = (x, z, s, o) => scatter(1.34, 60, 0.95, o, x, z, s, (X, Z, h, v, r) => { const [a, b, c] = hue(r, v); o.add(X, foot(X, Z), Z, r * 40, 1.02, h, 1.02, a, b, c, (r - 0.5) * 0.12, 0.05); });
   const stands: Level['sow'] = (x, z, s, o) => scatter(4, 70, 0.6, o, x, z, s, (X, Z, h, v, r) => { const [a, b, c] = hue(r, v); o.add(X, foot(X, Z), Z, Math.floor(r * 4) * 1.5708 + 0.2 * r, 1, h, 1, a, b, c); });
   const slabs: Level['sow'] = (x0, z0, s, o) => { const n = Math.round(s / 12); for (let q = 0; q < n * n; q++) { const k = (q * 27 + 5) % (n * n), x = x0 + 6 + (k % n) * 12, z = z0 + 6 + Math.floor(k / n) * 12; if (z < 460 && site.shore(x, z) > 15) continue; let v = 0; for (const [dx, dz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) v += reedAt(x + dx!, z + dz!) * 0.25; if (v < 0.42) continue; const r = dice(x, z, 80), [a, b, c] = hue(r, v); o.add(x, foot(x, z), z, Math.floor(r * 4) * 1.5708, clamp(0.6 + v * 0.5, 0.65, 1), reedHeight(site, x, z) * 0.95, clamp(0.6 + v * 0.5, 0.65, 1), a, b, c); } };
-  defs.push({ name: 'reeds', cell: 16, block: 6, tall: 5, levels: [{ to: 23, parts: [{ geo: reedClump(7, 4), mat: LEAF }], sow: clumps }, { to: 135, parts: [{ geo: reedStand(8, 7), mat: LEAF }], sow: stands }], far: { to: 1900, thin: 420, parts: [{ geo: reedBed(), mat: LEAF }], sow: slabs } });
+  defs.push({ name: 'reeds', cell: 16, block: 6, tall: 5, levels: [{ to: 23, parts: [{ geo: reedClump(7, 4), mat: LEAF }], sow: clumps }, { to: 135, parts: [{ geo: reedStand(8, 7), mat: LEAF }], sow: stands }], far: [{ to: 380, thin: 420, parts: [{ geo: reedBed(), mat: LEAF }], sow: slabs }, { to: 1900, thin: 420, parts: [{ geo: reedSpeck(), mat: LEAF }], sow: slabs }] });
 
   // ── the ground's own cover ──
   /** Grid points in a cell in a scrambled but fixed order (so that thinning thins evenly). */

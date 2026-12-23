@@ -79,6 +79,8 @@ export interface GameEvents {
   'place-left': { place: string };
   'prop-broken': { propId: number; kind: string; at: Vec3; owner?: NpcId; value: number };
   'prop-taken': { propId: number; kind: string; at: Vec3; owner?: NpcId; value: number };
+  /** He paid the owner for what he broke. */
+  'damage-paid': { owner: NpcId; value: number };
   'npc-shoved': { npc: NpcId; by: 'player' | NpcId };
   'npc-struck': { npc: NpcId; by: 'player' | NpcId; damage: number };
   'npc-down': { npc: NpcId };
@@ -752,6 +754,8 @@ export interface NpcApi {
   shoveFrom?(id: NpcId, dir: Vec3, force: number, by: 'player' | NpcId): void;
   /** Who keeps this stall (by anchor id), whether or not he stands there now; null = nobody, it is shut. */
   keeperOf?(stall: string): NpcId | null;
+  /** The player has made good what he broke: this person forgives most of it and leaves off. */
+  appease?(id: NpcId): void;
   /** The player tore himself out of this man's hands: he staggers and cannot grab for so many seconds. No crime. */
   loosen?(id: NpcId, seconds: number): void;
   /** Can this person see that point right now (range, cone, walls, light)? */

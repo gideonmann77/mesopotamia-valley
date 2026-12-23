@@ -281,6 +281,36 @@ describe('noise', () => {
 });
 
 describe('being hit', () => {
+  it('walks round a player who stands in his road, and says so when he cannot', async () => {
+    for (const off of [0, 0.2, -0.35]) {
+      const w = await world(), n = w.sys.spawn({ role: 'porter', position: { x: off, y: 0, z: -9 }, scripted: true, pinned: true });
+      put(w.game, 0, 0); w.sys.order(n.id, { kind: 'goto', to: { x: off, y: 0, z: 9 } });
+      let near = 9; w.step(60 * 22, () => { near = Math.min(near, Math.hypot(n.position.x, n.position.z)); });
+      expect(near, `${off}`).toBeGreaterThanOrEqual(0.6); expect(n.position.z, `${off}`).toBeGreaterThan(6);
+    }
+    // A gap no wider than one man, and the player in it.
+    const w = await world(), was = w.game.city.walkable; w.game.city.walkable = (x, z) => was(x, z) && (Math.abs(z) > 1.5 || Math.abs(x) < 0.5);
+    const n = w.sys.spawn({ role: 'porter', position: { x: 0, y: 0, z: -6 }, scripted: true, pinned: true });
+    put(w.game, 0, 0); w.sys.order(n.id, { kind: 'goto', to: { x: 0, y: 0, z: 9 } });
+    let near = 9; w.step(60 * 12, () => { near = Math.min(near, Math.hypot(n.position.x, n.position.z)); });
+    expect(near).toBeGreaterThanOrEqual(0.6); expect(w.game.said.some((l) => /way|Move|stand/i.test(l.text))).toBe(true);
+  });
+  it('what another man does is seen and cried over, but nobody thinks less of the player for it', async () => {
+    const w = await world(); const at = { x: 0, y: 0, z: -8 };
+    const v = w.sys.spawn({ role: 'vendor', position: { x: 0, y: 0, z: -4 }, yaw: 0, pinned: true }) as any, u = w.sys.spawn({ role: 'porter', position: { x: 1, y: 0, z: 0 }, yaw: 0, pinned: true }) as any;
+    put(w.game, 0, 6);
+    const thief = w.sys.spawn({ role: 'beggar', position: at, scripted: true, pinned: true });
+    w.game.events.emit('crime', { kind: 'theft', at, victim: v.id, by: thief.id }); w.step(20);
+    expect(count(w.game, 'crime-witnessed')).toBe(0); expect([v.regard, u.regard]).toEqual([0, 0]);
+    expect(w.game.said.length).toBeGreaterThan(0); expect([v.state, u.state].some((q: string) => q === 'gawking' || q === 'alert')).toBe(true);
+  });
+  it('a stall broken up piece by piece is one grievance, and paying for it mends most of that', async () => {
+    const w = await world(); const at = { x: 0, y: 0, z: 5 };
+    const v = w.sys.spawn({ role: 'vendor', position: at, pinned: true }) as any; Object.assign(w.game.me.position, { x: 0, y: 0, z: 7 }); w.step(5);
+    for (let i = 0; i < 6; i++) { w.game.events.emit('prop-broken', { propId: i, kind: 'jar', at, owner: v.id, value: 12 }); if (i % 2 === 0) w.game.events.emit('crime', { kind: 'damage', at, victim: v.id, value: 12 }); w.step(90); }
+    expect(v.regard).toBeLessThan(-5); expect(v.regard).toBeGreaterThanOrEqual(-16);
+    const was = v.regard; w.sys.appease(v.id); expect(v.regard).toBeGreaterThan(was * 0.35);
+  });
   it('laying hands on a man is a crime once, even when another module reports it too', async () => {
     const w = await world();
     const a = w.npcs.spawn(actor());

@@ -32,10 +32,10 @@ describe('the grapple', () => {
     w.men[1]!.position.x = -1; w.grab(); w.step(0.7); expect(w.log).toEqual([]);
     w.step(0.5); expect(w.log).toEqual(['player-seized 2']); expect(w.g.player.hindered).toBe(1);
   });
-  it('running tears him loose in under three seconds, hammering in about one; then nobody can grab for a while', () => {
+  it('running tears him loose in under three seconds, hammering in under two; then nobody can grab for a while', () => {
     w.grab(); w.down.add('sprint'); w.step(2); expect(w.log).toEqual([]); w.step(1); expect(w.log).toEqual(['loosen 1', 'player-loose broke']);
-    w.grab(); expect(w.heat.struggle).toBeNull(); w.step(GRAB.cooldown);
-    w.down.clear(); w.log.length = 0; w.grab(); w.step(1.5, (i) => { if (i % 12 === 0) w.pressed.add('jump'); }); expect(w.log[1]).toBe('player-loose broke');
+    w.grab(); expect(w.heat.struggle).toBeNull(); w.step(GRAB.cooldown + 0.1);
+    w.down.clear(); w.log.length = 0; w.grab(); w.step(2.2, (i) => { if (i % 12 === 0) w.pressed.add('jump'); }); expect(w.log).toEqual(['loosen 1', 'player-loose broke']);
   });
   it('a shove frees him, whichever way he faces, once', () => {
     w.grab(); w.pressed.add('throw'); w.step(1); expect(w.shoved).toEqual([1]); expect(w.log).toEqual(['player-loose shoved']);

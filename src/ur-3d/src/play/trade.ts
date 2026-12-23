@@ -1,5 +1,5 @@
 import type { Game, GoodData, Npc, NpcId, System, TradeApi } from '../core/api';
-import { flat, onBody } from './heat-util';
+import { byPlayer, flat, onBody } from './heat-util';
 import { priceOf, saleOffer, StolenLedger, wants, willDeal, type SaleOffer } from './trade-rules';
 
 const REACH = 3.2;
@@ -33,7 +33,7 @@ export class TradeSystem implements System, TradeApi {
       this.takings.push({ propId: e.propId, tick: game.tick, value: e.value });
       if (this.takings.length > 12) this.takings.shift();
     });
-    game.events.on('crime', (e) => { if (e.kind === 'theft' || (e.kind === 'sacrilege' && e.value)) this.wasTheft(e.value ?? 0); });
+    game.events.on('crime', (e) => { if (byPlayer(e) && (e.kind === 'theft' || (e.kind === 'sacrilege' && e.value))) this.wasTheft(e.value ?? 0); });
     game.events.on('item-changed', (e) => {
       const last = this.takings[this.takings.length - 1];
       if (e.delta > 0 && last && last.tick === game.tick && !last.good) { last.good = e.item; last.qty = e.delta; }

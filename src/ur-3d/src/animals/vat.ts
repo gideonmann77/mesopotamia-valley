@@ -64,6 +64,32 @@ export function bake(geometry: THREE.BufferGeometry, defs: ClipDef[], skin: Skin
   return { geometry, position: tex(pos, THREE.HalfFloatType), normal: tex(nor, THREE.UnsignedByteType), clips, triangles: (geometry.index?.count ?? n) / 3 };
 }
 
+/**
+ * A plainer model with the same poses, for further off: points that lie in one cell of `cell` metres (in the pose the
+ * coat is painted in) become the one nearest their middle, and only its column of the textures is kept.
+ */
+export function thin(m: Model, cell: number): Model {
+  const P = m.geometry.attributes.position!, N = m.geometry.attributes.normal!, C = m.geometry.attributes.color!, I = m.geometry.index!, cells = new Map<string, number[]>();
+  for (let i = 0; i < P.count; i++) { const k = `${Math.round(P.getX(i) / cell)},${Math.round(P.getY(i) / cell)},${Math.round(P.getZ(i) / cell)}`, l = cells.get(k); if (l) l.push(i); else cells.set(k, [i]); }
+  const to = new Int32Array(P.count), kept: number[] = [], pos: number[] = [], nor: number[] = [], col: number[] = [];
+  for (const l of cells.values()) {
+    const mean = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => [0, 1, 2].map((c) => l.reduce((s, i) => s + a.getComponent(i, c), 0) / l.length), [x, y, z] = mean(P) as [number, number, number], n = mean(N) as [number, number, number];
+    // Of those near the middle the one that faces as most do, or thin legs and ears turn inside out.
+    const off = (i: number) => Math.hypot(P.getX(i) - x, P.getY(i) - y, P.getZ(i) - z) - 0.3 * cell * (N.getX(i) * n[0] + N.getY(i) * n[1] + N.getZ(i) * n[2]);
+    const best = l.reduce((a, b) => (off(b) < off(a) ? b : a)); for (const i of l) to[i] = kept.length;
+    kept.push(best); pos.push(P.getX(best), P.getY(best), P.getZ(best)); nor.push(N.getX(best), N.getY(best), N.getZ(best)); col.push(...mean(C));
+  }
+  const idx: number[] = [], seen = new Set<string>();
+  for (let i = 0; i < I.count; i += 3) { const a = to[I.getX(i)]!, b = to[I.getX(i + 1)]!, c = to[I.getX(i + 2)]!; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((p, q) => p - q).join(); if (seen.has(k)) continue; seen.add(k); idx.push(a, b, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  const columns = (t: THREE.DataTexture) => {
+    const { data, width, height } = t.image as { data: Uint16Array | Uint8Array; width: number; height: number }, n = kept.length, o = data instanceof Uint16Array ? new Uint16Array(n * height * 4) : new Uint8Array(n * height * 4);
+    for (let y = 0; y < height; y++) for (let x = 0; x < n; x++) for (let c = 0; c < 4; c++) o[(y * n + x) * 4 + c] = data[(y * width + kept[x]!) * 4 + c]!;
+    const u = new THREE.DataTexture(o as any, n, height, t.format as THREE.PixelFormat, t.type); u.minFilter = u.magFilter = THREE.NearestFilter; u.generateMipmaps = false; u.needsUpdate = true; return u;
+  };
+  return { geometry: g, position: columns(m.position), normal: columns(m.normal), clips: m.clips, triangles: idx.length / 3 };
+}
+
 const HEAD = /* glsl */`
 #include <common>
 attribute vec3 aAnim;

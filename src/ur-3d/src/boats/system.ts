@@ -7,6 +7,8 @@ import { bumpBoats, HULLS, landing, newBoat, steerBoat, stepBoat, type Aim, type
 
 /** Boats on the water, and poling them (docs/v2/play.md §4). */
 const LOADS = 6, STROKE = 1.7;
+/** Drawn plank by plank out to the first distance, seen at all out to the others (cargo boats, smaller ones). */
+const REACH = { low: [22, 240, 140], medium: [38, 340, 200], high: [60, 420, 260] } as const;
 const WORTH: Record<BoatKind, number> = { coracle: 360, reed_boat: 900, cargo_boat: 7200 };
 const WORD: Record<BoatKind, string> = { coracle: 'coracle', reed_boat: 'reed boat', cargo_boat: 'cargo boat' };
 
@@ -309,13 +311,14 @@ export class BoatsSystem implements System, BoatsApi {
     if (!v) return;
     const cam = this.game.camera;
     cam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    v.begin();
+    v.begin(); const [whole, big, small] = REACH[this.game.settings?.quality ?? 'high'];
     for (const b of this.all) {
       const o = b.body, d = Math.hypot(o.x - cam.position.x, o.z - cam.position.z), L = HULLS[b.kind].length;
-      if (d > (b.kind === 'cargo_boat' ? 420 : 260)) continue;
+      if (d > (b.kind === 'cargo_boat' ? big : small)) continue;
       this.sph.center.set(o.x, b.position.y + 0.8, o.z); this.sph.radius = L * 0.6 + (d < 30 ? 4 : 0);
       if (b !== this.aboard && !this.frustum.intersectsSphere(this.sph)) continue;
       this.m.compose(this.p.set(o.x, b.position.y + b.heave, o.z), this.q.setFromEuler(this.e.set(b.pitch, b.yaw, b.roll)), this.one);
+      if (d - L / 2 > whole && b !== this.aboard) { v.put(b.kind + ' far', this.m); continue; }
       v.put(b.kind, this.m); if (b.kind === 'cargo_boat') v.put('cargo' + b.variant, this.m);
     }
     v.end();

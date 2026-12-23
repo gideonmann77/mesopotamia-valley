@@ -1,3 +1,4 @@
+import { byPlayer } from './heat-util';
 import type { Building, CityPlan, CodexApi, CodexEntry, Game, Npc, NpcId, System } from '../core/api';
 
 /** Seconds between two finds, so a rich doorway does not pour out three at once. */
@@ -99,7 +100,7 @@ export class Codex implements System, CodexApi {
       if (e.delta > 0) this.last.gain = this.now; else this.last.lose = this.now;
       this.bargain();
     });
-    on('crime', (e) => { if (e.kind === 'theft' || e.kind === 'trespass') this.occasion(e.kind); });
+    on('crime', (e) => { if (byPlayer(e) && (e.kind === 'theft' || e.kind === 'trespass')) this.occasion(e.kind); });
     on('npc-struck', (e) => { if (e.by === 'player') this.occasion('strike'); });
     on('heat-changed', (e) => { if (e.level > 0) this.occasion('heat'); });
     on('player-arrested', () => this.occasion('arrest'));

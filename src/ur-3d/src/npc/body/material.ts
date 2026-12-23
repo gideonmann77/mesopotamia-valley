@@ -90,6 +90,11 @@ function patchVertex(src: string, lit: boolean) {
 
 const COLOUR = /* glsl */`
   int slot = int(vPInfo.x + 0.5);
+  #ifdef PPL_NEAR
+    // One who stands with his face in the camera melts away, rather than showing the inside of his head.
+    float pNear = length(vViewPosition);
+    if (pNear < 0.8 && (!gl_FrontFacing || smoothstep(0.34, 0.66, pNear) < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))))) discard;
+  #endif
   bool woven = slot == 1 || slot == 2 || slot == 7;
   vec3 pc = vPTint * vPCol;
   vec4 texel = texture2D(map, vMapUv);

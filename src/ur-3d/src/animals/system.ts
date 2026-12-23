@@ -6,7 +6,7 @@ import { Doves } from './doves';
 import { angleDiff, boltHeading, pickOpenHeading } from './flee';
 import { flockStep, slide, type Pressure } from './flock';
 import { followStep, newFollow, shorten } from './follow';
-import { loadViews, type Views } from './models';
+import { gearOf, loadViews, type Views } from './models';
 import { planAnimals } from './population';
 import { newRide, RIDE, stepRide, type RideState, type RideWorld } from './ride';
 import { ploughGeometry, postGeometry, ropeGeometry } from './tackle';
@@ -16,6 +16,8 @@ import { ploughGeometry, postGeometry, ropeGeometry } from './tackle';
  * and riding. Far ones stand still and cost nothing but a place in the draw list.
  */
 const ACTIVE = 40, WAKE = 75, SIGHT = 230, SEAT = 1.04, LOADS = 2;
+/** What part of the distances at which beasts are drawn, and drawn finely, each quality keeps. */
+const REACH = { low: 0.6, medium: 0.8, high: 1 } as const;
 const FLOCKING = new Set<AnimalKind>(['sheep', 'goat', 'goose']);
 
 interface Flock { id: string; members: Beast[]; goal: { x: number; z: number } | null; home: { x: number; z: number }; range: number; next: number; herder: NpcId | null; herd: number; wantsHerder: boolean; /** Driven by the caller of flock(). */ driven?: boolean; pace?: number }
@@ -66,9 +68,9 @@ export class AnimalsSystem implements System, AnimalsApi {
     if (typeof document === 'undefined') return;
     this.views = await loadViews();
     console.info(`[animals] ${this.all.length} beasts placed in ${(t1 - t0).toFixed(0)} ms, models ${(performance.now() - t1).toFixed(0)} ms`);
-    const add = (o: THREE.Object3D, cast = true) => { game.scene.add(o); game.look.shadows?.(o, cast, true); };
+    const add = (o: THREE.Object3D, cast = true) => { o.userData.module = 'animals'; game.scene.add(o); game.look.shadows?.(o, cast, true); };
     for (const k of Object.values(this.views.kinds)) { add(k.near.mesh); if (k.far) add(k.far.mesh, false); }
-    add(this.views.blanket.mesh); add(this.views.packs.mesh); for (const l of Object.values(this.views.loads)) add(l.mesh);
+    const far = new Set([this.views.farBlanket, this.views.farPacks, ...Object.values(this.views.farLoads)]); for (const h of gearOf(this.views)) add(h.mesh, !far.has(h));
     this.ropes = new THREE.InstancedMesh(ropeGeometry(), new THREE.MeshStandardMaterial({ color: 0x9a8258, roughness: 1 }), 48);
     this.ploughs = new THREE.InstancedMesh(ploughGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), 8);
     // A post at every tether (they stay put when the donkey is gone).
@@ -76,6 +78,7 @@ export class AnimalsSystem implements System, AnimalsApi {
     const post = new THREE.InstancedMesh(postGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), Math.max(1, posts.length));
     posts.forEach((t, i) => post.setMatrixAt(i, this.m.makeTranslation(t.x, t.y, t.z))); post.count = posts.length; post.computeBoundingSphere();
     add(post);
+    this.ropes.name = 'animals:ropes'; this.ploughs.name = 'animals:ploughs'; post.name = 'animals:posts';
     for (const m of [this.ropes, this.ploughs]) { m.frustumCulled = false; m.count = 0; add(m); }
   }
 
@@ -686,7 +689,7 @@ export class AnimalsSystem implements System, AnimalsApi {
   private frustum = new THREE.Frustum(); private pv = new THREE.Matrix4(); private sph = new THREE.Sphere();
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(0, 0, 0, 'YXZ');
   private p = new THREE.Vector3(); private s = new THREE.Vector3(); private a = new THREE.Vector3(); private u = new THREE.Vector3(); private r = new THREE.Vector3();
-  private grey = new THREE.Color(1, 1, 1);
+  private grey = new THREE.Color(1, 1, 1); private gear: ReturnType<typeof gearOf> | null = null;
   private seen = (x: number, y: number, z: number, r: number) => { this.sph.center.set(x, y, z); this.sph.radius = r; return this.frustum.intersectsSphere(this.sph); };
 
   update(dt: number) {
@@ -697,22 +700,24 @@ export class AnimalsSystem implements System, AnimalsApi {
     this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const c = cam.position;
     for (const k of Object.values(V.kinds)) { k.near.begin(); k.far?.begin(); }
-    V.blanket.begin(); V.packs.begin(); for (const l of Object.values(V.loads)) l.begin();
+    const gear = (this.gear ??= gearOf(V)); for (const h of gear) h.begin();
+    const reach = REACH[this.game.settings?.quality ?? 'high'], sight = SIGHT * reach;
     let ropes = 0;
     for (const b of this.all) {
       const p = b.position, d = Math.hypot(p.x - c.x, p.z - c.z), h = HABITS[b.kind];
-      if (d > SIGHT * (h.size < 0.35 ? 0.4 : 1)) continue;
+      if (d > sight * (h.size < 0.35 ? 0.4 : 1)) continue;
       // Just outside the view a shadow may still fall into it.
       if (!this.seen(p.x, p.y + 0.7, p.z, d < 18 ? 5 : 1.6)) { if (b.active) b.anim.advance(dt); continue; }
       const K = V.kinds[b.kind];
       this.gait(b, K.near.model.clips, dt);
       this.e.set(b.pitch, b.yaw, b.roll);
       this.m.compose(this.p.set(p.x, p.y, p.z), this.q.setFromEuler(this.e), this.s.setScalar(b.scale));
-      (d > 26 + h.size * 14 && K.far ? K.far : K.near).put(this.m, b.anim, b.tint);
+      const plain = d > (26 + h.size * 14) * reach && !b.ridden && !!K.far;
+      (plain ? K.far! : K.near).put(this.m, b.anim, b.tint);
       if (b.kind !== 'donkey' || d > 90) continue;
-      if (b.ridden || b.mine || b.packed || b.pack || b.loads.length || b.id % 3) V.blanket.put(this.m, b.anim, this.grey);
-      if (b.pack && b.pack !== 'panniers') V.loads[b.pack].put(this.m, b.anim, this.grey);
-      else if (b.pack || b.loads.length || (b.packed && !b.stolen)) V.packs.put(this.m, b.anim, this.grey);
+      if (b.ridden || b.mine || b.packed || b.pack || b.loads.length || b.id % 3) (plain ? V.farBlanket : V.blanket).put(this.m, b.anim, this.grey);
+      if (b.pack && b.pack !== 'panniers') (plain ? V.farLoads : V.loads)[b.pack].put(this.m, b.anim, this.grey);
+      else if (b.pack || b.loads.length || (b.packed && !b.stolen)) (plain ? V.farPacks : V.packs).put(this.m, b.anim, this.grey);
       if (b.tethered && b.tether && d < 45 && ropes < 48) {
         const neck = this.a.set(0, 0.98, -0.62).applyMatrix4(this.m), post = this.p.set(b.tether.x, b.tether.y + 0.85, b.tether.z);
         const z = this.u.subVectors(post, neck), sag = Math.max(0.08, 0.55 - z.length() * 0.2);
@@ -723,11 +728,11 @@ export class AnimalsSystem implements System, AnimalsApi {
     }
     this.doves.draw(dt, V.kinds.pigeon, c, this.seen);
     for (const k of Object.values(V.kinds)) { k.near.end(); k.far?.end(); }
-    V.blanket.end(); V.packs.end(); for (const l of Object.values(V.loads)) l.end();
+    for (const h of gear) h.end();
     this.ropes.count = ropes; this.ropes.visible = ropes > 0; this.ropes.instanceMatrix.needsUpdate = true;
     let n = 0;
     for (const y of this.yokes) {
-      if (y.beasts[0]!.dist > SIGHT) continue;
+      if (y.beasts[0]!.dist > sight) continue;
       const gy = this.game.city.heightAt(y.x, y.z);
       this.m.compose(this.p.set(y.x, gy, y.z), this.q.setFromEuler(this.e.set(0, y.yaw, 0)), this.s.setScalar(1));
       this.ploughs.setMatrixAt(n++, this.m);

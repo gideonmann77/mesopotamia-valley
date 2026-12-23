@@ -196,6 +196,7 @@ export function onCrime(s: NpcSystem, e: CrimeEvent) {
     const rank = mine ? -1 : d;
     if (rank < best) { best = rank; first = a; }
   }
+  if (e.by !== undefined && e.by !== 'player') { othersDeed(s, e, first); return; }
   if (!first) {
     if (e.kind === 'theft' && e.victim !== undefined) s.missed.push({ id: e.victim, at: s.now + 15 + s.rand() * 40 });
     return;
@@ -203,13 +204,40 @@ export function onCrime(s: NpcSystem, e: CrimeEvent) {
   const who: Agent = first;
   for (const a of s.witnesses) {
     const mine = a.id === e.victim;
-    a.regard = Math.max(-100, a.regard - (mine ? 25 : 6));
+    resent(s, a, (mine ? LOSS[e.kind] : SEEN_LOSS[e.kind]) ?? (mine ? 25 : 6), !mine ? 12 : e.kind === 'damage' ? 15 : 60);
     a.sawPlayerT = s.now; a.sawX = s.pl.x; a.sawY = s.pl.y; a.sawZ = s.pl.z;
     respond(s, a, e, mine, a === who);
   }
   if (who.district) s.gossip(who.district, e.kind === 'assault' || e.kind === 'theft' || e.kind === 'sacrilege' ? 5 : 2);
   s.neighbours(e.at);
   s.game.events.emit('crime-witnessed', { ...e, witness: who.id });
+}
+
+/** What a deed costs him with the one it was done to, and with those who saw it. */
+const LOSS: Partial<Record<CrimeEvent['kind'], number>> = { damage: 10, shove: 4 }, SEEN_LOSS: typeof LOSS = { damage: 3, shove: 2 };
+/** He thinks less of the player, but one incident (nothing new for half a minute ends it) costs no more than `cap`. */
+function resent(s: NpcSystem, a: Agent, n: number, cap: number) {
+  if (s.now - a.grudgeAt > 30) a.grudge = 0;
+  a.grudgeAt = s.now;
+  const less = Math.max(0, Math.min(n, cap - a.grudge));
+  a.grudge += less; a.regard = Math.max(-100, a.regard - less);
+}
+export function appease(s: NpcSystem, a: Agent) {
+  if (s.now - a.grudgeAt < 60) a.regard = Math.min(100, a.regard + a.grudge * 0.8);
+  a.grudge = 0; a.after = null;
+  if (a.react && a.react.kind !== 'down' && a.react.kind !== 'getup') a.react = null;
+  const o = a.order;
+  if (!a.guard && !a.scripted && (o.kind === 'chase' || o.kind === 'fight') && o.target === 'player') beginOrder(s, a, { kind: 'default' });
+}
+
+/** Somebody else's doing: they cry out and look, and it is no business of the player's. */
+function othersDeed(s: NpcSystem, e: CrimeEvent, first: Agent | null) {
+  for (const a of s.witnesses) {
+    if (a.id === e.by || a.scripted) continue;
+    if (a.id === e.victim) s.bark(a, L.VICTIM[e.kind] ?? L.CRY[e.kind], 4, true);
+    else if (a === first) s.bark(a, L.CRY[e.kind], 4, true);
+    if (a.order.kind === 'default' && !a.react && !a.hop) setReact(s, a, a.guard ? 'alert' : 'gawk', 4 + s.rand() * 4, e.at.x, e.at.z, a === first);
+  }
 }
 
 function respond(s: NpcSystem, a: Agent, e: CrimeEvent, mine: boolean, first: boolean) {
@@ -241,7 +269,7 @@ export function onBroken(s: NpcSystem, e: { at: Vec3; owner?: number; value: num
   const his = !pl.away && Math.hypot(pl.x - e.at.x, pl.z - e.at.z) < 6 && s.canSee(a.id, pl, 1);
   if (a.order.kind !== 'default' || a.react?.kind === 'angry' || a.react?.kind === 'stumble' || a.react?.kind === 'hit') return;
   // Once for the lot: a toppled stall is one grievance.
-  if (his) a.regard = Math.max(-100, a.regard - Math.min(6, 1 + e.value * 0.3));
+  if (his) resent(s, a, Math.min(5, 1 + e.value * 0.2), 15);
   s.bark(a, L.VICTIM.damage ?? L.SHOVED, 3, true);
   setReact(s, a, his ? 'angry' : 'gawk', 1.3, e.at.x, e.at.z, true);
   a.after = his && a.fighter ? 'seeoff' : null;

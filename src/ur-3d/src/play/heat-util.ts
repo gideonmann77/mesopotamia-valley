@@ -49,6 +49,9 @@ export function dublamahGate(game: Game): Vec3 {
   return { x: s.x, y: s.y, z: s.z };
 }
 
+/** Did the player do it? (Absent = yes.) */
+export const byPlayer = (e: { by?: unknown }) => e.by === undefined || e.by === 'player';
+
 /** The part of a standing man (waist to face) the player is looking at, or the nearest to it. */
 export function onBody(game: Game, feet: Vec3): Vec3 {
   const e = game.player.eye, f = game.player.forward();

@@ -84,6 +84,17 @@ describe('holding and cooling', () => {
   });
 });
 
+describe('making good', () => {
+  const rec = (victim: number) => ({ ...crime('damage', { victim, value: 12 }), offence: 'damage' as const });
+  it('strikes out what was paid for, unless men have already been sent', () => {
+    const m = new HeatMeter(), of = (v: number) => m.withdraw((r) => r.kind === 'damage' && r.victim === v, () => 6);
+    m.witness(rec(1), 6); m.witness(rec(2), 6); expect(m.level).toBe(1);
+    expect(of(3)).toBe(false); expect(of(1)).toBe(true); expect([m.level, m.points, m.record.length]).toEqual([0, 6, 1]);
+    expect(of(2)).toBe(true); expect([m.points, m.record.length]).toEqual([0, 0]);
+    m.witness(rec(1), 6); m.add(30); expect(of(1)).toBe(false);
+  });
+});
+
 describe('bribes', () => {
   it('20 grains by the square of the level, levels 1 to 3 only', () => {
     expect([1, 2, 3].map(bribePrice)).toEqual([20, 80, 180]);
