@@ -33,6 +33,8 @@ export interface Carve {
   /** Buttresses on the walls of courts. */
   courtButtress?: { pitch: number; w: number; d: number } | null;
   roofMaterial?: MaterialName;
+  /** Where the parapet is left open: the heads of stairs. */
+  gaps?: { x0: number; x1: number; z0: number; z1: number }[];
 }
 type Span = [number, number];
 interface Cell { solid: Span[]; room?: Room; door?: Cut; out?: boolean }
@@ -76,7 +78,12 @@ export function carve(s: Shape, c: Carve): void {
     if (!roofed(a) || roofed(b) || (b.room && !b.room.sky)) return;
     // Parapet along the edge of the roof.
     const h = c.parapet ?? 0.6, t = c.parapetThick ?? 0.4, open = whole(a);
-    if (h > 0) { const o: Opt = { ...tint, solid: 'parapet', skip: '' }, i0 = dir > 0 ? at - t : at, i1 = dir > 0 ? at : at + t; if (axis === 'x') s.box(outer, i0, i1, roof, roof + h, u0, u1, o); else s.box(outer, u0, u1, roof, roof + h, i0, i1, o); }
+    if (h > 0) {
+      const o: Opt = { ...tint, solid: 'parapet' }, i0 = dir > 0 ? at - t : at, i1 = dir > 0 ? at : at + t;
+      let spans: Span[] = [[u0, u1]];
+      for (const g of c.gaps ?? []) { const [p0, p1, q0, q1] = axis === 'x' ? [g.x0, g.x1, g.z0, g.z1] : [g.z0, g.z1, g.x0, g.x1]; if (p1 > i0 && p0 < i1) spans = minus(spans, [[q0, q1]]); }
+      for (const [v0, v1] of spans) if (axis === 'x') s.box(outer, i0, i1, roof, roof + h, v0, v1, o); else s.box(outer, v0, v1, roof, roof + h, i0, i1, o);
+    }
     if (!open || s.lite) return;
     const bt = b.out ? c.buttress : c.courtButtress, L = u1 - u0;
     if (bt && L > bt.w * 1.2 && !b.room?.columns) {

@@ -1,4 +1,4 @@
-import type { MaterialName, Surface, Vec3 } from '../core/api';
+import type { Anchor, MaterialName, Surface, Vec3 } from '../core/api';
 import { hash32 } from '../core/rng';
 
 /**
@@ -12,6 +12,9 @@ export interface Frame { x: number; z: number; rot: number }
 export interface Part { pos: number[]; nor: number[]; col: number[]; ix: number[] }
 export interface Tag { surface: Surface; part: string; layer?: number }
 export type Solid = Tag & ({ kind: 'box'; c: Vec3; h: Vec3; rot: number } | { kind: 'mesh'; v: number[]; i: number[] } | { kind: 'cylinder'; c: Vec3; half: number; r: number });
+
+/** Something for the rest of the game: a light, smoke, a spot for people. `rot` as Door.facing, in the local frame. */
+export interface Mark { kind: 'lamp' | 'torch' | 'smoke' | Anchor['kind']; x: number; y: number; z: number; rot?: number; what?: string; size?: number; radius?: number }
 
 export interface Opt {
   /** Multiplies the material: a grey or a colour. */
@@ -38,6 +41,8 @@ const FOOT = [0.68, 0.84, 0.96] as const;
 export class Shape {
   readonly parts = new Map<MaterialName, Part>();
   readonly solids: Solid[] = [];
+  /** In map coordinates. */
+  readonly marks: Mark[] = [];
   private c = 1; private s = 0; private ox = 0; private oz = 0; private r = 0; private n = 0;
   /** Without small detail or solids: what is seen from far off. */
   constructor(readonly name: string, frame: Frame = { x: 0, z: 0, rot: 0 }, readonly lite = false) { this.at(frame); }
@@ -121,6 +126,11 @@ export class Shape {
     if (skip.includes('B')) this.quad(m, b[0]!, b[1]!, b[2]!, b[3]!, d);
     if (o.solid !== false) this.hull(b, t, o.solid ?? 'wall', o.surface ?? surfaceOf(m));
     return this;
+  }
+
+  mark(kind: Mark['kind'], x: number, y: number, z: number, o: Partial<Mark> = {}) {
+    if (this.lite) return;
+    this.marks.push({ ...o, kind, ...this.world(x, y, z), rot: (o.rot ?? 0) + this.r });
   }
 
   // ── solids ──
