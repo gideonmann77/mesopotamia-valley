@@ -357,7 +357,8 @@ export class NpcSystem implements System, NpcApi {
       this.game.audio.voice({ x: a.position.x, y: a.position.y + 1.5, z: a.position.z }, a.looks, opts.shout);
       this.barkAt = this.now; this.barkPri = 5;
     }
-    if (opts.shout) this.playOnce(a, 'shout', 1);
+    // A man who runs shouts as he runs: the gesture is for those who stand.
+    if (opts.shout && !a.once && Math.hypot(a.vx, a.vz) < 0.5 && a.react?.kind !== 'down') this.playOnce(a, 'shout', 1);
     this.game.events.emit('npc-spoke', { npc: id, text });
   }
 

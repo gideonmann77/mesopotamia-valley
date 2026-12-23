@@ -419,10 +419,10 @@ export function escort(o: Common & { who: string; path: (c: Run) => Vec3[]; next
 }
 
 /** Out of their hands: nobody after him any more, or far enough from the place. */
-export function escape(o: Common & { from: Target; far: number; next: Exit }): Step {
+export function escape(o: Common & { from: Target; far: number; next: Exit; /** Distance alone is enough. */ easy?: boolean }): Step {
   return make({ ...o, timeout: o.timeout ?? 600 }, {
     outs: { next: o.next }, enter: (c) => { c.local.from = { ...(c.at(o.from) ?? c.me) }; },
-    tick: (c) => (flat(c.local.from, c.me) > o.far && (c.game.heat.level === 0 || flat(c.local.from, c.me) > o.far * 4) ? 'next' : null),
+    tick: (c) => (flat(c.local.from, c.me) > o.far && (o.easy || c.game.heat.level === 0 || flat(c.local.from, c.me) > o.far * 4) ? 'next' : null),
     auto: (c) => { const f = c.local.from as Vec3; c.game.player.teleport(c.spot({ x: f.x + o.far * 1.2, z: f.z + 4 })); c.game.heat.clear(); },
   });
 }

@@ -49,8 +49,8 @@ export class Speech {
     if (this.wait > 0) { this.wait -= dt; return; }
     const l = this.queue.shift();
     if (!l) return;
-    this.speak(l[0], l[1]);
-    this.wait = 1.5 + l[1].length * 0.05;
+    if (l[1]) this.speak(l[0], l[1]);
+    this.wait = 1.2 + l[1].length * 0.055;
   }
 }
 
@@ -152,9 +152,9 @@ export class Run {
     const a = this.actors.get(name);
     if (!a) return;
     this.actors.delete(name);
-    if (a.borrowed) { this.game.npcs.order(a.id, { kind: 'default' }); return; }
-    const n = this.game.npcs.get(a.id);
+    const n = this.game.npcs.get(a.id) as (Npc & { speed?: number }) | null;
     if (!n) return;
+    if (a.borrowed) { n.speed = undefined; this.game.npcs.order(a.id, { kind: 'default' }); return; }
     if (to || a.order.kind === 'fight' || a.order.kind === 'chase') this.game.npcs.order(a.id, to ? { kind: 'goto', to } : { kind: 'stay' });
     this.leavers.add(a.id);
   }
