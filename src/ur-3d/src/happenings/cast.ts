@@ -75,7 +75,9 @@ export class Puppet {
     if (!n) return false;
     this.order.anim = anim; this.order.face = yaw;
     if (!firm && !this.able) return false;
-    if (this.g.npcs.orderOf && this.g.npcs.orderOf(this.id) !== this.order) this.g.npcs.order(this.id, this.order);
+    // His own feelings (anger at a thief, fear) would have him stand and act them out, on water or off a rope: he is told again.
+    const upset = this.able && !!(n as { react?: object | null }).react;
+    if (this.g.npcs.orderOf && (upset || this.g.npcs.orderOf(this.id) !== this.order)) this.g.npcs.order(this.id, this.order);
     const p = n.position, d = Math.hypot(x - p.x, z - p.z), step = 3 / 60;
     if (firm || d <= step * 1.5 || d > 12) { p.x = x; p.y = y; p.z = z; return true; }
     p.x += ((x - p.x) / d) * step; p.z += ((z - p.z) / d) * step; p.y = y;

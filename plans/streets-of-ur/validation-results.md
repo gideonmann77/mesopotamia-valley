@@ -22,7 +22,8 @@ agents were changing the tree between and during them. **The validation does not
 Step 3, pass 2: the plan took 1570 ms (limit 1500); the module `happenings` had landed without its
 `index.ts`; it called a sound, `cheer`, that did not exist; `happenings` and `pursuits` are not in the
 ORDER list of `main.ts`. At 22:00 the contract test alone gave 29 passed, 2 failed: only the ORDER
-entries were left. The whole suite was not run again after that.
+entries were left. The whole suite at 22:06, on a tree with still newer work: **7 failed, 759 passed**
+(findings 12 and 13).
 
 ## Step 6: the ten scripts
 

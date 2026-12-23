@@ -139,11 +139,16 @@ palm, at all times. It is the thing the player will see most.
 `npx vitest run tests/integration-contract.test.ts` (22:00): 2 failed, 29 passed. `src/pursuits`
 (115) and `src/happenings` (118) are missing from the ORDER comment in `src/main.ts:17`. Add them.
 
-## 13. Making the plan takes a little over its time on a busy machine — open, may be only load
+## 13. The whole suite at 22:06: 7 failed, 759 passed — open, modules still in work
 
-`tests/city.test.ts` "is made in time": 1537 and 1570 ms against a limit of 1500 ms, on the two
-runs in which it failed, with the load average above 20. It passed on the first full pass.
-Not tried on a quiet machine.
+`npm test`, besides the two ORDER entries of finding 12:
+- `tests/city.test.ts` "is made in time": 1919 ms, limit 1500 (1537 and 1570 ms earlier). The load average
+  was falling, 13 to 8, so load alone may not explain it; not tried on a quiet machine.
+- `tests/city-bake.test.ts`: "the plan differs": the baked plan is not the one the generator makes. Its
+  own message gives the cure: `node tools/bake-plan.mjs`. Until then the game may show an old plan.
+- `tests/happenings-events.test.ts`, three: the player is blamed for things he did not do ("falls on nobody
+  who only stood by", "is not kept against one who strikes a burglar", "brushing against a mourner is not
+  shoving him"). Causes not looked into.
 
 ## Fixed while this was being written
 
