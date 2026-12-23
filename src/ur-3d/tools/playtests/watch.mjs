@@ -69,6 +69,7 @@ export async function run(ctx) {
     if (!route) break;
     const w = await ctx.followPath(route.points, { sprint: true, shy: true, reach: 1.5, timeout: 45 });
     legs.push(`${route.length} m${w.ok ? '' : ' (' + w.why + ')'}`);
+    if (/player/.test(w.why ?? '')) { away = 'seized on the run'; break; }
     // Down and quiet, for as long as nobody has eyes on him or is about to.
     away = await ctx.ur(() => {
       const g = __ur.game; __ur.hold('crouch', true);

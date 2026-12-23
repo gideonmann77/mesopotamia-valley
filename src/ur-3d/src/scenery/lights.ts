@@ -9,7 +9,7 @@ import { dice } from './site';
  */
 interface Held { remove(): void }
 const LAMP: Record<Glow['kind'], { color: number; intensity: number; radius: number; flicker: boolean }> = {
-  door: { color: 0xffb25a, intensity: 0.8, radius: 2.8, flicker: true }, court: { color: 0xffae58, intensity: 0.9, radius: 3.2, flicker: true }, shrine: { color: 0xffa64c, intensity: 0.7, radius: 2.2, flicker: true },
+  door: { color: 0xffb25a, intensity: 1.3, radius: 3.6, flicker: true }, court: { color: 0xffae58, intensity: 1.4, radius: 4, flicker: true }, shrine: { color: 0xffa64c, intensity: 0.7, radius: 2.2, flicker: true },
   oven: { color: 0xff7a30, intensity: 1.0, radius: 2.6, flicker: true }, fire: { color: 0xff8a3a, intensity: 2.1, radius: 7, flicker: true }, kiln: { color: 0xff6a24, intensity: 2.2, radius: 6, flicker: true },
 };
 export const baking = (hour: number) => (hour >= 4.5 && hour < 8) || (hour >= 15.5 && hour < 19.5);

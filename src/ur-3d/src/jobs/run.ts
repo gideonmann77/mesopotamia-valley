@@ -130,7 +130,7 @@ export class Run {
       n.met = true;
     } else {
       n = g.npcs.spawn({ person: m.person, name: m.name, role: m.role ?? g.content.person(m.person ?? '')?.role ?? 'townsperson', looks: m.looks, position: at, pinned: true, scripted: true, speed: m.speed }) ?? null;
-      if (n && (m.person || m.name)) n.met = !!m.person;
+      if (n && (m.person || m.name)) n.met = true;
     }
     if (!n) return null;
     this.actors.set(name, { id: n.id, borrowed, order: { kind: 'default' }, fixed: null, fixedAt: null, goal: null, seenAt: { ...n.position }, still: 0 });

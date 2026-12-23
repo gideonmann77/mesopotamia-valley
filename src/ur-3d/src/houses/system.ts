@@ -24,7 +24,7 @@ interface Cell {
 }
 interface Tile { x: number; z: number; layers: { mesh: THREE.Mesh; full: Uint32Array | Uint16Array; ranges: [number, number][] }[]; hidden: number }
 
-/** Houses, shops, taverns, chapels, ruins and huts: src/houses/README.md. */
+/** Houses, shops, taverns, chapels, ruins and huts. */
 export class HousesSystem implements System {
   readonly name = 'houses';
   readonly group = new THREE.Group();

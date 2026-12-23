@@ -67,8 +67,8 @@ export function makeContext(name, game, { shots = 'shots/playtest', url } = {}) 
     /** Steer to a point. Resolves to { ok, at, left, seconds, why }. */
     walkTo: (x, z, o = {}) => ctx.followPath([{ x, z }], o),
     /** Along a list of points; done in slices so a long walk does not block the page. */
-    async followPath(points, { sprint = false, timeout, reach = 1 } = {}) {
-      await page.evaluate(([p, o]) => pt.walkBegin(p, o), [points, { sprint, reach, timeout }]);
+    async followPath(points, { sprint = false, timeout, reach = 1, shy = false } = {}) {
+      await page.evaluate(([p, o]) => pt.walkBegin(p, o), [points, { sprint, reach, timeout, shy }]);
       for (;;) { const r = await page.evaluate(() => pt.walkMore(300)); if (r) return r; }
     },
     /** Fail the script if `cond` is false. `detail` is printed with the failure. */

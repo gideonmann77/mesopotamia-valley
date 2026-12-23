@@ -25,7 +25,7 @@ function cost(x: number, up: number, z: number, yaw: number, pitch = 0, scale = 
   for (const b of stage.group.children as THREE.BatchedMesh[]) for (let i = 0; i < b.instanceCount; i++) if (b.getVisibleAt(i)) built += b.getGeometryRangeAt(b.getGeometryIdAt(i))!.indexCount / 3;
   return { calls, tris: Math.round(tris), built: Math.round(built), by };
 }
-const VIEWS: [string, number, number, number, number][] = [['home roof', 430, 5.5, 339, 0.7], ['home roof west', 430, 5.5, 339, 2], ['grove', 676, 1.6, 352, 1], ['marsh', -620, 1.7, 800, 2.1], ['marsh west', -700, 1.7, 850, -0.5], ['fields', 800, 3, 322, -0.9], ['wall to fields', 560, 9, 150, -1.6], ['kiln field', 700, 4, -440, 0], ['harbour', 402, 1.7, -8, 3.1], ['river', -330, 1.7, 300, 0], ['terrace', 90, 28, 0, 2.2], ['reed pool', 880, 1.7, 700, 1]];
+const VIEWS: [string, number, number, number, number][] = [['home roof', 430, 5.5, 339, 0.7], ['home roof west', 430, 5.5, 339, 2], ['grove', 676, 1.6, 352, 1], ['marsh', -620, 1.7, 800, 2.1], ['marsh west', -700, 1.7, 850, -0.5], ['fields', 800, 3, 322, -0.9], ['wall to fields', 560, 9, 150, -1.6], ['kiln field', 700, 4, -440, 0], ['harbour', 402, 1.7, -8, 3.1], ['river', -330, 1.7, 300, 0], ['over the river', -300, 1.7, 300, 1.22], ['terrace', 90, 28, 0, 2.2], ['reed pool', 880, 1.7, 700, 1]];
 
 describe('what the scenery costs to draw', () => {
   it('keeps within 60 calls and 400k triangles', () => {

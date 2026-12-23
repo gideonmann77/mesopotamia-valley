@@ -257,7 +257,7 @@ if (want('scenes') && shots) {
   await moment('job.tavern_debt', ['next'], null, 60, 'scene-tavern', 'm1', 16, 4);
   await moment('job.partnership_oath', ['next'], null, 600, 'scene-oath', 'rival', 9, 5);
   await moment('job.brick_robbers', ['next', 'next'], null, 200, 'scene-bricks-tail', 'thief', 17, 12);
-  await moment('job.donkey_race', ['next'], 'won', 400, 'scene-race', 'ada', 9, 7);
+  await moment('job.donkey_race', ['next'], null, 420, 'scene-race', 'ada', 9, 7);
 }
 if (page) check('no errors from jobs', ownErrors(page).length === 0, ownErrors(page).slice(0, 4));
 await browser.close();

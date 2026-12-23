@@ -25,7 +25,7 @@ export const oil: JobDef = {
     lift: take({ checkpoint: true, name: 'jar', carry: true, objective: 'Take up the jar — E', prop: (c) => (c.vars['prop:jar'] = jar(c)), next: 'carry', broken: { fail: 'A month of oil, in the dust.' } }),
     carry: carry({
       name: 'jar', to: 'cook', r: 6, objective: 'Oil to the precinct kitchens. Do not drop it',
-      within: (c) => Math.max(120, lengthOf(c.way(c.me, ovens(c))) / 2.1 + 40),
+      within: (c) => Math.max(60, lengthOf(c.way(c.me, ovens(c))) / 3.1 + 25),
       during: (c) => {
         // People in a hurry, one at a third of the way and one at two thirds.
         const L = c.local, p = (L.way ??= c.way({ ...c.me }, ovens(c))), len = (L.len ??= lengthOf(p));

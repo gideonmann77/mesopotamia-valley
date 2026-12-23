@@ -290,6 +290,7 @@ class Arranger {
         return null;
       };
       const turn = () => b.rot + r.int(0, 3) * (Math.PI / 2) + r.range(-0.08, 0.08), on = (model: string, rad: number, rot = turn(), more: Partial<Put> = {}): Put | null => { const w = spot(rad); return w ? this.put(model, w.x, w.z, rot, { y, ...more }) : null; };
+      for (let pass = Math.min(3, 1 + Math.floor((b.hx * b.hz * 4) / 110)); pass > 0; pass--) {
       const water = b.district === 'north_quarter' || b.district === 'marsh' || b.district === 'karum', poor = b.kind === 'hut';
       if (r.chance(0.25) && !poor) { const p = on('sleep_shelter', 1.45); if (p) { for (const sx of [-1.2, 1.2]) for (const sz of [-0.9, 0.9]) this.solid(p, sx, sz, 0.04, 0.04, 0, 1.7, 'post', 'wood'); this.solid(p, 0, 0, 1.3, 1, 1.74, 1.8, 'awning', 'reed'); this.puts.push({ ...p, model: 'bedding', x: p.x + 0.3 * Math.cos(p.rot), z: p.z - 0.3 * Math.sin(p.rot) }); } }
       if (r.chance(0.55)) on('bedding', 0.75); if (r.chance(0.3)) on('bedroll', 0.5); if (r.chance(0.25)) on('bedding', 0.75);
@@ -299,6 +300,7 @@ class Arranger {
       if (r.chance(0.13)) on('roof_poles', 1.3); if (r.chance(0.13)) { const p = on('reed_screen', 1.1); if (p) this.solid(p, 0, 0, 1.2, 0.04, 0, 1.4, 'screen', 'reed'); }
       if (r.chance(0.22)) { // a line between two posts
         const w = spot(1.6); if (w) { const rot = turn(), n = r.chance(0.3) ? 'skeins' : 'washing' + r.int(0, 1), len = 2.9; this.puts.push({ model: n, x: w.x, y: y + 1.75, z: w.z, rot, sx: len, sy: 1, sz: 1 }); for (const s of [-1, 1]) this.puts.push({ model: 'hitch', x: w.x + Math.cos(rot) * s * len / 2, y, z: w.z - Math.sin(rot) * s * len / 2, rot, sx: 0.7, sy: 1.72, sz: 0.7 }); }
+      }
       }
     }
     const h = buildings[this.city.plan.home]!; this.puts.push({ model: 'bedding', x: start.x + Math.cos(h.rot) * 0.95, y: h.baseY + h.height, z: start.z - Math.sin(h.rot) * 0.95, rot: h.rot });
@@ -348,12 +350,22 @@ class Arranger {
 
   // ── large works, set out first so that trees keep off ──
   private works() {
-    for (const a of this.city.anchors('work')) if (a.what === 'threshing') this.yards.push({ x: a.x, z: a.z, r: 15 });
-    for (const [x, z] of [[1085, 300], [560, -720]] as const) { const q = this.field(x, z, 14); if (q) this.yards.push({ ...q, r: 15 }); }
+    for (const a of this.city.anchors('work')) if (a.what === 'threshing') this.yards.push({ ...this.level(a.x, a.z), r: 15 });
+    for (const [x, z] of [[1085, 300], [560, -720]] as const) { const q = this.field(x, z, 14); if (q) this.yards.push({ ...this.level(q.x, q.z), r: 15 }); }
     for (const y of this.yards) this.floor(y.x, y.z);
     const kilns = this.city.anchors('oven').filter((a) => a.what === 'brick_kiln'); for (const k of kilns) this.yards.push({ x: k.x, z: k.z, r: 13 });
     if (kilns.length) this.bricks(kilns);
     this.boatyard();
+  }
+  /** The flattest place for a threshing floor within a few steps of the one wanted. */
+  private level(x: number, z: number): P {
+    let best = { x, z }, least = 1e9;
+    for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) {
+      const X = x + i * 1.5, Z = z + j * 1.5; if (this.site.house(X, Z, 10) >= 0 || this.site.shore(X, Z) < 10 || !this.site.passable(X, Z, 9.4, 3)) continue;
+      let lo = 1e9, hi = -1e9; for (let k = 0; k < 24; k++) { const r = k % 2 ? 9 : 5, y = this.y(X + Math.cos(k * 0.262) * r, Z + Math.sin(k * 0.262) * r); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      const cost = hi - lo + Math.hypot(X - x, Z - z) * 0.012; if (cost < least) { least = cost; best = { x: X, z: Z }; }
+    }
+    return best;
   }
   /** Open field near a wanted place. */
   private field(x: number, z: number, r: number): P | null { for (let k = 0; k < 80; k++) { const q = { x: x + Math.cos(k * 2.4) * k, z: z + Math.sin(k * 2.4) * k }; if (this.site.way(q.x, q.z) > 2 && this.site.way(q.x + r, q.z) > 0 && this.site.way(q.x - r, q.z) > 0 && this.site.way(q.x, q.z + r) > 0 && this.site.way(q.x, q.z - r) > 0 && this.site.house(q.x, q.z, r) < 0 && this.site.shore(q.x, q.z) > r && fieldOf(q.x, q.z).ditch > r + 4) return q; } return null; }

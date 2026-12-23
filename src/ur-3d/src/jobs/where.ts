@@ -7,10 +7,11 @@ export const far3 = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z -
 /** The yaw that looks from a to b. */
 export const yawTo = (a: Vec2, b: Vec2) => Math.atan2(-(b.x - a.x), -(b.z - a.z));
 
-/** The nearest open ground to a point; `k` spreads several people round it. */
+/** The nearest open ground to a point; `k` spreads several people round it,
+ * the tens farther out. */
 export function spot(city: CityApi, p: Vec2, k = 0): Vec3 {
   for (let ring = 0; ring < 12; ring++) {
-    const r = k ? 1.1 + ring * 0.6 : ring * 0.7, n = r === 0 ? 1 : 10;
+    const r = k ? 1.1 + Math.floor(k / 10) * 2.2 + ring * 0.6 : ring * 0.7, n = r === 0 ? 1 : 10;
     for (let i = 0; i < n; i++) {
       const w = ((i * 3 + k * 7) % 10) * (Math.PI / 5), x = p.x + Math.cos(w) * r, z = p.z + Math.sin(w) * r;
       if (city.walkable(x, z)) return { x, y: city.heightAt(x, z), z };

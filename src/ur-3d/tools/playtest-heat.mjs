@@ -20,6 +20,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  
 const ev = (f, a) => page.evaluate(f, a);
 const step = (s) => ev((n) => { for (let i = 0; i < n; i += 60) window.__ur.step(Math.min(60, n - i)); }, Math.round(s * 60));
 
+await page.routeWebSocket(/.*/, () => {}); // no reloads half way
 await page.goto(url.href);
 await page.waitForFunction(() => window.__ur?.ready || window.__bootError, null, { timeout: 240000 });
 const boot = await ev(() => window.__bootError ?? null);
