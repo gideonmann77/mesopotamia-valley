@@ -300,6 +300,16 @@ function house(l: Lot, district: string, seed: number, street: number): Omit<Bui
   return b;
 }
 
+/** Whether the upper stages show over the roofs between, from anywhere on this one. */
+function seesZiggurat(b: Building, bs: Building[]): boolean {
+  const at = roofSpot({ ...b, loft: undefined }), eye = b.baseY + b.height + 1.6, D = len(at.x, at.z), ux = -at.x / D, uz = -at.z / D;
+  return !bs.some((o) => {
+    const d = (o.x - at.x) * ux + (o.z - at.z) * uz;
+    if (o === b || d < 1 || Math.abs((o.x - at.x) * uz - (o.z - at.z) * ux) > len(o.hx, o.hz) + 2) return false;
+    return o.baseY + o.height + (o.loft?.height ?? 0) > eye - 0.1 + ((26 - eye) * d) / D;
+  });
+}
+
 /** Give the named places their houses, then chapels, shops and workshops, then open ~150 more. */
 function nameHouses(bs: Building[], seed: number, streets: Packer['streets'], hash: Hash) {
   const free = (b: Building) => !b.place && (b.kind === 'house' || b.kind === 'big_house');
@@ -314,6 +324,7 @@ function nameHouses(bs: Building[], seed: number, streets: Packer['streets'], ha
       if (!free(b) || b.district !== h.district) continue;
       const A = 4 * b.hx * b.hz, miss = A < lo ? lo - A : A > hi ? A - hi : 0;
       const s = len(b.x - h.at.x, b.z - h.at.z) + miss * 0.9 + (h.id === 'place.family_house' && (!b.court || b.storeys === 2) ? 200 : 0);
+      if (s < bs0 && h.id === 'place.family_house' && !seesZiggurat(b, bs)) continue;
       if (s < bs0) { bs0 = s; best = b; }
     }
     if (!best) return;

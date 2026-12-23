@@ -350,7 +350,7 @@ export class Poser {
     rot(Q, 0, 0, k0y - h0y, k0z - h0z, v);
     fromTo(v[0], v[1], v[2], kx - hx, ky - hy, kz - hz, q2);
     q1[0] = Q[0]; q1[1] = Q[1]; q1[2] = Q[2]; q1[3] = Q[3]; pre(q2, q1, 0);
-    this.ring(out, off + J.knee * 12, J.calfL, J.calfR, kx, ky, kz, k0y, k0z, 0, 0, 1);
+    this.ring(out, off + J.knee * 12, J.calfL, J.calfR, kx, ky, kz, k0y, k0z, 0, 0, 0.85);
     // ankles
     // Walking, the hem keeps to the planted foot; the lifted one only pushes at it.
     const lift = P[J.footL * 3 + 1] - P[J.footR * 3 + 1], wl = 0.5 - Math.max(-0.38, Math.min(0.38, lift * 2.2)), wR = 1 - wl;
@@ -361,7 +361,7 @@ export class Poser {
     const legs = Math.hypot(hx - kx, hy - ky, hz - kz) || 1, m = 0.4 + 0.6 * Math.min(1, Math.max(0, (0.93 - (hy - ky) / legs) * 4));
     ax = (kx + v[0]) * (1 - m) + ax * m; ay = (ky + v[1]) * (1 - m) + ay * m; az = (kz + v[2]) * (1 - m) + az * m;
     fromTo(v[0], v[1], v[2], ax - kx, ay - ky, az - kz, q2); pre(q2, q1, 0);
-    this.ring(out, off + J.hem * 12, J.footL, J.footR, ax, ay, az, a0y, a0z, swayX, swayZ, 0.6);
+    this.ring(out, off + J.hem * 12, J.footL, J.footR, ax, ay, az, a0y, a0z, swayX, swayZ, 0.8);
   }
 
   /** q1 holds the ring's turn. Each of the eight is moved out as far as the further leg pushes it. */
@@ -369,12 +369,15 @@ export class Poser {
     const R = this.rest;
     rot(q1, 0, 0, c0y, c0z, u);
     const tx = cx - u[0] + sx, ty = cy - u[1], tz = cz - u[2] + sz;
+    // Cloth has only so much width: pulled out fore and aft, it draws in at the sides.
+    rot(q1, 0, 0, 0, 1, v);
+    const pull = Math.abs((P[l * 3] - P[r * 3]) * v[0] + (P[l * 3 + 1] - P[r * 3 + 1]) * v[1] + (P[l * 3 + 2] - P[r * 3 + 2]) * v[2]) * 0.16;
     for (let i = 0; i < RING; i++) {
       const an = (i / RING) * Math.PI * 2, ex = Math.sin(an), ez = Math.cos(an);
       const h0 = Math.max(R[l * 3] * ex + (R[l * 3 + 2] - c0z) * ez, R[r * 3] * ex + (R[r * 3 + 2] - c0z) * ez);
       rot(q1, 0, ex, 0, ez, v);
       const h = Math.max((P[l * 3] - cx) * v[0] + (P[l * 3 + 1] - cy) * v[1] + (P[l * 3 + 2] - cz) * v[2], (P[r * 3] - cx) * v[0] + (P[r * 3 + 1] - cy) * v[1] + (P[r * 3 + 2] - cz) * v[2]);
-      const d = Math.max(-0.05, Math.min(0.34, (h - h0) * k));
+      const d = Math.max(-0.05, Math.min(0.32, (h - h0) * k)) - Math.min(0.07, pull * ex * ex);
       writeMat(out, o + i * 12, q1, 0, tx + v[0] * d, ty + v[1] * d, tz + v[2] * d);
     }
   }

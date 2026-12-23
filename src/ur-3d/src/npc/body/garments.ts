@@ -403,15 +403,15 @@ export function headgear(t: Tailor, l: Lod, hat: Hat): Buf {
   });
   const N = [22, 12, 8, 6][l], sides = [7, 5, 4, 3][l];
   switch (hat) {
-    case 'cap': return wound(merge(shell(t, base, { cut: skull, off: 0.02, slot: SLOT.cloth2, iters: 2 }), tube(edge(N, 0.004, 0.017), 0.007, sides, SLOT.trim, () => H, { closed: true, ell: 1.8 })));
+    case 'cap': return wound(merge(shell(t, base, { cut: skull, off: 0.02, slot: SLOT.cloth2, iters: 2 }), tube(edge(N, 0.008, 0.018), 0.014, sides, SLOT.trim, () => H, { closed: true, ell: 0.5 })));
     case 'turban': // the round cap with a deep rolled brim
       return wound(merge(shell(t, base, { cut: (x, y, z, j) => skull(x, y, z, j) - 0.03, off: 0.028, slot: SLOT.cloth, iters: 3 }), tube(edge(N, 0.022, 0.017), 0.03, sides, SLOT.cloth, () => H, { closed: true, ell: 0.7 }), ...(l < 2 ? [tube(edge(N, 0.056, 0.012), 0.016, sides, SLOT.trim, () => H, { closed: true })] : [])));
     case 'helmet': {
       const s = shell(t, base, { cut: skull, off: 0.018, slot: SLOT.metal, iters: 3 });
       deform(s, ([x, y, z]) => { const k = Math.max(0, y - hy - 0.15); return [x * (1 - k * 2.2), y + k * 0.9, hz + (z - hz) * (1 - k * 2.2)]; });
-      return wound(merge(tint(s, [0.5, 0.34, 0.22]), tube(edge(N, 0.002, 0.018), 0.008, sides, SLOT.fixed, () => H, { closed: true, ell: 1.6, c: LEATHER })));
+      return wound(merge(tint(s, [0.5, 0.34, 0.22]), tube(edge(N, 0.008, 0.018), 0.015, sides, SLOT.fixed, () => H, { closed: true, ell: 0.45, c: LEATHER })));
     }
-    case 'headband': return l === 3 ? emptyBuf() : wound(tube(edge(N, 0.024, 0.017), 0.007, sides, SLOT.trim, () => H, { closed: true, ell: 1.9 }));
+    case 'headband': return l === 3 ? emptyBuf() : wound(tube(edge(N, 0.024, 0.015), 0.013, sides, SLOT.trim, () => H, { closed: true, ell: 0.4 }));
     case 'veil': {
       const face: Field = (x, y, z, j) => (j === J.head ? (z * K - hz > -0.02 ? (Math.hypot(x * K / 0.077, (y * K - hy - 0.05) / 0.118) - 1) * 0.07 : 0.06) : -1);
       const sh = shell(t, base, { cut: face, limit: (_x, y) => y * K - hy + 0.005, off: 0.03, slot: SLOT.cloth2, iters: 4 });

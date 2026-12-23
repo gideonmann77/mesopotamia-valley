@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Layer, type Game } from '../core/api';
 import type { City } from './queries';
 import { SURFACES } from './queries';
-import { COARSE, FINE, fieldAt } from './plan/terrain';
+import { COARSE, FINE, fieldAt, isMeadow } from './plan/terrain';
 import { WATER_LEVEL } from './plan/data';
 
 /** The ground, the water and the bridges as meshes and colliders (docs/v2/city.md §2). */
@@ -67,7 +67,7 @@ export class Ground {
         let t = s === 'mud' ? (water[g]! < -1 ? T.bed : T.mud) : s === 'mudbrick' ? T.mudbrick : s === 'bakedbrick' ? T.bakedbrick : T.dust;
         if (s === 'field' || s === 'grass' || (s === 'dust' && kind === 'field')) {
           const f = fieldAt(x, z), odd = (f.strip + (f.parcel & 3)) % 2 === 0;
-          t = s === 'grass' && x < -150 ? T.grass : f.crop === 'stubble' ? (odd ? T.stubble : T.stubble2) : f.crop === 'plough' ? (odd ? T.plough : T.plough2) : T[f.crop];
+          t = s === 'grass' && isMeadow(x, z) ? T.grass : f.crop === 'stubble' ? (odd ? T.stubble : T.stubble2) : f.crop === 'plough' ? (odd ? T.plough : T.plough2) : T[f.crop];
           if (s === 'dust' && f.crop !== 'fallow' && f.crop !== 'salt') t = T.trodden;
         }
         col[v * 3] = t[0] * k; col[v * 3 + 1] = t[1] * k; col[v * 3 + 2] = t[2] * k;

@@ -285,8 +285,10 @@ export function fieldAt(x: number, z: number): FieldAt {
     ditch: Math.min(fv, LV - fv), bund: Math.min(fu, LU - fu),
   };
 }
+/** The river's own land, too wet and too broken to plough: grass and groves. */
+export const isMeadow = (x: number, z: number) => x + 22 * Math.sin(z / 47) + 9 * Math.sin(z / 13) < -128 || (z > 430 && z < 905 && x < 432);
 function fieldRelief(x: number, z: number): number {
-  if (x < -120) return 0;
+  if (isMeadow(x, z)) return 0;
   const f = fieldAt(x, z);
   if (f.ditch < 6) return f.ditch < 2.5 ? -0.55 : 0.5 * (1 - (f.ditch - 2.5) / 3.5);
   return f.bund < 5 ? 0.6 * (1 - f.bund / 5) : 0;

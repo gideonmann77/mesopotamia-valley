@@ -9,7 +9,7 @@ import type { City } from './queries';
 export const PLACEHOLDER_BUILDINGS = true;
 
 const TINT: Partial<Record<Building['kind'], number>> = {
-  chapel: 0xd98a78, tavern: 0xd9a27c, shop: 0xe2c08a, temple: 0xd6a27a, ziggurat: 0xc07a52, storehouse: 0xc2a582, ruin: 0x9c9284, workshop: 0xc79a70, reed_hut: 0xd8c67c, hut: 0xcdb68a, gatehouse: 0xb99a72, barracks: 0xb08a72, school: 0xe8dcc0,
+  chapel: 0xf2d6c8, tavern: 0xf4dcc4, shop: 0xf8e8cc, temple: 0xead2b6, ziggurat: 0xd9a583, storehouse: 0xe2d2bc, ruin: 0xc4bcae, workshop: 0xead2b8, reed_hut: 0xf4e8b8, hut: 0xf0e0c0, gatehouse: 0xd8c4a4, barracks: 0xdcc6b4, school: 0xfff6e4,
 };
 
 export function buildPlaceholders(game: Game, city: City): THREE.Group {
@@ -63,7 +63,7 @@ export function buildPlaceholders(game: Game, city: City): THREE.Group {
       const t = (k + 0.5) / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
       if (gates.some((g) => Math.hypot(g.x - x, g.z - z) < g.width / 2 + (g.id === 'great_gate' ? 9 : 3)) || breaches.some((g) => Math.hypot(g.x - x, g.z - z) < g.width / 2 + 2)) continue;
       const y = city.ground.height(x, z);
-      box(x, z, L / n / 2 + 0.05, 1.75, rot, y - 1, y + 5, 0xd8c09a, 0.95, { part: 'city_wall', surface: 'mudbrick' });
+      box(x, z, L / n / 2 + 0.05, 1.75, rot, y - 1, y + 5, 0xf0dfc4, 0.95, { part: 'city_wall', surface: 'mudbrick' });
     }
   });
   const material = game.look.material('plaster');

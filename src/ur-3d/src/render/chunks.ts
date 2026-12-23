@@ -47,10 +47,10 @@ vec3 urSky( vec3 d ) {
 	col += urAtm[2].rgb * ( c4 * 0.13 * ( 0.4 + low ) + c32 * 0.45 ) * urAtm[3].w * smoothstep( - 0.09, 0.03, urAtm[3].y );
 	// Belt of Venus: the rose band over the earth's shadow, opposite the sun at twilight.
 	float belt = ( 1.0 - az ) * ( 1.0 - az ) * smoothstep( 0.02, 0.14, y ) * ( 1.0 - smoothstep( 0.16, 0.40, y ) );
-	col += vec3( 0.20, 0.09, 0.12 ) * belt * urAtm[4].z;
+	col += vec3( 0.13, 0.055, 0.07 ) * belt * urAtm[4].z;
 	// Moonlit air.
 	float m = max( dot( d, urAtm[5].xyz ), 0.0 ); m *= m; m *= m;
-	col += vec3( 0.10, 0.14, 0.24 ) * urAtm[5].w * ( 0.12 + 0.18 * low + m * 0.30 + m * m * m * m * 0.5 );
+	col += vec3( 0.10, 0.14, 0.24 ) * urAtm[5].w * ( 0.10 + 0.07 * low + m * 0.30 + m * m * m * m * 0.5 );
 	return col;
 }
 #endif

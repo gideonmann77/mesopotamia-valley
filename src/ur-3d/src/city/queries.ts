@@ -2,7 +2,7 @@ import type { Building, CityApi, CityPlan, DistrictId, NavPath, StreetNode, Surf
 import { dist, Hash, inside, lerp, projT, toLocal } from './plan/geom';
 import { PRECINCT } from './plan/data';
 import { terrainOf } from './plan';
-import { COARSE, DECK, FINE, fieldAt, surfaceOfCrop, type Terrain } from './plan/terrain';
+import { COARSE, DECK, FINE, fieldAt, isMeadow, surfaceOfCrop, type Terrain } from './plan/terrain';
 
 /** Questions about the plan, answered from grids and buckets (CityApi). Pure: no three.js. */
 
@@ -69,7 +69,7 @@ export class City implements CityApi {
       for (let k = 0, j = city.length - 1; k < city.length; j = k++) { const a = city[j]!, b = city[k]!; if ((a.z > z) !== (b.z > z)) xs.push(((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x); }
       return xs.sort((a, b) => a - b);
     };
-    const plain = (x: number, z: number) => { const f = fieldAt(x, z); return x < -150 ? S.grass : f.ditch < 2 ? S.mud : f.ditch < 6 || f.bund < 4 ? S.dust : S[surfaceOfCrop[f.crop]]; };
+    const plain = (x: number, z: number) => { const f = fieldAt(x, z); return isMeadow(x, z) ? S.grass : x > 634 && x < 776 && z > 72 && z < 294 ? S.dust : f.ditch < 2 ? S.mud : f.ditch < 6 || f.bund < 4 ? S.dust : S[surfaceOfCrop[f.crop]]; };
     for (let iz = 0, i = 0; iz < FINE.nz; iz++) {
       const z = FINE.z0 + iz * 2, xs = row(z);
       for (let ix = 0; ix < FINE.nx; ix++, i++) {

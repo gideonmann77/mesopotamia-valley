@@ -130,6 +130,17 @@ describe('the plan', () => {
   });
 });
 
+describe('the start', () => {
+  it('sees the ziggurat over the roofs', () => {
+    const s = plan.start, eye = s.y + 1.62, top = 10 + 16.7, D = Math.hypot(s.x, s.z), hid: string[] = [];
+    for (let d = 2; d < D - 60; d += 0.5) {
+      const x = s.x * (1 - d / D), z = s.z * (1 - d / D);
+      if (api.topAt(x, z) > eye + ((top - eye) * d) / D) hid.push(`${d} m`);
+    }
+    expect(hid).toEqual([]);
+  });
+});
+
 describe('the queries', () => {
   it('routes between the gates and random doors, fast', () => {
     const r = rng(7), hs = homes(), gates = plan.wall.gates.filter((g) => /great|postern|south/.test(g.id));
