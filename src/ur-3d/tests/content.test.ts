@@ -82,8 +82,14 @@ describe('people', () => {
 });
 
 describe('goods', () => {
-  it('has all 48 at version 1 prices', () => {
-    expect(goods.length).toBe(48);
+  it('adds a fresh fish of version 2, dearer once it is grilled', () => {
+    const raw = goods.find((g) => g.id === 'item.raw_fish')!, grilled = goods.find((g) => g.id === 'item.grilled_fish')!;
+    expect(raw.price).toBeLessThan(grilled.price);
+    expect(raw.food).toBeUndefined();
+    expect(raw.buyers!.length).toBeGreaterThan(0);
+  });
+  it('has all 48 of version 1 at their prices, and one more', () => {
+    expect(goods.length).toBe(49);
     for (const g of v1('goods') as any[]) {
       expect(goods.find((x) => x.id === g.id)!.price).toBeCloseTo(g.base_price_grains / g.price_qty, 6);
     }
@@ -97,10 +103,21 @@ describe('goods', () => {
 });
 
 describe('codex', () => {
+  const V2 = ['twenty_squares', 'slings', 'wrestling', 'proverbs', 'plaques', 'towing', 'house_breaking', 'alewife_duty'].map((x) => `codex.${x}`);
+  it('has version 2\'s own entries: two to four plain sentences, marked and sourced', () => {
+    for (const id of V2) {
+      const e = codex.find((c) => c.id === id);
+      expect(e, id).toBeDefined();
+      expect(['attested', 'inferred', 'invented'], id).toContain(e!.mark);
+      expect(e!.source!.length, id).toBeGreaterThan(20);
+      expect(e!.text.length, id).toBeLessThan(420);
+    }
+    expect(new Set(codex.map((c) => c.id)).size).toBe(codex.length);
+  });
   it('leaves out the ending and gives every other entry a way to be found', () => {
     const src = v1('codex') as any[];
-    expect(codex.length).toBe(src.filter((c) => !c.spoiler && c.unlock !== 'ending').length);
-    expect(codex.length).toBe(139);
+    expect(src.filter((c) => !c.spoiler && c.unlock !== 'ending').length).toBe(139);
+    expect(codex.length).toBe(139 + V2.length);
     const occasions = ['roof', 'roof_other', 'enter_house', 'pay', 'purchase', 'sale', 'job_done', 'boat', 'ride', 'swim', 'sleep', 'arrest', 'trespass', 'theft', 'strike', 'heat', 'night', 'dawn', 'spoken', 'passing'];
     const anchors = ['stall', 'mooring', 'hitch', 'stand', 'seat', 'well', 'oven', 'shrine', 'gate_post', 'bed', 'work', 'ladder', 'prop_cluster', 'tree', 'fire', 'game_board'];
     for (const c of codex) {

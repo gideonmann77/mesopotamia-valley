@@ -8,7 +8,8 @@ Boots at order 20, after `render` (15). Specs: `docs/v2/city.md`; contract: `Cit
 | `plan/maths.ts` | sin, cos, atan2 that give the same bits in every browser. In `plan/` never use `Math.sin`, `cos`, `atan2`, `hypot`, `pow`, `exp`, `log` or `Rng.gauss`: engines differ in the last bit and the seed then lays a different city |
 | `queries.ts` | `City implements CityApi` |
 | `bake.ts` | the plan of seed 1740 as a file, `public/plan-1740.bin`, read at boot. **After any change in `plan/` run `node tools/bake-plan.mjs`**, or the game keeps the old city (`tests/city-bake.test.ts` fails). Other seeds, `?city=2`, are made live |
-| `ground.ts` | ground mesh and colliders (cut to the walls' lines, floors at `baseY`), water sheet: **real**. Bridges: **stand-ins** |
+| `ground.ts` | ground and its colliders (cut to the walls' lines, floors at `baseY`), water: **real**. Bridges: **stand-ins**. Drawn in 64 m tiles: the full grid close by (one mesh a tile), then ever coarser nets, one `BatchedMesh` for the middle ring and one for all beyond; `REACH` has the distances for each quality. Colliders of cut ground are made for 150 m round the player at once and for the rest in the frames after ready: a ray or body further off than that in the first seconds finds none |
+| `net.ts` | the coarse nets: right triangles split only where the ground or its colour needs it, without cracks |
 | `blocks-placeholder.ts` | boxes for buildings and the wall: **stand-ins** |
 
 `node tools/plan-map.mjs --png [--view x0,z0,x1,z1]` draws the plan; `node tools/city-shots.mjs name=x,y,z,yaw,pitch` takes pictures.

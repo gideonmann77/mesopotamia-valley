@@ -1,8 +1,8 @@
 import { hash32, rng } from '../core/rng';
 
 /** When something happens next, and what: no game in here, only the state of things as numbers. */
-export interface Mood { hour: number; day: number; heat: number; /** A job is under way. */ job: boolean; /** Free on foot or riding: not arrested, asleep, in a boat… */ free: boolean }
-export interface Choice { id: string; weight(m: Mood): number }
+export interface Mood { hour: number; day: number; heat: number; /** A job is under way. */ job: boolean; /** Free on foot or riding: not arrested, asleep, in a boat… */ free: boolean; /** 0 dry … 1 the lanes are mud. */ mud?: number }
+export interface Choice { id: string; /** Wants dry ground: seldom after rain. */ dry?: boolean; weight(m: Mood): number }
 
 /** Seconds of free roaming between one happening and the next. */
 export const GAP: readonly [number, number] = [60, 150];
@@ -32,7 +32,7 @@ export class Director {
     const r = rng(hash32(this.seed, 'happening', this.n, m.day, Math.floor(m.hour)));
     this.n++; this.left = RETRY;
     // A weighted shuffle, so that if the first has no place here the next is tried.
-    return this.choices.map((c) => ({ id: c.id, w: this.recent.includes(c.id) ? 0 : c.weight(m) })).filter((c) => c.w > 0)
+    return this.choices.map((c) => ({ id: c.id, w: this.recent.includes(c.id) ? 0 : c.weight(m) * (c.dry ? 1 - 0.85 * (m.mud ?? 0) : 1) })).filter((c) => c.w > 0)
       .map((c) => ({ id: c.id, k: Math.pow(r(), 1 / c.w) })).sort((a, b) => b.k - a.k).map((c) => c.id);
   }
   /** It found its place and began: the clock starts again. */

@@ -25,7 +25,7 @@ export class HappeningsSystem implements System {
   director!: Director; scene: Scene | null = null;
   /** Over, but with things still lying about. */
   private after: Scene[] = [];
-  private queue: string[] = []; private tried = 0; private game!: Game; private weather = 0; private begun = false;
+  private queue: string[] = []; private tried = 0; private game!: Game; private weather = 0; private rain = false; private toldDay = 0; private begun = false;
   /** The last to end: which, how and by which branch. */
   ended: [string, string, string] | null = null;
   /** Tools: no happenings by themselves. */
@@ -50,21 +50,22 @@ export class HappeningsSystem implements System {
   }
   mood(): Mood {
     const g = this.game;
-    return { hour: g.clock.hour, day: g.clock.day, heat: g.heat?.level ?? 0, job: !!g.jobs?.active, free: FREE.has(g.player.mode) && !g.ui?.modal };
+    return { hour: g.clock.hour, day: g.clock.day, heat: g.heat?.level ?? 0, job: !!g.jobs?.active, free: FREE.has(g.player.mode) && !g.ui?.modal, mud: g.mud ?? 0 };
   }
 
   fixedUpdate(dt: number) {
     const g = this.game;
     if (!this.begun) { if (g.tick < 2) return; this.begin(); }
     if (this.weather !== g.clock.day) this.tellWeather();
+    this.wet();
     const h = g.clock.hour, busy = marketDay(g.clock.day) ? 1.3 : 1;
     this.boats?.fixedUpdate(dt, h);
     this.trains.fixedUpdate(dt, h, busy);
     this.herds.fixedUpdate(dt, h, g.clock.day);
     this.bricks.fixedUpdate(dt, h);
     this.procession.fixedUpdate(dt);
-    this.reactions.fixedUpdate(dt);
-    if (this.scene) { const s = this.scene; if (!s.step(dt)) { this.ended = [s.def.id, s.outcome ?? '', s.branch]; this.after.push(s); this.scene = null; } }
+    this.reactions.watch(this.scene); this.reactions.fixedUpdate(dt);
+    if (this.scene) { const s = this.scene; s.announce(() => (s.def.watched ? this.reactions.caller(s) : null)); if (!s.step(dt)) { this.ended = [s.def.id, s.outcome ?? '', s.branch]; this.after.push(s); this.scene = null; } }
     if (this.after.length && g.tick % 60 === 41) this.after = this.after.filter((s) => !s.sweep());
     if (!this.hush) this.direct(dt);
     this.cast.step(dt);
@@ -91,8 +92,16 @@ export class HappeningsSystem implements System {
   }
   private tellWeather() {
     const g = this.game, day = (this.weather = g.clock.day), chance = g.content?.calendar?.months.find((m) => m.number === g.clock.month)?.weather.rainChance ?? 0;
-    const rain = rains(g.city.plan.seed, day, chance);
+    const rain = (this.rain = rains(g.city.plan.seed, day, chance));
     g.events.emit('weather', { rain, mud: rain });
+  }
+  /** Mud until noon, dry by six; and a word about it when he first sees the lanes by daylight. */
+  private wet() {
+    const g = this.game, h = g.clock.hour;
+    g.mud = this.rain ? Math.max(0, Math.min(1, (18 - h) / 5)) : 0;
+    if (!this.rain || this.toldDay === g.clock.day || h < 5.5 || h > 11 || !FREE.has(g.player.mode)) return;
+    this.toldDay = g.clock.day;
+    g.ui.toast('Rain in the night: the lanes are mud, and slow to run in', 'info');
   }
   update() {
     if (!this.begun) return;

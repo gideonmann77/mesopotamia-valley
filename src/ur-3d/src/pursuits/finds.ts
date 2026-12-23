@@ -13,6 +13,12 @@ const WHO: Record<Buyer, (n: Npc) => boolean> = {
 };
 const PLACE_WORD: Partial<Record<Spot['place'], string>> = { palm: 'out of the crown of a palm', stage: 'from the god\'s own stair', bridge: 'from the mud under the bridge', mud: 'from the harbour mud' };
 
+/** Where it was, for the journal: "in a loft". */
+const WHERE: Record<Spot['place'], string> = {
+  loft: 'in a roof loft', high_roof: 'on a high roof', wall: 'on the city wall', tower: 'on a gate tower', ruin: 'in a burnt house', mausoleum: 'by the tombs of the old kings', mound: 'on a mound', mud: 'in the harbour mud',
+  bridge: 'under a bridge', islet: 'on an islet in the reeds', well: 'by a well', kiln: 'by a kiln', palm: 'in the crown of a palm', hull: 'in a stranded hull', stage: 'on the ziggurat', temple_court: 'in a temple court', cemetery: 'in the cemetery',
+};
+
 interface Lying { n: number; find: Find; spot: Spot; y: number; settled: boolean; group: THREE.Group | null; spark: THREE.Sprite | null }
 
 /** Sixty lost things, hidden where running and climbing find them. Touch one and it is his; what he does with it is his affair. */
@@ -42,6 +48,7 @@ export class Finds implements Part {
 
   init(game: Game) {
     this.game = game;
+    game.codex.keptOf = FINDS.length;
     this.things = assign(placeFinds(game.city)).map((q) => ({ ...q, y: q.spot.y, settled: false, group: null, spark: null }));
     this.hideout = this.findHideout();
     game.save.register('pursuits.finds', () => ({ got: [...this.got], kept: [...this.kept] }), (d) => {
@@ -127,8 +134,8 @@ export class Finds implements Part {
   }
   /** Into the journal, when the codex has room for things that are not lessons. */
   private enter(n: number) {
-    const f = FINDS[n]!;
-    this.game.codex.addEntry?.({ id: `find.${n + 1}`, title: f.name[0]!.toUpperCase() + f.name.slice(1), text: f.note, mark: f.mark, source: f.source, topic: 'finds' });
+    const f = FINDS[n]!, g = this.game, s = this.things.find((t) => t.n === n)?.spot, area = s && g.city.plan.districts.find((d) => d.id === s.district)?.name;
+    g.codex.addEntry?.({ id: `find.${n + 1}`, title: f.name[0]!.toUpperCase() + f.name.slice(1), text: f.note, mark: f.mark, source: f.source, topic: 'finds', day: g.clock.day, ...(s ? { where: [area, WHERE[s.place]].filter(Boolean).join(', ') } : {}) });
   }
 
   private reward() {

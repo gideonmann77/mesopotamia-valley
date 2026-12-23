@@ -145,6 +145,31 @@ describe('codex', () => {
   });
 });
 
+describe('what is no lesson but his all the same', () => {
+  const cup = { id: 'find.3', title: 'A cup', text: 'One. Two.', mark: 'attested' as const, topic: 'finds', where: 'Old quarter, in a loft', day: 2 };
+  it('is kept apart from what is learned, once, without a notice', () => {
+    const { c, found } = boot([entry('codex.a')]);
+    c.addEntry(cup); c.addEntry({ ...cup, where: 'elsewhere' });
+    expect(c.kept).toEqual([cup]);
+    expect(c.has('find.3')).toBe(true); expect(c.entry('find.3')?.title).toBe('A cup');
+    expect(c.found).toEqual([]); expect(c.total).toBe(1); expect(found()).toEqual([]);
+  });
+  it('cannot take the place of a lesson', () => {
+    const { c } = boot([entry('codex.a')]);
+    c.addEntry({ ...cup, id: 'codex.a' });
+    expect(c.has('codex.a')).toBe(false); expect(c.kept).toEqual([]);
+  });
+  it('comes back from a save with where it was found, whoever loads first', () => {
+    const a = boot([entry('codex.a')]); a.c.addEntry(cup);
+    const data = JSON.parse(JSON.stringify(a.saved.get('codex')!.save()));
+    const b = boot([entry('codex.a')]);
+    b.saved.get('codex')!.load(data); b.c.addEntry({ ...cup, where: undefined });
+    expect(b.c.kept).toEqual([cup]);
+    b.saved.get('codex')!.load({ found: [], met: [] }); // an older save, or another game
+    expect(b.c.kept).toEqual([]);
+  });
+});
+
 describe('whereabouts', () => {
   const boot2 = () => { const f = fakeGame(); const w = new Whereabouts(); w.init(f.game); return { ...f, w }; };
   it('announces a district once it is really entered', () => {

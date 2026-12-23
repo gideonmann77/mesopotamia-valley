@@ -10,6 +10,7 @@ const pick = <T>(a: readonly T[], r: () => number) => a[Math.floor(r() * a.lengt
 
 export const neighbours: Happening = {
   id: 'neighbours_quarrel', title: 'A quarrel over a wall', people: 7, limit: 130, codex: ['codex.houses', 'codex.ward'],
+  cry: { sound: 'thud', shout: 'They are at it again! Come and hear!' }, watched: 'ring',
   weight: day(1.2), site: (f) => f.door(),
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, a = s.npc('townsperson', 'a householder', standAt(c, { x: p.x + 0.8, z: p.z }), { sex: 'm', age: 'adult', dress: 'robe' }), b = s.npc('townsperson', 'his neighbour', standAt(c, { x: p.x - 0.9, z: p.z + 0.5 }), { sex: 'm', age: 'old', dress: 'wrap' });
@@ -39,6 +40,7 @@ export const neighbours: Happening = {
 
 export const debtor: Happening = {
   id: 'debtor_dunned', title: 'A debt called in', people: 4, limit: 120, codex: ['codex.distraint', 'codex.no_debt_prison'],
+  cry: { sound: 'thud', shout: 'The lender is at the door! Here it comes!' }, watched: 'ring',
   weight: day(1), site: (f) => f.door(),
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, owes = s.npc('townsperson', 'a debtor', p, { sex: 'm', dress: 'wrap' }), lender = s.npc('merchant', 'a creditor', standAt(c, { x: p.x, z: p.z }, 1), { sex: 'm', dress: 'fringed_robe', headgear: 'turban', build: 'heavy' });
@@ -59,6 +61,7 @@ export const debtor: Happening = {
 
 export const shakedown: Happening = {
   id: 'shakedown', title: 'Soldiers at a stall', people: 3, limit: 100, codex: ['codex.soldiers', 'codex.bribery'],
+  cry: { sound: 'jar_smash', volume: 0.6, shout: 'Soldiers at the stalls! Hide the good ones!' }, watched: 'ring',
   weight: hours(7.5, 17.5, 1), site: (f) => f.anchor('stall'),
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, goods = s.site.anchor?.what ?? 'goods';
@@ -82,6 +85,7 @@ export const shakedown: Happening = {
 
 export const watchCall: Happening = {
   id: 'night_watch', title: 'The watch calls the hour', people: 1, limit: 80, codex: ['codex.ward'],
+  cry: { sound: 'drum', volume: 0.5 },
   weight: night(1.6), site: (f) => f.passing(38, 40),
   *play(s): Beat {
     const way = s.site.way!, man = s.npc('watch', 'the night watch', way[0]!, { sex: 'm', age: 'adult', carries: 'stick', headgear: 'headband' }, 1.5);
@@ -103,7 +107,8 @@ export const watchCall: Happening = {
 };
 
 export const burglar: Happening = {
-  id: 'burglar', title: 'A hole in a wall', people: 3, limit: 130, codex: ['codex.doors'],
+  id: 'burglar', title: 'A hole in a wall', people: 3, limit: 130, codex: ['codex.house_breaking', 'codex.doors'],
+  cry: { sound: 'pick', volume: 0.8 },
   weight: night(1.5), site: (f) => f.door((b) => (b.kind === 'house' || b.kind === 'big_house') && b.access === 'private'),
   *play(s): Beat {
     const c = s.g.city, b = s.site.building!, d = b.doors[0]!;

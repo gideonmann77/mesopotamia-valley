@@ -181,7 +181,7 @@ await part('net', async () => {
   const r = await ev(() => {
     K.free(17.2); const g = __ur.game, N = P.net; N.owned = true; const m = g.city.plan.anchors.filter((a) => a.kind === 'mooring'); let spot = null;
     for (const a of m) { for (let k = 0; k < 16 && !spot; k++) { const x = a.x + Math.cos(k / 2.55) * 3, z = a.z + Math.sin(k / 2.55) * 3; if (!g.city.waterAt(x, z) && g.city.walkable(x, z)) for (let j = 0; j < 16; j++) { const wx = x + Math.cos(j / 2.55) * 7.5, wz = z + Math.sin(j / 2.55) * 7.5, w = g.city.waterAt(wx, wz); if (w && w.level - g.city.heightAt(wx, wz) > 0.5 && g.city.heightAt(x, z) - w.level < 2.5) { pt.stand(x, z); pt.face({ x: wx, y: g.player.position.y - 0.5, z: wz }); K.go(0.6); if (K.prompt() === 'net:cast') { spot = { x, z, wx, wz }; break; } } } } if (spot) break; }
-    if (!spot) return { spot }; pt.stand(spot.x, spot.z); pt.face({ x: spot.wx, y: g.player.position.y - 0.5, z: spot.wz }); K.go(1); const p = K.prompt(); const n0 = g.wallet.has?.('item.grilled_fish') ?? 0; let got = 0, casts = 0;
+    if (!spot) return { spot }; pt.stand(spot.x, spot.z); pt.face({ x: spot.wx, y: g.player.position.y - 0.5, z: spot.wz }); K.go(1); const p = K.prompt(); const n0 = g.wallet.has?.('item.raw_fish') ?? 0; let got = 0, casts = 0;
     for (; casts < 6 && !got; casts++) { __ur.hold('use', true); let i = 0; __ur.step(4); while (N.state === 'gather' && N.t - N.risen > 0.3 && i++ < 600) __ur.step(2); __ur.step(6); __ur.hold('use', false); if (casts === 0) { } K.go(0.45); got = N.got; if (!got) K.go(3); }
     return { p, state: N.state, got, casts };
   });

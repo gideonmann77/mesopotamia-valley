@@ -30,7 +30,7 @@ export class Hands {
     const { input, props } = this.game;
     if (!enabled) { this.charging = false; this.charge = 0; this.pendingStrike = this.pendingShove = false; return; }
     const held = props.held;
-    if (input.pressed('strike') && this.strikeT > T.strikeEvery && !this.charging) {
+    if (input.pressed('strike') && !this.game.player.armed && this.strikeT > T.strikeEvery && !this.charging) {
       this.strikeT = 0; this.pendingStrike = true; this.left = !this.left;
       this.game.audio.play('swing', { at: eye, volume: 0.5 });
     }

@@ -1,10 +1,14 @@
 import type { Game, Npc, NpcOrder, Vec3 } from '../core/api';
+import type { Scene } from './stage';
 import { flat, standAt, yawTo } from './util';
 
 /** The street has an opinion: about gallopers, fallen stalls and men worth following. */
 const GALLOP = ['Mind the children! This is a street, not a field!', 'Ride, stranger! Ride!', 'He has the king’s donkey, or the king has him!', 'My basket! Look at my basket!'];
 const FALLEN = ['All of it. Every last onion.', 'Who did that? Was it the wind? It was not the wind.', 'Pick it up before the dogs do.'];
 const TAIL = ['That is him! That is the one!', 'Do it again! Do the jars again!', 'My mother says you will be hanged. Can we watch?', 'Where are you going? Is it a crime?'];
+
+/** The ring: how far from the middle, how many, from how far they come. */
+const RING = { r: 4.8, most: 8, from: 17 };
 
 export class Reactions {
   private lent: { id: number; order: NpcOrder; until: number }[] = [];
@@ -18,6 +22,37 @@ export class Reactions {
   private lend(n: Npc, order: NpcOrder, seconds: number) { this.g.npcs.order(n.id, order); this.lent.push({ id: n.id, order, until: this.t + seconds }); }
   private idle(p: Vec3, r: number, role?: string) { return this.g.npcs.near(p, r, (n) => (!role || n.role === role) && n.role !== 'watch' && n.role !== 'soldier' && ['idle', 'walking', 'talking', 'gawking'].includes(n.state) && this.g.npcs.orderOf?.(n.id)?.kind === 'default'); }
   private pick<T>(a: readonly T[]) { return a[Math.floor(this.g.rand() * a.length)]!; }
+
+  /** Somebody of the street close to it, to call the others. */
+  caller(s: Scene): Npc | null { return this.idle(s.focus, 12).find((n) => !s.has(n.id)) ?? null; }
+  private looking: { s: Scene; ids: Set<number> } | null = null;
+  /** A scene draws eyes: a loose ring that leaves it room, or heads turned as it goes by. */
+  watch(s: Scene | null) {
+    if (this.looking && this.looking.s !== s) { for (const l of this.lent) if (this.looking.ids.has(l.id)) l.until = 0; this.looking = null; }
+    const how = s?.def.watched, g = this.g;
+    if (!s || !how || s.t < 0.4 || g.tick % 20 !== 3) return;
+    const seen = (this.looking ??= { s, ids: new Set() }), mid = s.focus;
+    if (how === 'pass') {
+      for (const n of this.idle(mid, 9)) if (!s.has(n.id) && flat(n.position, mid) > 1.8 && seen.ids.size < 24 && !seen.ids.has(n.id)) { seen.ids.add(n.id); this.lend(n, { kind: 'stay', face: yawTo(n.position, mid) }, 5); }
+      return;
+    }
+    if (seen.ids.size >= RING.most || s.t > 40) return;
+    const taken = this.lent.filter((l) => seen.ids.has(l.id)).map((l) => (l.order.kind === 'goto' ? l.order.to : mid)), me = g.player.position;
+    const places: Vec3[] = [];
+    for (let k = 0; k < 14; k++) {
+      const w = (k / 14) * Math.PI * 2 + s.n, r = RING.r + ((k * 5) % 3) * 0.45, x = mid.x + Math.cos(w) * r, z = mid.z + Math.sin(w) * r;
+      // Open ground, seen from the middle, and never in front of the player's nose.
+      if (!g.city.walkable(x, z) || !g.city.walkable((x + mid.x) / 2, (z + mid.z) / 2) || flat({ x, z }, me) < 1.6 || taken.some((q) => flat(q, { x, z }) < 1.5)) continue;
+      places.push({ x, y: g.city.heightAt(x, z), z });
+    }
+    for (const n of this.idle(mid, RING.from).sort((a, b) => flat(a.position, mid) - flat(b.position, mid))) {
+      if (seen.ids.size >= RING.most || !places.length) break;
+      if (s.has(n.id) || seen.ids.has(n.id)) continue;
+      const at = places.splice(places.reduce((b, q, i) => (flat(q, n.position) < flat(places[b]!, n.position) ? i : b), 0), 1)[0]!;
+      seen.ids.add(n.id);
+      this.lend(n, { kind: 'goto', to: at, then: { kind: 'stay', at, anim: seen.ids.size % 4 === 1 ? 'point' : 'idle', face: yawTo(at, mid) } }, s.def.limit);
+    }
+  }
 
   fixedUpdate(dt: number) {
     this.t += dt;

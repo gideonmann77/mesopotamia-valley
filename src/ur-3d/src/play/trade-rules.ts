@@ -18,7 +18,7 @@ type Class = 'import' | 'river' | 'food' | 'cloth' | 'field' | 'other';
 const CLASS: Record<string, Class> = {};
 const put = (c: Class, ...ids: string[]) => { for (const i of ids) CLASS[i] = c; };
 put('import', 'good.tin', 'good.copper', 'good.bitumen', 'good.sesame_oil', 'good.carnelian');
-put('river', 'good.dried_fish', 'good.reed_mats', 'good.salt', 'item.grilled_fish');
+put('river', 'good.dried_fish', 'good.reed_mats', 'good.salt', 'item.grilled_fish', 'item.raw_fish');
 put('food', 'good.ghee', 'good.beer', 'item.bread', 'item.beer_bowl', 'item.stew', 'item.onions');
 put('field', 'good.barley', 'good.sesame', 'good.dates', 'good.sheep', 'good.wool');
 put('cloth', 'good.textile', 'item.tunic', 'item.shawl');
@@ -85,11 +85,11 @@ export function saleOffer(o: { price: number; clean: number; stolen: number; fen
   return null;
 }
 
-const FOOD = ['good.dates', 'good.dried_fish', 'item.onions', 'item.bread', 'good.barley', 'good.ghee', 'good.salt'];
+const FOOD = ['item.raw_fish', 'good.dates', 'good.dried_fish', 'item.onions', 'item.bread', 'good.barley', 'good.ghee', 'good.salt'];
 const WANTS: Partial<Record<NpcRole, ReadonlySet<string>>> = {
   merchant: new Set(['good.tin', 'good.copper', 'good.textile', 'good.wool', 'good.carnelian', 'good.sesame_oil', 'good.sesame', 'good.bitumen', 'item.copper_bowl', 'item.copper_knife']),
   vendor: new Set([...FOOD, 'good.sesame_oil', 'good.reed_mats', 'good.wool', 'item.jar', 'item.shawl', 'item.tunic', 'item.sandals', 'item.clay_plaque', 'item.sleeping_mat', 'item.copper_bowl', 'item.copper_knife']),
-  alewife: new Set(['good.barley', 'good.dates', 'item.bread', 'good.dried_fish', 'item.jar']),
+  alewife: new Set(['good.barley', 'good.dates', 'item.bread', 'good.dried_fish', 'item.raw_fish', 'item.jar']),
   priest: new Set(['good.sesame_oil', 'good.ghee', 'good.sheep', 'good.textile', 'good.dates', 'good.carnelian']),
   boatman: new Set(['good.bitumen', 'good.reed_mats', 'item.bread', 'good.beer']),
   soldier: new Set(['good.beer', 'good.dried_fish', 'item.bread', 'item.club', 'item.axe']),

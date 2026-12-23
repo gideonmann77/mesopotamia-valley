@@ -11,8 +11,8 @@ Version 1's people, goods, places, codex, laws, calendar and jobs, reduced for t
 | File | Records |
 |---|---|
 | `people.json` | 213 people: 46 principals, 167 townspeople |
-| `goods.json` | 48 goods |
-| `codex.json` | 139 entries (version 1's 144 less the 5 about the city's end) |
+| `goods.json` | 49 goods (version 1's 48, and `tools/content/goods-v2.json`: fresh fish) |
+| `codex.json` | 147 entries: 139 of version 1 (its 144 less the 5 about the city's end) and 8 of version 2's own, in `tools/content/codex-v2.json` |
 | `places.json` | 55 places and 253 spots |
 | `jobs.json` | 20 commissions, 13 errands, 77 requests |
 | `laws.json` | 14 penalties, 45 citations |

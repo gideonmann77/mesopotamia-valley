@@ -89,6 +89,7 @@ class UiSystem implements System, UiApi {
       if (Math.hypot(n.position.x - p.x, n.position.z - p.z) < 14) this.meet(n.person, n.name, e.text);
     });
     events.on('district-entered', (e) => this.visited.add(e.district));
+    events.on('map-revealed', (e) => { this.fog.reveal(e.x, e.z, e.radius); });
     events.on('day-started', () => this.dayBanner());
     events.on('player-arrested', (e) => {
       const f = (n: number) => g.wallet.format(n), j = e.judgment;

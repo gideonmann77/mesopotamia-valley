@@ -130,6 +130,11 @@ export class FogGrid {
   }
 }
 
+/** Regions whose name he can write on the map: he has been there, or has seen the middle of it from a high place. */
+export function knownRegions(at: ReadonlyMap<string, Vec2>, fog: FogGrid, been: ReadonlySet<string>): Set<string> {
+  return new Set([...at].filter(([id, p]) => been.has(id) || fog.seen(p.x, p.z)).map(([id]) => id));
+}
+
 // ───────────── map lettering ─────────────
 
 function inside(o: readonly Vec2[], x: number, z: number): boolean {

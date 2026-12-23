@@ -91,7 +91,7 @@ export class Squares implements Part {
     if (g.clock.daylight < 0.35) { const p = this.spot(0.42, TOP + 0.12, -0.12); this.lamp = g.look.addLamp(p, { intensity: 1, radius: 2.4, flicker: true }); }
     this.arrange();
     this.say(b.skill === 2 ? LINES.hustler : LINES.greet[0]!);
-    g.codex.discover('codex.furniture');
+    g.codex.discover('codex.twenty_squares');
   }
   leave(quiet = false) {
     if (!this.on) return;

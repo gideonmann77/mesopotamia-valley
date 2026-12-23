@@ -22,6 +22,9 @@ export class Codex implements System, CodexApi {
   readonly name = 'codex';
   readonly met = new Set<string>();
   readonly found: CodexEntry[] = [];
+  /** Things found that are no lessons (`addEntry`). */
+  readonly kept: CodexEntry[] = [];
+  keptOf = 0;
   private game!: Game;
   private entries = new Map<string, CodexEntry>();
   private have = new Set<string>();
@@ -39,8 +42,9 @@ export class Codex implements System, CodexApi {
   private last = { spend: -99, earn: -99, gain: -99, lose: -99 };
 
   get total() { return this.entries.size; }
-  has(id: string) { return this.have.has(id); }
-  entry(id: string) { return this.entries.get(id) ?? null; }
+  has(id: string) { return this.have.has(id) || this.kept.some((e) => e.id === id); }
+  entry(id: string) { return this.entries.get(id) ?? this.kept.find((e) => e.id === id) ?? null; }
+  addEntry(e: CodexEntry) { if (!this.entry(e.id)) this.kept.push({ ...e }); }
 
   init(game: Game) {
     this.game = game;
@@ -54,11 +58,12 @@ export class Codex implements System, CodexApi {
     }
     this.listen();
     game.save.register('codex',
-      () => ({ found: [...this.have], met: [...this.met], waiting: this.waiting }),
+      () => ({ found: [...this.have], met: [...this.met], waiting: this.waiting, kept: this.kept }),
       (d) => {
         if (!d) return;
         this.have = new Set((d.found as string[]).filter((id) => this.entries.has(id)));
         this.found.splice(0, this.found.length, ...[...this.have].map((id) => this.entries.get(id)!));
+        this.kept.splice(0, this.kept.length, ...(d.kept as CodexEntry[] ?? []));
         this.met.clear();
         for (const p of d.met ?? []) this.met.add(p);
         this.waiting = (d.waiting as string[] ?? []).filter((id) => this.entries.has(id) && !this.have.has(id));

@@ -555,6 +555,8 @@ export interface PlayerApi {
   hindered?: number;
   /** 0 sober … 1 very drunk: a mild sway of the view. Set by the needs rules. */
   tipsy?: number;
+  /** Something in his hand (the sling) uses the strike key: the bare hand does not cuff. Set by the pursuits. */
+  armed?: boolean;
   /** While riding: breath left in the beast, 0..1; `stamina` then gives the same. */
   readonly mountWind?: number;
   /** Food and drink: stamina back to full. */
@@ -948,6 +950,9 @@ export interface CodexEntry {
   topic: string;
   /** How it is found in the world (src/content/README.md). */
   trigger?: CodexTrigger;
+  /** Things found (`CodexApi.addEntry`): where in the city, in words, and on which day. */
+  where?: string;
+  day?: number;
 }
 
 export interface CodexApi {
@@ -961,6 +966,10 @@ export interface CodexApi {
   readonly met?: ReadonlySet<string>;
   /** Put in an entry that is not version 1's (the lost things he finds), already found. Idempotent; no notice; not counted in `total`. */
   addEntry?(e: CodexEntry): void;
+  /** What `addEntry` put in, in the order found; kept in the save. Not part of `found`. */
+  readonly kept?: readonly CodexEntry[];
+  /** How many of those there are to find in the city, for the counter. Set by whoever hides them. */
+  keptOf?: number;
 }
 
 // ───────────────────────────── screen and sound ─────────────────────────────
@@ -1269,6 +1278,8 @@ export interface Game {
   readonly clock: ClockApi;
   readonly settings: Settings;
   readonly save: SaveApi;
+  /** 0 dry … 1 the lanes are mud: running on bare earth is slower. Set by the happenings (rain in the night). */
+  mud?: number;
   /** Seeded generator for gameplay randomness (not Math.random). */
   readonly rand: () => number;
   /** True while the simulation is halted (pause menu, map). */

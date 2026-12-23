@@ -145,6 +145,7 @@ export class Taverns implements Part {
     if (!man || this.bout || g.heat.level >= 2) return;
     this.stake = this.purse;
     if (!g.wallet.pay(this.stake, 'staked on the bout')) return;
+    g.codex.discover('codex.wrestling');
     this.bout = new Bout(g.rand, 1 + Math.min(3, this.wins)); this.spot = { ...p.position }; this.jolt = 0;
     p.setMode('cutscene'); p.yaw = yawTo(p.position, man.position); p.pitch = -0.05;
     g.npcs.order(man.id, { kind: 'stay', anim: 'grab', face: yawTo(man.position, p.position) });

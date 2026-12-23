@@ -3,8 +3,8 @@ import { prettyId, quantity } from './logic';
 import { h, markSvg, rule } from './dom';
 
 export interface Met { name: string; day: number; words: string }
-type Tab = 'jobs' | 'people' | 'codex' | 'purse';
-const TABS: [Tab, string][] = [['jobs', 'Jobs'], ['people', 'People'], ['codex', 'Codex'], ['purse', 'Purse']];
+type Tab = 'jobs' | 'people' | 'codex' | 'finds' | 'purse';
+const TABS: [Tab, string][] = [['jobs', 'Jobs'], ['people', 'People'], ['codex', 'Codex'], ['finds', 'Finds'], ['purse', 'Purse']];
 const MARK_WORD = { attested: 'Attested: the record says so', inferred: 'Inferred from the evidence', invented: 'Invented where the record is silent' };
 
 /** What he is doing, whom he has met, what he has learned, what he carries. */
@@ -89,6 +89,17 @@ export class Journal {
     }
     return [list, h('article', '', h('h3', '', cur.title), rule(), ...cur.text.split(/\n\s*\n/).map((t) => h('p', '', t)),
       h('footer', '', h('p', 'evidence', markSvg(cur.mark), MARK_WORD[cur.mark]), cur.source ? h('p', 'source', cur.source) : null))];
+  }
+
+  /** The lost things he has picked up: what, where, and how sure we are of its like. */
+  private finds(): HTMLElement[] {
+    const kept = this.game.codex.kept ?? [], of = this.game.codex.keptOf ?? 0, count = `${kept.length}${of ? `/${of}` : ''}`;
+    if (!kept.length) return this.empty(`Finds ${count}`, 'A city loses things: on roofs, in the mud, under bridges. Go near one and you will hear it.');
+    return [h('p', 'tally', h('b', '', `Finds ${count}`)), h('div', 'grid', ...[...kept].reverse().map((e) => {
+      const mark = h('p', 'evidence', markSvg(e.mark), MARK_WORD[e.mark]);
+      if (e.source) mark.title = e.source;
+      return h('div', 'find', h('b', '', e.title), h('p', '', e.text), h('p', 'by', [e.where, e.day ? `day ${e.day}` : ''].filter(Boolean).join(' · ')), mark);
+    }))];
   }
 
   private purse(): HTMLElement[] {

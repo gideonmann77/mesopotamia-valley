@@ -82,7 +82,7 @@ const inFine = (x: number, z: number) => x >= FINE.x0 && x < FINE_X1 && z >= FIN
 const packNormals = (nor: Float32Array, nv: number) => { const o = new Int16Array(nv * 4); for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) o[i * 4 + k] = Math.round(nor[i * 3 + k]! * 32767); return new THREE.BufferAttribute(o, 4, true); };
 
 /** One of the two height grids with all that is known of its points: how each looks, and which walls cut its squares. */
-export class Sheet {
+class Sheet {
   readonly q: typeof FINE | typeof COARSE; readonly h: Float32Array;
   private surf: Uint8Array; private water: Float32Array; private tread: Uint8Array | null; private noise: (x: number, z: number) => number;
   private T: typeof TINT.city; readonly floors: City['floors'];
@@ -308,7 +308,7 @@ export class Ground {
     this.water();
     this.bridges();
     const { x, z } = city.plan.start; this.footing(x, z); this.update(x, z);
-    game.scene.add(this.group);
+    this.group.name = 'ground'; game.scene.add(this.group);
   }
 
   /** Open country is a height field, at once. Where walls cut the earth it is triangles, in quarters, when it is their turn. */

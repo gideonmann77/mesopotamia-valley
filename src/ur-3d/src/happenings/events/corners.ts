@@ -9,6 +9,7 @@ const pick = <T>(a: readonly T[], r: () => number) => a[Math.floor(r() * a.lengt
 
 export const oilSlick: Happening = {
   id: 'oil_slick', title: 'Oil on the stones', people: 3, limit: 100, codex: ['codex.wages'],
+  cry: { sound: 'jar_smash', volume: 0.6, shout: 'Mind your feet! There is oil on the stones!' }, watched: 'ring',
   weight: day(1), site: (f) => f.street(1.3),
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, man = s.npc('porter', 'a porter', standAt(c, { x: p.x + 5, z: p.z + 3 }), { sex: 'm', dress: 'loincloth', carries: 'jar' });
@@ -36,6 +37,7 @@ export const oilSlick: Happening = {
 
 export const diviner: Happening = {
   id: 'diviner', title: 'A liver is read', people: 2, limit: 100, codex: ['codex.divination', 'codex.personal_god'],
+  cry: { sound: 'drum', volume: 0.7, shout: 'Come and hear! They are opening the lamb!' }, watched: 'ring', dry: true,
   weight: hours(6, 18, 0.9), site: (f) => f.door((b) => b.kind !== 'ruin' && b.kind !== 'storehouse'),
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, client = standAt(c, p, 2), bara = s.npc('priest', 'a diviner', p, { sex: 'm', age: 'old', dress: 'fringed_robe', headgear: 'cap', beard: 'long' }), man = s.npc('merchant', 'his client', client, { sex: 'm', dress: 'robe' });
@@ -53,6 +55,7 @@ export const diviner: Happening = {
 
 export const ovenFire: Happening = {
   id: 'oven_fire', title: 'Fire!', people: 6, limit: 150, codex: ['codex.kitchens', 'codex.water'],
+  cry: { sound: 'cry_fire' }, watched: 'ring',
   weight: hours(5, 21, 0.8), site: (f) => { const d = f.door(), w = d && f.g.city.anchors('well').sort((a, b) => flat(a, d.at) - flat(b, d.at))[0]; return d && { ...d, to: standAt(f.g.city, w && flat(w, d.at) < 60 ? w : f.g.city.nearestNode(d.at.x + 18, d.at.z + 9)) }; },
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, b = s.site.building!, well = s.site.to!, top = { x: b.x, y: c.topAt(b.x, b.z) + 0.3, z: b.z };
@@ -88,7 +91,8 @@ export const ovenFire: Happening = {
 };
 
 export const wrestlers: Happening = {
-  id: 'wrestlers', title: 'Boys wrestle for a bet', people: 7, limit: 120, codex: ['codex.rumours'],
+  id: 'wrestlers', title: 'Boys wrestle for a bet', people: 7, limit: 120, codex: ['codex.wrestling'],
+  cry: { sound: 'drum' }, watched: 'ring', dry: true,
   weight: hours(15, 20.5, 1.2), site: (f) => f.street(2.3),
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, a = s.npc('townsperson', 'Red Belt', standAt(c, { x: p.x + 0.8, z: p.z }), { sex: 'm', age: 'young', dress: 'loincloth', build: 'heavy', cloth: 0xa63d2a }), b = s.npc('townsperson', 'the potter’s boy', standAt(c, { x: p.x - 0.8, z: p.z }), { sex: 'm', age: 'young', dress: 'loincloth', build: 'medium' });
@@ -120,6 +124,7 @@ export const wrestlers: Happening = {
 
 export const lament: Happening = {
   id: 'lament_singer', title: 'A singer in the street', people: 6, limit: 120, codex: ['codex.festivals'],
+  cry: { sound: 'balag', volume: 1, shout: 'Quiet, all of you! The old man is singing!' }, watched: 'ring', dry: true,
   weight: hours(9, 21, 0.9), site: (f) => f.street(2.2),
   *play(s): Beat {
     const p = s.site.at, old = s.npc('beggar', 'a blind singer', p, { sex: 'm', age: 'old', dress: 'wrap', beard: 'long' });
@@ -137,7 +142,8 @@ export const lament: Happening = {
 };
 
 export const driftingBoat: Happening = {
-  id: 'drifting_boat', title: 'A boat with nobody in it', people: 1, limit: 260, codex: ['codex.transport_costs'],
+  id: 'drifting_boat', title: 'A boat with nobody in it', people: 1, limit: 260, codex: ['codex.towing'],
+  cry: { sound: 'splash_big', volume: 0.7, shout: 'A boat! There is a boat adrift!' },
   weight: hours(6, 19, 1.3),
   site: (f) => {
     const c = f.g.city, me = f.me;

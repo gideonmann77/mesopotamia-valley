@@ -369,6 +369,7 @@ export class Player implements System, PlayerApi {
     let target: number = this.sprinting ? (this.exhausted ? T.jog : T.sprint) : T.walk;
     if (this.crouching && this.rollT <= 0) target = T.crouch;
     if (wading) target = Math.min(target, water ? lerp(T.walk, T.wade, smooth((water.sub - 0.25) / 0.3)) : T.wade);
+    if (this.sprinting && surf === 'dust' && this.grounded) target *= 1 - 0.12 * (this.game.mud ?? 0); // rain in the night
     if (this.stumbleT > 0) target *= 0.35;
     if (this.hindered < 1) { target *= this.hindered; this.buffer = 0; }
     if (this.rollT > 0) target = Math.max(5.5, target);

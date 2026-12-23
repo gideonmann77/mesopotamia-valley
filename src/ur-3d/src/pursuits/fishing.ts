@@ -62,7 +62,7 @@ export class CastNet implements Part {
     } else if (this.state === 'cast' && this.t > 0.55) {
       this.state = 'haul'; this.t = 0; g.look.burst('splash', this.at, { count: 26, spread: 1.3 }); g.audio.play('splash', { at: this.at }); g.animals.startle(this.at, 9);
     } else if (this.state === 'haul' && this.t > 1.3) {
-      if (this.got) { g.wallet.give('item.grilled_fish', this.got); g.ui.toast(this.got > 2 ? `${this.got} fish, and one that got away` : this.got > 1 ? 'Two fish' : 'One fish, and ashamed of itself', 'good'); g.codex.discover('codex.fish'); g.look.burst('splash', this.at, { count: 12 }); }
+      if (this.got) { g.wallet.give('item.raw_fish', this.got); g.ui.toast(this.got > 2 ? `${this.got} fish, and one that got away` : this.got > 1 ? 'Two fish' : 'One fish, and ashamed of itself', 'good'); g.codex.discover('codex.fish'); g.look.burst('splash', this.at, { count: 12 }); }
       else g.ui.toast('Weed, and somebody\'s sandal', 'info');
       this.stop();
     }

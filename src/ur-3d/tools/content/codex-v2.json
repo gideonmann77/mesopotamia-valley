@@ -1,0 +1,42 @@
+[
+  {
+    "id": "codex.twenty_squares", "topic": "houses", "title": "The game of twenty squares", "mark": "attested", "trigger": "see anchor:game_board",
+    "text": "A board of twenty squares is Ur's own game, already very old in 1740 and still played. A game board and knucklebones were found in the house of Sîn-nādā. The way of moving here, and the barley laid on the outcome, are invented: no record of gambling was found.",
+    "source": "Otto and Einwag 2024 pp. 210, 213, 215 (a game board and knucklebones, its type not stated in our notes); this project's city notes, section 9 (the twenty squares)"
+  },
+  {
+    "id": "codex.slings", "topic": "people", "title": "The sling", "mark": "inferred", "trigger": "see role:herder",
+    "text": "A strip of cloth or hide, a stone, and a boy with a flock to guard: a sling costs nothing and reaches farther than a stick. That herdsmen and soldiers at Ur carried one is inferred. The reports this game rests on searched for private weapons and found no slings documented here.",
+    "source": "No direct source: this project's notes list the sling among weapons not verified for private hands"
+  },
+  {
+    "id": "codex.wrestling", "topic": "people", "title": "Wrestling by the belt", "mark": "attested", "trigger": "see place.tavern_reed_boat",
+    "text": "Clay plaques from the houses of Quality Lane and Paternoster Row show wrestlers in double belts. That each man tried to throw the other by the belt is inferred from the dress. The bets, and the bouts in taverns and lanes, are invented.",
+    "source": "Woolley and Mallowan 1976, Ur Excavations VII: The Old Babylonian Period pp. 171–183"
+  },
+  {
+    "id": "codex.proverbs", "topic": "writing", "title": "Proverbs on school tablets", "mark": "attested", "trigger": "overhear place.school_house",
+    "text": "Boys learned Sumerian, which nobody spoke at home any more, by copying. Among the texts were collections of proverbs: \"One does not return borrowed bread\" is one. School tablets were found in houses at Ur; that a given proverb was copied in a given house here is the game's invention.",
+    "source": "Sumerian proverb collection 1, 1.31 (Electronic Text Corpus of Sumerian Literature 6.1.01); Otto and Einwag 2024 pp. 210, 213, 215 (school tablets in a house at Ur)"
+  },
+  {
+    "id": "codex.plaques", "topic": "houses", "title": "Clay plaques", "mark": "attested", "trigger": "see place.lane_of_booths",
+    "text": "Plaques about a hand's breadth high were pressed from moulds: women, harpists, wrestlers, a man with monkeys on leashes, bull-men, gods. Most of those from Ur come from Diqdiqqah, a suburb to the north-east, where the moulds were found too. More than ten broken ones lay about in a single house.",
+    "source": "Woolley and Mallowan 1976, Ur Excavations VII: The Old Babylonian Period pp. 10, 12, 171–183; Otto and Einwag 2024 pp. 211–213"
+  },
+  {
+    "id": "codex.towing", "topic": "trade", "title": "Towing upstream", "mark": "attested", "trigger": "see role:boatman",
+    "text": "The river carries a loaded boat down; going up, men haul her on a rope from the bank. Larsa to Babylon against the stream took about nine days, and Sippar down to Larsa six. How many men were on the rope, and their pay here, are inferred.",
+    "source": "Ziegler, Otto and Fink 2023, The \"Road to Emar\" reconsidered, pp. 138–145 (the days of travel); towing: this project's notes on travel in 1740"
+  },
+  {
+    "id": "codex.house_breaking", "topic": "law", "title": "A hole in the wall", "mark": "attested", "trigger": "do night",
+    "text": "A thief does not trouble with the door: a wall of mudbrick can be cut through in the dark. The Laws of Hammurabi (§21) say that whoever breaks into a house so is to be killed at the hole he made. That is a law text only. No such case is recorded in our notes for Ur.",
+    "source": "Laws of Hammurabi §21, as paraphrased in this project's city notes, section 9"
+  },
+  {
+    "id": "codex.alewife_duty", "topic": "law", "title": "The alewife's duty", "mark": "attested", "trigger": "see role:alewife",
+    "text": "By the Laws of Hammurabi (§109) a tavern-keeper who lets outlaws gather in her house and does not seize them is put to death; the exact wording is disputed. Short measure is punished too (§108). These are law texts only: nobody knows whether they were ever carried out at Ur.",
+    "source": "Laws of Hammurabi §§108–109, after L. W. King's translation"
+  }
+]

@@ -25,7 +25,7 @@ export class Sling implements Part {
   lent = false;
   bullets = 0;
   birds: Record<string, number> = {};
-  /** Seconds the strike has been held; the whirl begins after the first 0.2. */
+  /** Seconds the strike has been held; the whirl begins after the first 0.08. */
   private held = 0; private whirl = 0; private cool = 0;
   private shots: Shot[] = [];
   private fallen: Fallen[] = [];
@@ -90,11 +90,12 @@ export class Sling implements Part {
     if (this.slow.due(dt)) this.lookRound();
     const free = p.mode === 'foot' && !g.props.held;
     if (free && input.pressed('drop') && (this.owned || this.lent)) this.take(!this.ready);
+    p.armed = this.ready && free; // the strike key is the sling's: no cuff with it
     if (this.ready && free && this.cool <= 0) {
       if (input.down('strike')) {
         this.held += dt;
-        // The first moment of the press is the cuff the hands give; whoever holds on is whirling.
-        if (this.held > 0.2) {
+        // A tap is not yet a whirl.
+        if (this.held > 0.08) {
           if (this.bullets <= 0) { if (this.whirl === 0) { g.ui.toast('The pouch is empty: there is clay at any bank', 'bad'); this.whirl = 1e-3; } }
           else { const was = Math.floor(this.spin / 6.283); this.whirl += dt; this.spin += dt * (9 + 13 * clamp(this.whirl / SLING.full, 0, 1)); if (Math.floor(this.spin / 6.283) !== was) g.audio.play('swing', { volume: 0.16 + 0.2 * clamp(this.whirl, 0, 1), pitch: 0.8 + 0.4 * clamp(this.whirl, 0, 1) }); }
         }

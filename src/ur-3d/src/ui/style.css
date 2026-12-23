@@ -239,6 +239,8 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: 0 2.4em; }
 .person { display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: start; padding: .7em 0 .8em; border-top: 1px solid rgb(74 44 22 / .26); }
 .person b { font-size: 1.18em; } .person > p, .person q { grid-column: 1 / -1; line-height: 1.32; } .person q { font: italic 1.02em/1.35 "Gentium Plus", Georgia, serif; margin-top: .25em; }
+.find { display: grid; align-content: start; gap: .2em; padding: .7em 0 .9em; border-top: 1px solid rgb(74 44 22 / .26); }
+.find b { font-size: 1.18em; } .find p { line-height: 1.32; } .find .evidence { font-size: .92em; } #ui .tally { font-size: 1.3em; margin-bottom: .6em; }
 .page .mark { width: .95em; height: .95em; color: var(--lapis-deep); flex: none; }
 .page.codex { display: grid; grid-template-columns: 19em 1fr; padding: 0 0 0 2em; overflow: hidden; }
 .codex .list { overflow: auto; padding: 1.4em 1em 2em 0; scrollbar-width: thin; scrollbar-color: rgb(74 44 22 / .5) transparent; border-right: 1px solid rgb(74 44 22 / .26); }

@@ -66,6 +66,12 @@ describe('the content of the jobs', () => {
       for (const m of text.matchAll(/'(codex\.[a-z_0-9]+)'/g)) expect(ids.has(m[1]!), `${f} ${m[1]}`).toBe(true);
     }
   });
+  it('the first morning begins when the boy can be seen', () => {
+    const w = jobsGame(), sys = new JobsSystem({ defs: [JOBS.find((d) => d.id === 'opening')!], opening: 'opening' });
+    sys.init(w.game); w.raw.clock.hour = 5.6; w.raw.clock.day = 1;
+    for (let i = 0; i < 6; i++) sys.fixedUpdate(1 / 60);
+    expect(w.raw.clock.hour).toBeGreaterThanOrEqual(6.3); expect(w.raw.clock.hour).toBeLessThan(7); expect(w.raw.clock.day).toBe(1);
+  });
   it('covers every kind in the table', () => { expect(new Set(JOBS.map((d) => d.kind))).toEqual(new Set(['opening', 'chase', 'tail', 'carry', 'retrieve', 'escort', 'run', 'race', 'brawl'])); });
   it('has small work every day', () => { for (let d = 1; d < 8; d++) expect(errands(g, d).length).toBeGreaterThan(2); expect(errands(g, 1).map((e) => e.id)).not.toEqual(errands(g, 2).map((e) => e.id)); });
 });

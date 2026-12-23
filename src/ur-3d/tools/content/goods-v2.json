@@ -1,0 +1,3 @@
+[
+  { "id": "item.raw_fish", "name": "Fresh fish", "unit": "fish", "price": 1, "prop": "fish", "mark": "invented", "wanted": ["karum", "old_quarter"], "buyers": ["place.tavern_reed_boat", "place.fish_landing", "place.cook_shop"] }
+]

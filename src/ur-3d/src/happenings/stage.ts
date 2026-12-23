@@ -1,5 +1,5 @@
 import { rng, type Rng } from '../core/rng';
-import type { Animal, AnimalKind, Anchor, Building, Game, Looks, Npc, NpcId, NpcOrder, NpcRole, Prop, PropDef, Vec2, Vec3 } from '../core/api';
+import type { Animal, AnimalKind, Anchor, Building, CrimeKind, Game, Looks, Npc, NpcId, NpcOrder, NpcRole, Prop, PropDef, Vec2, Vec3 } from '../core/api';
 import { hold, Puppet, type Cast } from './cast';
 import type { Mood } from './director';
 import type { Ropes, Thing, Things, ThingKind } from './things';
@@ -17,6 +17,12 @@ export interface Happening {
   people: number;
   /** Seconds at most. */
   limit: number;
+  /** Wants dry ground: seldom after rain. */
+  dry?: boolean;
+  /** How the street hears that it begins: a sound, and a shout where the script does not open with one. */
+  cry: { sound: string; volume?: number; shout?: string };
+  /** Passers-by make a ring round it, or turn to look as it goes past; left out, nobody minds it. */
+  watched?: 'ring' | 'pass';
   /** Found when he has watched for three seconds. */
   codex: readonly string[];
   site(f: Finder): Site | null;
@@ -112,19 +118,23 @@ export class Scene {
   private carried: { p: Puppet; at: () => { x: number; y: number; z: number; yaw: number; anim: string } | null }[] = [];
   private lines: { a: () => Vec3 | null; b: () => Vec3 | null; sag: number }[] = [];
   private steps: ((dt: number) => void)[] = [];
+  private announced = false; private spoke = false;
   private seen = 0; private gone = 0; private told = false;
+  /** Who last knocked each of them about, the player or another. */
+  private hands = new Map<NpcId, 'player' | NpcId>();
   private hits = new Map<NpcId, 'shoved' | 'struck'>(); private foes = new Set<NpcId>(); private calm: number; private fair = false;
 
   constructor(readonly g: Game, readonly def: Happening, readonly site: Site, private cast: Cast, private things: Things, seed: number) {
     this.r = rng(seed); this.focus = site.at; this.calm = g.heat.points ?? 0;
     this.offs.push(
       g.events.on('npc-shoved', (e) => {
+        if (this.folk.has(e.npc)) this.hands.set(e.npc, e.by);
         if (e.by !== 'player' || !this.folk.has(e.npc)) return;
         // The same event tells of brushing against someone: that trips a thief, and is nothing to anyone else.
         const m = g.player.motion?.kind;
         if (m === undefined || m === 'shove' || this.foes.has(e.npc)) this.hit(e.npc, 'shoved');
       }),
-      g.events.on('npc-struck', (e) => { if (e.by === 'player' && this.folk.has(e.npc)) this.hit(e.npc, 'struck'); }));
+      g.events.on('npc-struck', (e) => { if (this.folk.has(e.npc)) this.hands.set(e.npc, e.by); if (e.by === 'player' && this.folk.has(e.npc)) this.hit(e.npc, 'struck'); }));
     this.script = def.play(this);
   }
   get me() { return this.g.player.position; }
@@ -151,7 +161,19 @@ export class Scene {
   order(n: Npc | null, o: NpcOrder) { if (n && this.cast.has(n.id) && n.state !== 'down') this.g.npcs.order(n.id, o); }
   go(n: Npc | null, to: Vec3, run = false, then?: NpcOrder) { this.order(n, { kind: 'goto', to, run, ...(then ? { then } : {}) }); }
   pose(n: Npc | null, anim: string, look?: Vec2) { if (n) this.order(n, { kind: 'stay', anim, face: look ? yawTo(n.position, look) : n.yaw }); }
-  say(n: Npc | null, text: string, shout = false) { if (this.able(n)) this.g.npcs.say(n.id, text, { shout }); }
+  say(n: Npc | null, text: string, shout = false) { if (n && shout) this.spoke = true; if (this.able(n)) this.g.npcs.say(n.id, text, { shout }); }
+  has(id: NpcId) { return this.folk.has(id); }
+  /** It begins: a sound that carries, and a shout, from someone standing by (`by`) or one of its own. */
+  announce(by: () => Npc | null) {
+    if (this.announced || this.outcome || this.t < 0.4) return;
+    this.announced = true;
+    const { sound, volume, shout } = this.def.cry;
+    this.sound(sound, { ...this.focus }, volume);
+    if (!shout || this.spoke) return;
+    const own = [...this.folk].map((id) => this.g.npcs.get(id)).find((n) => this.able(n ?? null)) ?? null;
+    const who = by() ?? own;
+    if (who) this.g.npcs.say(who.id, shout, { shout: true });
+  }
   /** A small crowd round the middle of it, looking on. */
   crowd(k: number, round: Vec2 = this.site.at, r = 3): Npc[] {
     const out: Npc[] = [];
@@ -207,7 +229,10 @@ export class Scene {
       if (k++ === 1 && line) this.g.npcs.say(n.id, line, { shout: true });
     }
   }
-  crime(kind: 'theft' | 'trespass' | 'evading' | 'animal_theft' | 'boat_theft', value: number, what: string, victim?: Npc | null) { this.joined = true; this.g.events.emit('crime', { kind, at: { ...this.me }, value, what, ...(victim ? { victim: victim.id } : {}) }); }
+  /** Who laid hands on any of these: another of the street, or (nobody known) the first of them himself, who dropped it. */
+  culprit(...them: Npc[]): 'player' | NpcId { for (const n of them) { const by = this.hands.get(n.id); if (by !== undefined) return by; } return them[0]!.id; }
+  /** The player's own deed, or that of `by`: then it is cried over but not held against him. */
+  crime(kind: CrimeKind, value: number, what: string, victim?: Npc | null, by: 'player' | NpcId = 'player', at: Vec3 = this.me) { if (by === 'player') this.joined = true; this.g.events.emit('crime', { kind, at: { ...at }, value, what, by, ...(victim ? { victim: victim.id } : {}) }); }
   learn(id: string) { if (this.g.codex.entry(id)) this.g.codex.discover(id); }
 
   // ── waiting ──

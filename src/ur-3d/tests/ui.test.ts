@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FogGrid, SubtitleQueue, labelPoints, bearingTo, dateLine, groupCrimes, headingOf, markerAlpha, moonName, ordinal,
+  FogGrid, SubtitleQueue, knownRegions, labelPoints, bearingTo, dateLine, groupCrimes, headingOf, markerAlpha, moonName, ordinal,
   phaseOf, placeMarker, quantity, relBearing, readingSeconds, silverToast, wrapPi,
 } from '../src/ui/logic';
 
@@ -115,6 +115,18 @@ describe('district names on the map', () => {
     const f = at.get('fields')!, c = at.get('city')!;
     expect(Math.max(Math.abs(f.x), Math.abs(f.z))).toBeGreaterThan(400);
     expect(Math.hypot(c.x, c.z)).toBeLessThan(60);
+  });
+});
+
+describe('which districts have a name on the map', () => {
+  const at = new Map([['old', { x: 0, z: 0 }], ['far', { x: 400, z: 0 }], ['farther', { x: 900, z: 0 }]]);
+  it('those he has been in, and those seen from a high place; no others', () => {
+    const f = new FogGrid(1500), been = new Set(['old']);
+    expect([...knownRegions(at, f, been)]).toEqual(['old']);
+    f.reveal(300, 0, 280);
+    expect([...knownRegions(at, f, been)]).toEqual(['old', 'far']);
+    const again = new FogGrid(1500); again.load(JSON.parse(JSON.stringify(f.save())));
+    expect([...knownRegions(at, again, been)]).toEqual(['old', 'far']);
   });
 });
 

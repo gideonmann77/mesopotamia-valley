@@ -64,6 +64,14 @@ describe('blame', () => {
       if (id === 'wrestlers') expect(s.branch).toBe('watched');
     }
   }, 120000);
+  it('falls on him who did it: spilt beer', async () => {
+    for (const mine of [true, false]) {
+      const w = await start('beer_porters'); let hit = false, other = -1;
+      play(w, 60, () => { const n = w.npcs.all.find((q) => (q as any).name === 'a beer porter'); if (!n || hit || w.street.scene!.t < 3) return; hit = true; const o = w.npcs.all.find((q) => q.id !== n.id && !w.street.cast.has(q.id))!; other = o.id; if (mine) w.npcs.shove(n.id, { x: 1, y: 0, z: 0 }, 9); else w.npcs.shoveFrom(n.id, { x: 1, y: 0, z: 0 }, 9, o.id); });
+      const spilt = w.g.log.filter((l: any) => l.type === 'crime' && l.e.kind === 'damage'); expect(spilt.length, `mine: ${mine}`).toBe(1);
+      expect(spilt[0].e.by).toBe(mine ? 'player' : other);
+    }
+  }, 60000);
   it('is not kept against one who strikes a burglar', async () => {
     const w = await start('burglar'); let hit = false;
     play(w, 40, () => { const n = w.npcs.all.find((q) => (q as any).name === 'a burglar'); if (n && !hit && w.street.scene!.t > 2) { hit = true; w.npcs.strike(n.id, 10, { x: 1, y: 0, z: 0 }); expect(w.g.heat.points).toBeGreaterThan(0); } });

@@ -31,6 +31,7 @@ const walkOn = (s: Scene, col: Column, focus: Npc | null) => { s.each((dt) => { 
 
 export const funeral: Happening = {
   id: 'funeral', title: 'A burial', people: 6, limit: 205, codex: ['codex.family_vault', 'codex.kispum'],
+  cry: { sound: 'lament', volume: 0.8, shout: 'Stand aside for the dead!' }, watched: 'pass',
   weight: hours(7, 18, 0.9), site: toDoor,
   *play(s): Beat {
     const col = new Column(s.g, s.site.way!, 6, 0.75), bier = s.thing('bier', s.site.at);
@@ -55,6 +56,7 @@ export const funeral: Happening = {
 
 export const wedding: Happening = {
   id: 'wedding', title: 'A bride goes to her new house', people: 6, limit: 200, codex: ['codex.women', 'codex.dress'],
+  cry: { sound: 'pipe', shout: 'The bride! The bride is coming!' }, watched: 'pass', dry: true,
   weight: hours(9, 20, 0.9), site: toDoor,
   *play(s): Beat {
     const col = new Column(s.g, s.site.way!, 5, 0.85), A = s.g.animals;
@@ -80,6 +82,7 @@ export const wedding: Happening = {
 
 export const prisoner: Happening = {
   id: 'prisoner_march', title: 'A prisoner for the judges', people: 3, limit: 200, codex: ['codex.courts', 'codex.soldiers'],
+  cry: { sound: 'drum', shout: 'They have taken a man! Look, in the rope!' }, watched: 'pass',
   weight: hours(7, 17, 0.8), site: toward('place.dublamah'),
   *play(s): Beat {
     const col = new Column(s.g, s.site.way!, 4, 1.05);
@@ -103,6 +106,7 @@ export const prisoner: Happening = {
 
 export const offerings: Happening = {
   id: 'offering_bearers', title: 'Bread for the god', people: 4, limit: 240, codex: ['codex.prebends', 'codex.nanna'],
+  cry: { sound: 'drum', volume: 0.8, shout: 'Way for the bread of Nanna!' }, watched: 'pass', dry: true,
   weight: hours(5.5, 11, 1.2), site: toward('place.gate_of_nanna'),
   *play(s): Beat {
     const col = new Column(s.g, s.site.way!, 6, 0.95), A = s.g.animals;
@@ -128,6 +132,7 @@ export const offerings: Happening = {
 
 export const beer: Happening = {
   id: 'beer_porters', title: 'Beer on a pole', people: 2, limit: 150, codex: ['codex.beer'],
+  cry: { sound: 'grunt', shout: 'Beer! Beer coming through!' }, watched: 'pass', dry: true,
   weight: hours(8, 19, 1), site: (f) => { const s = f.passing(40, 45), t = s && f.g.city.plan.buildings.filter((b) => b.kind === 'tavern' && b.doors.length).sort((p, q) => flat(p, s.to!) - flat(q, s.to!))[0], d = t && doorstep(f.g, t), p = s && d && flat(d, s.to!) < 160 ? f.g.city.findPath(s.to!, d)?.points : null; return s && p && p.length > 1 ? { ...s, way: [...s.way!, ...p.slice(1)], to: d! } : s; },
   *play(s): Beat {
     const col = new Column(s.g, s.site.way!, 3, 0.95), pole = s.thing('yoke', s.site.at);
@@ -141,7 +146,7 @@ export const beer: Happening = {
     s.use('sip', 'Buy a dip from the jar (4 grains)', () => b.position, () => { if (s.charge(4, 'a dip of beer')) { sip = true; s.g.player.restoreStamina?.(); s.g.player.tipsy = Math.min(1, (s.g.player.tipsy ?? 0) + 0.15); s.sound('drink', s.me); s.say(b, 'You never bought it. The jar was always this full.'); } }, { stays: true });
     const hit = yield* s.until(() => { if (s.t > line) { line = s.t + 11; const L: [Npc, string][] = [[a, 'Left foot! Left foot! You are carrying it like soup!'], [b, 'It is soup. It is the best soup in Ur.'], [a, 'Šikarum ṭābum! Out of the way of good beer!'], [b, 'It got lighter. Did it get lighter?']]; const [n, t] = L[k++ % L.length]!; s.say(n, t, true); } return !!s.struck(a) || !!s.struck(b) || !s.able(a) || !s.able(b) || col.done; }, 130);
     if (hit && !col.done) {
-      up = false; s.joined = true; s.branch = 'spilt'; pole.show(false); const at = standAt(s.g.city, col.at(1.05)); s.g.look.burst('shards', { ...at, y: at.y + 0.6 }, { count: 26 }); s.g.look.burst('splash', { ...at, y: at.y + 0.5 }, { count: 30, color: 0xc9a05a }); s.sound('jar_smash', at); s.g.events.emit('crime', { kind: 'damage', at, value: 90, what: 'a great jar of beer', victim: a.id });
+      up = false; s.branch = 'spilt'; pole.show(false); const at = standAt(s.g.city, col.at(1.05)); s.g.look.burst('shards', { ...at, y: at.y + 0.6 }, { count: 26 }); s.g.look.burst('splash', { ...at, y: at.y + 0.5 }, { count: 30, color: 0xc9a05a }); s.sound('jar_smash', at); s.crime('damage', 90, 'a great jar of beer', a, s.culprit(a, b), at);
       yield 1.5; s.pose(a, 'cower', at); s.say(b, 'The beer! Quick, lie down, there is still some in the dust!', true); s.pose(b, 'drink', at); yield 7; return;
     }
     s.branch = sip ? 'sipped' : 'delivered'; s.say(a, 'Beer! Open up! It is heavy and we are honest!', true); yield 4;

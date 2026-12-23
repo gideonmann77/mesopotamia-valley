@@ -1,5 +1,5 @@
 import type { CityPlan, Game, Marker, Vec2 } from '../core/api';
-import { FogGrid, headingOf, labelPoints } from './logic';
+import { FogGrid, headingOf, knownRegions, labelPoints } from './logic';
 import { GLYPH, clayTile, glyphPath, h, type GlyphKind } from './dom';
 import { posOf } from './hud';
 
@@ -253,9 +253,10 @@ export class MapPanel {
       this.landmark(g, l.x, l.z, isZig ? 'ziggurat' : /gate/i.test(l.id) ? 'gate' : 'place');
       write(l.name, this.sx(l.x), this.sy(l.z) + em * 1.35, isZig ? em * 1.08 : em * 0.94, isZig ? '700' : '400', 0.95);
     }
+    const known = knownRegions(this.names, fog, this.visited);
     for (const q of plan.districts) {
       const at = this.names.get(q.id);
-      if (!at || !this.visited.has(q.id) || q.kind === 'rampart' || s > 2.2) continue;
+      if (!at || !known.has(q.id) || q.kind === 'rampart' || s > 2.2) continue;
       write(q.name.toUpperCase(), this.sx(at.x), this.sy(at.z), em * 0.9, '700', 0.6, `${em * 0.2}px`);
     }
     if (s > 1.1) for (const b of plan.buildings) if (b.name && (s > 3.4 || !/^An? /.test(b.name)) && fog.seen(b.x, b.z) && !marks.some((l) => l.name === b.name || (l.place && l.place === b.place))) write(b.name, this.sx(b.x), this.sy(b.z), em * 0.82, 'italic 400', 0.85);

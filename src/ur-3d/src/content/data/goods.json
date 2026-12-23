@@ -46,5 +46,6 @@
 {"id":"item.amulet_lamma","name":"Lamma figure","unit":"piece","price":6,"prop":"stone","mark":"invented","where":["old_quarter"],"sellers":["place.lane_of_booths"]},
 {"id":"item.amulet_enki","name":"Enki stone","unit":"piece","price":6,"prop":"stone","mark":"invented","where":["old_quarter"],"sellers":["place.lane_of_booths"]},
 {"id":"item.amulet_dead","name":"Clay bead for the dead","unit":"piece","price":6,"prop":"stone","mark":"invented","where":["old_quarter"],"sellers":["place.lane_of_booths"]},
-{"id":"item.household_figurine","name":"Clay figure of the family's god","unit":"piece","price":10,"prop":"stone","mark":"invented","where":["old_quarter"],"sellers":["place.lane_of_booths"]}
+{"id":"item.household_figurine","name":"Clay figure of the family's god","unit":"piece","price":10,"prop":"stone","mark":"invented","where":["old_quarter"],"sellers":["place.lane_of_booths"]},
+{"id":"item.raw_fish","name":"Fresh fish","unit":"fish","price":1,"prop":"fish","mark":"invented","wanted":["karum","old_quarter"],"buyers":["place.tavern_reed_boat","place.fish_landing","place.cook_shop"]}
 ]

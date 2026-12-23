@@ -450,7 +450,11 @@ function buildCodex(): CodexEntry[] {
     if (!triggers[key]) throw new Error(`${c.id} has no trigger in tools/content/codex.json`);
     const [kind, ref] = triggers[key].split(' ');
     return { id: c.id, topic: c.topic, title: c.title, text: plain(body), mark: c.mark, source: plain(c.source), trigger: { kind, ref } as CodexTrigger };
-  });
+  }).concat((authored('codex-v2') as any[]).map((c) => {
+    // Version 2's own entries: what the 3D game shows and version 1 had no need to explain.
+    const [kind, ref] = c.trigger.split(' ');
+    return { id: c.id, topic: c.topic, title: c.title, text: c.text, mark: c.mark, source: c.source, trigger: { kind, ref } as CodexTrigger };
+  }));
 }
 
 // ───────────── laws, calendar ─────────────
@@ -584,7 +588,7 @@ export function convert(): Record<string, string> {
   const people = buildPeople(places);
   return {
     'people.json': lines(people),
-    'goods.json': lines(buildGoods(places)),
+    'goods.json': lines([...buildGoods(places), ...(authored('goods-v2') as GoodData[])]),
     'codex.json': lines(buildCodex()),
     'places.json': lines(places),
     'jobs.json': lines(buildJobs(people, places)),

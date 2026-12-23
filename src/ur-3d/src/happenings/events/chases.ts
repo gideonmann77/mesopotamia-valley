@@ -11,6 +11,7 @@ const crosses = (s: Scene, n: Npc) => flat(n.position, s.me) < 1.15 && Math.abs(
 
 export const cutpurse: Happening = {
   id: 'cutpurse', title: 'A cutpurse', people: 2, limit: 110, codex: ['codex.sealed_bags'],
+  cry: { sound: 'cry_thief' }, watched: 'pass',
   weight: day(1.5), site: (f) => f.passing(),
   *play(s): Beat {
     const way = s.site.way!, far = s.site.to!, thief = s.npc('townsperson', 'a cutpurse', way[0]!, { sex: 'm', age: 'young', dress: 'loincloth', build: 'slight' }, 5);
@@ -57,6 +58,7 @@ export const cutpurse: Happening = {
 
 export const boltingDonkey: Happening = {
   id: 'bolting_donkey', title: 'A runaway donkey', people: 1, limit: 90, codex: ['codex.donkeys_and_boats'],
+  cry: { sound: 'donkey_bray' }, watched: 'pass',
   weight: day(1.4), site: (f) => f.passing(40, 40),
   *play(s): Beat {
     const way = s.site.way!, A = s.g.animals, a = way[0]!, b = way[1]!, ass = s.beast('donkey', a, yawTo(a, b));
@@ -91,6 +93,7 @@ export const boltingDonkey: Happening = {
 
 export const looseGoose: Happening = {
   id: 'loose_goose', title: 'An escaped goose', people: 3, limit: 80, codex: ['codex.food'],
+  cry: { sound: 'goose' }, watched: 'pass',
   weight: day(1.1), site: (f) => f.anchor('stall') ?? f.street(1.8),
   *play(s): Beat {
     const c = s.g.city, A = s.g.animals, bird = s.beast(s.r.chance(0.6) ? 'goose' : 'pig', s.site.at);
@@ -115,6 +118,7 @@ export const looseGoose: Happening = {
 
 export const truant: Happening = {
   id: 'truant', title: 'A boy who runs from school', people: 2, limit: 90, codex: ['codex.schools', 'codex.literacy'],
+  cry: { sound: 'cry_thief', volume: 0.5, shout: 'There he goes! Out of the school gate!' }, watched: 'pass',
   weight: hours(7, 15, 1.1), site: (f) => f.passing(40, 45),
   *play(s): Beat {
     const way = s.site.way!, boy = s.npc('child', 'a schoolboy', way[1] ?? way[0]!, { sex: 'm', age: 'child', carries: 'tablet', hair: 'shaven' }, 4.6), master = s.npc('scribe', 'the school father', way[0]!, { sex: 'm', age: 'old', dress: 'fringed_robe', carries: 'stick' }, 3.6);
@@ -143,6 +147,7 @@ export const truant: Happening = {
 
 export const lostChild: Happening = {
   id: 'lost_child', title: 'A lost child', people: 2, limit: 260, codex: ['codex.names'],
+  cry: { sound: 'baby', volume: 0.8, shout: 'Whose child is this? Whose little girl?' },
   weight: hours(7, 18.5, 1), site: (f) => f.street(1.2),
   *play(s): Beat {
     const c = s.g.city, girl = s.npc('child', 'a lost girl', s.site.at, { sex: 'f', age: 'child' });
