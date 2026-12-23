@@ -61,8 +61,9 @@ haze. `chunks.ts` also swaps three's directional-light chunk for a single key li
 three cascades (`lights.ts`), and defines the film curve used both inline (low quality) and by
 `post.ts` (AO → light shafts → bloom, film → AA).
 
-Meshes built before this module boots (the city's) wear stand-in materials; `adoptScene()`
-swaps them and turns shadows on by kind. Set `userData.noShadow` to opt out.
+Boots before the city (order 15). Anything built earlier wears stand-in materials, which
+`adoptScene()` swaps; directional and hemisphere lights added by others are removed. Call
+`await game.look.prewarm()` while the loading screen is up; if nobody does, the first update does.
 
 Textures: `tools/bake-textures.mjs`. Looking: `node tools/render-shots.mjs` (demo scene
 `?render_demo=1&only=render`).

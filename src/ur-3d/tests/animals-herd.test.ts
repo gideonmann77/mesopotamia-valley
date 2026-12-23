@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { flockStep, type FlockMember } from '../src/animals/flock';
 import { boltHeading, pickOpenHeading } from '../src/animals/flee';
-import { newFollow, followStep } from '../src/animals/follow';
+import { newFollow, followStep, shorten } from '../src/animals/follow';
 import { planAnimals, insidePolygon } from '../src/animals/population';
 import type { Anchor, CityApi, District, WaterBody } from '../src/core/api';
 
@@ -68,6 +68,19 @@ describe('following a path (the whistle)', () => {
     expect(f.done).toBe(true);
     expect(Math.hypot(p.x - 20, p.z - 30)).toBeLessThan(2.7);
     expect(t).toBeGreaterThan(7); expect(t).toBeLessThan(14);
+  });
+});
+
+describe('shorten', () => {
+  const P = (x: number, z: number) => ({ x, y: 0, z });
+  it('does not go back to the first node when a later one is in view', () => {
+    const pts = [P(-5, 0), P(5, 0), P(10, 0), P(10, 20), P(10, 40), P(10, 60), P(10, 80), P(10, 100)];
+    // Sight only along one axis at a time.
+    const clear = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.abs(a.x - b.x) < 0.1 || Math.abs(a.z - b.z) < 0.1;
+    const out = shorten(pts, P(0, 0), P(10, 92), clear);
+    expect(out[0]).toEqual(P(10, 0));
+    expect(out[out.length - 1]).toEqual(P(10, 92));
+    expect(out.some((p) => p.z === 100)).toBe(false);
   });
 });
 

@@ -13,7 +13,11 @@ import {
  * shared materials; the 'goods' material is white, so its tints are the true colours.
  */
 export type Mat = 'pottery' | 'basket' | 'wood' | 'reed' | 'reed_mat' | 'cloth' | 'copper' | 'stone' | 'mudbrick' | 'goods';
-export interface Part { mat: Mat; hi: Geo; lo: Geo }
+export interface Part {
+  mat: Mat; hi: Geo; lo: Geo;
+  /** Its grain runs along x, not up: the shared materials draw grain along a mesh's own y, so such a part is stored standing and laid down by its matrix. */
+  lying?: boolean;
+}
 export interface Model {
   parts: Part[];
   half: { x: number; y: number; z: number };
@@ -230,7 +234,7 @@ function chest(long: boolean): Model {
     hi.push(box(0.05, 0.012, d + 0.04, 0xb89070).translate(x * w * 0.28, h / 2 + 0.004, 0));
   }
   hi.push(box(w + 0.012, 0.02, d + 0.012, 0xb08a68).translate(0, -0.06, 0), ball(0.022, 6, 0xd8b890).translate(0, h / 2 - 0.07, d / 2 + 0.012));
-  return { parts: [{ mat: 'wood', hi: merge(hi), lo: box(w, h, d) }], half: { x: w / 2 + 0.015, y: h / 2, z: d / 2 + 0.015 }, shape: boxShape(w / 2, h / 2, d / 2) };
+  return { parts: [{ mat: 'wood', hi: merge(hi), lo: box(w, h, d), lying: true }], half: { x: w / 2 + 0.015, y: h / 2, z: d / 2 + 0.015 }, shape: boxShape(w / 2, h / 2, d / 2) };
 }
 
 function stool(reedSeat: boolean): Model {
@@ -249,16 +253,16 @@ function stool(reedSeat: boolean): Model {
 
 export const TABLE = { w: 1.7, h: 0.46, d: 0.66 };
 function table(w: number): Model {
-  const { h, d } = TABLE, hi: Geo[] = [], R = rng(hash32('table', w));
+  const { h, d } = TABLE, hi: Geo[] = [], legs: Geo[] = [], R = rng(hash32('table', w));
   const planks = 4;
   for (let i = 0; i < planks; i++) hi.push(place(box(w + R.range(-0.05, 0.05), 0.035, d / planks - 0.008, R.pick([0xffffff, 0xe8d8c8, 0xf4e6d4])), R.range(-0.015, 0.015), h / 2 - 0.018, (i - 1.5) * (d / planks), 0, R.range(-0.006, 0.006)));
   for (const x of [-1, 1]) {
-    hi.push(box(0.05, 0.05, d - 0.04, 0xc8b096).translate(x * (w / 2 - 0.13), h / 2 - 0.06, 0));
-    for (const z of [-1, 1]) hi.push(strut([x * (w / 2 - 0.08), -h / 2, z * (d / 2 - 0.05)], [x * (w / 2 - 0.13), h / 2 - 0.05, z * (d / 2 - 0.08)], 0.024, 6, 0xc8b096));
+    legs.push(box(0.05, 0.05, d - 0.04, 0xc8b096).translate(x * (w / 2 - 0.13), h / 2 - 0.06, 0));
+    for (const z of [-1, 1]) legs.push(strut([x * (w / 2 - 0.08), -h / 2, z * (d / 2 - 0.05)], [x * (w / 2 - 0.13), h / 2 - 0.05, z * (d / 2 - 0.08)], 0.024, 6, 0xc8b096));
   }
-  const lo = [box(w, 0.035, d).translate(0, h / 2 - 0.018, 0)];
+  const lo: Geo[] = [];
   for (const x of [-1, 1]) for (const z of [-1, 1]) lo.push(box(0.045, h, 0.045, 0xc8b096).translate(x * (w / 2 - 0.1), 0, z * (d / 2 - 0.07)));
-  return { parts: [{ mat: 'wood', hi: merge(hi), lo: merge(lo) }], half: { x: w / 2, y: h / 2, z: d / 2 }, shape: boxShape(w / 2, h / 2, d / 2) };
+  return { parts: [{ mat: 'wood', hi: merge(hi), lo: box(w, 0.035, d).translate(0, h / 2 - 0.018, 0), lying: true }, { mat: 'wood', hi: merge(legs), lo: merge(lo) }], half: { x: w / 2, y: h / 2, z: d / 2 }, shape: boxShape(w / 2, h / 2, d / 2) };
 }
 
 /** Euphrates carp: a deep-bellied body, forked tail, fins; lies on its side along x. */
@@ -416,7 +420,7 @@ function stick(L: number, r: number, oar: boolean): Model {
     else if (seg > 5) g.push(ball(r * 1.5, 7, 0xd8bc98).translate(L / 2, 0, 0));
     return merge(g);
   };
-  return { parts: [{ mat: 'wood', hi: make(7), lo: make(4) }], half: { x: L / 2, y: r, z: oar ? 0.065 : r }, shape: boxShape(L / 2, r, oar ? 0.05 : r), tag: oar ? 'oar' : 'stick' };
+  return { parts: [{ mat: 'wood', hi: make(7), lo: make(4), lying: true }], half: { x: L / 2, y: r, z: oar ? 0.065 : r }, shape: boxShape(L / 2, r, oar ? 0.05 : r), tag: oar ? 'oar' : 'stick' };
 }
 function cloth(): Model {
   const make = (n: number) => merge([0, 1, 2].map((i) => place(wobble(pillow(0.4 - i * 0.012, 0.038, 0.3 - i * 0.01, n, 3, (x, y) => (Math.abs(Math.abs(x) - 0.15) < 0.012 && y > -0.1 ? 0x9a8468 : 0xffffff)), 0.003, 22, i), 0, (i - 1) * 0.034, 0, 0, (i - 1) * 0.03)));
@@ -499,7 +503,7 @@ function hafted(axe: boolean): Model {
   const head = (n: number) => axe
     ? merge([box(0.05, 0.03, 0.05, 0xe8c8b0).translate(L / 2 - 0.05, 0, 0), place(box(0.075, 0.012, 0.1, 0xffe0cc), L / 2 - 0.05, 0, 0.065, 0, 0, 0)])
     : ball(0.042, n, 0xe8e0d4, 0.95, 1.2).translate(L / 2 - 0.05, 0, 0);
-  return { parts: [{ mat: 'wood', hi: haft(8), lo: haft(4) }, { mat: axe ? 'copper' : 'stone', hi: head(9), lo: head(5) }], half: { x: L / 2, y: 0.02, z: axe ? 0.06 : 0.045 }, shape: boxShape(L / 2, 0.02, 0.05), tag: axe ? 'axe' : 'club' };
+  return { parts: [{ mat: 'wood', hi: haft(8), lo: haft(4), lying: true }, { mat: axe ? 'copper' : 'stone', hi: head(9), lo: head(5) }], half: { x: L / 2, y: 0.02, z: axe ? 0.06 : 0.045 }, shape: boxShape(L / 2, 0.02, 0.05), tag: axe ? 'axe' : 'club' };
 }
 
 export function buildKinds(): Record<PropKind, KindSpec> {

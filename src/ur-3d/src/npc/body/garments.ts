@@ -202,7 +202,7 @@ function belt(t: Tailor, l: Lod, y: number, h: number, slot: number, c: V3 = [1,
   if (l === 3) return emptyBuf();
   const b = emptyBuf(), S = SEG[l], K = HEIGHT[t.sex], prof: [number, number][] = l === 2 ? [[out, h / 2], [out, -h / 2]] : [[out - 0.012, h / 2 + 0.004], [out, h / 2 - 0.006], [out + 0.004, 0], [out, -h / 2 + 0.006], [out - 0.012, -h / 2 - 0.004]];
   for (const [d, dy] of prof) for (let q = 0; q <= S; q++) {
-    const az = (q / S) * Math.PI * 2, r = Math.max(radius(t, y * K, az), radius(t, (y - 0.04) * K, az), radius(t, (y + 0.03) * K, az)) + d;
+    const az = (q / S) * Math.PI * 2, r = Math.max(radius(t, y * K, az), radius(t, (y - 0.02) * K, az)) + d;
     addVert(b, [Math.sin(az) * r, (y + dy) * K, Math.cos(az) * r + 0.004], [0, 0, 1], az * 0.17, 0.5, slot, [[J.pelvis, 0.65], [J.spine1, 0.35]], c);
   }
   const W = S + 1;
@@ -227,7 +227,7 @@ type Cover = Field;
 function dressParts(t: Tailor, l: Lod, s: Pick<BuildSpec, 'dress' | 'shawl' | 'cloak' | 'shield' | 'sandals' | 'jewels'>): { cloth: Buf[]; cover: Cover } {
   const base = t.data.meshes['body_' + t.sex][l], fr = l < 2 ? 1 : 0;
   const diagFold = (x: number, y: number, z: number) => diagonal(x, y, z, 0);
-  const skirtCover = (waist: number, hem: number): Cover => (_x, y, _z, j) => (isArm(j) ? -1 : Math.min(waist - 0.03 - y, y - hem - 0.07));
+  const skirtCover = (waist: number, hem: number): Cover => (_x, y, _z, j) => (isArm(j) ? -1 : Math.min(waist - 0.03 - y, y - hem - (hem > 0.45 ? 0.03 : 0.07)));
   const both = (...f: Cover[]): Cover => (x, y, z, j) => Math.max(...f.map((g) => g(x, y, z, j)));
   const inside = (f: Field, g: Field): Cover => (x, y, z, j) => Math.min(noHead(f)(x, y, z, j), g(x, y, z, j)) - 0.03;
   const out: Buf[] = [];
@@ -237,7 +237,7 @@ function dressParts(t: Tailor, l: Lod, s: Pick<BuildSpec, 'dress' | 'shawl' | 'c
       out.push(skirt(t, l, { waist: WAIST, hem: 0.5, ease: 0.02, flare: 0.05, fringe: 0.03, wrap: true }), belt(t, l, WAIST - 0.015, 0.05, SLOT.trim));
       cover = skirtCover(WAIST, 0.5); break;
     case 'loincloth':
-      out.push(skirt(t, l, { waist: 1.03, hem: 0.7, ease: 0.014, flare: 0.03, folds: 0.005, wrap: true }), belt(t, l, 1.02, 0.045, SLOT.cloth, undefined, 0.022));
+      out.push(skirt(t, l, { waist: 1.03, hem: 0.7, ease: 0.026, flare: 0.045, folds: 0.005, wrap: true }), belt(t, l, 1.02, 0.045, SLOT.cloth, undefined, 0.022));
       cover = skirtCover(1.03, 0.7); break;
     case 'wrap':
       out.push(skirt(t, l, { waist: WAIST, hem: 0.27, ease: 0.022, flare: 0.05, fringe: 0.045, wrap: true }), belt(t, l, WAIST - 0.01, 0.055, SLOT.trim));
@@ -404,7 +404,7 @@ export function headgear(t: Tailor, l: Lod, hat: Hat): Buf {
   switch (hat) {
     case 'cap': return wound(merge(shell(t, base, { cut: skull, off: 0.02, slot: SLOT.cloth2, iters: 2 }), tube(edge(N, 0.008, 0.018), 0.014, sides, SLOT.trim, () => H, { closed: true, ell: 0.5 })));
     case 'turban': // the round cap with a deep rolled brim
-      return wound(merge(shell(t, base, { cut: (x, y, z, j) => skull(x, y, z, j) - 0.03, off: 0.028, slot: SLOT.cloth, iters: 3 }), tube(edge(N, 0.022, 0.017), 0.03, sides, SLOT.cloth, () => H, { closed: true, ell: 0.7 }), ...(l < 2 ? [tube(edge(N, 0.056, 0.012), 0.016, sides, SLOT.trim, () => H, { closed: true })] : [])));
+      return wound(merge(shell(t, base, { cut: (x, y, z, j) => skull(x, y, z, j) - 0.03, off: 0.016, slot: SLOT.cloth, iters: 3 }), tube(edge(N, 0.022, 0.017), 0.03, sides, SLOT.cloth, () => H, { closed: true, ell: 0.7 }), ...(l < 2 ? [tube(edge(N, 0.056, 0.012), 0.016, sides, SLOT.trim, () => H, { closed: true })] : [])));
     case 'helmet': {
       const s = shell(t, base, { cut: skull, off: 0.018, slot: SLOT.metal, iters: 3 });
       deform(s, ([x, y, z]) => { const k = Math.max(0, y - hy - 0.15); return [x * (1 - k * 2.2), y + k * 0.9, hz + (z - hz) * (1 - k * 2.2)]; });
@@ -414,6 +414,7 @@ export function headgear(t: Tailor, l: Lod, hat: Hat): Buf {
     case 'veil': {
       const face: Field = (x, y, z, j) => (j === J.head ? (z * K - hz > -0.02 ? (Math.hypot(x * K / 0.077, (y * K - hy - 0.05) / 0.118) - 1) * 0.07 : 0.06) : -1);
       const sh = shell(t, base, { cut: face, limit: (_x, y) => y * K - hy + 0.005, off: 0.03, slot: SLOT.cloth2, iters: 4 });
+      for (let v = 0; v < vertCount(sh); v++) sh.uv[v * 2 + 1] += 0.2; // borders only down the free edges
       const b = emptyBuf(), S = [20, 12, 7, 5][l], rows: [number, number, number, number][] = [[0.09, 0.103, 0.125, 1.15], [0.02, 0.108, 0.12, 1.1], [-0.06, 0.12, 0.115, 1.25], [-0.13, 0.17, 0.125, 1.5], [-0.17, 0.225, 0.14, 1.6], [-0.27, 0.25, 0.165, 1.35], [-0.4, 0.235, 0.18, 1.0]];
       const use = l > 1 ? [rows[1], rows[3], rows[6]] : rows;
       for (const [y, rx, rz, half] of use) for (let q = 0; q <= S; q++) {

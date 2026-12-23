@@ -1,3 +1,4 @@
+import { atan2 as matan2 } from './maths';
 import type { StreetEdge, WaterBody } from '../../core/api';
 import { corners, cross, dist, inside, Hash, offsetLine, projT, type P, type Rect } from './geom';
 import type { EdgeKind, Way } from './data';
@@ -137,7 +138,7 @@ function readFaces(net: Network): Face[] {
   const out: number[][] = net.nodes.map(() => []);
   const from = (h: number) => (h & 1 ? net.edges[h >> 1]!.b : net.edges[h >> 1]!.a);
   const to = (h: number) => (h & 1 ? net.edges[h >> 1]!.a : net.edges[h >> 1]!.b);
-  const ang = (h: number) => { const a = net.nodes[from(h)]!, b = net.nodes[to(h)]!; return Math.atan2(b.z - a.z, b.x - a.x); };
+  const ang = (h: number) => { const a = net.nodes[from(h)]!, b = net.nodes[to(h)]!; return matan2(b.z - a.z, b.x - a.x); };
   net.edges.forEach((_, i) => { if (alive[i]) { out[from(2 * i)]!.push(2 * i); out[from(2 * i + 1)]!.push(2 * i + 1); } });
   const place = new Map<number, number>();
   for (const l of out) { l.sort((p, q) => ang(p) - ang(q)); l.forEach((h, i) => place.set(h, i)); }

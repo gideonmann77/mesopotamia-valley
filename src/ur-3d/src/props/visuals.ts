@@ -10,7 +10,9 @@ export const RANGE = { small: 42, medium: 75, large: 125 } as const;
 export const NEAR_LOD = 11;
 
 /** A shape ready to draw: one [near, far] pair per material it uses. */
-export type Shape = { hi: GeomRef; lo: GeomRef }[];
+export type Shape = { hi: GeomRef; lo: GeomRef; lying?: boolean }[];
+/** Lays a part stored standing (its x up) back down. */
+const LAY = new THREE.Matrix4().makeRotationZ(-Math.PI / 2);
 
 /** One drawn thing: where it is, and its slots while it is in range. */
 export interface Drawn {
@@ -28,12 +30,15 @@ export class Visuals {
   readonly scatter = {} as Record<ScatterName, GeomRef>;
   readonly puddles = {} as Record<'oil' | 'beer' | 'water', GeomRef>;
   private fixtures = {} as Record<string, Shape>;
-  private m = new THREE.Matrix4(); private s = new THREE.Vector3();
+  private m = new THREE.Matrix4(); private m2 = new THREE.Matrix4(); private s = new THREE.Vector3();
   private live = new Set<Drawn>();
 
   constructor(material: (name: string) => THREE.Material) {
     this.pool = new BatchPool(material);
-    const shape = (parts: Part[]): Shape => parts.map((p) => ({ hi: this.pool.shape(p.mat, p.hi), lo: this.pool.shape(p.mat, p.lo) }));
+    const shape = (parts: Part[]): Shape => parts.map((p) => {
+      if (p.lying) for (const g of new Set([p.hi, p.lo])) g.rotateZ(Math.PI / 2);
+      return { hi: this.pool.shape(p.mat, p.hi), lo: this.pool.shape(p.mat, p.lo), lying: p.lying };
+    });
     for (const [kind, spec] of Object.entries(this.kinds)) {
       this.shapes[kind] = spec.models.map((m, i) => {
         if (m.shards) this.shards.set(`${kind}:${i}`, m.shards.map((s) => ({ ref: this.pool.shape(m.parts[0]!.mat, s.geo), at: s.at, r: s.radius })));
@@ -53,13 +58,14 @@ export class Visuals {
     return this.fixtures[name]!;
   }
 
+  private laid(m: THREE.Matrix4) { return this.m2.multiplyMatrices(m, LAY); }
   private matrix(d: Drawn) { return this.m.compose(d.p, d.q, this.s.setScalar(Math.max(1e-4, d.scale))); }
 
   show(d: Drawn, near: boolean) {
     if (!d.slots) {
       const m = this.matrix(d);
       d.near = near;
-      d.slots = d.shape.map((s) => this.pool.add(near ? s.hi : s.lo, m, d.tint));
+      d.slots = d.shape.map((s) => this.pool.add(near ? s.hi : s.lo, s.lying ? this.laid(m) : m, d.tint));
       this.live.add(d);
     } else if (d.near !== near) {
       d.near = near;
@@ -72,7 +78,7 @@ export class Visuals {
     d.slots = null;
     this.live.delete(d);
   }
-  move(d: Drawn) { if (d.slots) { const m = this.matrix(d); for (const s of d.slots) this.pool.move(s, m); } }
+  move(d: Drawn) { if (d.slots) { const m = this.matrix(d); d.slots.forEach((s, i) => this.pool.move(s, d.shape[i]!.lying ? this.laid(m) : m)); } }
   /** Change its shape in place (a fallen awning). */
   reshape(d: Drawn, shape: Shape) { const was = d.slots, near = d.near; this.hide(d); d.shape = shape; if (was) this.show(d, near); }
 
@@ -90,18 +96,18 @@ export class Visuals {
 }
 
 /** Things by 8 m square. */
-export class Grid<T extends { p: Vec3; cell: string }> {
-  private cells = new Map<string, Set<T>>();
+export class Grid<T extends { p: Vec3; cell: number }> {
+  private cells = new Map<number, Set<T>>();
   constructor(readonly size = 8) {}
-  private key(x: number, z: number) { return Math.floor(x / this.size) + ',' + Math.floor(z / this.size); }
+  private key(x: number, z: number) { return (Math.floor(x / this.size) + 4096) * 8192 + Math.floor(z / this.size) + 4096; }
   add(t: T) { t.cell = this.key(t.p.x, t.p.z); let c = this.cells.get(t.cell); if (!c) this.cells.set(t.cell, (c = new Set())); c.add(t); }
-  remove(t: T) { const c = this.cells.get(t.cell); c?.delete(t); if (c && !c.size) this.cells.delete(t.cell); t.cell = ''; }
-  move(t: T) { if (t.cell && this.key(t.p.x, t.p.z) !== t.cell) { this.remove(t); this.add(t); } }
+  remove(t: T) { const c = this.cells.get(t.cell); c?.delete(t); if (c && !c.size) this.cells.delete(t.cell); t.cell = -1; }
+  move(t: T) { if (t.cell >= 0 && this.key(t.p.x, t.p.z) !== t.cell) { this.remove(t); this.add(t); } }
   /** Everything in the squares that touch the circle (a superset of the circle). */
   *around(x: number, z: number, r: number): Generator<T> {
     const s = this.size, i1 = Math.floor((x + r) / s), j1 = Math.floor((z + r) / s);
     for (let i = Math.floor((x - r) / s); i <= i1; i++) for (let j = Math.floor((z - r) / s); j <= j1; j++) {
-      const c = this.cells.get(i + ',' + j);
+      const c = this.cells.get((i + 4096) * 8192 + j + 4096);
       if (c) yield* c;
     }
   }

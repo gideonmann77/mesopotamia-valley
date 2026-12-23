@@ -35,8 +35,13 @@ export const POLES = CORNERS.map(([x, z]) => ({ x: x * (w / 2 - 0.1), z: z * (d 
 function poles(lo: boolean): Geo {
   const g: Geo[] = [], s = lo ? 4 : 6;
   for (const [x, z, h] of CORNERS) g.push(strut([x * (w / 2 - 0.08), -0.1, z * (d / 2 - 0.08)], [x * (w / 2 - 0.12), h + 0.07, z * (d / 2 - 0.12)], 0.033, s, 0xe0ccb0, 0.024));
-  for (const [z, h] of [[-1, back], [1, front]]) g.push(strut([-w / 2 - 0.05, h! - 0.035, z! * (d / 2 - 0.11)], [w / 2 + 0.05, h! - 0.04, z! * (d / 2 - 0.11)], 0.022, s, 0xd0b898));
   if (!lo) for (const x of [-1, 0, 1]) g.push(strut([x * (w / 2 - 0.15), back - 0.03, -d / 2 + 0.05], [x * (w / 2 - 0.15), front - 0.04, d / 2 - 0.05], 0.014, 5, 0xc8b090));
+  return merge(g);
+}
+
+function beams(lo: boolean): Geo {
+  const g: Geo[] = [], s = lo ? 4 : 6;
+  for (const [z, h] of [[-1, back], [1, front]]) g.push(strut([-w / 2 - 0.05, h! - 0.035, z! * (d / 2 - 0.11)], [w / 2 + 0.05, h! - 0.04, z! * (d / 2 - 0.11)], 0.022, s, 0xd0b898));
   return merge(g);
 }
 
@@ -52,8 +57,9 @@ function awningDown(lo: boolean): Part[] {
   g.computeVertexNormals();
   const under = g.clone(); { const i = under.index!; for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 1)); i.setX(k + 1, a); } under.computeVertexNormals(); under.translate(0, -0.012, 0); }
   const mat = merge([paint(g, 0xe8d8b4), paint(under, 0xb8a888)]), n = lo ? 4 : 6;
-  const wood = merge([strut([1.22, -0.1, -0.85], [1.34, back - 0.3, -0.78], 0.033, n, 0xe0ccb0, 0.024), strut([1.5, 0.03, 1.2], [1.2, 1.02, 0.72], 0.031, n, 0xe0ccb0, 0.024), strut([-1.75, 0.03, -0.5], [0.1, 0.05, -1.05], 0.028, n, 0xd8c4a8), strut([-1.5, 0.03, 1.25], [0.35, 0.04, 0.95], 0.028, n, 0xe0ccb0)]);
-  return [{ mat: 'reed_mat', hi: mat, lo: mat }, { mat: 'wood', hi: wood, lo: wood }];
+  const wood = merge([strut([1.22, -0.1, -0.85], [1.34, back - 0.3, -0.78], 0.033, n, 0xe0ccb0, 0.024), strut([1.5, 0.03, 1.2], [1.2, 1.02, 0.72], 0.031, n, 0xe0ccb0, 0.024)]);
+  const down = merge([strut([-1.75, 0.03, -0.5], [0.1, 0.05, -1.05], 0.028, n, 0xd8c4a8), strut([-1.5, 0.03, 1.25], [0.35, 0.04, 0.95], 0.028, n, 0xe0ccb0)]);
+  return [{ mat: 'reed_mat', hi: mat, lo: mat }, { mat: 'wood', hi: wood, lo: wood }, { mat: 'wood', hi: down, lo: down, lying: true }];
 }
 
 function brickStack(): Part {
@@ -120,14 +126,14 @@ export function fixtureParts(): Record<Exclude<FixtureName, `kind:${string}`>, P
     place(ball(0.018, 7, 0x3a3436, 0.8, 1.5), 0.19, front - 0.566, 0)]);
   const wheelClay = (n: number) => merge([cyl(0.24, 0.24, 0.05, n * 2, 0x86705a).translate(0, 0.33, 0), cyl(0.075, 0.13, 0.33, n, 0x9a8468).translate(0, 0.15, 0), wobble(cyl(0.085, 0.1, 0.15, n * 2, 0x9c7a5a), 0.004, 20, 1).translate(0, 0.43, 0), cyl(0.07, 0.07, 0.004, n * 2, 0x4a382a).translate(0, 0.506, 0)]);
   const clay = (n: number) => { const g = new THREE.SphereGeometry(0.42, n * 2, n, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 0.75, 0.85); return paint(wobble(g, 0.03, 9, 4), (_x, y) => (y > 0.16 ? 0x8a6c50 : 0x9c8062)); };
-  const hay = (n: number) => { const g = new THREE.SphereGeometry(0.98, n * 2, n, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 1.3, 1); return paint(wobble(g, 0.05, 6, 2), (x, y, z) => { const k = Math.sin(Math.atan2(z, x) * 40 + y * 13) * Math.sin(y * 34); return k > 0.35 ? 0xd9bc6a : k < -0.35 ? 0x9a7c3c : 0xbd9c50; }); };
-  const wisps = () => { const R = rng(21); return Array.from({ length: 46 }, () => { const a = R() * 6.28, t = R() * 1.3, r = Math.cos(t), y = Math.sin(t) * 1.27; return strut([Math.cos(a) * r * 0.95, y, Math.sin(a) * r * 0.95], [Math.cos(a + 0.2) * (r + 0.12), y - 0.14 + R() * 0.12, Math.sin(a + 0.2) * (r + 0.12)], 0.006, 3, R.pick([0xe0c878, 0xb89850])); }); };
+  const hay = (n: number) => { const g = new THREE.SphereGeometry(0.98, n * 2, n, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 1.3, 1); return paint(wobble(wobble(g, 0.07, 5, 2), 0.028, 21, 9), (x, y, z) => { const k = Math.sin(Math.atan2(z, x) * 31 + y * 17) * Math.sin(y * 37 + x * 9); return k > 0.3 ? 0xb89a58 : k < -0.3 ? 0x6e582c : 0x947840; }); };
+  const wisps = () => { const R = rng(21); return Array.from({ length: 150 }, () => { const a = R() * 6.28, t = R() * 1.3, r = Math.cos(t), y = Math.sin(t) * 1.27; return strut([Math.cos(a) * r * 0.95, y, Math.sin(a) * r * 0.95], [Math.cos(a + 0.2) * (r + 0.12), y - 0.14 + R() * 0.12, Math.sin(a + 0.2) * (r + 0.12)], 0.006, 3, R.pick([0xc4aa68, 0x9c8048, 0x7c6434])); }); };
   const pile = (n: number, seg: number) => { const R = rng(33), g: Geo[] = []; for (let l = 0; l < n; l++) for (let i = 0; i < 6 - (l % 2); i++) g.push(strut([-0.72 + R.range(-0.06, 0.06), 0.045 + l * 0.088, (i - 2.5 + (l % 2) * 0.5) * 0.09], [0.72 + R.range(-0.06, 0.06), 0.045 + l * 0.088 + R.range(-0.01, 0.01), (i - 2.5 + (l % 2) * 0.5) * 0.09 + R.range(-0.02, 0.02)], 0.042, seg, R.pick([0xffffff, 0xd8c8b4, 0xb8a48c]), 0.034)); return merge(g); };
-  const beams = (seg: number) => merge([[-0.2, 0.1], [0, 0.1], [0.2, 0.1], [-0.1, 0.27], [0.1, 0.27], [-0.2, 0.44], [0, 0.44]].map(([z, y], i) => strut([-1.6 + (i % 3) * 0.08, y!, z!], [1.6 - (i % 2) * 0.12, y!, z! + 0.01], 0.098, seg, i % 2 ? 0xe8d8c4 : 0xffffff, 0.085)));
+  const logs = (seg: number) => merge([[-0.2, 0.1], [0, 0.1], [0.2, 0.1], [-0.1, 0.27], [0.1, 0.27], [-0.2, 0.44], [0, 0.44]].map(([z, y], i) => strut([-1.6 + (i % 3) * 0.08, y!, z!], [1.6 - (i % 2) * 0.12, y!, z! + 0.01], 0.098, seg, i % 2 ? 0xe8d8c4 : 0xffffff, 0.085)));
   const pitch = (n: number) => wobble(pillow(0.5, 0.28, 0.4, n, 1.5, (_x, y) => (y > 0.05 ? 0x3a3330 : 0x1f1b19)), 0.02, 11, 6).translate(0, 0.14, 0);
   const mat = place(box(2.3, 0.012, 1.15, (x, y, z) => (y > 0 && (Math.abs(z) > 0.5 || Math.abs(x) > 1.1) ? 0xb89a68 : 0xffffff)), 0, 0, 0);
   return {
-    awning: [{ mat: 'reed_mat', hi: awningMat(12, 7), lo: awningMat(4, 3) }, { mat: 'wood', hi: poles(false), lo: poles(true) }],
+    awning: [{ mat: 'reed_mat', hi: awningMat(12, 7), lo: awningMat(4, 3) }, { mat: 'wood', hi: poles(false), lo: poles(true) }, { mat: 'wood', hi: beams(false), lo: beams(true), lying: true }],
     awning_down: awningDown(false).map((p, i) => ({ ...p, lo: awningDown(true)[i]!.lo })),
     floor_mat: [{ mat: 'reed_mat', hi: mat, lo: mat }],
     brick_stack: [brickStack()],
@@ -138,9 +144,9 @@ export function fixtureParts(): Record<Exclude<FixtureName, `kind:${string}`>, P
     wheel: [{ mat: 'goods', hi: wheelClay(8), lo: wheelClay(4) }],
     fish_line: [{ mat: 'goods', hi: hung(false), lo: hung(true) }],
     cloth_line: [{ mat: 'cloth', hi: drape(false), lo: drape(true) }],
-    hay_stack: [{ mat: 'goods', hi: merge([hay(12), ...wisps()]), lo: hay(5) }],
-    wood_pile: [{ mat: 'wood', hi: pile(5, 6), lo: pile(5, 3) }],
-    timber: [{ mat: 'wood', hi: beams(9), lo: beams(5) }],
+    hay_stack: [{ mat: 'goods', hi: merge([hay(15), ...wisps()]), lo: hay(5) }],
+    wood_pile: [{ mat: 'wood', hi: pile(5, 6), lo: pile(5, 3), lying: true }],
+    timber: [{ mat: 'wood', hi: logs(9), lo: logs(5), lying: true }],
     pitch: [{ mat: 'goods', hi: pitch(5), lo: pitch(2) }],
     scales: [{ mat: 'goods', hi: scales, lo: scales }],
   };

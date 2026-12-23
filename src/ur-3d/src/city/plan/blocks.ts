@@ -1,3 +1,4 @@
+import { sin as msin, cos as mcos, atan2 as matan2, atan as matan } from './maths';
 import type { Door } from '../../core/api';
 import type { Rng } from '../../core/rng';
 import { len, area, centroid, clamp, corners, cross, dist, Hash, inside, lerp, projT, rectOverlap, rectSegDist, toLocal, toWorld, type P, type Rect } from './geom';
@@ -71,7 +72,7 @@ function hit(f: Face, o: P, dx: number, dz: number): { i: number; q: P; d: numbe
 function cornerGap(f: Face, h: { i: number; q: P }): number {
   const n = f.v.length, bend = (k: number) => {
     const a = f.v[(k + n - 1) % n]!, b = f.v[k]!, c = f.v[(k + 1) % n]!;
-    return Math.abs(Math.sin(Math.atan2(c.z - b.z, c.x - b.x) - Math.atan2(b.z - a.z, b.x - a.x))) > 0.35;
+    return Math.abs(msin(matan2(c.z - b.z, c.x - b.x) - matan2(b.z - a.z, b.x - a.x))) > 0.35;
   };
   const j = (h.i + 1) % n;
   return Math.min(bend(h.i) ? dist(f.v[h.i]!, h.q) : 99, bend(j) ? dist(f.v[j]!, h.q) : 99);
@@ -85,7 +86,7 @@ function cut(net: Network, f: Face, width: number, dir: P, frac: number, box: Bo
     const u = alongU ? lerp(box.u0, box.u1, fr) : (box.u0 + box.u1) / 2, w = alongU ? (box.v0 + box.v1) / 2 : lerp(box.v0, box.v1, fr);
     const o = { x: u * box.ux - w * box.uz, z: u * box.uz + w * box.ux };
     if (!inside(f.v, o.x, o.z)) continue;
-    const turn = st.grid ? 0 : r.range(-0.16, 0.16), c = Math.cos(turn), s = Math.sin(turn);
+    const turn = st.grid ? 0 : r.range(-0.16, 0.16), c = mcos(turn), s = msin(turn);
     const dx = dir.x * c - dir.z * s, dz = dir.x * s + dir.z * c;
     const h1 = hit(f, o, dx, dz), h2 = hit(f, o, -dx, -dz);
     if (!h1 || !h2 || h1.i === h2.i) continue;
@@ -101,7 +102,7 @@ function cut(net: Network, f: Face, width: number, dir: P, frac: number, box: Bo
     mid.length = 0;
     const bow = r.range(-1, 1) * amp;
     for (let k = 1; k <= n; k++) {
-      const t = k / (n + 1), off = bow * Math.sin(t * Math.PI) + r.range(-0.42, 0.42) * amp;
+      const t = k / (n + 1), off = bow * msin(t * Math.PI) + r.range(-0.42, 0.42) * amp;
       mid.push({ x: lerp(h1.q.x, h2.q.x, t) + nx * off, z: lerp(h1.q.z, h2.q.z, t) + nz * off });
     }
     const line = [h1.q, ...mid, h2.q];
@@ -214,14 +215,14 @@ export function doorOn(pk: Packer, x: Rect, side: Side, r: Rng, width = 1, max =
     });
     if (bd <= max) {
       const f = onV ? x.rot - (sg * Math.PI) / 2 : x.rot + (sg > 0 ? 0 : Math.PI);
-      return { x: d.x, z: d.z, facing: Math.atan2(Math.sin(f), Math.cos(f)), width, open: false };
+      return { x: d.x, z: d.z, facing: matan2(msin(f), mcos(f)), width, open: false };
     }
   }
   return null;
 }
 /** The largest rectangle up to w × d standing square to the block round its middle, clear of its lanes. */
 export function bigRect(pk: Packer, f: Face, w: number, d: number): Rect | null {
-  const b = tightBox(f.v), ring = inset(f, 0.3), g = centroid(ring), rot = -Math.atan2(b.uz, b.ux);
+  const b = tightBox(f.v), ring = inset(f, 0.3), g = centroid(ring), rot = -matan2(b.uz, b.ux);
   for (let k = 1; k > 0.45; k -= 0.06) {
     for (const [ox, oz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]] as const) {
       const x: Rect = { x: g.x + ox, z: g.z + oz, hx: (w * k) / 2, hz: (d * k) / 2, rot };
@@ -231,14 +232,47 @@ export function bigRect(pk: Packer, f: Face, w: number, d: number): Rect | null 
   return null;
 }
 
+/** Small houses squeezed into the odd corners the rows left, square to their lane. */
+export function infill(pk: Packer, blocks: Block[], lots: Lot[], r: Rng): void {
+  const h = new Hash(12), n0 = pk.streets.length;
+  lots.forEach((l, i) => h.addRect(i, l.r));
+  const built = (x: number, z: number) => { for (const i of h.at(x, z)) { const q = toLocal(lots[i]!.r, x, z), l = lots[i]!.r; if (Math.abs(q.x) < l.hx && Math.abs(q.z) < l.hz) return true; } return false; };
+  const faces = new Hash(40);
+  blocks.forEach((b, i) => { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const q of b.face.v) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); } faces.add(i, x0, z0, x1, z1); });
+  for (let e = 0; e < n0; e++) {
+    const g = pk.streets[e]!, L = dist(g.a, g.b);
+    if (L < 5) continue;
+    const ux = (g.b.x - g.a.x) / L, uz = (g.b.z - g.a.z) / L, rot = -matan2(uz, ux);
+    for (const s of [1, -1]) for (let d = 3; d < L - 2.5; d += 1.6) {
+      const at = (v: number): P => ({ x: g.a.x + ux * d - uz * s * v, z: g.a.z + uz * d + ux * s * v }), front = g.hw + 0.15, probe = at(front + 3);
+      if (built(probe.x, probe.z)) { d += 1.6; continue; }
+      const bi = faces.at(probe.x, probe.z).find((i) => inside(blocks[i]!.face.v, probe.x, probe.z));
+      if (bi === undefined) continue;
+      for (const [w, dp] of [[10, 11], [8, 9.5], [6, 9], [7, 6.5], [5, 6.6]] as const) {
+        const c = at(front + dp / 2), x: Rect = { x: c.x, z: c.z, hx: w / 2, hz: dp / 2, rot };
+        if (!corners(x).every((q) => inside(blocks[bi]!.face.v, q.x, q.z))) continue;
+        let hit = false;
+        h.query(x.x - 9, x.z - 9, x.x + 9, x.z + 9, (i) => { if (!hit && rectOverlap(lots[i]!.r, x) > 0) hit = true; });
+        if (hit || !isClear(pk, x)) continue;
+        const door = doorOn(pk, x, s > 0 ? 'v-' : 'v+', r);
+        if (!door) continue;
+        lots.push({ r: x, cls: 4 * x.hx * x.hz > 78 ? 'court' : 'linear', block: blocks[bi]!.id, door });
+        h.addRect(lots.length - 1, x);
+        d += w * 0.6;
+        break;
+      }
+    }
+  }
+}
+
 export function packBlock(pk: Packer, block: Block, st: Style, r: Rng, lots: Lot[]): void {
   const f = block.face, ring = inset(f, 0.12);
   if (area(ring) < 45) return;
   // Local frame: u along the block, turned to follow its middle line.
-  let box = tightBox(f.v), rot = -Math.atan2(box.uz, box.ux);
+  let box = tightBox(f.v), rot = -matan2(box.uz, box.ux);
   let q: P[] = [], u0 = 0, u1 = 0, spine = 0;
   const frame = () => {
-    const c = Math.cos(rot), s = Math.sin(rot);
+    const c = mcos(rot), s = msin(rot);
     q = ring.map((g) => ({ x: g.x * c - g.z * s, z: g.x * s + g.z * c }));
     u0 = Infinity; u1 = -Infinity;
     for (const g of q) { u0 = Math.min(u0, g.x); u1 = Math.max(u1, g.x); }
@@ -255,14 +289,14 @@ export function packBlock(pk: Packer, block: Block, st: Style, r: Rng, lots: Lot
     if (m.length > 3) {
       let mx = 0, mz = 0, sxx = 0, sxz = 0;
       for (const g of m) { mx += g.x / m.length; mz += g.z / m.length; }
-      for (const g of m) { sxx += (g.x - mx) ** 2; sxz += (g.x - mx) * (g.z - mz); }
-      rot -= Math.atan(sxz / sxx) * 0.9;
+      for (const g of m) { sxx += (g.x - mx) * (g.x - mx); sxz += (g.x - mx) * (g.z - mz); }
+      rot -= matan(sxz / sxx) * 0.9;
       frame();
     }
   }
   const m = middles();
   if (!m.length) { spine = centroid(q).z; } else spine = m.reduce((s, g) => s + g.z, 0) / m.length;
-  const c = Math.cos(rot), s = Math.sin(rot);
+  const c = mcos(rot), s = msin(rot);
   const world = (u: number, v: number): P => ({ x: u * c + v * s, z: -u * s + v * c });
 
   const make = (a0: number, a1: number, v0: number, v1: number): Rect => ({ ...world((a0 + a1) / 2, (v0 + v1) / 2), hx: (a1 - a0) / 2, hz: (v1 - v0) / 2, rot });

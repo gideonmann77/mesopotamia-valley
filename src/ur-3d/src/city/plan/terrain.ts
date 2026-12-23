@@ -1,3 +1,5 @@
+import { sin as msin, cos as mcos } from './maths';
+import { len as mlen } from './geom';
 import type { Building, StreetEdge, Surface, WaterBody } from '../../core/api';
 import { rng, hash32 } from '../../core/rng';
 import { clamp, inside, lattice, lerp, segDist, smooth, toLocal, type P, type Rect } from './geom';
@@ -110,7 +112,7 @@ export class Terrain {
       const x = FINE.x0 + ix * 2, z = FINE.z0 + iz * 2;
       let crest = CREST;
       for (const q of BREACHES) {
-        const e = Math.hypot(x - q.x, z - q.z);
+        const e = mlen(x - q.x, z - q.z);
         // A cut one can run through, its spoil spread to a ramp on both sides.
         if (e < 30) crest = Math.min(crest, lerp(4.4, CREST, smooth((Math.abs(this.along(q, x, z)) - BREACH_WIDTH / 2 + 1) / 6)));
       }
@@ -125,7 +127,7 @@ export class Terrain {
     let best = Infinity, ux = 1, uz = 0;
     WALL.forEach((a, k) => {
       const b = WALL[(k + 1) % WALL.length]!, d = segDist(a, b, q.x, q.z);
-      if (d < best) { best = d; const l = Math.hypot(b.x - a.x, b.z - a.z); ux = (b.x - a.x) / l; uz = (b.z - a.z) / l; }
+      if (d < best) { best = d; const l = mlen(b.x - a.x, b.z - a.z); ux = (b.x - a.x) / l; uz = (b.z - a.z) / l; }
     });
     return (x - q.x) * ux + (z - q.z) * uz;
   }
@@ -189,7 +191,7 @@ export class Terrain {
       if (s >= 0) {
         // Bank: steep by the city's canal and quays, easy by the river and marsh.
         const w = x > -120 && x < 640 && z > -470 && z < 640 ? 2 : 6;
-        if (s < w) g[i] = Math.min(g[i]!, lerp(WATER_LEVEL, Math.max(g[i]!, 0.5), Math.pow(s / w, 0.8)));
+        if (s < w) g[i] = Math.min(g[i]!, lerp(WATER_LEVEL, Math.max(g[i]!, 0.5), Math.sqrt(s / w)));
         continue;
       }
       const b = this.water[body[i]! - 1];
@@ -220,12 +222,12 @@ export class Terrain {
     const f = this.fine;
     // Abutments: the ground comes up to meet a bridge's deck.
     for (const e of plan.edges) if (e.kind === 'bridge') for (const q of [plan.nodes[e.a]!, plan.nodes[e.b]!]) this.band(FINE, q, q, 12, (i, x, z) => {
-      if (this.fineWater[i]! > 0.5) f[i] = Math.max(f[i]!, DECK - Math.max(0, Math.hypot(x - q.x, z - q.z) - e.width / 2 - 1.2) / 5);
+      if (this.fineWater[i]! > 0.5) f[i] = Math.max(f[i]!, DECK - Math.max(0, mlen(x - q.x, z - q.z) - e.width / 2 - 1.2) / 5);
     });
     const { buildings } = plan;
     for (const b of buildings) {
       if (b.kind === 'wall_segment' || b.kind === 'gatehouse') continue;
-      const c = Math.abs(Math.cos(b.rot)), s = Math.abs(Math.sin(b.rot));
+      const c = Math.abs(mcos(b.rot)), s = Math.abs(msin(b.rot));
       const ex = b.hx * c + b.hz * s, ez = b.hx * s + b.hz * c;
       const ix0 = Math.max(0, Math.ceil((b.x - ex - FINE.x0) / 2)), ix1 = Math.min(FINE.nx - 1, Math.floor((b.x + ex - FINE.x0) / 2));
       const iz0 = Math.max(0, Math.ceil((b.z - ez - FINE.z0) / 2)), iz1 = Math.min(FINE.nz - 1, Math.floor((b.z + ez - FINE.z0) / 2));
@@ -270,7 +272,7 @@ const lineSide = (x: number, z: number) => segDist({ x: 105, z: -258 }, { x: 265
 export type Crop = 'stubble' | 'plough' | 'green' | 'fallow' | 'salt' | 'sesame';
 export interface FieldAt { crop: Crop; strip: number; /** Metres to the parcel's ditch and to its bund. */ ditch: number; bund: number; parcel: number; rot: number }
 const fmod = (a: number, b: number) => ((a % b) + b) % b;
-const SECTOR = [0.12, -0.32, 0.55], SECTOR_COS = SECTOR.map(Math.cos), SECTOR_SIN = SECTOR.map(Math.sin);
+const SECTOR = [0.12, -0.32, 0.55], SECTOR_COS = SECTOR.map(mcos), SECTOR_SIN = SECTOR.map(msin);
 const CROPS: Crop[] = ['stubble', 'stubble', 'stubble', 'plough', 'plough', 'plough', 'fallow', 'fallow', 'green', 'salt'];
 
 /** Which field a point of the plain lies in: long narrow strips in parcels, turned by sector. */
@@ -280,14 +282,14 @@ export function fieldAt(x: number, z: number): FieldAt {
   const a = x * c - z * s, b = x * s + z * c;
   const LU = 236, LV = 132, iu = Math.floor(a / LU), iv = Math.floor(b / LV), fu = fmod(a, LU), fv = fmod(b, LV);
   const parcel = Math.imul(iu * 73856093 ^ iv * 19349663 ^ sector * 83492791, 0x9e3779b1) >>> 0;
-  const sesame = Math.hypot(x - 830, z - 470) < 75;
+  const sesame = mlen(x - 830, z - 470) < 75;
   return {
     crop: sesame ? 'sesame' : CROPS[(parcel >>> 7) % CROPS.length]!, strip: Math.floor(fv / 11), parcel, rot,
     ditch: Math.min(fv, LV - fv), bund: Math.min(fu, LU - fu),
   };
 }
 /** The river's own land, too wet and too broken to plough: grass and groves. */
-export const isMeadow = (x: number, z: number) => (x < -97 && x + 22 * Math.sin(z / 47) + 9 * Math.sin(z / 13) < -128) || (z > 430 && z < 905 && x < 432);
+export const isMeadow = (x: number, z: number) => (x < -97 && x + 22 * msin(z / 47) + 9 * msin(z / 13) < -128) || (z > 430 && z < 905 && x < 432);
 function fieldRelief(x: number, z: number): number {
   if (isMeadow(x, z)) return 0;
   const f = fieldAt(x, z);

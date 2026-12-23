@@ -372,6 +372,7 @@ export class Hud {
       if (a <= 0) { if (w) setStyle(w.el, 'opacity', '0'); continue; }
       if (!w) this.world.set(m.id, (w = this.makeWorldMark(m)));
       const pl = this.placed;
+      if (pl.off) pl.y = Math.max(pl.y, this.em * 9.5); // clear of the compass and the objective
       w.el.style.transform = `translate(${pl.x.toFixed(1)}px,${pl.y.toFixed(1)}px)`;
       setStyle(w.el, 'opacity', a.toFixed(2));
       w.el.classList.toggle('off', pl.off);

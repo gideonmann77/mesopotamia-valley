@@ -430,6 +430,13 @@ export interface CityPlan {
 
 export interface NavPath { points: Vec3[]; length: number }
 
+/** A bridge: its deck runs level across `width`, from bank to bank, top at a.y … b.y. */
+export interface BridgeInfo { id: number; name?: string; a: Vec3; b: Vec3; width: number; water: string }
+/** A straight run of the wall on the rampart's crest between two openings; stand it on heightAt. */
+export interface WallRun { a: Vec2; b: Vec2; thickness: number; height: number; /** Unit vector away from the city. */ out: Vec2 }
+/** A built quay: the line where its face meets the water, land on the left of travel when `landLeft`. */
+export interface QuayInfo { id: string; name: string; line: Vec2[]; /** Level of its top. */ top: number; water: string; landLeft: boolean }
+
 export interface CityApi {
   readonly plan: CityPlan;
   /** Ground (terrain) height at a point: not roofs. */
@@ -455,6 +462,18 @@ export interface CityApi {
   /** The building and door for a v1 place id. */
   place(id: string): { building: Building; door: Door | null; anchor: Vec3 } | null;
   landmark(id: string): Landmark | null;
+  /**
+   * For the modules that build the real things: take away the stand-in mesh and colliders of
+   * every building the filter accepts. Call it in `init` for the buildings you take over.
+   */
+  releasePlaceholders?(filter: (b: Building) => boolean): void;
+  /** The same for the stand-in wall on the rampart and the stand-in bridges (mesh and colliders). */
+  releaseWorks?(what: 'wall' | 'bridges'): void;
+  readonly bridges?: readonly BridgeInfo[];
+  readonly wallRuns?: readonly WallRun[];
+  readonly quays?: readonly QuayInfo[];
+  /** Ids of buildings that share a wall with this one (roofs one can step to), by nearness. */
+  neighbours?(building: number): number[];
 }
 
 // ───────────────────────────── player ─────────────────────────────

@@ -89,7 +89,7 @@ describe('landing', () => {
 describe('placement', () => {
   const m = (id: string, x: number, district: string, what?: string): Anchor => ({ id, kind: 'mooring', x, y: 0, z: 0, rot: 0, district, what });
   const list = [m('a', 0, 'karum_quay'), m('b', 20, 'marsh'), m('c', 40, 'marsh', 'coracle'), m('d', 60, 'north_harbour'), m('e', 80, 'north_harbour', 'cargo_boat'), m('f', 100, 'river', 'reed_boat')];
-  const city = { plan: { seed: 1740, districts: [{ id: 'karum_quay', kind: 'quay', outline: [] }] }, anchors: () => list, waterAt: () => ({ level: -0.8, depth: 2 }), heightAt: () => -1 } as unknown as CityApi;
+  const city = { plan: { seed: 1740, districts: [{ id: 'karum_quay', kind: 'quay', outline: [] }] }, anchors: () => list, waterAt: () => ({ level: -0.8, depth: 2 }), heightAt: () => -2 } as unknown as CityApi;
   it('puts one boat at each mooring, by what and by district, the same every time', () => {
     const p = planBoats(city);
     expect(p).toEqual(planBoats(city));
@@ -106,6 +106,7 @@ describe('mooring off a sloping bank', () => {
   it('floats the hull clear of the mud, whatever the polygon says', () => {
     // Water polygon to x < 0, but the bed only drops below the keel beyond x = -3.
     const bank = { plan: { seed: 1740, districts: [] }, anchors: () => [{ id: 'a', kind: 'mooring', x: -0.5, y: 0, z: 0, rot: 0, district: 'm', what: 'coracle' }], waterAt: (x: number) => (x < 0 ? { level: -0.8, depth: 2 } : null), heightAt: (x: number) => -0.8 + (x + 2.5) * 0.4 } as unknown as CityApi;
+    expect(planBoats({ ...bank, anchors: () => [{ id: 'q', kind: 'mooring', x: 1.5, y: 0, z: 0, rot: 0, district: 'm', what: 'cargo_boat' }] } as unknown as CityApi)[0]!.beached).toBe(false);
     const p = planBoats(bank)[0]!;
     expect(p.beached).toBe(false);
     expect(bank.heightAt(p.x + 0.9, p.z)).toBeLessThan(-0.8);

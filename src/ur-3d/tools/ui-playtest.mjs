@@ -50,10 +50,11 @@ const f = await page.evaluate(async () => {
   const a = g.fade(0.6, async () => { log.push(at()); await g.fade(0.4, () => { log.push('inner'); }); });
   const b = g.fade(0.4, () => { log.push('second'); });
   const c = g.fade(0.2, () => { throw new Error('x'); }).catch(() => log.push('caught'));
-  await Promise.all([a, b, c]); await new Promise((r) => setTimeout(r, 300));
-  return { log, end: at() };
+  await Promise.all([a, b, c]); const t = performance.now();
+  while (at() > 0.02 && performance.now() - t < 5000) await new Promise((r) => setTimeout(r, 50)); // frames come seconds apart in software
+  return { log, end: at(), late: Math.round(performance.now() - t) };
 });
-ok('fades: black while it works, nested, queued, and back even after an error', f.log[0] > 0.9 && f.log.join().endsWith('inner,second,caught') && f.end < 0.05, f);
+ok(`fades: black while it works, nested, queued, and back even after an error (${f.late} ms late)`, f.log[0] > 0.9 && f.log.join().endsWith('inner,second,caught') && f.end < 0.05, f);
 
 await page.evaluate(() => { const p = __ur.game.player.position; __ur.game.player.teleport({ x: p.x + 200, y: p.y, z: p.z }); });
 await page.waitForTimeout(1500);

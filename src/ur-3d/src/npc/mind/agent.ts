@@ -121,6 +121,8 @@ export class Agent implements Npc {
   post: Post | null = null;
   postAt = '';
   readonly posts = new Map<string, Post | null>();
+  /** Place in the file of the evening procession; -1 = none. */
+  file = -1;
   partner: Agent | null = null;
   chatAt = 0;
   callAt = 0;

@@ -1,3 +1,4 @@
+import { sin as msin, cos as mcos } from './maths';
 import type { Vec2 } from '../../core/api';
 
 /** Plane geometry for the plan generator. Pure; x east, z south. */
@@ -71,7 +72,7 @@ export function offsetLine(line: readonly P[], d: number | ((i: number) => numbe
     const n1 = prev ? nrm(prev, cur) : nrm(cur, next!);
     const n2 = next ? nrm(cur, next) : n1;
     let mx = n1.x + n2.x, mz = n1.z + n2.z;
-    const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
+    const l = len(mx, mz) || 1; mx /= l; mz /= l;
     const k = 1 / Math.max(0.5, mx * n1.x + mz * n1.z);
     const dd = typeof d === 'number' ? d : d(i);
     out.push({ x: cur.x + mx * dd * k, z: cur.z + mz * dd * k });
@@ -105,11 +106,11 @@ export function curve(line: readonly P[], step: number): P[] {
 /** Matches Building: local +x runs along (cos rot, -sin rot), local +z along (sin rot, cos rot). */
 export interface Rect { x: number; z: number; hx: number; hz: number; rot: number }
 export const toWorld = (r: Rect, ox: number, oz: number): P => {
-  const c = Math.cos(r.rot), s = Math.sin(r.rot);
+  const c = mcos(r.rot), s = msin(r.rot);
   return { x: r.x + ox * c + oz * s, z: r.z - ox * s + oz * c };
 };
 export const toLocal = (r: Rect, x: number, z: number): P => {
-  const c = Math.cos(r.rot), s = Math.sin(r.rot), dx = x - r.x, dz = z - r.z;
+  const c = mcos(r.rot), s = msin(r.rot), dx = x - r.x, dz = z - r.z;
   return { x: dx * c - dz * s, z: dx * s + dz * c };
 };
 export const corners = (r: Rect): P[] => [
@@ -120,8 +121,8 @@ export function rectOverlap(a: Rect, b: Rect): number {
   const ra = len(a.hx, a.hz) + len(b.hx, b.hz);
   if (dx * dx + dz * dz >= ra * ra) return -1;
   let min = Infinity;
-  const ax = [[Math.cos(a.rot), -Math.sin(a.rot)], [Math.sin(a.rot), Math.cos(a.rot)]] as const;
-  const bx = [[Math.cos(b.rot), -Math.sin(b.rot)], [Math.sin(b.rot), Math.cos(b.rot)]] as const;
+  const ax = [[mcos(a.rot), -msin(a.rot)], [msin(a.rot), mcos(a.rot)]] as const;
+  const bx = [[mcos(b.rot), -msin(b.rot)], [msin(b.rot), mcos(b.rot)]] as const;
   for (const [ux, uz] of [...ax, ...bx]) {
     const pa = a.hx * Math.abs(ax[0][0] * ux! + ax[0][1] * uz!) + a.hz * Math.abs(ax[1][0] * ux! + ax[1][1] * uz!);
     const pb = b.hx * Math.abs(bx[0][0] * ux! + bx[0][1] * uz!) + b.hz * Math.abs(bx[1][0] * ux! + bx[1][1] * uz!);
@@ -169,7 +170,7 @@ export class Hash {
     }
   }
   addRect(id: number, r: Rect) {
-    const c = Math.abs(Math.cos(r.rot)), s = Math.abs(Math.sin(r.rot));
+    const c = Math.abs(mcos(r.rot)), s = Math.abs(msin(r.rot));
     const ex = r.hx * c + r.hz * s, ez = r.hx * s + r.hz * c;
     this.add(id, r.x - ex, r.z - ez, r.x + ex, r.z + ez);
   }

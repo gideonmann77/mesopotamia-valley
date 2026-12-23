@@ -30,7 +30,17 @@ export function planBoats(city: CityApi): PlannedBoat[] {
     const kind = kindFor(a, city);
     let x = a.x, z = a.z;
     const wet = (px: number, pz: number) => afloat(city, px, pz) !== null;
-    const beached = !city.waterAt(x, z) || a.what === 'beached' || a.what === 'stranded';
+    let beached = a.what === 'beached' || a.what === 'stranded';
+    if (!beached && !wet(x, z)) {
+      // The mooring is on the bank: float the boat off the nearest water, though a few small ones stay drawn up.
+      let found = false;
+      for (let q = 0.5; q <= 14 && !found; q += 0.5) for (let k = 0; k < 16 && !found; k++) {
+        const t = (k * Math.PI) / 8, px = a.x + Math.cos(t) * q, pz = a.z + Math.sin(t) * q;
+        if (wet(px, pz)) { x = px; z = pz; found = true; }
+      }
+      beached = !found || (kind !== 'cargo_boat' && r.chance(0.2));
+      if (beached) { x = a.x; z = a.z; }
+    }
     let yaw = a.rot + (kind === 'coracle' ? r.range(-3, 3) : r.range(-0.06, 0.06));
     if (!beached) {
       // Ease off the quay if the hull would lie on it; turn along the bank if it still does.
@@ -45,7 +55,7 @@ export function planBoats(city: CityApi): PlannedBoat[] {
       };
       let bestN = 99, best = { x, z, yaw };
       for (const y of [yaw, yaw + Math.PI / 2]) {
-        let px = a.x, pz = a.z;
+        let px = x, pz = z;
         for (let i = 0; i < 60; i++) {
           const d = dry(px, pz, y);
           if (d.n < bestN) { bestN = d.n; best = { x: px, z: pz, yaw: y }; }
@@ -56,7 +66,7 @@ export function planBoats(city: CityApi): PlannedBoat[] {
         }
         if (!bestN) break;
       }
-      x = best.x; z = best.z; yaw = best.yaw;
+      if (bestN <= 2) { x = best.x; z = best.z; yaw = best.yaw; } else if (bestN < 99) { beached = !wet(best.x, best.z) || kind !== 'cargo_boat'; x = best.x; z = best.z; yaw = best.yaw; }
     }
     return { anchor: a.id, kind, x, z, yaw, district: a.district, beached, variant: r.int(0, 2) };
   });

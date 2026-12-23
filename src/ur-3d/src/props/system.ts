@@ -11,6 +11,8 @@ import { Grid, RANGE, Visuals, type Drawn, type Shape } from './visuals';
 import { WAKE_RADIUS, WakeSet } from './wake';
 import type { Slot } from './batch';
 
+/** Above this speed (m/s; he sprints at 7.4) he ploughs through a stall instead of bumping into it. */
+const PLOUGH = 5;
 const G_STEP = (9.81 * 1.6) / 60;
 /** What goes into the bag when a small thing without a good id is taken. */
 const BAG_ITEM: Partial<Record<PropKind, [string, number]>> = { bread: ['item.bread', 1], fish: ['item.grilled_fish', 1], onions: ['item.onions', 1], dates: ['good.dates', 10], ingot: ['good.copper', 5] };
@@ -21,7 +23,7 @@ export class Rec implements Prop, Drawn {
   owner: NpcId | null = null; good?: string; value = 0; broken = false; held = false; name?: string;
   forSale = false;
   // where
-  p = new THREE.Vector3(); q = new THREE.Quaternion(); home = new THREE.Vector3(); cell = '';
+  p = new THREE.Vector3(); q = new THREE.Quaternion(); home = new THREE.Vector3(); cell = -1;
   // drawing
   tint = new THREE.Color(); scale = 1; range: number; slots: Slot[] | null = null; near = false;
   // physics
@@ -40,7 +42,7 @@ export class Rec implements Prop, Drawn {
 
 /** A stall or cluster in the world. */
 interface Site {
-  d: Dressing; seller: NpcId | null; recs: Set<Rec>; fixtures: (Drawn & { cell: string; name: Fixture['shape'] })[]; solids: number[];
+  d: Dressing; seller: NpcId | null; recs: Set<Rec>; fixtures: (Drawn & { cell: number; name: Fixture['shape'] })[]; solids: number[];
   awning: { drawn: Drawn; handle: number; down: boolean; fall: number } | null;
   table: Rec | null; stale: boolean;
 }
@@ -58,7 +60,7 @@ export class PropsSystem implements System, PropsApi {
   private recs = new Map<number, Rec>();
   private nextId = 1;
   private grid = new Grid<Rec>();
-  private fixGrid = new Grid<Drawn & { cell: string }>(16);
+  private fixGrid = new Grid<Drawn & { cell: number }>(16);
   private sites: Site[] = [];
   private wakes!: WakeSet<Rec>;
   private ledger = new TheftLedger();
@@ -69,10 +71,14 @@ export class PropsSystem implements System, PropsApi {
   private puddles: Puddle[] = [];
   private offered = new Set<string>();
   private dirty = new Set<Rec>();
+  private ghosts = new Map<Rec, number>();
+  private toppling = new Map<Rec, { ticks: number; x: number; y: number; z: number }>();
   private _held: Rec | null = null;
   private heldT = 0;
   private lastEye = V();
   private lastKnock = 0;
+  /** Somebody has reported the blow being dealt (the npc module does so itself). */
+  private told = false;
   private prevVy = 0;
   private t1 = V(); private t2 = V(); private tq = new THREE.Quaternion(); private tm = new THREE.Matrix4();
   private rand = rng(hash32('props', 1740));
@@ -95,6 +101,7 @@ export class PropsSystem implements System, PropsApi {
     const demo = typeof location !== 'undefined' && new URLSearchParams(location.search).has('props_demo');
     this.dressAnchors(demo ? demoAnchors((x, z) => game.city.heightAt(x, z)) : [...game.city.anchors('stall'), ...game.city.anchors('prop_cluster')]);
     game.events.on('day-started', () => { for (const s of this.sites) s.stale = true; });
+    game.events.on('crime', (e) => { if (e.kind === 'assault') this.told = true; });
     game.events.on('npc-shoved', (e) => this.onStumble(e.npc, e.by));
   }
 
@@ -129,7 +136,7 @@ export class PropsSystem implements System, PropsApi {
     const g = this.game, d = site.d;
     for (const f of d.fixtures) {
       const shape = this.vis.fixture(f.shape);
-      const dr = { p: V().copy(f.at as THREE.Vector3), q: new THREE.Quaternion().setFromAxisAngle(UP, f.rotY), tint: new THREE.Color(...(f.tint ?? [1, 1, 1])), scale: f.scale ?? 1, shape, range: RANGE.large, slots: null, near: false, cell: '', name: f.shape };
+      const dr = { p: V().copy(f.at as THREE.Vector3), q: new THREE.Quaternion().setFromAxisAngle(UP, f.rotY), tint: new THREE.Color(...(f.tint ?? [1, 1, 1])), scale: f.scale ?? 1, shape, range: RANGE.large, slots: null, near: false, cell: -1, name: f.shape };
       site.fixtures.push(dr); this.fixGrid.add(dr);
       if (f.shape === 'awning') site.awning = { drawn: dr, handle: -1, down: false, fall: 0 };
     }
@@ -186,7 +193,7 @@ export class PropsSystem implements System, PropsApi {
   private drop(r: Rec) {
     r.gone = true;
     this.wakes.sleep(r); this.vis.hide(r); this.dirty.delete(r);
-    if (r.cell) this.grid.remove(r);
+    if (r.cell >= 0) this.grid.remove(r);
     this.recs.delete(r.id); r.site?.recs.delete(r);
     if (r.site?.table === r) r.site.table = null;
     if (this._held === r) this._held = null;
@@ -369,6 +376,8 @@ export class PropsSystem implements System, PropsApi {
       if (r) { r.forSale = false; r.claimed = false; r.owner = null; r.site?.recs.delete(r); r.site = null; } // now simply in his hands: not stolen twice
     }
     this.contact(me, vel);
+    if (this.ghosts.size) this.solidAgain(me);
+    for (const [r, t] of this.toppling) { if (!r.body || --t.ticks < 0) this.toppling.delete(r); else r.body.setAngvel(t); }
     this.stepBodies(tick);
     if (tick % 6 === 0) { this.wakes.manage(me, this.grid.around(me.x, me.z, WAKE_RADIUS)); this.offer(g.player.eye); }
     this.watchAwnings(me, vel, dt);
@@ -391,7 +400,7 @@ export class PropsSystem implements System, PropsApi {
     for (const r of [...this.wakes.awake.values()]) {
       const half = r.model.half, wide = r.kind === 'table';
       const rx = r.p.x - me.x, rz = r.p.z - me.z;
-      if (Math.abs(rx) > 1.4 || Math.abs(rz) > 1.4) continue;
+      if (Math.abs(rx) > 2 || Math.abs(rz) > 2) continue;
       const lift = r.p.y - me.y;
       if (lift - half.y > h || lift + half.y < 0.05) continue;
       let gap: number;
@@ -399,26 +408,53 @@ export class PropsSystem implements System, PropsApi {
         const l = this.t1.set(-rx, 0, -rz).applyQuaternion(this.tq.copy(r.q).invert());
         gap = Math.hypot(Math.max(0, Math.abs(l.x) - half.x), Math.max(0, Math.abs(l.z) - half.z));
       } else gap = Math.hypot(rx, rz) - Math.min(half.x, half.z);
-      if (gap > 0.3 + 0.07 || rx * dx + rz * dz < -0.15) continue;
+      // At a run things are met a step early, so that they are already flying when he gets there.
+      const run = speed > PLOUGH;
+      if (gap > 0.3 + 0.07 + (run ? speed * 0.05 : 0) || rx * dx + rz * dz < -0.15) continue;
       this.blame.mark(r.p);
-      if (speed < 3) continue;
+      if (!run || this.ghosts.has(r)) continue; // each thing is bowled over once
+      this.passThrough(r, true);
       const v = r.body!.linvel(), heavy = Math.min(1, 7 / r.spec.mass);
       const want = speed * (0.35 + 0.6 * heavy) * (heavy < 0.5 ? 0.8 : 1);
-      if (v.x * dx + v.z * dz >= want * 0.7) continue;
+      if (!wide && v.x * dx + v.z * dz >= want * 0.9) continue;
       const len = Math.hypot(rx, rz) || 1, side = wide ? 0.1 : 0.45, j = this.jitter;
       const nv = { x: dx * want + (rx / len) * want * side, y: Math.max(v.y, 0) + (0.9 + j() * 1.3) * Math.min(1, heavy * 1.3), z: dz * want + (rz / len) * want * side };
       r.body!.setLinvel(nv); r.pv.set(nv.x, nv.y, nv.z); r.rest = 0; r.woke = this.game.tick;
       // Over it goes: spin about the axis across the way he runs.
-      const s = wide ? 3.6 : 5 + j() * 5;
-      const roll = wide ? j.pick([-1, 1]) * 5.5 : 0; // a table caught on its end twists over sideways
-      if (wide && speed > 5.5) { nv.y = 2.6; r.body!.setLinvel(nv); r.pv.y = nv.y; }
-      r.body!.setAngvel({ x: dz * s + dx * roll, y: j.range(-2, 2), z: -dx * s + dz * roll });
-      if (wide) for (const o of this.onTopOf(r)) { const k = 0.25 + j() * 0.5; o.body?.setLinvel({ x: nv.x * k, y: 1.2 + j() * 1.6, z: nv.z * k }); o.pv.set(nv.x * k, 1.2, nv.z * k); o.rest = 0; }
+      if (wide) {
+        // A table goes over about its long side, away from him; caught on its end, either way.
+        const L = this.t1.set(1, 0, 0).applyQuaternion(r.q), along = dz * L.x - dx * L.z;
+        const turn = (Math.abs(along) > 0.4 ? Math.sign(along) : j.pick([-1, 1])) * 6.5;
+        nv.y = 2.6; r.body!.setLinvel(nv); r.pv.y = nv.y;
+        this.toppling.set(r, { ticks: 15, x: L.x * turn, y: L.y * turn, z: L.z * turn });
+      } else {
+        const s = 5 + j() * 5;
+        r.body!.setAngvel({ x: dz * s, y: j.range(-2, 2), z: -dx * s });
+      }
+      if (wide) for (const o of this.onTopOf(r)) { const k = 0.25 + j() * 0.5; o.body?.setLinvel({ x: nv.x * k, y: 3 + j() * 1.2, z: nv.z * k }); o.pv.set(nv.x * k, 3, nv.z * k); o.rest = 0; o.woke = this.game.tick; this.passThrough(o, true); }
       if (this.game.tick - this.lastKnock > 8) {
         this.lastKnock = this.game.tick;
         this.game.audio.play('thud', { at: r.p, volume: Math.min(1, 0.35 + r.spec.mass * 0.03), pitch: 1.3 - Math.min(0.5, r.spec.mass * 0.02) });
         this.game.events.emit('noise', { at: { x: r.p.x, y: r.p.y, z: r.p.z }, radius: 12, kind: 'crash' });
       }
+    }
+  }
+
+  /**
+   * What a running man bowls over does not stop him: for a moment it touches everything but
+   * him. (DynamicBody has no word for this yet, so it reaches for Rapier's collider and does
+   * without if there is none.)
+   */
+  private passThrough(r: Rec, on: boolean) {
+    const col = (r.body as unknown as { col?: { setCollisionGroups(g: number): void } } | null)?.col;
+    col?.setCollisionGroups((Layer.Prop << 16) | Layer.World | Layer.Prop | (on ? 0 : Layer.Player));
+    if (on) this.ghosts.set(r, this.game.tick); else this.ghosts.delete(r);
+  }
+  private solidAgain(me: Vec3) {
+    for (const [r, t] of this.ghosts) {
+      if (!r.body) { this.ghosts.delete(r); continue; }
+      const clear = Math.hypot(r.p.x - me.x, r.p.z - me.z) > 0.42 + Math.hypot(r.model.half.x, r.model.half.z);
+      if (this.game.tick - t > 25 && clear) this.passThrough(r, false);
     }
   }
 
@@ -484,8 +520,9 @@ export class PropsSystem implements System, PropsApi {
       r.hit.push(n.id);
       const dir = { x: v.x / speed, y: 0, z: v.z / speed }, damage = Math.round(Math.min(35, Math.sqrt(r.spec.mass) * speed * 0.8));
       if (damage >= 5) {
+        this.told = false;
         g.npcs.strike(n.id, damage, dir);
-        g.events.emit('crime', { kind: 'assault', at: { ...n.position }, victim: n.id, what: `${withArticle(r.noun)} thrown at him` });
+        if (!this.told) g.events.emit('crime', { kind: 'assault', at: { ...n.position }, victim: n.id, what: `${withArticle(r.noun)} thrown at him` });
       } else g.npcs.shove(n.id, dir, 1.2);
       this.blame.mark(r.p);
       if (r.breakAt < speed * 1.6) { this.break(r, { x: v.x * 0.25, y: 1, z: v.z * 0.25 }, speed); return true; }
@@ -618,7 +655,7 @@ export class PropsSystem implements System, PropsApi {
     this.vis.reshape(a.drawn, this.vis.fixture('awning_down'));
     if (a.handle >= 0) { g.physics.removeStatic(a.handle); s.solids = s.solids.filter((h) => h !== a.handle); }
     for (const f of s.fixtures) if (['cloth_line', 'fish_line', 'scales'].includes(f.name)) this.vis.hide(f), this.fixGrid.remove(f);
-    s.fixtures = s.fixtures.filter((f) => f.cell !== '');
+    s.fixtures = s.fixtures.filter((f) => f.cell >= 0);
     for (const r of [...this.grid.around(p.x, p.z, 1.8)]) {
       if (r.held || Math.hypot(r.p.x - p.x, r.p.z - p.z) > 1.6 || r.p.y > p.y + 1.6 || !this.wakes.wake(r, p, true)) continue;
       const j = this.jitter, k = Math.min(1, 6 / r.spec.mass), v = { x: j.range(-1.4, 1.4) * k, y: j() * 1.2 * k, z: j.range(-0.6, 1.8) * k };

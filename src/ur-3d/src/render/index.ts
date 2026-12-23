@@ -13,7 +13,8 @@ import { Post } from './post';
 // Before any material compiles, whoever makes it.
 patchChunks();
 
-export const order = 30;
+/** Before the city, so that what it builds has the real materials from the start (main.ts holds this at 15). */
+export const order = 15;
 export function createSystems(): System[] { return [new RenderSystem()]; }
 
 const DEG = 180 / Math.PI;
@@ -34,7 +35,7 @@ export class RenderSystem implements System, LookApi {
   private lastHour = -1; private jump = true;
   private fwd = new THREE.Vector3(); private c = new THREE.Color(); private v2 = new THREE.Vector2(); private size = new THREE.Vector2(-1, -1);
   private pmrem!: THREE.PMREMGenerator; private envScene = new THREE.Scene(); private env: THREE.WebGLRenderTarget | null = null; private envAlt = 1e9; private envAge = 0;
-  private tool = false; private warmed = false; private frames = 0;
+  private tool = false; private warmed = false; private warming: Promise<void> | null = null; private frames = 0;
   private scale = 1; private slow = 0; private fast = 0; private lastDraw = 0;
   private lookMats = new Set<THREE.Material>();
 
@@ -78,24 +79,28 @@ export class RenderSystem implements System, LookApi {
   addSmoke(at: Vec3, opts?: { color?: number; size?: number; rise?: number; density?: number }) { return this.particles.addSmoke(at, opts); }
   setStorm(a: number) { this.stormWant = Math.max(0, Math.min(1, a)); }
 
-  async prewarm() {
-    const g = this.game;
-    this.beforeDraw(1 / 60);
-    await g.renderer.compileAsync(g.scene, g.camera);
+  /** Best called while the loading screen is still up; otherwise it runs at the first update. */
+  prewarm(): Promise<void> {
+    this.warmed = true;
+    return (this.warming ??= (async () => {
+      const g = this.game;
+      g.camera.updateMatrixWorld();
+      this.solve(0); this.beforeDraw(1 / 60);
+      await g.renderer.compileAsync(g.scene, g.camera);
+      this.draw(); // shadow maps, textures and post passes reach the GPU too
+    })());
   }
 
   /**
-   * The city boots before this module and builds with the stub's stand-in materials. Give every
-   * mesh already in the scene the real one, with shadows by kind (`userData.noShadow` opts out),
+   * If anything was built before this module booted it wears the stub's stand-in materials. Give
+   * every mesh already in the scene the real one, with shadows by kind (`userData.noShadow` opts out),
    * and point the stub at this object for anyone who kept a reference to it.
    */
   private adoptScene() {
     const g = this.game, stub = g.look, real = new Map<THREE.Material, THREE.Material>();
     for (const [name, m] of this.lib.all) { const s = stub.material(name as MaterialName); if (s && s !== m) real.set(s, m); }
     const swap = (m: THREE.Material) => real.get(m) ?? m;
-    const drop: THREE.Object3D[] = [];
     g.scene.traverse((o) => {
-      if ((o as THREE.Light).isLight) { drop.push(o); return; }
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       const before = mesh.material;
@@ -105,12 +110,18 @@ export class RenderSystem implements System, LookApi {
       if (!m.transparent && name !== 'shadow_door' && name !== 'flame') o.receiveShadow = true;
       if (!GROUND.has(name) && name !== 'shadow_door' && name !== 'flame' && !m.transparent) o.castShadow = true;
     });
-    for (const o of drop) o.removeFromParent();
     const s = stub as any;
     s.material = (n: MaterialName) => this.material(n);
     s.shadows = (o: THREE.Object3D, a: boolean, b: boolean) => this.shadows(o, a, b);
     s.burst = (k: any, at: Vec3, o: any) => this.burst(k, at, o); s.addLamp = (at: Vec3, o: any) => this.addLamp(at, o); s.addSmoke = (at: Vec3, o: any) => this.addSmoke(at, o);
     s.sunDir = this.sunDir; s.haze = this.haze;
+  }
+
+  /** The key light is chosen by position in the light list, so no one else may add a sun or a fill. */
+  private dropForeignLights() {
+    const drop: THREE.Object3D[] = [];
+    this.game.scene.traverse((o) => { const l = o as THREE.DirectionalLight & THREE.HemisphereLight; if ((l.isDirectionalLight || l.isHemisphereLight) && l.parent !== this.lights.group) drop.push(o); });
+    for (const o of drop) { console.warn('render: removed a light that belongs to another module: ' + (o.name || o.type)); o.removeFromParent(); }
   }
 
   private configure() {
@@ -129,8 +140,9 @@ export class RenderSystem implements System, LookApi {
     if (this.lastHour >= 0 && d > 0.1 && d < 23.9) this.jump = true;
     this.lastHour = h;
     this.time += dt;
+    if (this.frames++ === 0) { this.dropForeignLights(); this.game.scene.background = null; }
     this.solve(dt);
-    if (!this.warmed && !this.tool && ++this.frames > 1) { this.warmed = true; void this.prewarm(); }
+    if (!this.warmed && !this.tool && this.frames > 1) void this.prewarm();
   }
 
   /** Sun, moon and the colours of the hour → uniforms and lights. */
@@ -147,7 +159,7 @@ export class RenderSystem implements System, LookApi {
     this.night = smooth(3, -6, alt); this.day = smooth(-2, 8, alt);
     this.moonlight = full * moonUp;
     // Air thick enough to show the light: most when the sun is low, a little by the moon.
-    this.dust = alt > -2 ? 0.0030 + 0.0065 * smooth(30, 4, alt) : 0.006;
+    this.dust = alt > -2 ? 0.0030 + 0.0065 * smooth(30, 4, alt) : alt > -16 ? 0 : 0.006;
     const moonK = this.moonlight * dark;
 
     // Key light: the sun, then nothing for a while, then the moon.
@@ -166,8 +178,9 @@ export class RenderSystem implements System, LookApi {
     put(0, G.zenith.r, G.zenith.g, G.zenith.b, G.density);
     put(1, G.horizon.r, G.horizon.g, G.horizon.b, st > 0.3 ? 1 / 400 : 1 / 95);
     put(2, G.glow.r, G.glow.g, G.glow.b, 0.985);
-    const L = alt > -9 ? s.sun.dir : s.moon.dir;
-    put(3, L.x, L.y, L.z, alt > -9 ? 1 : 0);
+    // The afterglow follows the sun down; only when it is quite gone does the moon take this slot.
+    const L = alt > -16 ? s.sun.dir : s.moon.dir;
+    put(3, L.x, L.y, L.z, smooth(-16, -9, alt));
     put(4, hx / hl, hz / hl, belt, this.time);
     put(5, s.moon.dir.x, s.moon.dir.y, s.moon.dir.z, moonK);
     put(6, this.keyCol.r * this.keyI / Math.PI, this.keyCol.g * this.keyI / Math.PI, this.keyCol.b * this.keyI / Math.PI, wind);

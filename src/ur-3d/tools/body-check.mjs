@@ -23,9 +23,10 @@ const r = await page.evaluate(async () => {
   for (const [z, l] of [[320, 1], [350, 2], [420, 3], [700, -1]]) { g.camera.position.z = z; tick(2); ok(`level at ${z - 300} m`, b.level === l, b.level); }
   g.camera.position.z = 305;
   // steady walk: the planted foot must not slide
-  b.setAnim('walk'); let z = 300; const J = 29, R = B.data.rigs.m.rest, foot = () => { const o = b.row * 53 * 12 + J * 12, q = B.pose; return [4, 8].map((r) => q[o + r] * R[J * 3] + q[o + r + 1] * R[J * 3 + 1] + q[o + r + 2] * R[J * 3 + 2] + q[o + r + 3]); };
-  let slide = 0, m = 0, last = null; for (let k = 0; k < 240; k++) { z += 1.3 / 60; b.setTransform(0, 0, z, Math.PI); tick(1); const [y, f] = foot(), w = z + f * b.spec.scale; if (k > 90 && last && y < 0.035) { slide += Math.abs(w - last); m++; } last = y < 0.035 ? w : null; }
+  b.setAnim('walk'); let z = 300; const R = B.data.rigs.m.rest, foot = (J) => { const o = b.row * 53 * 12 + J * 12, q = B.pose; return [4, 8].map((r) => q[o + r] * R[J * 3] + q[o + r + 1] * R[J * 3 + 1] + q[o + r + 2] * R[J * 3 + 2] + q[o + r + 3]); };
+  let slide = 0, m = 0, low = 1, last = null, side = 0; for (let k = 0; k < 240; k++) { z += 1.3 / 60; b.setTransform(0, 0, z, Math.PI); tick(1); const l = foot(29), r = foot(33), s = l[0] < r[0] ? 1 : 2, f = s === 1 ? l : r, w = z + f[1] * b.spec.scale; if (k > 90) { low = Math.min(low, f[0]); if (last !== null && s === side) { slide += Math.abs(w - last); m++; } } last = w; side = s; }
   ok('planted foot slides under 0.35 m/s', m > 10 && (slide / m) * 60 < 0.35, ((slide / Math.max(1, m)) * 60).toFixed(3) + ' m/s over ' + m);
+  ok('feet stay out of the ground', low > -0.03, low.toFixed(3));
   // come and go
   const free = B.freeRows.length; for (let round = 0; round < 3; round++) { const L = []; for (let k = 0; k < 60; k++) { const c = B.create({ sex: k % 2 ? 'f' : 'm', age: 'adult' }, k); c.setTransform((k % 10) - 5, 0, 300 - k / 10, 0); L.push(c); } tick(3); L.forEach((c) => c.dispose()); tick(1); }
   ok('rows come back', B.freeRows.length === free, `${B.freeRows.length}/${free}`); ok('parts come back', B.near.mesh.instanceCount === b.insts.length, B.near.mesh.instanceCount);

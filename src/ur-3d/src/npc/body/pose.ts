@@ -182,10 +182,10 @@ export class Poser {
     // bend = shin * inverse(thigh)
     let r0 = w * a + x * g + y * d - z * b, r1 = w * b - x * d + y * g + z * a, r2 = w * d + x * b - y * a + z * g, r3 = w * g - x * a - y * b - z * d;
     if (r3 < 0) { r0 = -r0; r1 = -r1; r2 = -r2; r3 = -r3; }
-    const an = 2 * Math.acos(Math.min(1, r3)), over = an - 0.3;
+    const an = 2 * Math.acos(Math.min(1, r3)), over = an - 0.4;
     if (over <= 0) return;
     const n = Math.hypot(r0, r1, r2) || 1;
-    axis(r0 / n, r1 / n, r2 / n, -over * 0.62, q1);
+    axis(r0 / n, r1 / n, r2 / n, -over * 0.5, q1);
     for (let k = 1; k < 4; k++) pre(q1, Q, (thigh + k) * 4);
   }
 

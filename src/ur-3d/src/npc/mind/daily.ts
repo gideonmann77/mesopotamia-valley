@@ -233,7 +233,7 @@ function placeNow(s: NpcSystem, a: Agent, h: number): string | undefined {
 }
 
 function sched(a: Agent, at: string | undefined): Sched {
-  return { at, role: a.role, sex: a.looks.sex, age: a.looks.age, hours: a.data?.hours, seed: a.seed };
+  return { at, bystander: a.role === 'priest' && a.file < 0, role: a.role, sex: a.looks.sex, age: a.looks.age, hours: a.data?.hours, seed: a.seed };
 }
 
 function whereNow(s: NpcSystem, a: Agent): Where {
@@ -279,8 +279,8 @@ function chooseStop(s: NpcSystem, a: Agent): Stop {
       const l = s.processionWay();
       if (l.length < 2) return visit(s, a);
       // Muster at the head of the way, then walk it in file: each starts a little after the one before.
-      if (leg === 0) return stop(s.places.spot(l[0]!.x, l[0]!.z, a.id % 7), 'pray', 'idle', 0);
-      return stop(l[leg % l.length]!, 'pray', 'idle', 6 + (a.id % 9) * 1.3, { speed: 0.95 });
+      if (leg === 0) return stop(s.places.spot(l[0]!.x, l[0]!.z, a.file % 10), 'pray', 'idle', 0);
+      return stop(l[leg % l.length]!, 'pray', 'idle', 8, { speed: 0.95 });
     }
     case 'home': return stop(a.home, 'idle', 'sleeping', 1e9, { indoors: true });
     default: return visit(s, a);
@@ -353,7 +353,7 @@ function plan(s: NpcSystem, a: Agent) {
   }
   if (!a.stop) setStop(a, chooseStop(s, a));
   if (a.phase === 'do' && s.now >= a.until) {
-    if (a.where === 'procession' && a.leg === 1 && s.game.clock.hour < 17.75) { a.until = s.now + 1; return; }
+    if (a.where === 'procession' && a.leg === 1 && s.game.clock.hour < 17.4 + a.file * 0.03) { a.until = s.now + 1; return; }
     nextStop(s, a);
   }
 }
@@ -369,6 +369,7 @@ function arrive(s: NpcSystem, a: Agent) {
 export function tickDay(s: NpcSystem, a: Agent, dt: number) {
   if (a.onRoof) return comeDown(s, a, dt);
   plan(s, a);
+  if (a.where === 'procession' && a.d2 < 400) s.bark(a, L.HYMN, 0, true, 40);
   const st = a.stop!, p = a.position;
   const dx = st.x - p.x, dz = st.z - p.z, d = Math.hypot(dx, dz);
   if (a.phase === 'do') {
@@ -377,7 +378,6 @@ export function tickDay(s: NpcSystem, a: Agent, dt: number) {
     if (d > 0.45) steer(s, a, st.x, st.z, 0.7, dt); else stand(s, a, dt, st.face);
     if (a.post?.kind === 'stall' && a.where === 'work') callWares(s, a);
     else if (a.role === 'beggar' && a.d2 < 36) s.bark(a, L.BEG, 0, false, 25);
-    else if (a.where === 'procession' && a.d2 < 400) s.bark(a, L.HYMN, 0, true, 20);
     return;
   }
   a.state = 'walking'; a.pose = 'idle';

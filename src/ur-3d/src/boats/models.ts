@@ -234,12 +234,17 @@ export class Wake {
   readonly mesh: THREE.Mesh;
   private pts: { x: number; z: number; y: number; nx: number; nz: number; v: number; age: number }[] = [];
   private readonly max = 40;
+  /** Across the wake: place (share of the half width) and strength. Two soft arms with a little churn between. */
+  private static readonly ACROSS: readonly (readonly [number, number])[] = [[-1, 0], [-0.78, 1], [-0.45, 0.2], [0.45, 0.2], [0.78, 1], [1, 0]];
   constructor() {
-    const g = new THREE.BufferGeometry(), idx: number[] = [];
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.max * 4 * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.max * 4 * 4), 4));
-    for (let i = 0; i < this.max - 1; i++) for (let k = 0; k < 3; k++) { const a = i * 4 + k; idx.push(a, a + 4, a + 1, a + 1, a + 4, a + 5); }
+    const g = new THREE.BufferGeometry(), idx: number[] = [], m = Wake.ACROSS.length, up = new Float32Array(this.max * m * 3);
+    for (let i = 1; i < up.length; i += 3) up[i] = 1;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.max * m * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.max * m * 4), 4));
+    for (let i = 0; i < this.max - 1; i++) for (let k = 0; k < m - 1; k++) { const a = i * m + k; idx.push(a, a + m, a + 1, a + 1, a + m, a + m + 1); }
     g.setIndex(idx);
-    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    // Lit, so that it does not glow at night.
+    this.mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = 3;
   }
   step(dt: number, at: { x: number; z: number; y: number; yaw: number; speed: number } | null) {
@@ -253,10 +258,12 @@ export class Wake {
     const P = this.mesh.geometry.attributes.position as THREE.BufferAttribute, C = this.mesh.geometry.attributes.color as THREE.BufferAttribute, n = this.pts.length;
     this.mesh.visible = n > 1;
     if (n < 2) return;
+    const m = Wake.ACROSS.length;
     this.pts.forEach((p, i) => {
-      const w = 0.35 + p.age * 0.55, a = 0.3 * p.v * Math.max(0, 1 - p.age / 4) * Math.min(1, i / 2);
-      [-w, -w * 0.72, w * 0.72, w].forEach((s, k) => { P.setXYZ(i * 4 + k, p.x + p.nx * s, p.y + 0.02, p.z + p.nz * s); C.setXYZW(i * 4 + k, 0.85, 0.9, 0.86, k === 1 || k === 2 ? a : 0); });
+      // Fades in behind the stern, out with age and toward the oldest end.
+      const w = 0.35 + p.age * 0.5, a = 0.2 * p.v * Math.min(1, p.age / 0.5) * Math.max(0, 1 - p.age / 4) * Math.min(1, i / 4);
+      Wake.ACROSS.forEach(([s, f], k) => { P.setXYZ(i * m + k, p.x + p.nx * s * w, p.y + 0.02, p.z + p.nz * s * w); C.setXYZW(i * m + k, 0.85, 0.9, 0.86, a * f); });
     });
-    P.needsUpdate = C.needsUpdate = true; this.mesh.geometry.setDrawRange(0, (n - 1) * 18);
+    P.needsUpdate = C.needsUpdate = true; this.mesh.geometry.setDrawRange(0, (n - 1) * (m - 1) * 6);
   }
 }

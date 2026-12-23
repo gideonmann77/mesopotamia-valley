@@ -1,3 +1,4 @@
+import { sin as msin, cos as mcos, atan2 as matan2 } from './maths';
 import type { Building, BuildingKind, DistrictId, WaterBody } from '../../core/api';
 import type { Rng } from '../../core/rng';
 import { inside, p, rectOverlap, type P, type Rect } from './geom';
@@ -41,7 +42,7 @@ export function monuments(): Site[] {
 /** Gate towers stand in pairs along the wall, either side of the way through. */
 export function gates(): Site[] {
   const pair = (at: P, gap: number, along: number, thick: number, height: number, out = 0): Rect[] => {
-    const [a, q, b] = acrossWall(at, 1), nx = (b!.x - a!.x) / 2, nz = (b!.z - a!.z) / 2, tx = -nz, tz = nx, rot = -Math.atan2(tz, tx);
+    const [a, q, b] = acrossWall(at, 1), nx = (b!.x - a!.x) / 2, nz = (b!.z - a!.z) / 2, tx = -nz, tz = nx, rot = -matan2(tz, tx);
     void height;
     return [-1, 1].map((s) => ({ x: q!.x + tx * s * (gap / 2 + along / 2) - nx * out, z: q!.z + tz * s * (gap / 2 + along / 2) - nz * out, hx: along / 2, hz: thick / 2, rot }));
   };
@@ -78,7 +79,7 @@ export function countrySites(water: readonly WaterBody[], r: Rng, blocked: (x: R
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + r.range(-0.3, 0.3), d = spread * r.range(0.45, 1);
       const reed = kind === 'reed_hut';
-      put(p(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d), reed ? r.range(3, 5.5) : r.range(2.6, 4), reed ? r.range(1.8, 2.6) : r.range(2.4, 3.4), r.range(-0.5, 0.5) + (reed ? 0.4 : 0), { kind, district, name, height: reed ? 2.8 : 2.8 });
+      put(p(c.x + mcos(a) * d, c.z + msin(a) * d), reed ? r.range(3, 5.5) : r.range(2.6, 4), reed ? r.range(1.8, 2.6) : r.range(2.4, 3.4), r.range(-0.5, 0.5) + (reed ? 0.4 : 0), { kind, district, name, height: reed ? 2.8 : 2.8 });
     }
   };
   hamlet(p(1030, 212), 14, 34, 'fields', 'hut', 'A field hand\'s hut');

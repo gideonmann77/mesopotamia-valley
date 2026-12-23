@@ -12,26 +12,65 @@ const TINT: Partial<Record<Building['kind'], number>> = {
   chapel: 0xf2d6c8, tavern: 0xf4dcc4, shop: 0xf8e8cc, temple: 0xead2b6, ziggurat: 0xd9a583, storehouse: 0xe2d2bc, ruin: 0xc4bcae, workshop: 0xead2b8, reed_hut: 0xf4e8b8, hut: 0xf0e0c0, gatehouse: 0xd8c4a4, barracks: 0xdcc6b4, school: 0xfff6e4,
 };
 
-export function buildPlaceholders(game: Game, city: City): THREE.Group {
-  const group = new THREE.Group(); group.name = 'city:placeholders';
-  interface Bin { pos: number[]; nor: number[]; col: number[]; ix: number[] }
-  const bins = new Map<string, Bin>(), color = new THREE.Color();
-  const box = (x: number, z: number, hx: number, hz: number, rot: number, y0: number, y1: number, tint: number, shade: number, tag: { building?: number; part: string; surface: Surface }) => {
-    const key = `${Math.floor(x / 128)},${Math.floor(z / 128)}`;
-    let b = bins.get(key); if (!b) bins.set(key, (b = { pos: [], nor: [], col: [], ix: [] }));
-    const c = Math.cos(rot), s = Math.sin(rot), P = (ox: number, oz: number) => [x + ox * c + oz * s, z - ox * s + oz * c] as const;
-    const k = [P(-hx, -hz), P(hx, -hz), P(hx, hz), P(-hx, hz)];
-    color.set(tint).multiplyScalar(shade);
-    const face = (v: number[][], n: number[], f: number) => {
-      const o = b!.pos.length / 3;
-      for (const q of v) { b!.pos.push(q[0]!, q[1]!, q[2]!); b!.nor.push(n[0]!, n[1]!, n[2]!); b!.col.push(color.r * f, color.g * f, color.b * f); }
-      b!.ix.push(o, o + 1, o + 2, o, o + 2, o + 3);
-    };
-    const N = [[-s, -c], [c, -s], [s, c], [-c, s]];
-    for (let i = 0; i < 4; i++) { const p = k[i]!, q = k[(i + 1) % 4]!; face([[q[0], y0, q[1]], [p[0], y0, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]]], [N[i]![0]!, 0, N[i]![1]!], 1); }
-    face([[k[0]![0], y1, k[0]![1]], [k[3]![0], y1, k[3]![1]], [k[2]![0], y1, k[2]![1]], [k[1]![0], y1, k[1]![1]]], [0, 1, 0], 0.93);
-    game.physics.addStaticBox({ x, y: (y0 + y1) / 2, z }, { x: hx, y: (y1 - y0) / 2, z: hz }, rot, { layer: Layer.World, ...tag });
-  };
+interface Box { x: number; z: number; hx: number; hz: number; rot: number; y0: number; y1: number; tint: number; shade: number; owner: number; handle: number }
+/** Owner of the stand-in wall's boxes; buildings own theirs by id. */
+const WALL_OWNER = -1;
+
+/** The stand-ins, kept box by box so that each building can be taken away on its own. */
+export class Placeholders {
+  readonly group = new THREE.Group();
+  private cells = new Map<string, { boxes: Box[]; mesh: THREE.Mesh | null }>();
+
+  constructor(private game: Game, city: City) {
+    this.group.name = 'city:placeholders';
+    layBoxes(city, (box, tag) => {
+      const handle = game.physics.addStaticBox({ x: box.x, y: (box.y0 + box.y1) / 2, z: box.z }, { x: box.hx, y: (box.y1 - box.y0) / 2, z: box.hz }, box.rot, { layer: Layer.World, ...tag });
+      const key = `${Math.floor(box.x / 128)},${Math.floor(box.z / 128)}`;
+      let c = this.cells.get(key); if (!c) this.cells.set(key, (c = { boxes: [], mesh: null }));
+      c.boxes.push({ ...box, handle });
+    });
+    for (const c of this.cells.values()) this.draw(c);
+    game.scene.add(this.group);
+  }
+
+  /** Remove the boxes whose owner is accepted, redrawing only the cells that held any. */
+  release(gone: (owner: number) => boolean) {
+    for (const [key, c] of this.cells) {
+      const keep: Box[] = [];
+      for (const b of c.boxes) if (gone(b.owner)) this.game.physics.removeStatic(b.handle); else keep.push(b);
+      if (keep.length === c.boxes.length) continue;
+      c.boxes = keep; this.draw(c);
+      if (!keep.length) this.cells.delete(key);
+    }
+  }
+  releaseWall() { this.release((o) => o === WALL_OWNER); }
+
+  private draw(c: { boxes: Box[]; mesh: THREE.Mesh | null }) {
+    if (c.mesh) { c.mesh.removeFromParent(); c.mesh.geometry.dispose(); c.mesh = null; }
+    if (!c.boxes.length) return;
+    const pos: number[] = [], nor: number[] = [], col: number[] = [], ix: number[] = [], color = new THREE.Color();
+    for (const { x, z, hx, hz, rot, y0, y1, tint, shade } of c.boxes) {
+      const cs = Math.cos(rot), s = Math.sin(rot), P = (ox: number, oz: number) => [x + ox * cs + oz * s, z - ox * s + oz * cs] as const;
+      const k = [P(-hx, -hz), P(hx, -hz), P(hx, hz), P(-hx, hz)], N = [[-s, -cs], [cs, -s], [s, cs], [-cs, s]];
+      color.set(tint).multiplyScalar(shade);
+      const face = (v: number[][], n: number[], f: number) => {
+        const o = pos.length / 3;
+        for (const q of v) { pos.push(q[0]!, q[1]!, q[2]!); nor.push(n[0]!, n[1]!, n[2]!); col.push(color.r * f, color.g * f, color.b * f); }
+        ix.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      };
+      for (let i = 0; i < 4; i++) { const p = k[i]!, q = k[(i + 1) % 4]!; face([[q[0], y0, q[1]], [p[0], y0, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]]], [N[i]![0]!, 0, N[i]![1]!], 1); }
+      face([[k[0]![0], y1, k[0]![1]], [k[3]![0], y1, k[3]![1]], [k[2]![0], y1, k[2]![1]], [k[1]![0], y1, k[1]![1]]], [0, 1, 0], 0.93);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix);
+    const m = new THREE.Mesh(g, this.game.look.material('plaster')); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false;
+    this.group.add(m); c.mesh = m;
+  }
+}
+
+function layBoxes(city: City, put: (b: Omit<Box, 'handle'>, tag: { building?: number; part: string; surface: Surface }) => void) {
+  const box = (x: number, z: number, hx: number, hz: number, rot: number, y0: number, y1: number, tint: number, shade: number, tag: { building?: number; part: string; surface: Surface }) =>
+    put({ x, z, hx, hz, rot, y0, y1, tint, shade, owner: tag.building ?? WALL_OWNER }, tag);
   for (const b of city.plan.buildings) {
     const tint = TINT[b.kind] ?? 0xffffff, shade = 0.88 + ((b.seed >>> 4) % 100) / 420, y0 = b.baseY - 1.6, y1 = b.baseY + b.height;
     const tag = { building: b.id, part: 'wall', surface: (b.kind === 'ziggurat' ? 'bakedbrick' : 'mudbrick') as Surface };
@@ -56,23 +95,11 @@ export function buildPlaceholders(game: Game, city: City): THREE.Group {
     if (b.loft) at(b.loft.ox, b.loft.oz, b.loft.hx, b.loft.hz, y1, y1 + b.loft.height);
   }
   // Warad-Sîn's wall on the crest, open at gates, breaches and water.
-  const { line, gates, breaches } = city.plan.wall;
-  line.forEach((a, i) => {
-    const b = line[(i + 1) % line.length]!, L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.round(L / 5), rot = -Math.atan2(b.z - a.z, b.x - a.x);
+  for (const w of city.wallRuns) {
+    const L = Math.hypot(w.b.x - w.a.x, w.b.z - w.a.z), n = Math.max(1, Math.round(L / 5)), rot = -Math.atan2(w.b.z - w.a.z, w.b.x - w.a.x);
     for (let k = 0; k < n; k++) {
-      const t = (k + 0.5) / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
-      if (gates.some((g) => Math.hypot(g.x - x, g.z - z) < g.width / 2 + (g.id === 'great_gate' ? 9 : 3)) || breaches.some((g) => Math.hypot(g.x - x, g.z - z) < g.width / 2 + 2)) continue;
-      const y = city.ground.height(x, z);
-      box(x, z, L / n / 2 + 0.05, 1.75, rot, y - 1, y + 5, 0xf0dfc4, 0.95, { part: 'city_wall', surface: 'mudbrick' });
+      const t = (k + 0.5) / n, x = w.a.x + (w.b.x - w.a.x) * t, z = w.a.z + (w.b.z - w.a.z) * t, y = city.ground.height(x, z);
+      box(x, z, L / n / 2 + 0.05, w.thickness / 2, rot, y - 1, y + w.height, 0xf0dfc4, 0.95, { part: 'city_wall', surface: 'mudbrick' });
     }
-  });
-  const material = game.look.material('plaster');
-  for (const b of bins.values()) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3)); g.setIndex(b.ix);
-    const m = new THREE.Mesh(g, material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false;
-    group.add(m);
   }
-  game.scene.add(group);
-  return group;
 }

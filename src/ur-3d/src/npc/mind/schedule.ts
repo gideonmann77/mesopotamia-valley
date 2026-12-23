@@ -12,6 +12,8 @@ export interface Sched {
   seed: number;
   /** Where version 1's schedule has him this watch: 'home', 'away' or a place; undefined = no schedule. */
   at?: string;
+  /** A priest who does not walk in the evening procession. */
+  bystander?: boolean;
 }
 
 const DEFAULT_HOURS: Partial<Record<NpcRole, [number, number]>> = {
@@ -38,7 +40,7 @@ export function whereabouts(p: Sched, hour: number, day: number): Where {
   const j = draw(p, day, 'jitter') - 0.5;
   const work = p.at === undefined ? workHours(p) : null;
   if (p.at === 'away') return 'home';
-  if (p.role === 'priest' && between(hour, 17.5, 18.9)) return 'procession';
+  if (p.role === 'priest' && between(hour, 16.4, 18.9) && !p.bystander) return 'procession';
   if (p.at !== undefined && p.at !== 'home') return 'work';
   const onDuty = p.role === 'watch' || p.role === 'soldier';
   if (work && between(hour, (work[0] + j * 0.4 + 24) % 24, (work[1] + j * 0.6 + 24) % 24)) {

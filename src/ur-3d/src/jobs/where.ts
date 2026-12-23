@@ -1,0 +1,167 @@
+import type { Building, CityApi, Game, Vec2, Vec3 } from '../core/api';
+
+/** Places worked out from the plan at run time: no job holds a coordinate. */
+
+export const flat = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.z - b.z);
+export const far3 = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+/** The yaw that looks from a to b. */
+export const yawTo = (a: Vec2, b: Vec2) => Math.atan2(-(b.x - a.x), -(b.z - a.z));
+
+/** The nearest open ground to a point; `k` spreads several people round it. */
+export function spot(city: CityApi, p: Vec2, k = 0): Vec3 {
+  for (let ring = 0; ring < 12; ring++) {
+    const r = k ? 1.1 + ring * 0.6 : ring * 0.7, n = r === 0 ? 1 : 10;
+    for (let i = 0; i < n; i++) {
+      const w = ((i * 3 + k * 7) % 10) * (Math.PI / 5), x = p.x + Math.cos(w) * r, z = p.z + Math.sin(w) * r;
+      if (city.walkable(x, z)) return { x, y: city.heightAt(x, z), z };
+    }
+  }
+  const n = city.nearestNode(p.x, p.z);
+  return { x: n.x, y: city.heightAt(n.x, n.z), z: n.z };
+}
+
+/** In front of a place's door, or at the place itself when it is open ground. */
+export function door(g: Game, place: string, k = 0): Vec3 {
+  const at = g.city.place(place);
+  if (at) return spot(g.city, at.anchor, k);
+  const l = g.city.landmark(place.replace(/^place\./, ''));
+  if (l) return spot(g.city, l, k);
+  const h = g.city.plan.buildings[g.city.plan.home];
+  return spot(g.city, h ?? g.city.plan.start, k);
+}
+
+const world = (b: Building, ox: number, oz: number): Vec2 => ({
+  x: b.x + ox * Math.cos(b.rot) + oz * Math.sin(b.rot), z: b.z - ox * Math.sin(b.rot) + oz * Math.cos(b.rot),
+});
+
+/**
+ * A spot inside a building: in its court if it has one, else on its roof. `ox`, `oz` in -1..1
+ * across the court. The floor is asked of the physics when it is near enough to be built.
+ */
+export function court(g: Game, b: Building, ox = 0, oz = 0): Vec3 {
+  const c = b.court, q = c ? world(b, c.ox + ox * Math.max(0, c.hx - 0.7), c.oz + oz * Math.max(0, c.hz - 0.7)) : world(b, ox * b.hx * 0.5, oz * b.hz * 0.5);
+  return { ...q, y: floor(g, q, c ? b.baseY : b.baseY + b.height, b.baseY + b.height + 2.5) };
+}
+
+/** What one would stand on at (x, z), looking down from `from`; `guess` while nothing is built there. */
+export function floor(g: Game, q: Vec2, guess: number, from: number): number {
+  if (flat(q, g.player.position) > 45) return guess;
+  const hit = g.physics.raycast?.({ x: q.x, y: from, z: q.z }, { x: 0, y: -1, z: 0 }, from - guess + 1.5, 1 /* Layer.World */);
+  return hit ? hit.point.y : guess;
+}
+
+/** The way through the streets, ends included. */
+export function way(city: CityApi, from: Vec3, to: Vec3): Vec3[] {
+  const p = city.findPath(from, to)?.points;
+  if (!p || p.length < 2) return [{ ...from }, { ...to }];
+  const last = p[p.length - 1]!;
+  return flat(last, to) > 0.5 ? [...p, { ...to }] : p;
+}
+export function ways(city: CityApi, ...stops: Vec3[]): Vec3[] {
+  const out: Vec3[] = [];
+  for (let i = 1; i < stops.length; i++) out.push(...way(city, stops[i - 1]!, stops[i]!).slice(i > 1 ? 1 : 0));
+  return out;
+}
+
+export function lengthOf(p: Vec3[]): number { let l = 0; for (let i = 1; i < p.length; i++) l += flat(p[i - 1]!, p[i]!); return l; }
+
+/** The point `d` metres along a way, and which way it runs there. */
+export function along(p: Vec3[], d: number): Vec3 & { yaw: number } {
+  let left = Math.max(0, d);
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1]!, b = p[i]!, l = flat(a, b);
+    if (left <= l || i === p.length - 1) {
+      const t = l < 1e-6 ? 1 : Math.min(1, left / l);
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, yaw: l < 1e-6 ? 0 : yawTo(a, b) };
+    }
+    left -= l;
+  }
+  return { ...p[0]!, yaw: 0 };
+}
+
+export function nearestBuilding(city: CityApi, p: Vec2, test: (b: Building) => boolean): Building | null {
+  let best: Building | null = null, bd = Infinity;
+  for (const b of city.plan.buildings) { const d = flat(b, p); if (d < bd && test(b)) { bd = d; best = b; } }
+  return best;
+}
+
+/** Outside and inside of the breach nearest a point: through the wall and down to the ditch. */
+export function breach(city: CityApi, near: Vec2): { inside: Vec3; outside: Vec3 } | null {
+  const l = [...city.plan.wall.breaches].sort((a, b) => flat(a, near) - flat(b, near))[0];
+  if (!l) return null;
+  const n = city.plan.wall.line; // the centre of the city is near enough the mean of its wall
+  const c = { x: n.reduce((s, q) => s + q.x, 0) / (n.length || 1), z: n.reduce((s, q) => s + q.z, 0) / (n.length || 1) };
+  const d = flat(l, c) || 1, ux = (l.x - c.x) / d, uz = (l.z - c.z) / d;
+  return { inside: spot(city, { x: l.x - ux * 22, z: l.z - uz * 22 }), outside: spot(city, { x: l.x + ux * 22, z: l.z + uz * 22 }) };
+}
+
+/**
+ * A run over the roofs from a roof: a way of one-metre steps that leaps at least one gap and
+ * ends `min`–`max` metres on, with a neighbour's court at its foot if there is one.
+ */
+export interface RoofRun { points: Vec3[]; leaps: number; end: Building | null }
+export function roofRun(city: CityApi, from: Vec3, min = 35, max = 75): RoofRun | null {
+  const R = max + 6, W = 2 * R + 1, start = city.buildingAt(from.x, from.z);
+  const ys = new Float32Array(W * W).fill(NaN), at = (i: number, j: number) => ({ x: from.x + (i - R), z: from.z + (j - R) });
+  const roof = (i: number, j: number): number => {
+    if (i < 0 || j < 0 || i >= W || j >= W) return -Infinity;
+    const k = i * W + j;
+    if (Number.isNaN(ys[k]!)) {
+      const { x, z } = at(i, j), b = city.buildingAt(x, z), y = city.topAt(x, z);
+      const B = b >= 0 ? city.plan.buildings[b]! : null;
+      ys[k] = B && !B.ruined && B.access !== 'sacred' && y > B.baseY + 2 ? y : -Infinity;
+    }
+    return ys[k]!;
+  };
+  const cost = new Float32Array(W * W).fill(Infinity), prev = new Int32Array(W * W).fill(-1), leap = new Uint8Array(W * W);
+  const heap: [number, number][] = [], push = (c: number, k: number) => {
+    let i = heap.length; heap.push([c, k]);
+    while (i > 0) { const p = (i - 1) >> 1; if (heap[p]![0] <= heap[i]![0]) break; [heap[p], heap[i]] = [heap[i]!, heap[p]!]; i = p; }
+  }, pop = () => {
+    const top = heap[0]!, last = heap.pop()!;
+    if (heap.length) { heap[0] = last; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[i]![0] <= heap[c]![0]) break; [heap[c], heap[i]] = [heap[i]!, heap[c]!]; i = c; } }
+    return top;
+  };
+  const s = R * W + R;
+  if (!(roof(R, R) > -Infinity)) return null;
+  cost[s] = 0; push(0, s);
+  let best = -1, score = -Infinity;
+  while (heap.length) {
+    const [c, k] = pop();
+    if (c > cost[k]! + 1e-3) continue;
+    const i = Math.floor(k / W), j = k % W, y = roof(i, j), p = at(i, j), d = Math.hypot(i - R, j - R);
+    if (c > max * 1.6) break;
+    if (d >= min * 0.6 && c >= min && c <= max && leap[k]) {
+      const b = city.plan.buildings[city.buildingAt(p.x, p.z)]!;
+      const open = b.court && b.id !== start && Math.min(b.court.hx, b.court.hz) > 1.2 ? 1 : 0;
+      const q = open * 40 + Math.min(leap[k]!, 2) * 12 - Math.abs(c - (min + max) / 2) * 0.3 + d * 0.2;
+      if (q > score) { score = q; best = k; }
+    }
+    for (let a = 0; a < 8; a++) {
+      const dx = [1, 1, 0, -1, -1, -1, 0, 1][a]!, dz = [0, 1, 1, 1, 0, -1, -1, -1][a]!, L = Math.hypot(dx, dz);
+      const go = (n: number, extra: number, jump: number) => {
+        const ii = i + dx * n, jj = j + dz * n, y2 = roof(ii, jj);
+        if (!(y2 > -Infinity) || Math.abs(y2 - y) > (jump ? 0.7 : 0.9)) return false;
+        const kk = ii * W + jj, nc = c + n * L + extra + Math.abs(y2 - y) * 2;
+        if (nc < cost[kk]! - 1e-3) { cost[kk] = nc; prev[kk] = k; leap[kk] = Math.min(9, leap[k]! + jump); push(nc, kk); }
+        return true;
+      };
+      if (go(1, 0, 0)) continue;
+      // Over a lane: from the edge to the other side, no farther than a man can jump.
+      for (let n = 2; n * L <= 4.3; n++) { if (roof(i + dx * (n - 1), j + dz * (n - 1)) > y + 0.5) break; if (go(n, 3, 1)) break; }
+    }
+  }
+  if (best < 0) return null;
+  const cells: number[] = [];
+  for (let k = best; k >= 0; k = prev[k]!) cells.push(k);
+  cells.reverse();
+  const pts = cells.map((k) => { const i = Math.floor(k / W), j = k % W; return { ...at(i, j), y: roof(i, j) }; });
+  // Leave out what lies on a straight and level stretch.
+  const points = pts.filter((q, i) => {
+    const a = pts[i - 1], b = pts[i + 1];
+    if (!a || !b) return true;
+    return Math.abs((q.x - a.x) - (b.x - q.x)) > 0.01 || Math.abs((q.z - a.z) - (b.z - q.z)) > 0.01 || Math.abs(q.y - a.y) > 0.01 || Math.abs(b.y - q.y) > 0.01;
+  });
+  const e = points[points.length - 1]!, end = city.plan.buildings[city.buildingAt(e.x, e.z)] ?? null;
+  return { points, leaps: leap[best]!, end };
+}

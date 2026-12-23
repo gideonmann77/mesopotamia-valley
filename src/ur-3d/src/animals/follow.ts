@@ -19,3 +19,12 @@ export function followStep(p: { x: number; z: number; yaw: number }, f: Follow, 
   p.x += -Math.sin(p.yaw) * v * dt; p.z += -Math.cos(p.yaw) * v * dt;
   return v;
 }
+
+/** Cut the corners a street path makes at its ends: go straight to the furthest point in view, and leave it when the goal is in view. */
+export function shorten(points: readonly Vec3[], from: { x: number; z: number }, to: Vec3, clear: (a: { x: number; z: number }, b: { x: number; z: number }) => boolean): Vec3[] {
+  let i = 0;
+  for (let k = Math.min(points.length - 1, 5); k > 0; k--) if (clear(from, points[k]!)) { i = k; break; }
+  let j = points.length;
+  for (let k = Math.max(i, points.length - 5); k < points.length; k++) if (clear(points[k]!, to)) { j = k + 1; break; }
+  return [...points.slice(i, j), { ...to }];
+}

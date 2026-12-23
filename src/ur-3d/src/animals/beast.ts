@@ -53,6 +53,8 @@ export class Beast implements Animal, FlockMember {
   readonly home: Vec3;
   tether: Vec3 | null = null;
   path: Follow | null = null;
+  /** Where he was when the path was found, so that it is not sought again for nothing. */
+  calledTo: { x: number; z: number } | null = null;
   group: string | null = null;
   /** Ridden off, loosed or led away against its owner's will. */
   stolen = false;

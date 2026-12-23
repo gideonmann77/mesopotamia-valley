@@ -1,3 +1,5 @@
+import { sin as msin, cos as mcos } from './maths';
+import { len as mlen } from './geom';
 import type { StreetEdge, WaterBody } from '../../core/api';
 import { curve, offsetLine, p, pts, ribbon, type P, type Rect } from './geom';
 
@@ -11,7 +13,7 @@ export const WATER_LEVEL = -0.8;
 
 /** Bearing 145°: the monuments' grid. Local x (u) runs south-east, local -z (v) north-east. */
 export const GRID_ROT = -(145 - 90) * Math.PI / 180;
-const CU = Math.cos(GRID_ROT), SU = Math.sin(GRID_ROT);
+const CU = mcos(GRID_ROT), SU = msin(GRID_ROT);
 /** From the precinct's own grid to the map: u along bearing 145°, v along bearing 55°. */
 export const uv = (u: number, v: number): P => ({ x: u * CU - v * SU, z: -u * SU - v * CU });
 export const toUV = (x: number, z: number): { u: number; v: number } => ({ u: x * CU - z * SU, v: -x * SU - z * CU });
@@ -51,8 +53,8 @@ export function waterBodies(): WaterBody[] {
   const w = (id: string, kind: WaterBody['kind'], outline: P[], depth: number, flow?: P): WaterBody =>
     ({ id, kind, outline, level: WATER_LEVEL, depth, ...(flow ? { flow } : {}) });
   const blob = (cx: number, cz: number, rx: number, rz: number, k: number) => Array.from({ length: 18 }, (_, i) => {
-    const a = (i / 18) * Math.PI * 2, r = 1 + 0.16 * Math.sin(a * 3 + k) + 0.1 * Math.sin(a * 5 + k * 2);
-    return p(cx + Math.cos(a) * rx * r, cz + Math.sin(a) * rz * r);
+    const a = (i / 18) * Math.PI * 2, r = 1 + 0.16 * msin(a * 3 + k) + 0.1 * msin(a * 5 + k * 2);
+    return p(cx + mcos(a) * rx * r, cz + msin(a) * rz * r);
   });
   return [
     w('north_harbour', 'harbour', NORTH_HARBOUR, 2.6),
@@ -62,7 +64,7 @@ export function waterBodies(): WaterBody[] {
     w('west_inlet', 'canal', ribbon([p(-46, 352), WEST_WATER_GATE, p(-150, 372), p(-310, 392)], 7.5), 2.4),
     w('canal_mouth', 'canal', ribbon([p(76, 587), p(69, 591), p(30, 640), p(-40, 770), p(-70, 830)], 5.5), 2.2, p(-0.1, 0.15)),
     w('moat', 'canal', ribbon(MOAT_LINE, 12), 2.8, p(0.05, 0.15)),
-    w('river', 'river', ribbon(RIVER_LINE, (i) => 65 + 5 * Math.sin(i * 0.7)), 5, p(0.25, 0.55)),
+    w('river', 'river', ribbon(RIVER_LINE, (i) => 65 + 5 * msin(i * 0.7)), 5, p(0.25, 0.55)),
     w('marsh_lagoon', 'marsh', blob(-760, 900, 210, 120, 1), 1.6),
     w('marsh_channel', 'marsh', ribbon(curve(pts([[-330, 640], [-450, 720], [-600, 840], [-800, 930], [-1000, 1010], [-1250, 1030]]), 40), 11), 1.7),
     w('marsh_channel_south', 'marsh', ribbon(curve(pts([[-760, 950], [-700, 1120], [-520, 1210], [-300, 1180], [-130, 1050], [-60, 880]]), 40), 10), 1.7),
@@ -194,9 +196,9 @@ export function mainWays(): Way[] {
 export function acrossWall(at: P, half: number): P[] {
   let best = Infinity, out: P[] = [];
   WALL.forEach((a, i) => {
-    const b = WALL[(i + 1) % WALL.length]!, l = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l;
+    const b = WALL[(i + 1) % WALL.length]!, l = mlen(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l;
     const t = Math.max(0, Math.min(l, (at.x - a.x) * ux + (at.z - a.z) * uz)), q = p(a.x + ux * t, a.z + uz * t);
-    const d = Math.hypot(q.x - at.x, q.z - at.z);
+    const d = mlen(q.x - at.x, q.z - at.z);
     if (d < best) { best = d; out = [p(q.x - uz * half, q.z + ux * half), q, p(q.x + uz * half, q.z - ux * half)]; }
   });
   return out;

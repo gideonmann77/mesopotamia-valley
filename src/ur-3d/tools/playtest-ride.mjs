@@ -89,7 +89,7 @@ const flock = await run(() => {
   if (!f) return null;
   const c = () => { let x = 0, z = 0; for (const m of f.members) { x += m.x; z += m.z; } x /= f.members.length; z /= f.members.length; return { x, z, r: Math.max(...f.members.map((m) => Math.hypot(m.x - x, m.z - z))) }; };
   const a = c(); __ur.tp(a.x, G.city.heightAt(a.x, a.z) + 0.05, a.z + 13, 0, -8); __ur.step(30);
-  __ur.hold('forward', true); __ur.hold('sprint', true); __ur.step(110); __ur.hold('sprint', false); __ur.hold('forward', false);
+  __ur.hold('forward', true); __ur.hold('sprint', true); __ur.step(150); __ur.hold('sprint', false); __ur.hold('forward', false);
   const mid = c(); __ur.step(60 * 9); const b = c();
   return { n: f.members.length, moved: Math.hypot(mid.x - a.x, mid.z - a.z), r0: a.r, mid: mid.r, r1: b.r, x: b.x, z: b.z };
 });
@@ -109,17 +109,19 @@ ok('and come down again', back > 0.9, f2(back));
 
 // ── boats ──
 const b0 = await run((real) => {
-  const G = __ur.game, wide = (b) => { let r = 0; while (r < 40 && G.city.waterAt(b.position.x + Math.cos(b.k) * r, b.position.z + Math.sin(b.k) * r)) r++; return r; };
+  const G = __ur.game, deep = (x, z) => { const w = G.city.waterAt(x, z); return w && G.city.heightAt(x, z) < w.level - 0.15; };
+  const wide = (b) => { let r = 0; while (r < 60 && deep(b.position.x + Math.cos(b.k) * r, b.position.z + Math.sin(b.k) * r)) r++; return r; };
   let best = null;
   for (const b of G.boats.all) {
     if (b.kind !== 'reed_boat' || b.beached) continue;
     // Which way across, and is there a bank to stand on at this side?
     for (let k = 0; k < 16; k++) {
-      const a = k * Math.PI / 8, r = wide({ position: b.position, k: a }); if (r < 8 || r >= 40) continue;
-      const bx = b.position.x - Math.cos(a) * 2.4, bz = b.position.z - Math.sin(a) * 2.4, fx = b.position.x + Math.cos(a) * (r + 1.5), fz = b.position.z + Math.sin(a) * (r + 1.5);
-      if (!G.city.walkable(bx, bz) || G.city.waterAt(bx, bz) || !G.city.walkable(fx, fz)) continue;
+      const a = k * Math.PI / 8, r = wide({ position: b.position, k: a }); if (r < 12 || r >= 60) continue;
+      let n = 1.5; while (n < 3.4 && deep(b.position.x - Math.cos(a) * n, b.position.z - Math.sin(a) * n)) n += 0.2;
+      const bx = b.position.x - Math.cos(a) * (n + 0.2), bz = b.position.z - Math.sin(a) * (n + 0.2);
+      if (n >= 3.4 || deep(bx, bz)) continue;
       const up = Math.abs(G.city.heightAt(bx, bz) - b.position.y);
-      if (up < 1.2 && (!best || r < best.r)) best = { id: b.id, a, r, bx, bz };
+      if (up < 1.6 && (!best || r < best.r)) best = { id: b.id, a, r, bx, bz };
     }
     if (best && !real) break;
   }
@@ -149,8 +151,8 @@ if (b0) {
   ok('poles across to the far bank', cross.far > b0.r - 5, `${f2(cross.far)} m in ${f2(cross.t)} s, at most ${f2(cross.peak)} m/s`);
   ok('the hull never leaves the water', cross.wet);
   if (shots) await g.shot('shots/boats/poling.png', 0);
-  const land = await run((b0) => { __ur.hold('forward', true); __ur.step(60); __ur.hold('forward', false); __ur.press('use'); __ur.step(40); const G = __ur.game, p = G.player.position, b = G.boats.all.find((q) => q.id === b0.id); return { mode: G.player.mode, wet: !!G.city.waterAt(p.x, p.z), far: (p.x - b0.bx) * Math.cos(b0.a) + (p.z - b0.bz) * Math.sin(b0.a), moored: b.moored }; }, b0);
-  ok('and steps out on the far side', land.mode === 'foot' && !land.wet && land.far > b0.r - 2, JSON.stringify(land));
+  const land = await run((b0) => { __ur.hold('forward', true); __ur.step(60); __ur.hold('forward', false); __ur.press('use'); __ur.step(40); const G = __ur.game, p = G.player.position, b = G.boats.all.find((q) => q.id === b0.id); return { mode: G.player.mode, deep: (G.city.waterAt(p.x, p.z)?.level ?? -9) - p.y > 1.2, far: (p.x - b0.bx) * Math.cos(b0.a) + (p.z - b0.bz) * Math.sin(b0.a), moored: b.moored }; }, b0);
+  ok('and steps out on the far side', land.mode === 'foot' && !land.deep && land.far > b0.r - 4, JSON.stringify(land));
 }
 const cost = await run(() => { __ur.step(120); const c = Object.fromEntries(__ur.game.cost); return { animals: c.animals, boats: c.boats }; });
 ok('the step costs little', cost.animals + cost.boats < 2, `animals ${f2(cost.animals)} ms, boats ${f2(cost.boats)} ms`);

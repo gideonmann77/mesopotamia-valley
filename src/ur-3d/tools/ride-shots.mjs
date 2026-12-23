@@ -21,7 +21,7 @@ for (const a of args) {
     await g.page.evaluate((c) => {
       __ur.step(c[5] ?? 1);
       const k = __ur.game.camera; k.position.set(c[0], c[1], c[2]); k.rotation.set((c[4] ?? 0) * Math.PI / 180, (c[3] ?? 0) * Math.PI / 180, 0); k.updateMatrixWorld();
-      for (const n of ['zoo', 'animals', 'boats']) __ur.game.system(n)?.update?.(1 / 60);
+      for (let i = 0; i < 24; i++) for (const n of ['zoo', 'animals', 'boats']) __ur.game.system(n)?.update?.(1 / 60); // what the player did not see was not animated
     }, cam);
     await g.shot(`shots/${name}.png`, 0);
   } else await g.shot(`shots/${name}.png`, 1);

@@ -9,6 +9,7 @@ import { clusterType, dress, dressStall, stallType } from '../src/props/dress';
 import { buildKinds } from '../src/props/models';
 import { fixtureParts } from '../src/props/fixtures';
 import { TABLE } from '../src/props/models';
+import { Grid } from '../src/props/visuals';
 import type { Anchor, DynamicBody, PhysicsApi } from '../src/core/api';
 
 const JAR: Profile = [[0, 0], [0.05, 0.002], [0.12, 0.1], [0.12, 0.2], [0.05, 0.3], [0.07, 0.34]];
@@ -130,6 +131,13 @@ describe('props: taking and paying', () => {
     expect(n).toBe(1); const later = d.step(2.1); expect(later).toHaveLength(1); expect(later[0]!.value).toBe(58); expect(d.step(5)).toHaveLength(0);
   });
   it('writes the prompt', () => { expect(takePrompt('jar', 'Ilī-iddinam', '12 grains')).toBe("Take jar (Ilī-iddinam's) — 12 grains"); expect(takePrompt('stone', null, null)).toBe('Take stone'); });
+});
+
+describe('props: the grid', () => {
+  it('finds what is near, follows what moves, forgets what is removed', () => {
+    const g = new Grid<{ p: { x: number; y: number; z: number }; cell: number }>(8), t = { p: { x: -3, y: 0, z: 900 }, cell: -1 }; g.add(t);
+    expect([...g.around(-4, 899, 2)]).toEqual([t]); t.p.x = 50; g.move(t); expect([...g.around(-4, 899, 2)]).toEqual([]); expect([...g.around(50, 900, 1)]).toEqual([t]); g.remove(t); g.move(t); expect([...g.around(50, 900, 1)]).toEqual([]);
+  });
 });
 
 describe('props: bits', () => {

@@ -28,7 +28,7 @@ const check = (name, ok, more = '') => { if (!ok) failed++; console.log(`${ok ? 
 // the software compositor. (So the pictures have no HUD.)
 const shot = async (name) => {
   if (!shots) return;
-  const data = await page.evaluate(() => { __ur.step(2); __ur.render(); __ur.render(); return document.getElementById('view').toDataURL('image/png'); });
+  const data = await page.evaluate(() => { for (let i = 0; i < 20; i++) __ur.step(1); __ur.render(); return document.getElementById('view').toDataURL('image/png'); });
   writeFileSync(`shots/npc/${name}.png`, Buffer.from(data.split(',')[1], 'base64'));
 };
 

@@ -123,6 +123,8 @@ export class NpcSystem implements System, NpcApi {
     const all: PersonData[] = [...people, ...fillerCast(this.opts.fill ?? FILL, quarters.length ? quarters : ['old_quarter'], used, this.seed)];
     for (const p of all) used.add(p.name);
     for (const p of all) this.enrol(p);
+    // Sixteen priests are procession enough for a street; those of the named cast first.
+    this.list.filter((a) => a.role === 'priest').forEach((a, i) => { a.file = i < 16 ? i : -1; });
     if (this.opts.guards !== false) this.post(used);
   }
 
@@ -427,17 +429,19 @@ export class NpcSystem implements System, NpcApi {
   goIn(a: Agent) { a.indoors = true; a.state = 'sleeping'; this.rest(a); }
   comeOut(a: Agent) { a.indoors = false; a.state = 'idle'; a.d2 = dist2(a.position, this.pl); }
 
-  /** The way of the evening procession: across the precinct. */
+  /** The way of the evening procession: some ninety metres of the precinct, up to the Dublamah. */
   processionWay(): Vec3[] {
     if (this.way) return this.way;
-    const n = this.game.city.plan.nodes.filter((q) => q.district === 'precinct');
-    let best = 0;
+    const c = this.game.city, n = c.plan.nodes.filter((q) => q.district === 'precinct');
     this.way = [];
-    for (let i = 0; i < n.length; i += Math.max(1, n.length >> 5)) for (let j = i + 1; j < n.length; j += Math.max(1, n.length >> 5)) {
-      const d = Math.hypot(n[i]!.x - n[j]!.x, n[i]!.z - n[j]!.z);
-      if (d > best) { best = d; this.way = [n[i]!, n[j]!].map((q) => ({ x: q.x, y: q.y, z: q.z })); }
+    if (n.length < 2) return this.way;
+    const to = c.place('place.dublamah')?.anchor ?? n[0]!;
+    let from = n[0]!, best = Infinity;
+    for (const q of n) {
+      const d = Math.abs((c.findPath(q, to)?.length ?? 1e9) - 90);
+      if (d < best) { best = d; from = q; }
     }
-    return this.way;
+    return (this.way = [from, to].map((q) => ({ x: q.x, y: q.y, z: q.z })));
   }
 
   /** Talk in the lanes: what one saw, his neighbours think of by the next hour. */

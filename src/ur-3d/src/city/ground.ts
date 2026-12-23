@@ -22,6 +22,8 @@ const CHUNK = 64; // quads a side: 128 m of the fine grid, 256 m of the coarse
 export class Ground {
   private chunks: { mesh: THREE.Mesh; near: THREE.BufferGeometry; far: THREE.BufferGeometry; x: number; z: number; r: number; isFar: boolean }[] = [];
   readonly group = new THREE.Group();
+  private bridgeColliders: number[] = [];
+  private bridgeMesh: THREE.Mesh | null = null;
 
   constructor(private game: Game, private city: City) {
     this.group.name = 'city:ground';
@@ -143,7 +145,7 @@ export class Ground {
       const X = dir.clone().normalize(), Z = X.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(), Y = Z.clone().cross(X);
       q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
       const mid = A.clone().add(B).multiplyScalar(0.5);
-      this.game.physics.addStaticBoxQ(mid.clone().addScaledVector(Y, -0.15), { x: L / 2, y: 0.15, z: b.width / 2 }, { x: q.x, y: q.y, z: q.z, w: q.w }, { layer: Layer.World, surface: 'wood', part: 'bridge' });
+      this.bridgeColliders.push(this.game.physics.addStaticBoxQ(mid.clone().addScaledVector(Y, -0.15), { x: L / 2, y: 0.15, z: b.width / 2 }, { x: q.x, y: q.y, z: q.z, w: q.w }, { layer: Layer.World, surface: 'wood', part: 'bridge' }));
       const planks = Math.round(L / 0.42);
       for (let k = 0; k < planks; k++) box(0.38, 0.09, b.width + ((k * 7) % 5) * 0.03, A.clone().addScaledVector(X, ((k + 0.5) / planks) * L).addScaledVector(Y, -0.045), q, 0.85 + ((k * 13) % 7) * 0.045);
       for (const s of [-1, 1]) {
@@ -154,8 +156,15 @@ export class Ground {
     }
     if (!parts.length) return;
     const merged = mergeBoxes(parts), mesh = new THREE.Mesh(merged, this.game.look.material('wood'));
-    mesh.name = 'bridges'; mesh.castShadow = mesh.receiveShadow = true;
+    mesh.name = 'bridges'; mesh.castShadow = mesh.receiveShadow = true; this.bridgeMesh = mesh;
     this.group.add(mesh);
+  }
+
+  /** Take the stand-in bridges away: the monuments module builds the real ones. */
+  releaseBridges() {
+    for (const h of this.bridgeColliders) this.game.physics.removeStatic(h);
+    this.bridgeColliders = [];
+    if (this.bridgeMesh) { this.bridgeMesh.removeFromParent(); this.bridgeMesh.geometry.dispose(); this.bridgeMesh = null; }
   }
 
   /** Far squares are drawn with a sixteenth of the triangles. */

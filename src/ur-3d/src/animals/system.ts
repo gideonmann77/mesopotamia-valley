@@ -5,7 +5,7 @@ import { Beast, HABITS } from './beast';
 import { Doves } from './doves';
 import { angleDiff, boltHeading, pickOpenHeading } from './flee';
 import { flockStep, slide, type Pressure } from './flock';
-import { followStep, newFollow } from './follow';
+import { followStep, newFollow, shorten } from './follow';
 import { loadViews, type Views } from './models';
 import { planAnimals } from './population';
 import { newRide, RIDE, stepRide, type RideState, type RideWorld } from './ride';
@@ -426,7 +426,7 @@ export class AnimalsSystem implements System, AnimalsApi {
         const far = Math.hypot(b.position.x - b.home.x, b.position.z - b.home.z);
         if (b.kind === 'donkey' && !b.mine && far > 14 && b.alone > 14) {
           const p = this.game.city.findPath(b.position, b.home);
-          if (p && p.points.length) { b.path = newFollow([...p.points, { ...b.home }]); b.doing = 'follow'; b.speed = 0.5; break; }
+          if (p && p.points.length) { b.path = newFollow(shorten(p.points, b.position, b.home, this.clearLine)); b.doing = 'follow'; b.speed = 0.5; break; }
         }
         const a = b.rand() * 6.28, r = 1.5 + b.rand() * h.stray, cx = far > h.stray * 1.5 ? b.home.x : b.position.x, cz = far > h.stray * 1.5 ? b.home.z : b.position.z;
         const x = far > h.stray * 1.5 && b.kind === 'donkey' ? b.position.x + Math.cos(a) * 3 : cx + Math.cos(a) * r, z = far > h.stray * 1.5 && b.kind === 'donkey' ? b.position.z + Math.sin(a) * 3 : cz + Math.sin(a) * r;
@@ -535,27 +535,25 @@ export class AnimalsSystem implements System, AnimalsApi {
     for (const b of mine) { const d = Math.hypot(b.position.x - me.x, b.position.z - me.z); if (d < bd) { bd = d; best = b; } }
     if (!best) return;
     best.tethered = false; best.tether = null;
-    this.retarget(best, me);
+    best.path = null; this.retarget(best, me);
     best.doing = 'follow'; best.active = true;
     if (!this.awake.includes(best)) this.awake.push(best);
     this.game.audio.play('donkey_bray', { at: best.position });
   }
   /** Aim the called donkey at where his master now is. */
   private retarget(b: Beast, me: Vec3) {
-    const { city } = this.game, last = b.path?.points[b.path.points.length - 1];
-    if (last && Math.hypot(last.x - me.x, last.z - me.z) < 4) return;
+    const { city } = this.game;
+    if (b.path && b.calledTo && Math.hypot(b.calledTo.x - me.x, b.calledTo.z - me.z) < 4) return;
+    b.calledTo = { x: me.x, z: me.z };
     const d = Math.hypot(b.position.x - me.x, b.position.z - me.z);
-    let pts: Vec3[] | null = null;
-    if (d < 18 && this.clearLine(b.position, me)) pts = [{ ...me }];
-    else { const p = city.findPath(b.position, me); if (p && p.points.length) { pts = [...p.points]; if (city.walkable(me.x, me.z)) pts.push({ ...me }); } }
-    if (!pts) pts = [{ ...me }];
-    b.path = newFollow(pts);
+    const p = d < 30 && this.clearLine(b.position, me) ? null : city.findPath(b.position, me);
+    b.path = newFollow(p && p.points.length ? shorten(p.points, b.position, me, this.clearLine) : [{ ...me }]);
   }
-  private clearLine(a: Vec3, b: Vec3): boolean {
+  private clearLine = (a: { x: number; z: number }, b: { x: number; z: number }): boolean => {
     const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d);
     for (let i = 1; i <= n; i++) if (!this.game.city.walkable(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false;
     return true;
-  }
+  };
   /** A blow at an animal: it bolts, unless he is standing behind a donkey. */
   private slap(me: Vec3) {
     const f = this.game.player.forward();

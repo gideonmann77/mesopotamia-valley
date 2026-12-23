@@ -79,6 +79,16 @@ await scene('smash', async ({ ev, shot }) => {
   await ev(() => window.__ur.step(90)); await shot('smash-after');
 });
 
+await scene('broadside', async ({ ev }) => {
+  const r = await ev(() => {
+    const u = window.__ur, g = u.game; u.tp(76, 0, 60, 0, -10); u.step(30); const t = window.__near(76, 56, 1, 'table')[0];
+    u.hold('forward', true); u.hold('sprint', true); let slowest = 9, least = 1; for (let i = 0; i < 80; i++) { u.step(1); const v = g.player.velocity; if (i > 20) slowest = Math.min(slowest, Math.hypot(v.x, v.z)); least = Math.min(least, 1 - 2 * (t.q.x ** 2 + t.q.z ** 2)); }
+    u.hold('forward', false); u.hold('sprint', false); return { slowest: +slowest.toFixed(1), z: g.player.position.z, tilt: +least.toFixed(2) };
+  });
+  check('broadside: he goes through the stall without stopping', r.slowest > 3.5 && r.z < 54, r);
+  check('broadside: and the table goes over', r.tilt < 0.5, r.tilt);
+});
+
 await scene('sprint', async ({ ev, shot }) => {
   const r = await ev(() => {
     const u = window.__ur; u.tp(68, 0, 56.0, 270, -12); u.step(40);
@@ -87,11 +97,10 @@ await scene('sprint', async ({ ev, shot }) => {
     window.__before = before; return { from: x0, to: u.game.player.position.x, cost, physics: u.game.cost.get('physics'), stats: window.__sys.stats() };
   });
   await shot('sprint');
-  const m = await ev(() => { const u = window.__ur; u.hold('forward', false); u.hold('sprint', false); u.step(200); let moved = 0, gone = 0; const over = window.__near(76, 56, 14, 'table').filter((t) => 1 - 2 * (t.q.x ** 2 + t.q.z ** 2) < 0.5).length; for (const [id, p] of window.__before) { const n = u.game.props.get(id); if (!n) gone++; else if (Math.hypot(n.position.x - p.x, n.position.y - p.y, n.position.z - p.z) > 0.15) moved++; } return { moved, gone, over, crimes: window.__ev.filter((e) => e.type === 'crime').length, awake: window.__sys.stats() }; });
+  const m = await ev(() => { const u = window.__ur; u.hold('forward', false); u.hold('sprint', false); u.step(200); let moved = 0, gone = 0; for (const [id, p] of window.__before) { const n = u.game.props.get(id); if (!n) gone++; else if (Math.hypot(n.position.x - p.x, n.position.y - p.y, n.position.z - p.z) > 0.15) moved++; } return { moved, gone, crimes: window.__ev.filter((e) => e.type === 'crime').length, awake: window.__sys.stats() }; });
   check('sprint: he gets through', r.to - r.from > 6, r);
   check('sprint: at least five things displaced', m.moved + m.gone >= 5, m);
   check('sprint: some break, some only roll', m.gone >= 1 && m.moved >= 3, m);
-  check('sprint: a table goes over', m.over >= 1, m.over);
   await ev(() => { window.__ur.look(180, -10); window.__ur.step(2); }); await shot('wake');
 });
 
@@ -149,7 +158,7 @@ if (!opt('scene') || opt('scene') === 'city') {
     return { site: site.d.anchor.id, what: it.noun, price, id, paid, clean, hurt, stats: s.stats(), cost: g.cost.get('props') };
   });
   check('city: a stall has its seller', !!r.site, r);
-  if (r.site) { check('city: he pays the seller the price', r.paid === r.price && r.clean === 0 && !!r.id); if (r.hurt) check('city: a jar thrown at a man breaks on him, hurts him, and is an assault', r.hurt.broken && r.hurt.after < r.hurt.before && r.hurt.crimes.includes('assault'), r.hurt); }
+  if (r.site) { check('city: he pays the seller the price', r.paid === r.price && r.clean === 0 && !!r.id); if (r.hurt) check('city: a jar thrown at a man breaks on him, hurts him, and is an assault', r.hurt.broken && r.hurt.after < r.hurt.before && r.hurt.crimes.filter((k) => k === 'assault').length === 1, r.hurt); }
   await page.evaluate(() => { const u = window.__ur; u.step(20); u.render(); }); await page.waitForTimeout(300); await page.evaluate(() => window.__ur.render()); await page.screenshot({ path: 'shots/props/city.png', timeout: 120000 });
   check('city: no errors', errors.length === 0, errors);
   await page.close();

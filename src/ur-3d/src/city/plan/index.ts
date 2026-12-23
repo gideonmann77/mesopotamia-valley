@@ -1,9 +1,10 @@
+import { sin as msin, cos as mcos, atan2 as matan2 } from './maths';
 import type { Anchor, Building, BuildingKind, CityPlan, Landmark, StreetEdge, StreetNode } from '../../core/api';
 import { hash32, rng, type Rng } from '../../core/rng';
 import { len, area, centroid, curve, dist, Hash, inside, lerp, offsetLine, projT, rectOverlap, rectSegDist, toWorld, type P, type Rect } from './geom';
 import { BREACHES, BREACH_WIDTH, CANAL, CREST, EXTENT, mainWays, NORTH_WATER_GATE, RAMPART_HALF, RING, uv, WALL, waterBodies, WEST_WATER_GATE } from './data';
 import { layWays, type Face } from './network';
-import { bigRect, cutFace, doorOn, isClear, packBlock, STYLES, type Block, type Lot, type Packer, type Side, type Square, type Style } from './blocks';
+import { bigRect, cutFace, doorOn, infill, isClear, packBlock, STYLES, type Block, type Lot, type Packer, type Side, type Square, type Style } from './blocks';
 import { districts, KARUM, KARUM_CORE, quarterAt } from './districts';
 import { BIG_PLACES, HOUSE_PLACES, SPOTS, type HousePlace } from './places';
 import { countrySites, gates, monuments, type Site } from './sites';
@@ -93,6 +94,7 @@ export function generatePlan(seed: number): CityPlan {
   }
   const lots: Lot[] = [];
   for (const b of blocks) packBlock(pk, b, STYLES[STYLE_OF[b.district]!]! as Style, rng(hash32(seed, 'pack', b.id)), lots);
+  infill(pk, blocks, lots, rng(hash32(seed, 'infill')));
   const districtOfBlock = (id: number) => blocks[id]!.district;
   for (const l of lots) add(house(l, districtOfBlock(l.block), hash32(seed, 'house', buildings.length), ground(l.door)));
 
@@ -104,7 +106,7 @@ export function generatePlan(seed: number): CityPlan {
   const siteDoor = (s: Site, d: NonNullable<Site['doors']>[number]) => {
     const onV = d.side[0] === 'v', sg = d.side[1] === '+' ? 1 : -1, o = d.off ?? 0;
     const q = onV ? toWorld(s.r, o, sg * s.r.hz) : toWorld(s.r, sg * s.r.hx, o), f = onV ? s.r.rot - (sg * Math.PI) / 2 : s.r.rot + (sg > 0 ? 0 : Math.PI);
-    return { x: q.x, z: q.z, facing: Math.atan2(Math.sin(f), Math.cos(f)), width: d.width, open: true };
+    return { x: q.x, z: q.z, facing: matan2(msin(f), mcos(f)), width: d.width, open: true };
   };
   const place = (s: Site) => {
     let doors = (s.doors ?? []).map((d) => siteDoor(s, d));
@@ -130,7 +132,7 @@ export function generatePlan(seed: number): CityPlan {
 
   /** A path from a door to the nearest way it can reach in a straight line, when it does not open on one. */
   function spur(door: { x: number; z: number; facing: number }): boolean {
-    const start = { x: door.x + Math.cos(door.facing) * 1, z: door.z - Math.sin(door.facing) * 1 };
+    const start = { x: door.x + mcos(door.facing) * 1, z: door.z - msin(door.facing) * 1 };
     const near: { d: number; e: number; q: P }[] = [];
     net.edges.forEach((e, i) => {
       if (e.dead || e.kind === 'bridge') return;
@@ -189,7 +191,7 @@ export function generatePlan(seed: number): CityPlan {
     start: { x: 0, y: 0, z: 0, yaw: 0 }, home,
   };
   const hb = buildings[home]!, spot = roofSpot(hb);
-  plan.start = { x: r2(spot.x), y: r2(hb.baseY + hb.height), z: r2(spot.z), yaw: Math.atan2(spot.x, spot.z) };
+  plan.start = { x: r2(spot.x), y: r2(hb.baseY + hb.height), z: r2(spot.z), yaw: matan2(spot.x, spot.z) };
   TERRAIN.set(plan, terrain);
   plan.anchors.push(...placeAnchors(plan, terrain, squares, pk));
   return plan;
@@ -225,7 +227,7 @@ function wallRot(x: number, z: number): number {
   let d = Infinity, r = 0;
   WALL.forEach((a, i) => {
     const b = WALL[(i + 1) % WALL.length]!, t = projT(a, b, x, z), e = len(lerp(a.x, b.x, t) - x, lerp(a.z, b.z, t) - z);
-    if (e < d) { d = e; r = -Math.atan2(b.z - a.z, b.x - a.x); }
+    if (e < d) { d = e; r = -matan2(b.z - a.z, b.x - a.x); }
   });
   return r;
 }

@@ -1,6 +1,6 @@
-import type { Building, CityApi, CityPlan, DistrictId, NavPath, StreetNode, Surface, Vec2, Vec3, WaterBody } from '../core/api';
-import { dist, Hash, inside, lerp, projT, toLocal } from './plan/geom';
-import { PRECINCT } from './plan/data';
+import type { BridgeInfo, Building, CityApi, CityPlan, DistrictId, NavPath, QuayInfo, StreetNode, Surface, Vec2, Vec3, WallRun, WaterBody } from '../core/api';
+import { dist, Hash, inside, lerp, offsetLine, projT, rectOverlap, toLocal } from './plan/geom';
+import { NORTH_HARBOUR, PRECINCT, WALL, WALL_THICK, WEST_HARBOUR } from './plan/data';
 import { terrainOf } from './plan';
 import { COARSE, DECK, FINE, fieldAt, isMeadow, surfaceOfCrop, type Terrain } from './plan/terrain';
 
@@ -9,11 +9,14 @@ import { COARSE, DECK, FINE, fieldAt, isMeadow, surfaceOfCrop, type Terrain } fr
 export const SURFACES: Surface[] = ['dust', 'mudbrick', 'bakedbrick', 'mud', 'field', 'grass', 'wood', 'water'];
 const S = Object.fromEntries(SURFACES.map((s, i) => [s, i])) as Record<Surface, number>;
 
-export interface Bridge { a: Vec3; b: Vec3; width: number }
-
 export class City implements CityApi {
   readonly ground: Terrain;
-  readonly bridges: Bridge[] = [];
+  readonly bridges: BridgeInfo[] = [];
+  readonly wallRuns: WallRun[];
+  readonly quays: QuayInfo[] = quayLines();
+  /** Set by the city system when there are stand-ins to take away. */
+  releasePlaceholders?: CityApi['releasePlaceholders'];
+  releaseWorks?: CityApi['releaseWorks'];
   /** What the ground is made of, vertex for vertex with the height grids. */
   readonly fineSurface = new Uint8Array(FINE.nx * FINE.nz);
   readonly coarseSurface = new Uint8Array(COARSE.nx * COARSE.nz);
@@ -37,7 +40,8 @@ export class City implements CityApi {
       const a = nodes[e.a]!, b = nodes[e.b]!;
       this.eh.addSeg(i, a, b, 0); deg[e.a]!++; deg[e.b]!++;
       if (e.kind === 'bridge') {
-        const k = this.bridges.push({ a: { x: a.x, y: Math.max(a.y, DECK) + 0.06, z: a.z }, b: { x: b.x, y: Math.max(b.y, DECK) + 0.06, z: b.z }, width: e.width });
+        const mid = water.find((w) => inside(w.outline, (a.x + b.x) / 2, (a.z + b.z) / 2));
+        const k = this.bridges.push({ id: this.bridges.length, water: mid?.id ?? '', ...(e.name ? { name: e.name } : {}), a: { x: a.x, y: Math.max(a.y, DECK) + 0.06, z: a.z }, b: { x: b.x, y: Math.max(b.y, DECK) + 0.06, z: b.z }, width: e.width });
         this.brh.addSeg(k - 1, a, b, e.width);
       }
       const L = dist(a, b);
@@ -48,6 +52,7 @@ export class City implements CityApi {
         g.total += L; g.ids.push(i); g.cum.push(g.total);
       }
     });
+    this.wallRuns = wallRuns(plan);
     // Adjacency in flat arrays.
     this.adjStart = new Int32Array(nodes.length + 1);
     for (let i = 0; i < nodes.length; i++) this.adjStart[i + 1] = this.adjStart[i]! + deg[i]!;
@@ -268,8 +273,48 @@ export class City implements CityApi {
     this.places.set(key, out);
     return out;
   }
+  neighbours(id: number): number[] {
+    const b = this.plan.buildings[id]!, R = Math.hypot(b.hx, b.hz) + 1, out = new Set<number>(), wide = { ...b, hx: b.hx + 0.2, hz: b.hz + 0.2 };
+    this.bh.query(b.x - R, b.z - R, b.x + R, b.z + R, (i) => { if (i !== id && rectOverlap(wide, this.plan.buildings[i]!) > 0) out.add(i); });
+    const d = (i: number) => dist(this.plan.buildings[i]!, b);
+    return [...out].sort((p, q) => d(p) - d(q));
+  }
   landmark(id: string) { return this.plan.landmarks.find((l) => l.id === id) ?? null; }
 }
 /** People keep to streets: field paths and the wall's crest are walked when they are truly shorter. Never below 1, so the straight line stays a lower bound. */
 function costOf(kind: CityPlan['edges'][number]['kind']): number { return kind === 'path' ? 1.25 : kind === 'stair' ? 1.3 : 1; }
+
+/** The wall between its openings: gate towers, cut breaches and the harbours' and canal's mouths are left out. */
+function wallRuns(plan: CityPlan): WallRun[] {
+  const { line, gates, breaches } = plan.wall, out: WallRun[] = [];
+  const holes = [...gates.map((g) => ({ x: g.x, z: g.z, r: g.width / 2 + (g.id === 'great_gate' ? 9 : g.id.endsWith('water_gate') ? 6 : g.id === 'south_bridge' ? 7.5 : 1) })), ...breaches.map((b) => ({ x: b.x, z: b.z, r: b.width / 2 + 1 }))];
+  line.forEach((a, i) => {
+    const b = line[(i + 1) % line.length]!, L = dist(a, b), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, n = Math.ceil(L);
+    const open = (t: number) => holes.some((h) => Math.hypot(a.x + ux * t - h.x, a.z + uz * t - h.z) < h.r);
+    for (let k = 0, from = -1; k <= n; k++) {
+      const t = Math.min(L, (k / n) * L), shut = !open(t);
+      if (shut && from < 0) from = t;
+      if (from >= 0 && (!shut || k === n)) {
+        const to = shut ? t : t - L / n;
+        if (to - from > 1) out.push({ a: { x: a.x + ux * from, z: a.z + uz * from }, b: { x: a.x + ux * to, z: a.z + uz * to }, thickness: WALL_THICK, height: 5, out: { x: uz, z: -ux } });
+        from = -1;
+      }
+    }
+  });
+  return out;
+}
+/** Where the banks are built quays rather than mud. */
+function quayLines(): QuayInfo[] {
+  const cut = (l: Vec2[], z0: number, z1: number) => {
+    const at = (z: number) => { for (let i = 0; i + 1 < l.length; i++) { const a = l[i]!, b = l[i + 1]!; if ((a.z - z) * (b.z - z) <= 0 && a.z !== b.z) return { x: lerp(a.x, b.x, (z - a.z) / (b.z - a.z)), z }; } return l[0]!; };
+    return [at(z0), ...l.filter((q) => q.z > z0 && q.z < z1), at(z1)];
+  };
+  const n = NORTH_HARBOUR, w = WEST_HARBOUR;
+  return [
+    { id: 'karum', name: 'The Quay of Ur', line: cut(offsetLine(WALL, 57, true).slice(5, 9), 88, 278), top: 1.2, water: 'moat', landLeft: true },
+    { id: 'north_harbour_west', name: 'Harbour Quay', line: [n[5]!, n[4]!, { x: 181, z: -244 }], top: 1.3, water: 'north_harbour', landLeft: false },
+    { id: 'north_harbour_east', name: 'Harbour Quay', line: [{ x: 202, z: -251.8 }, n[3]!], top: 1.3, water: 'north_harbour', landLeft: false },
+    { id: 'west_harbour', name: 'West Harbour Quay', line: [w[0]!, w[1]!, w[2]!], top: 1.3, water: 'west_harbour', landLeft: true },
+  ];
+}
 export function createCityApi(plan: CityPlan): City { return new City(plan); }

@@ -1,3 +1,4 @@
+import { sin as msin, cos as mcos, atan2 as matan2 } from './maths';
 import type { Anchor, Building, CityPlan } from '../../core/api';
 import { hash32, rng } from '../../core/rng';
 import { dist, Hash, inside, len, lerp, projT, rectSegDist, toWorld, type P } from './geom';
@@ -38,7 +39,7 @@ export function placeAnchors(plan: CityPlan, ground: Terrain, squares: Square[],
     return hit;
   };
   const wet = (q: P, pad: number) => ground.waterDist(q.x, q.z) < pad;
-  const rot = (dx: number, dz: number) => Math.atan2(-dz, dx);
+  const rot = (dx: number, dz: number) => matan2(-dz, dx);
   const free = (q: P, pad: number, gap: number) => !inBuilding(q, pad) && !wet(q, 1.5) && !taken(q, gap);
 
   // ── places of version 1 that are ground rather than a house ──
@@ -46,7 +47,7 @@ export function placeAnchors(plan: CityPlan, ground: Terrain, squares: Square[],
     let q = s.at;
     if (s.id === 'place.little_square' && squares[1]) q = squares[1].c;
     if (s.id === 'place.lane_of_booths') q = squares[0]!.c;
-    for (let k = 1; k < 30 && inBuilding(q, 0.6) && s.district !== 'precinct'; k++) q = { x: s.at.x + Math.cos(k * 2.4) * k * 0.5, z: s.at.z + Math.sin(k * 2.4) * k * 0.5 };
+    for (let k = 1; k < 30 && inBuilding(q, 0.6) && s.district !== 'precinct'; k++) q = { x: s.at.x + mcos(k * 2.4) * k * 0.5, z: s.at.z + msin(k * 2.4) * k * 0.5 };
     add(s.kind, q, 0, s.what, { place: s.id, district: s.district });
   }
 
@@ -79,7 +80,7 @@ export function placeAnchors(plan: CityPlan, ground: Terrain, squares: Square[],
     const g = { x: s.c.x + s.r * 0.5, z: s.c.z + s.r * 0.5 };
     if (free(g, 0.8, 1.5) && i % 2 === 0) add('game_board', g, R.range(-3, 3), 'twenty_squares');
     for (let k = 0; k < 4; k++) {
-      const an = R.range(0, 6.28), q = { x: s.c.x + Math.cos(an) * s.r * 0.8, z: s.c.z + Math.sin(an) * s.r * 0.8 };
+      const an = R.range(0, 6.28), q = { x: s.c.x + mcos(an) * s.r * 0.8, z: s.c.z + msin(an) * s.r * 0.8 };
       if (free(q, 0.7, 1.8)) add(k < 2 ? 'stand' : 'stall', q, an + Math.PI, k < 2 ? 'idle' : R.pick(['bread', 'onions', 'dates', 'pottery', 'beads']));
     }
   });
@@ -89,7 +90,7 @@ export function placeAnchors(plan: CityPlan, ground: Terrain, squares: Square[],
   for (const b of buildings) if (b.block !== undefined) { const l = blocks.get(b.block); if (l) l.push(b); else blocks.set(b.block, [b]); }
   /** A point on the door wall, `side` metres along from the door and `out` from the face. */
   const byDoor = (b: Building, along: number, outw: number): P => {
-    const d = b.doors[0]!, c = Math.cos(d.facing), s = -Math.sin(d.facing);
+    const d = b.doors[0]!, c = mcos(d.facing), s = -msin(d.facing);
     return { x: d.x + c * outw - s * along, z: d.z + s * outw + c * along };
   };
   /** How far the wall runs from the door in each direction. */
@@ -158,7 +159,7 @@ export function placeAnchors(plan: CityPlan, ground: Terrain, squares: Square[],
 
   // ── gates, breaches, wall ──
   for (const [x, z] of [[562, 153.5], [562, 158.5], [597, 146.5], [597, 153.5]] as const) add('gate_post', { x, z }, rot(1, 0), 'watch');
-  for (const g of plan.wall.gates) if (g.id !== 'great_gate') { const t = 3 + g.width / 2; add('gate_post', { x: g.x + Math.cos(g.rot) * t, z: g.z - Math.sin(g.rot) * t }, g.rot, 'watch'); }
+  for (const g of plan.wall.gates) if (g.id !== 'great_gate') { const t = 3 + g.width / 2; add('gate_post', { x: g.x + mcos(g.rot) * t, z: g.z - msin(g.rot) * t }, g.rot, 'watch'); }
   for (const b of BREACHES) {
     for (let k = 0; k < 6; k++) { const q = { x: b.x + R.range(-15, 15), z: b.z + R.range(-15, 15) }; if (free(q, 1, 3) && !onWay(q, 0.5)) add(k < 3 ? 'work' : 'prop_cluster', q, R.range(-3, 3), k < 3 ? 'demolition' : R.pick(['bricks', 'baskets'])); }
     add('fire', { x: b.x + 6, z: b.z + 7 }, 0, 'camp');
