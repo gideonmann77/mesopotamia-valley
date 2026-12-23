@@ -114,14 +114,14 @@ export class Taverns implements Part {
   private overheard(dt: number) {
     const g = this.game, t = this.talk, a = this.extras.ready('a'), b = this.extras.ready('b');
     if (!a || !b || flat(a.position, g.player.position) > 11 || Math.abs(a.position.y - g.player.position.y) > 2) return;
-    if (t.reply) { if ((t.left -= dt) <= 0) { g.npcs.say(b.id, t.reply); t.reply = ''; } return; }
+    if (t.reply) { if ((t.left -= dt) <= 0) { g.npcs.say(b.id, t.reply, { ambient: true }); t.reply = ''; } return; }
     if ((t.wait -= dt) > 0) return;
     t.wait = 14 + g.rand() * 10;
     const d = this.here!.district, day = g.clock.day, news = (p: { id: string; gossip: string[] }) => g.content.talk?.(p.id, day).gossip ?? p.gossip;
     const near = g.content.people.filter((p) => p.district === d && news(p).length), pool = near.length > 3 ? near : g.content.people.filter((p) => news(p).length);
     if (pool.length < 2) return;
     const i = Math.floor(g.rand() * pool.length), j = (i + 1 + Math.floor(g.rand() * (pool.length - 1))) % pool.length, line1 = news(pool[i]!), line2 = news(pool[j]!);
-    g.npcs.say(a.id, line1[Math.floor(g.rand() * line1.length)]!);
+    g.npcs.say(a.id, line1[Math.floor(g.rand() * line1.length)]!, { ambient: true });
     t.reply = line2[Math.floor(g.rand() * line2.length)]!; t.left = 5;
   }
 

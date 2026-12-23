@@ -161,7 +161,7 @@ export class Scene {
   order(n: Npc | null, o: NpcOrder) { if (n && this.cast.has(n.id) && n.state !== 'down') this.g.npcs.order(n.id, o); }
   go(n: Npc | null, to: Vec3, run = false, then?: NpcOrder) { this.order(n, { kind: 'goto', to, run, ...(then ? { then } : {}) }); }
   pose(n: Npc | null, anim: string, look?: Vec2) { if (n) this.order(n, { kind: 'stay', anim, face: look ? yawTo(n.position, look) : n.yaw }); }
-  say(n: Npc | null, text: string, shout = false) { if (n && shout) this.spoke = true; if (this.able(n)) this.g.npcs.say(n.id, text, { shout }); }
+  say(n: Npc | null, text: string, shout = false) { if (n && shout) this.spoke = true; if (this.able(n)) this.g.npcs.say(n.id, text, { shout, ambient: !(this.joined && this.near(n.position, 9)) }); }
   has(id: NpcId) { return this.folk.has(id); }
   /** It begins: a sound that carries, and a shout, from someone standing by (`by`) or one of its own. */
   announce(by: () => Npc | null) {
@@ -172,7 +172,7 @@ export class Scene {
     if (!shout || this.spoke) return;
     const own = [...this.folk].map((id) => this.g.npcs.get(id)).find((n) => this.able(n ?? null)) ?? null;
     const who = by() ?? own;
-    if (who) this.g.npcs.say(who.id, shout, { shout: true });
+    if (who) this.g.npcs.say(who.id, shout, { shout: true, ambient: true });
   }
   /** A small crowd round the middle of it, looking on. */
   crowd(k: number, round: Vec2 = this.site.at, r = 3): Npc[] {
@@ -226,7 +226,7 @@ export class Scene {
     for (const n of this.g.npcs.near(this.me, 12)) {
       if (k >= 5 || n.role === 'watch' || !['idle', 'gawking', 'walking', 'talking'].includes(n.state)) continue;
       if (this.folk.has(n.id)) this.pose(n, 'wave', this.me);
-      if (k++ === 1 && line) this.g.npcs.say(n.id, line, { shout: true });
+      if (k++ === 1 && line) this.g.npcs.say(n.id, line, { shout: true, ambient: true });
     }
   }
   /** Who laid hands on any of these: another of the street, or (nobody known) the first of them himself, who dropped it. */

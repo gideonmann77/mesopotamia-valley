@@ -1,19 +1,20 @@
-import type { Game, Mark, Marker, Vec3 } from '../core/api';
-import { CLAMPED, SubtitleQueue, headingOf, markerAlpha, metres, placeMarker, readingSeconds, relBearing, type Placed, type SubLine } from './logic';
+import { Layer, type Game, type Mark, type Marker, type NpcId, type Vec3 } from '../core/api';
+import { CLAMPED, SubtitleQueue, headingOf, markerAlpha, metres, pickSpoken, placeMarker, readingSeconds, relBearing, type Placed, type SubLine } from './logic';
 import { GLYPH, glyphPath, glyphSvg, h, markSvg, rule, setStyle, setText, svg, type GlyphKind } from './dom';
 
 const DEG = Math.PI / 180;
 /** Degrees of the horizon shown on the compass strip. */
 const SPAN = 120;
 /** Distance beyond which the compass leaves a kind out (the map still has it). */
-const COMPASS_RANGE: Partial<Record<Marker['kind'], number>> = { giver: 220, buyer: 260, place: 300, danger: 200 };
-const COMPASS_ORDER: Marker['kind'][] = ['place', 'home', 'donkey', 'buyer', 'giver', 'danger', 'job', 'objective'];
+const COMPASS_RANGE: Partial<Record<Marker['kind'], number>> = { giver: 260, buyer: 260, place: 300, danger: 200, happening: 120, tavern: 140, game: 90, race: 160, view: 60 };
+const COMPASS_ORDER: Marker['kind'][] = ['place', 'home', 'donkey', 'tavern', 'game', 'race', 'view', 'buyer', 'giver', 'happening', 'danger', 'waypoint', 'job', 'objective'];
 const WORLD_ORDER = [...COMPASS_ORDER].reverse();
 const SPEAR = 'M6 0C9.2 5 10.2 9 9.4 12.6L7.3 15.4V23H4.7V15.4L2.6 12.6C1.8 9 2.8 5 6 0Z';
 
 export interface BannerSpec { title: string; sub?: string; seconds: number; lines?: { text: string; right?: string }[]; foot?: string; tone?: 'good' | 'bad' }
 export type ToastKind = 'info' | 'good' | 'bad' | 'codex';
 interface Toast { el: HTMLElement; until: number; text: string; dying: boolean }
+interface Spoken { npc: NpcId; el: HTMLElement; until: number; hidden: boolean; lookAt: number; x: number; y: number; onScreen: boolean; dist: number }
 interface WorldMark { el: HTMLElement; arrow: HTMLElement; label: HTMLElement; dist: HTMLElement; kind: Marker['kind'] }
 
 /** Everything that lies over the view while the player is free to move (play.md §10). */
@@ -35,6 +36,9 @@ export class Hud {
   private worldEl = h('div', 'marks');
   private world = new Map<string, WorldMark>();
   private placed: Placed = { x: 0, y: 0, off: false, angle: 0 };
+
+  private spokenEl = h('div', 'spoken');
+  private spoken = new Map<NpcId, Spoken>();
 
   private reticle = h('div', 'reticle');
   private prompt = h('div', 'prompt');
@@ -82,8 +86,8 @@ export class Hud {
     this.arc = svg('0 0 100 12', '<path class="track" d="M2 2Q50 14 98 2" pathLength="100"/><path class="run" d="M2 2Q50 14 98 2" pathLength="100"/>', 'arc');
     this.heatEl.append(this.arc);
     this.vitals.append(this.healthBar, this.staminaBar);
-    this.el.append(this.vignette, this.pulse, this.worldEl, h('div', 'top', this.compass, this.objectiveEl),
-      this.reticle, this.prompt, this.heatEl, this.vitals, this.toastsEl, this.whisperEl, this.hint);
+    this.el.append(this.vignette, this.pulse, this.spokenEl, this.worldEl, h('div', 'top', this.compass, this.objectiveEl),
+      this.reticle, this.prompt, this.heatEl, this.vitals, this.toastsEl, this.whisperEl, this.hint, this.tipEl);
     this.over.append(this.subsEl, this.bannerEl);
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -93,6 +97,45 @@ export class Hud {
   // ───────────── api ─────────────
 
   subtitle(speaker: string, text: string, seconds: number | undefined, now: number) { this.subs.push(speaker, text, seconds ?? readingSeconds(text), now); }
+
+  /** A line of the street over the head of him who says it. */
+  overhead(npc: NpcId, speaker: string, text: string, seconds: number | undefined, now: number) {
+    this.spoken.get(npc)?.el.remove();
+    const el = h('div', 'over-head', h('b', '', speaker), h('span', '', text));
+    el.style.opacity = '0'; this.spokenEl.append(el);
+    this.spoken.set(npc, { npc, el, until: now + (seconds ?? readingSeconds(text)), hidden: true, lookAt: -1, x: 0, y: 0, onScreen: false, dist: Infinity });
+  }
+  private simNow = 0;
+  private paintSpoken(playing: boolean) {
+    const g = this.game, eye = g.player.eye, W = window.innerWidth, H = window.innerHeight, cam = g.camera, v = cam.matrixWorldInverse.elements, pr = cam.projectionMatrix.elements;
+    for (const [id, s] of this.spoken) {
+      const n = g.npcs.get(id);
+      if (!n || this.simNow >= s.until) { this.spoken.delete(id); s.el.classList.add('out'); setTimeout(() => s.el.remove(), 300); continue; }
+      const p = n.position, top = p.y + (n.state === 'sleeping' || n.state === 'down' ? 0.6 : (n.looks.height ?? 1.65) + 0.28);
+      const ex = v[0]! * p.x + v[4]! * top + v[8]! * p.z + v[12]!, ey = v[1]! * p.x + v[5]! * top + v[9]! * p.z + v[13]!, ez = v[2]! * p.x + v[6]! * top + v[10]! * p.z + v[14]!;
+      s.dist = Math.hypot(p.x - eye.x, top - eye.y, p.z - eye.z);
+      const nx = (pr[0]! * ex) / -ez, ny = (pr[5]! * ey) / -ez;
+      s.onScreen = -ez > 0.3 && Math.abs(nx) < 0.94 && ny > -0.9;
+      s.x = (nx * 0.5 + 0.5) * W; s.y = Math.max((0.5 - ny * 0.5) * H, this.em * 9);
+      // Through a wall one hears, but does not see who speaks.
+      if (s.onScreen && s.dist < 14 && this.simNow - s.lookAt > 0.2) {
+        s.lookAt = this.simNow;
+        const d = { x: p.x - eye.x, y: top - 0.35 - eye.y, z: p.z - eye.z };
+        s.hidden = !!g.physics.raycast(eye, d, Math.max(0.1, Math.hypot(d.x, d.y, d.z) - 0.4), Layer.World);
+      }
+    }
+    const shown = playing ? pickSpoken([...this.spoken.values()]) : [];
+    let last: Spoken | null = null;
+    for (const s of this.spoken.values()) {
+      const q = shown.find((o) => o.npc === s.npc);
+      setStyle(s.el, 'opacity', q ? q.alpha.toFixed(2) : '0');
+      if (!q) continue;
+      // Two heads close together: the farther one's words stand above the nearer's.
+      const y = last && Math.abs(last.x - s.x) < this.em * 15 && Math.abs(last.y - s.y) < this.em * 4 ? last.y - this.em * 4 : s.y;
+      s.y = y; last = s;
+      s.el.style.transform = `translate(${s.x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+    }
+  }
 
   toast(text: string, kind: ToastKind, now: number, mark?: Mark) {
     if (kind === 'codex') text = text.replace(/^learned\s*[:·–—-]?\s*/i, '');
@@ -130,11 +173,18 @@ export class Hud {
     this.whisperUntil = now + 5;
   }
 
+  /** Something has begun over there: rings go out from its place on the compass. */
+  ping(at: () => Vec3, now: number, seconds = 4) { this.pings.push({ at, from: now, until: now + seconds }); }
+  private pings: { at: () => Vec3; from: number; until: number }[] = [];
+  private tipEl = h('div', 'tip'); private tipUntil = 0;
+  /** One thing to know about the keys, for a while. */
+  tip(parts: (Node | string)[], now: number, seconds = 10) { this.tipEl.replaceChildren(...parts); this.tipEl.classList.add('on'); this.tipUntil = now + seconds; }
+
   /** What is on the screen now, for tools. */
   snapshot() {
     return {
       subtitles: this.subs.at(-Infinity).map((l) => `${l.speaker}: ${l.text}`), toasts: this.toasts.filter((t) => !t.dying).map((t) => t.text),
-      banner: this.bannerNow?.title ?? null, objective: this.objectiveText, markers: [...this.markers.keys()],
+      overhead: [...this.spoken.values()].map((s) => ({ text: s.el.textContent, shown: s.el.style.opacity !== '0', dist: s.dist })), banner: this.bannerNow?.title ?? null, objective: this.objectiveText, tip: this.tipUntil ? this.tipEl.textContent : null, pings: this.pings.length, markers: [...this.markers.keys()],
     };
   }
 
@@ -154,10 +204,12 @@ export class Hud {
   /** `simT` stops with the simulation (speech); `t` always runs (notices). */
   update(simT: number, t: number, dt: number, playing: boolean) {
     const g = this.game;
+    this.simNow = simT;
     this.updateSubs(simT);
     this.updateToasts(t);
     this.updateBanner(t);
     if (this.whisperUntil && t > this.whisperUntil) { this.whisperUntil = 0; this.whisperEl.classList.remove('on'); }
+    if (this.tipUntil && t > this.tipUntil) { this.tipUntil = 0; this.tipEl.classList.remove('on'); }
     this.updateHeat();
     this.updateVitals(dt);
     this.updatePrompt(playing);
@@ -275,11 +327,20 @@ export class Hud {
 
   paint(t: number, all: readonly Marker[], playing: boolean) {
     this.paintWorld(all, playing);
+    this.paintSpoken(playing);
     const p = this.game.player.position, yaw = this.game.player.yaw;
     const moved = Math.abs(yaw - this.lastYaw) > 0.0008 || Math.abs(p.x - this.lastX) > 0.05 || Math.abs(p.z - this.lastZ) > 0.05;
-    if (!moved && !this.compassDirty && all.length === this.lastCount && Math.abs(t - this.lastCompassAt) < 0.1) return;
+    this.pings = this.pings.filter((q) => t < q.until);
+    if (!moved && !this.pings.length && !this.compassDirty && all.length === this.lastCount && Math.abs(t - this.lastCompassAt) < 0.1) return;
     this.lastCount = all.length; this.lastYaw = yaw; this.lastX = p.x; this.lastZ = p.z; this.compassDirty = false; this.lastCompassAt = t;
     this.paintCompass(all, yaw, p);
+    for (const q of this.pings) this.paintPing(relBearing(yaw, p, q.at()), t - q.from, q.until - t);
+  }
+  private paintPing(rel: number, age: number, left: number) {
+    const g = this.cg, em = this.em, half = this.cw / 2 - em * 1.1, dx = Math.max(-half, Math.min(half, (rel / DEG) * this.ppd));
+    g.save(); g.strokeStyle = '#ff9d6b'; g.lineWidth = em * 0.12;
+    for (const k of [0, 0.5]) { const f = (age * 0.9 + k) % 1; g.globalAlpha = (1 - f) * Math.min(1, left * 2); g.beginPath(); g.arc(this.cw / 2 + dx, em * 2.1, em * (0.5 + f * 1.0), 0, 7); g.stroke(); }
+    g.restore();
   }
 
   private get ppd() { return this.cw / SPAN; }
@@ -336,7 +397,7 @@ export class Hud {
       if (m.kind !== kind) continue;
       const p = posOf(m), d = Math.hypot(p.x - me.x, p.z - me.z);
       if (d > (COMPASS_RANGE[kind] ?? Infinity) || d < 1.5) continue;
-      const goal = kind === 'objective' || kind === 'job';
+      const goal = kind === 'objective' || kind === 'job' || kind === 'waypoint';
       this.compassMark(kind, relBearing(yaw, me, p), d, goal);
     }
     g.shadowBlur = 0; g.globalAlpha = 1;
@@ -347,7 +408,7 @@ export class Hud {
     let dx = (rel / DEG) * this.ppd, held = false;
     if (Math.abs(dx) > half) { if (!goal) return; dx = Math.sign(dx) * half; held = true; }
     const edge = 1 - Math.max(0, (Math.abs(dx) - W * 0.27) / (W * 0.23));
-    const size = em * (goal ? 1.02 : 0.88), x = W / 2 + dx, y = em * 1.72;
+    const size = em * (goal ? 1.02 : kind === 'giver' ? 0.95 + 0.17 * Math.sin(performance.now() / 260) : 0.88), x = W / 2 + dx, y = em * 1.72;
     g.save();
     g.globalAlpha = goal ? 1 : Math.max(0, Math.min(1, edge));
     g.translate(x - size / 2, y); g.scale(size / 16, size / 16);

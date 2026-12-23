@@ -136,7 +136,7 @@ export class TrainTraffic {
     }
     return bar;
   }
-  private say(t: Train, l: readonly string[]) { if (t.driver) this.g.npcs.say(t.driver.id, t.r.pick(l), { shout: true }); }
+  private say(t: Train, l: readonly string[]) { if (t.driver) this.g.npcs.say(t.driver.id, t.r.pick(l), { shout: true, ambient: true }); }
 
   private walk(t: Train, dt: number, me: Vec3) {
     const T = t.trail!, d = t.driver;

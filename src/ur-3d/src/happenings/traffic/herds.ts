@@ -62,7 +62,7 @@ export class HerdTraffic {
       const s = Math.max(0, this.s + (i ? 5 : -6.5)); T.at(s, this.a, i ? 0.4 : 0);
       m.put(this.a.x, this.g.city.heightAt(this.a.x, this.a.z), this.a.z, this.a.yaw, lag < 6 ? 'walk' : i ? 'idle' : 'wave');
       const n = m.npc;
-      if (!i && n && this.spoke <= 0 && flat(n.position, me) < 16) { this.spoke = 25; this.g.npcs.say(m.id, LINES[(this.g.tick >> 5) % LINES.length]!, { shout: true }); }
+      if (!i && n && this.spoke <= 0 && flat(n.position, me) < 16) { this.spoke = 25; this.g.npcs.say(m.id, LINES[(this.g.tick >> 5) % LINES.length]!, { shout: true, ambient: true }); }
     });
     if (this.g.tick % 60 === 13 && (flat(mid, me) > 140 || this.s >= T.length - 2)) { if (flat(mid, me) > 45) this.clear(); }
   }

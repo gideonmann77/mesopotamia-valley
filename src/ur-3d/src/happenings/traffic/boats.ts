@@ -219,7 +219,7 @@ export class BoatTraffic {
     // Rammed by the player's own boat.
     if (b.held > 0 && this.g.player.boat !== null && flat(me, b.boat.position) < LENGTH[b.kind] / 2 + 2.2 && b.spoke < 60 && b.crew.length) this.speak(b, LINES.ram, 75);
   }
-  private speak(b: Crewed, l: readonly string[], rest: number, who = b.crew[0]?.p.id) { b.spoke = rest; if (who !== undefined) this.g.npcs.say(who, b.r.pick(l), { shout: true }); }
+  private speak(b: Crewed, l: readonly string[], rest: number, who = b.crew[0]?.p.id) { b.spoke = rest; if (who !== undefined) this.g.npcs.say(who, b.r.pick(l), { shout: true, ambient: true }); }
 
   // ── the rope ──
 

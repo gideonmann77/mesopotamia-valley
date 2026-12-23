@@ -1,9 +1,9 @@
-import type { Game, PackKind, System, Vec2 } from '../core/api';
+import type { Game, Lead, PackKind, System, Vec2 } from '../core/api';
 import { hash32, rng } from '../core/rng';
 import { Cast } from './cast';
 import { Director, type Mood } from './director';
 import { HAPPENINGS } from './events';
-import { Procession } from './festival';
+import { Procession, riteOf } from './festival';
 import { Reactions } from './reactions';
 import { Finder, Scene } from './stage';
 import { Ropes, Things } from './things';
@@ -33,7 +33,17 @@ export class HappeningsSystem implements System {
 
   init(game: Game) {
     this.game = game;
+    game.ui?.leads?.('happenings', () => this.leads());
     if (typeof window !== 'undefined') (window as unknown as { __urHappen: unknown }).__urHappen = this.hook();
+  }
+  /** What is going on: in the next street, and in the whole city today. */
+  private leads(): Lead[] {
+    const s = this.scene, k = this.game.clock, out: Lead[] = [];
+    if (s) out.push({ id: `happening.${s.n}`, kind: 'happening', title: s.def.title, note: 'now', at: () => (this.scene === s ? s.focus : null) });
+    const r = riteOf(this.game, k.month, k.dayOfMonth);
+    if (r && k.hour < r.to) out.push({ id: 'today.rite', kind: 'today', title: r.name, note: k.hour < r.from ? (r.from > 12 ? 'this evening, along the great way' : 'this morning, along the great way') : 'now, along the great way', ...(this.procession?.here ? { at: () => this.procession.at } : {}) });
+    if (marketDay(k.day) && k.hour < 18) out.push({ id: 'today.market', kind: 'today', title: 'Market day', note: 'more donkeys, more stalls, more people' });
+    return out;
   }
   /** The first step: by now every other module has its place. */
   private begin() {

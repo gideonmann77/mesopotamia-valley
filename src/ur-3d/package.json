@@ -11,6 +11,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
+    "play:build": "VITE_BUILD_ID=\"$(git describe --always --dirty) $(date -u +%Y-%m-%dT%H:%MZ)\" vite build --outDir /home/ubuntu/ur-play --emptyOutDir",
+    "play:serve": "node tools/serve-play.mjs",
+    "play:review": "node tools/review-play.mjs",
     "preview": "vite preview --host 0.0.0.0 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --testTimeout=60000",

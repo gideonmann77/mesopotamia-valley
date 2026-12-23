@@ -46,6 +46,12 @@ export const GLYPH: Record<GlyphKind, { d: string; color: string; ink: string }>
   danger: { d: 'M8 0C11 4 12 7.5 11 11L9 13V16H7V13L5 11C4 7.5 5 4 8 0Z', color: '#ff7a55', ink: '#9e2a1c' },
   buyer: { d: 'M8 1.5A6.5 6.5 0 1 0 8 14.5A6.5 6.5 0 1 0 8 1.5ZM8 4.6A3.4 3.4 0 1 1 8 11.4A3.4 3.4 0 1 1 8 4.6Z', color: '#dfe5ea', ink: '#41505c' },
   place: { d: 'M8 4A4 4 0 1 0 8 12A4 4 0 1 0 8 4Z', color: '#f3e4c3', ink: '#2b231c' },
+  waypoint: { d: 'M8 15.5L2.8 7.6A5.6 5.6 0 1 1 13.2 7.6ZM8 3A2.3 2.3 0 1 0 8 7.6A2.3 2.3 0 1 0 8 3Z', color: '#8fc7ff', ink: '#1f4f9a' },
+  happening: { d: 'M8 0L9.8 4.6L14.6 2.6L12.2 7.2L16 10L11.2 10.6L11 15.6L8 11.8L5 15.6L4.8 10.6L0 10L3.8 7.2L1.4 2.6L6.2 4.6Z', color: '#ff9d6b', ink: '#a5391a' },
+  tavern: { d: 'M5.4 1H10.6V3.6C13 5 13.8 7.4 13.4 10C13 12.8 11.2 15 8 15C4.8 15 3 12.8 2.6 10C2.2 7.4 3 5 5.4 3.6ZM4.6 8V9.6H11.4V8Z', color: '#eac07a', ink: '#7a4a14' },
+  game: { d: 'M1 1H15V15H1ZM2.8 2.8V7.1H7.1V2.8ZM8.9 8.9V13.2H13.2V8.9Z', color: '#d9c8f0', ink: '#4b3a78' },
+  race: { d: 'M1 2H5L10 8L5 14H1L6 8ZM7 2H10L15.5 8L10 14H7L12 8Z', color: '#b9e0a0', ink: '#3c6a24' },
+  view: { d: 'M0.5 8Q8 -0.5 15.5 8Q8 16.5 0.5 8ZM8 4.8A3.2 3.2 0 1 0 8 11.2A3.2 3.2 0 1 0 8 4.8ZM8 6.6A1.4 1.4 0 1 1 8 9.4A1.4 1.4 0 1 1 8 6.6Z', color: '#a9dfe0', ink: '#1d6266' },
   ziggurat: { d: 'M0.5 14.5V10.5H3.2V6.8H5.6V3.2H10.4V6.8H12.8V10.5H15.5V14.5Z', color: '#e0966a', ink: '#7a3d20' },
   gate: { d: 'M1 14.5V2H5V4H11V2H15V14.5H10.5V9A2.5 2.5 0 0 0 5.5 9V14.5Z', color: '#f3e4c3', ink: '#3a2a1c' },
 };

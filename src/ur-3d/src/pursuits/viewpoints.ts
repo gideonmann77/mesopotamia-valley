@@ -20,6 +20,9 @@ export class Viewpoints implements Part {
     game.save.register('pursuits.views', () => [...this.seen], (d) => { this.seen = new Set(Array.isArray(d) ? d : []); this.look = null; });
   }
 
+  /** Those not yet climbed. */
+  get left(): readonly View[] { return this.views.filter((v) => !this.seen.has(v.id)); }
+
   fixed(dt: number) {
     const g = this.game, p = g.player.position;
     if (this.look) { this.turn(dt); return; }
@@ -27,7 +30,7 @@ export class Viewpoints implements Part {
     for (const v of this.views) {
       const d = flat(v, p), show = !this.seen.has(v.id) && d < SHOWN;
       if (show !== this.marks.has(v.id)) {
-        if (show) { this.marks.add(v.id); g.ui.addMarker({ id: `view.${v.id}`, kind: 'place', label: 'A high place', position: { x: v.x, y: v.y + 1, z: v.z } }); }
+        if (show) { this.marks.add(v.id); g.ui.addMarker({ id: `view.${v.id}`, kind: 'view', label: 'A high place', position: { x: v.x, y: v.y + 1, z: v.z } }); }
         else { this.marks.delete(v.id); g.ui.removeMarker(`view.${v.id}`); }
       }
     }

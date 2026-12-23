@@ -100,7 +100,8 @@ vec3 vatP(float f){ int a=int(floor(f)); float k=fract(f); vec3 p=texelFetch(vat
 vec3 vatN(float f){ return texelFetch(vatNor,ivec2(gl_VertexID,int(floor(f+0.5))),0).xyz*2.0-1.0; }
 `;
 
-function patch(m: THREE.Material, model: Model, fur: number) {
+/** `fur`: how fine the grain of the coat is; 0 = none (gear). A number, not a shader of its own for each kind. */
+function patch(m: THREE.Material, model: Model, fur: number, coat = true) {
   m.onBeforeCompile = (s) => {
     s.uniforms.vatPos = { value: model.position };
     s.uniforms.vatNor = { value: model.normal };
@@ -108,20 +109,22 @@ function patch(m: THREE.Material, model: Model, fur: number) {
       .replace('#include <common>', HEAD)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(mix(vatN(aAnim.x), vatN(aAnim.y), aAnim.z)+vec3(0.0,1e-5,0.0));')
       .replace('#include <begin_vertex>', 'vec3 transformed = aAnim.z<0.001 ? vatP(aAnim.x) : mix(vatP(aAnim.x), vatP(aAnim.y), aAnim.z); vRest = position;');
-    if (fur > 0) {
+    s.uniforms.uFur = { value: fur };
+    if (coat) {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
 varying vec3 vRest;
+uniform float uFur;
 float furH(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 float furN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
  return mix(mix(mix(furH(i),furH(i+vec3(1,0,0)),f.x),mix(furH(i+vec3(0,1,0)),furH(i+vec3(1,1,0)),f.x),f.y),
             mix(mix(furH(i+vec3(0,0,1)),furH(i+vec3(1,0,1)),f.x),mix(furH(i+vec3(0,1,1)),furH(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
- { float a=furN(vRest*vec3(90.0,90.0,45.0)*${fur.toFixed(2)}); float b=furN(vRest*9.0);
+ if ( uFur > 0.0 ) { float a=furN(vRest*vec3(90.0,90.0,45.0)*uFur); float b=furN(vRest*9.0);
    diffuseColor.rgb*=0.74+0.34*a+0.2*b; }`);
     }
   };
-  m.customProgramCacheKey = () => 'vat' + fur.toFixed(2);
+  m.customProgramCacheKey = () => (coat ? 'vat' : 'vat-depth');
   return m;
 }
 
@@ -137,7 +140,7 @@ export class Herd {
     g.setAttribute('aAnim', this.anim);
     const mat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, ...extra }), model, fur);
     this.mesh = new THREE.InstancedMesh(g, mat, capacity);
-    this.mesh.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), model, 0);
+    this.mesh.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), model, 0, false);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3).fill(1), 3);
     this.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);

@@ -61,7 +61,7 @@ export class Procession {
     const head = this.at ?? me, d = flat(head, me);
     this.beat -= dt; this.line -= dt;
     if (this.beat <= 0) { this.beat = 1.15; g.audio.play('drum', { at: head, volume: 0.8 }); }
-    if (this.line <= 0 && d < 40) { this.line = 11; const n = this.folk[g.tick % 3]?.p.id; if (n !== undefined) g.npcs.say(n, HYMN[(g.tick >> 5) % HYMN.length]!, { shout: true }); g.audio.play('lilissu', { at: head }); }
+    if (this.line <= 0 && d < 40) { this.line = 11; const n = this.folk[g.tick % 3]?.p.id; if (n !== undefined) g.npcs.say(n, HYMN[(g.tick >> 5) % HYMN.length]!, { shout: true, ambient: true }); g.audio.play('lilissu', { at: head }); }
     if (g.tick % 60 === 0) {
       this.bystanders(head);
       if (!this.told && d < 30 && inView(g, head, 30, 0.7) && ++this.looked >= 3) { this.told = true; for (const id of ['codex.festivals', 'codex.nanna']) if (g.codex.entry(id)) g.codex.discover(id); }

@@ -43,6 +43,7 @@ export class Finds implements Part {
   constructor(private sling: Sling) {}
 
   get count() { return this.got.size; }
+  leftIn(district: string | null) { return this.things.filter((t) => !this.got.has(t.n) && this.game.city.districtAt(t.spot.x, t.spot.z) === district).length; }
   /** For tools and tests. */
   get list(): readonly Lying[] { return this.things; }
 

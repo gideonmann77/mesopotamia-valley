@@ -26,7 +26,7 @@ export class MapPanel {
   private names = new Map<string, Vec2>();
   private p!: { houses: Path2D; great: Path2D; ruins: Path2D; water: Path2D; wall: Path2D; banks: { path: Path2D; kind: string }[]; ways: { path: Path2D; width: number }[] };
 
-  constructor(private game: Game, private fog: () => FogGrid, private markers: () => readonly Marker[], private visited: Set<string>) {
+  constructor(private game: Game, private fog: () => FogGrid, private markers: () => readonly Marker[], private visited: Set<string>, private todo: () => HTMLElement) {
     this.el.append(this.canvas, this.title, h('div', 'mapfoot', 'Drag to move', h('i'), 'Wheel to look closer', h('i'), h('kbd', '', 'C'), 'where you stand', h('i'), h('kbd', '', 'M'), 'put it away'));
     let drag: { x: number; y: number } | null = null;
     this.canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; this.canvas.setPointerCapture(e.pointerId); this.el.classList.add('dragging'); });
@@ -41,7 +41,10 @@ export class MapPanel {
     window.addEventListener('resize', () => { this.dirty = true; });
   }
 
+  /** The list beside it, made anew when it is opened or something on it is picked. */
+  list() { this.el.querySelector('.todo')?.remove(); this.el.append(this.todo()); this.dirty = true; }
   open() {
+    this.list();
     const p = this.game.player.position;
     this.resize();
     this.cx = p.x; this.cz = p.z;
@@ -274,7 +277,7 @@ export class MapPanel {
   private drawMarkers(g: CanvasRenderingContext2D) {
     const em = Math.max(13, this.H * 0.0185), m = Math.min(this.W, this.H) * 0.075;
     for (const k of this.markers()) {
-      const p = posOf(k), goal = k.kind === 'objective' || k.kind === 'job';
+      const p = posOf(k), goal = k.kind === 'objective' || k.kind === 'job' || k.kind === 'waypoint';
       let x = this.sx(p.x), y = this.sy(p.z);
       if (goal) { x = Math.max(m, Math.min(this.W - m, x)); y = Math.max(m, Math.min(this.H - m, y)); }
       this.glyph(g, x, y, k.kind, em * (goal ? 1.6 : 1.25));

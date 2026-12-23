@@ -1,6 +1,7 @@
 import './style.css';
-import type { Action, Game, Marker, System, UiApi } from '../core/api';
-import { FogGrid, dateLine, groupCrimes, moonName, phaseOf, prettyId, quantity, silverToast, type DayPhase } from './logic';
+import type { Action, Game, Lead, Marker, System, UiApi } from '../core/api';
+import { todoList } from './todo';
+import { FogGrid, leadAt, dateLine, groupCrimes, moonName, phaseOf, prettyId, quantity, silverToast, type DayPhase } from './logic';
 import { clayTile, h, moonSvg } from './dom';
 import { Hud, type BannerSpec } from './hud';
 import { MapPanel } from './map';
@@ -12,6 +13,9 @@ export function createSystems(): System[] { return [new UiSystem()]; }
 
 type Panel = 'title' | 'pause' | 'map' | 'journal';
 const SEE = 60;                       // metres around the player that go onto the map
+/** How near a happening must begin to be told of; how near the things to do are marked by themselves. */
+const NEWS = 120;
+const AUTO: Partial<Record<Lead['kind'], number>> = { happening: NEWS, tavern: 140, game: 90, race: 160 };
 const PANEL_KEYS: Action[] = ['pause', 'map', 'journal'];
 const PHASE_WORD: Record<DayPhase, string> = { dawn: 'Dawn', noon: 'Noon', dusk: 'Dusk', night: 'Night' };
 
@@ -51,13 +55,14 @@ class UiSystem implements System, UiApi {
     this.hud = new Hud(game);
     this.root.prepend(this.hud.el);
     this.root.append(this.hud.over);
-    this.map = new MapPanel(game, () => this.fog, () => this.all, this.visited);
-    this.journal = new Journal(game, this.met, () => this.close());
+    this.map = new MapPanel(game, () => this.fog, () => this.all, this.visited, () => this.todo(() => this.map.list()));
+    this.journal = new Journal(game, this.met, () => this.close(), () => this.todo(() => this.journal.show()));
     this.menu = new Menu(game, { resume: () => this.close(), begin: (c) => this.begin(c) });
     game.ui = this;
     this.phase = phaseOf(game.clock.hour);
 
-    game.save.register('ui', () => ({ fog: this.fog.save(), met: [...this.met], visited: [...this.visited] }), (d) => {
+    game.save.register('ui', () => ({ fog: this.fog.save(), met: [...this.met], visited: [...this.visited], hinted: this.hinted }), (d) => {
+      this.hinted = !!d?.hinted; this.going = null; this.freeFor = 0;
       this.fog.load(d?.fog);
       this.met.clear(); for (const [k, v] of d?.met ?? []) this.met.set(k, v);
       this.visited.clear(); for (const v of d?.visited ?? []) this.visited.add(v);
@@ -90,6 +95,16 @@ class UiSystem implements System, UiApi {
     });
     events.on('district-entered', (e) => this.visited.add(e.district));
     events.on('map-revealed', (e) => { this.fog.reveal(e.x, e.z, e.radius); });
+    events.on('happening', (e) => {
+      if (e.phase !== 'began') return;
+      const p = g.player.position, dx = e.at.x - p.x, dz = e.at.z - p.z, d = Math.hypot(dx, dz);
+      if (d > NEWS || g.jobs.active) return;
+      this.autoAt = -1;
+      this.hud.ping(() => this.liveAt() ?? e.at, this.t);
+      // From that side, but near enough to be heard whatever the distance.
+      const k = Math.min(1, 7 / (d || 1));
+      g.audio.play('lyre_high', { at: { x: p.x + dx * k, y: p.y + 1.6, z: p.z + dz * k }, volume: 0.8 });
+    });
     events.on('day-started', () => this.dayBanner());
     events.on('player-arrested', (e) => {
       const f = (n: number) => g.wallet.format(n), j = e.judgment;
@@ -121,11 +136,25 @@ class UiSystem implements System, UiApi {
   // ───────────── UiApi ─────────────
 
   subtitle(speaker: string, text: string, seconds?: number) { this.hud.subtitle(speaker, text, seconds, this.simT); }
+  overhead(npc: number, speaker: string, text: string, seconds?: number) { this.hud.overhead(npc, speaker, text, seconds, this.simT); }
   toast(text: string, kind: 'info' | 'good' | 'bad' | 'codex' = 'info') { this.hud.toast(text, kind, this.t); }
   banner(title: string, sub?: string, seconds = 4.5) { this.pushBanner({ title, sub, seconds }); }
   objective(text: string | null) { this.hud.objective(text); }
   addMarker(m: Marker) { this.hud.markers.set(m.id, m); }
   removeMarker(id: string) { this.hud.markers.delete(id); }
+
+  private sources = new Map<string, () => Lead[]>();
+  private going: Lead | null = null; private hinted = false; private freeFor = 0;
+  get heading() { return this.going; }
+  leads(source: string, list: () => Lead[]) { this.sources.set(source, list); }
+  waypoint(l: Lead | null) { this.going = l && leadAt(l) ? l : null; }
+  private allLeads(): Lead[] { return [...this.sources.values()].flatMap((f) => f()); }
+  private liveAt() { const l = this.allLeads().find((q) => q.kind === 'happening'); return l ? leadAt(l) : null; }
+  private todo(again: () => void) {
+    const g = this.game, name = new Map(g.city.plan.districts.map((d) => [d.id, d.name]));
+    const where = (l: Lead) => { const p = l.kind === 'today' ? null : leadAt(l), d = p && g.city.districtAt(p.x, p.z); return (d && name.get(d)) || ''; };
+    return todoList(this.allLeads(), g.player.position, this.going, where, (l) => { this.waypoint(l); this.refreshMarkers(); again(); });
+  }
 
   private fading: Promise<void> | null = null; private isBlack = false;
   async fade(seconds: number, during?: () => void | Promise<void>): Promise<void> {
@@ -173,7 +202,7 @@ class UiSystem implements System, UiApi {
     const el = p === 'title' ? this.menu.title : p === 'pause' ? this.menu.pause : p === 'map' ? this.map.el : this.journal.el;
     if (p === 'title') this.menu.buildTitle();
     if (p === 'pause') this.menu.openPause();
-    if (p === 'map') { this.reveal(); this.refreshMarkers(); this.map.open(); }
+    if (p === 'map') { this.reveal(); this.findAutos(true); this.refreshMarkers(); this.map.open(); }
     if (p === 'journal') {
       if (!this.root.style.getPropertyValue('--clay')) this.root.style.setProperty('--clay', `url(${clayTile().toDataURL()})`);
       this.journal.show();
@@ -244,7 +273,16 @@ class UiSystem implements System, UiApi {
   fixedUpdate(dt: number) {
     this.simT += dt; this.t += dt;
     for (const a of PANEL_KEYS) if (this.game.input.pressed(a)) this.queue.push(a);
-    if (this.game.tick % 15 === 0) this.reveal();
+    if (this.game.tick % 15 === 0) {
+      this.reveal();
+      const w = this.going && leadAt(this.going), p = this.game.player.position;
+      if (this.going && (!w || Math.hypot(w.x - p.x, w.z - p.z) < 5)) this.going = null; // there, or it is gone
+    }
+    // The first time he is his own master.
+    if (!this.hinted && this.started) {
+      this.freeFor = this.game.jobs.active ? 0 : this.freeFor + dt;
+      if (this.freeFor > 2) { this.hinted = true; this.hud.tip([h('kbd', '', 'M'), 'map', h('kbd', '', 'Tab'), 'things to do'], this.t); }
+    }
   }
 
   private reveal() {
@@ -283,11 +321,20 @@ class UiSystem implements System, UiApi {
   private refreshMarkers() {
     this.all.length = 0;
     for (const m of this.hud.markers.values()) this.all.push(m);
-    for (const m of this.autos) if (!this.all.some((x) => x.kind === m.kind)) this.all.push(m);
+    for (const m of this.autos) if ((m.kind !== 'home' && m.kind !== 'donkey') || !this.all.some((x) => x.kind === m.kind)) this.all.push(m);
+    const l = this.going;
+    if (l) this.all.push({ id: 'ui.waypoint', kind: 'waypoint', label: l.title, position: () => { const p = leadAt(l) ?? this.game.player.position; return { x: p.x, y: p.y + 2.7, z: p.z }; } });
   }
   /** Home and the player's donkey are always on the compass, whoever does or does not mark them. */
-  private findAutos() {
+  private findAutos(map = false) {
     this.autos.length = 0;
+    const me = this.game.player.position;
+    for (const l of this.allLeads()) {
+      const p = leadAt(l), reach = AUTO[l.kind];
+      if (!p || !reach || (this.game.jobs.active && l.kind !== 'happening') && !map) continue;
+      if (map && l.kind !== 'happening' ? !this.fog.seen(p.x, p.z) : Math.hypot(p.x - me.x, p.z - me.z) > reach) continue;
+      this.autos.push({ id: `lead.${l.id}`, kind: l.kind as Marker['kind'], label: l.title, position: () => { const q = leadAt(l) ?? p; return { x: q.x, y: q.y + 2.4, z: q.z }; } });
+    }
     const plan = this.game.city.plan, b = plan.buildings[plan.home];
     if (b) this.autos.push({ id: 'ui.home', kind: 'home', label: 'Home', position: { x: b.x, y: b.baseY + b.height + 1.5, z: b.z } });
     const a = this.game.animals.all.find((x) => x.mine && !x.ridden);

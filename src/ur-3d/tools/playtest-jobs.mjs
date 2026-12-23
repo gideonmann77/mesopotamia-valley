@@ -260,10 +260,23 @@ if (want('ride')) {
   await ev(() => { __ur.time(9, 4); __ur.step(60); __ur.game.wallet.add(400, 'tool'); __ur.game.player.health = 100; __ur.game.heat.clear(); __urJobs.start('job.donkey_race'); for (let i = 0; i < 600 && __urJobs.step() === 'stake'; i++) { __urJobs.autopilot('next'); __ur.step(1); } __urJobs.system.run.auto = false; });
   let r = await ev(() => { const g = __ur.game, b = g.animals.all.find((a) => a.id === __urJobs.vars().donkey); __ur.tp(b.position.x + 1, b.position.y + 0.1, b.position.z, 0, 0); __ur.step(5); const up = g.player.ride?.(b.id); __ur.step(60); return { up, mount: g.player.mount, ...T.now() }; });
   check('up on the lent donkey', r.mount !== null, r);
-  const lap = (steps) => ev((n) => { const L = __urJobs.system.run?.local; if (!L?.path) return T.log.at(-1); const got = T.follow(L.path, { run: true, r: 3, steps: n, stop: () => __urJobs.step() !== 'race' }); return { got, gate: L.gate, mine: Math.round(L.mine), them: L.s?.map(Math.round), ...T.now(), log: T.log.at(-1) }; }, steps);
-  r = await lap(900); console.log('  ' + JSON.stringify(r)); await shot(page, 'race-ridden');
-  r = await ev(() => { const g = __ur.game, L = __urJobs.system.run?.local; if (!L?.path) return T.log.at(-1); const i = L.path.findIndex((q) => T.d(q) < 14), t = L.t; void t; const got = T.follow(L.path.slice(Math.max(0, i + 1)), { run: true, r: 3, steps: 14000, stop: () => __urJobs.step() !== 'race' }); return { got, gate: L.gate, them: L.s?.map(Math.round), length: Math.round(L.length ?? 0), mount: g.player.mount, log: T.log.at(-1), ...T.now() }; });
-  check('the race is run to its end', /won|failed/.test(r.log ?? ''), r);
+  // Ridden down the middle of the street as a rider does it: eyes on the course a little ahead, a gallop while the beast has wind.
+  const lap = (steps) => ev((n) => {
+    const g = __ur.game, L = __urJobs.system.run?.local; if (!L?.path) return { log: T.log.at(-1) };
+    const P = L.path, len = [0]; for (let i = 1; i < P.length; i++) len.push(len[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z));
+    const at = (s) => { let i = 1; while (i < P.length - 1 && len[i] < s) i++; const l = len[i] - len[i - 1] || 1, t = Math.max(0, Math.min(1, (s - len[i - 1]) / l)); return { x: P[i - 1].x + (P[i].x - P[i - 1].x) * t, y: P[i].y, z: P[i - 1].z + (P[i].z - P[i - 1].z) * t }; };
+    T.s ??= 0; let falls = 0, balks = [], was = 0;
+    for (let k = 0; k < n && __urJobs.step() === 'race' && g.player.mount !== null; k++) {
+      let b = T.s, d = 1e9; for (let s = T.s; s < Math.min(T.s + 12, len.at(-1)); s += 0.5) { const e = T.d(at(s)); if (e < d - 1e-6) { d = e; b = s; } }
+      T.s = b; T.toward(at(Math.min(len.at(-1), T.s + 5)), true);
+      if (T.back > 0 && !was) balks.push([Math.round(T.s), +T.p().x.toFixed(1), +T.p().z.toFixed(1)]); was = T.back > 0;
+    }
+    T.letGo();
+    return { at: Math.round(T.s), of: Math.round(len.at(-1)), gate: L.gate, them: L.s?.map(Math.round), mount: g.player.mount, balks, ...T.now(), log: T.log.at(-1) };
+  }, steps);
+  r = await lap(1500); console.log('  ' + JSON.stringify(r)); await shot(page, 'race-ridden');
+  r = await lap(18000);
+  check('the race is ridden to the finish and won', r.step === 'won' && r.mount !== null, r); await shot(page, 'race-won');
   await ev(() => { __ur.game.jobs.abandon(); __ur.step(60); });
 }
 if (want('scenes') && shots) {

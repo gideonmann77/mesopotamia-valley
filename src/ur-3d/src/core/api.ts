@@ -748,7 +748,9 @@ export interface NpcApi {
   despawn(id: NpcId): void;
   order(id: NpcId, order: NpcOrder): void;
   /** Speak a line: a subtitle near the speaker and a voice blip. */
-  say(id: NpcId, text: string, opts?: { shout?: boolean; seconds?: number }): void;
+  say(id: NpcId, text: string, opts?: { shout?: boolean; seconds?: number;
+    /** Talk of the street, not meant for the player: it hangs over the speaker's head instead of at the bottom of the screen. */
+    ambient?: boolean }): void;
   /** Player-inflicted effects. */
   shove(id: NpcId, dir: Vec3, force: number): void;
   strike(id: NpcId, damage: number, dir: Vec3): void;
@@ -977,13 +979,28 @@ export interface CodexApi {
 export interface Marker {
   id: string;
   position: Vec3 | (() => Vec3);
-  kind: 'job' | 'objective' | 'giver' | 'home' | 'donkey' | 'danger' | 'place' | 'buyer';
+  kind: 'job' | 'objective' | 'giver' | 'home' | 'donkey' | 'danger' | 'place' | 'buyer'
+    | 'waypoint' | 'happening' | 'tavern' | 'game' | 'race' | 'view';
   label?: string;
 }
 
+/** Something to do in the city just now, for the "Things to do" list, the map and the compass. */
+export interface Lead {
+  id: string;
+  /** `today`: a feast or a market; `count`: how many are left here, with nowhere to point to. */
+  kind: 'giver' | 'happening' | 'tavern' | 'game' | 'race' | 'view' | 'today' | 'count';
+  title: string;
+  /** Who, or what about it. */
+  note?: string;
+  /** Where; without it, it cannot be made the waypoint. */
+  at?: Vec3 | (() => Vec3 | null);
+}
+
 export interface UiApi {
-  /** A line of speech at the bottom: "Ea-nāṣir: The copper is good copper." */
+  /** A line of speech at the bottom, for what is said to the player or in his job: "Ea-nāṣir: The copper is good copper." */
   subtitle(speaker: string, text: string, seconds?: number): void;
+  /** A line of the street, hung over the head of him who says it (`NpcApi.say` with `ambient`). */
+  overhead?(npc: NpcId, speaker: string, text: string, seconds?: number): void;
   /** A short notice at the side: "+12 grains", "Learned: the mīšarum". */
   toast(text: string, kind?: 'info' | 'good' | 'bad' | 'codex'): void;
   /** Big centred card: job passed/failed, arrested, day title. */
@@ -992,6 +1009,11 @@ export interface UiApi {
   objective(text: string | null): void;
   addMarker(m: Marker): void;
   removeMarker(id: string): void;
+  /** Whoever knows of things to do says so here; asked about once a second and when a list is opened. */
+  leads?(source: string, list: () => Lead[]): void;
+  /** The one place the player means to go, on the compass and the map until he is there; null to clear it. */
+  waypoint?(lead: Lead | null): void;
+  readonly heading?: Lead | null;
   /** Fade to black and back around `during`. */
   fade(seconds: number, during?: () => void | Promise<void>): Promise<void>;
   /** True when a full-screen panel (map, journal, pause) has the pointer. */
@@ -1225,7 +1247,9 @@ export interface LookApi {
   /** A standing plume of smoke (oven, kiln, hearth). Pooled: only the nearest are drawn. `size` metres, `rise` m/s. */
   addSmoke?(at: Vec3, opts?: { color?: number; size?: number; rise?: number; density?: number }): { remove(): void; setPosition(p: Vec3): void };
   /** Compile every shader now in the scene, so play does not stutter. Called once by the render system itself. */
-  prewarm?(): Promise<void>;
+  prewarm?(onProgress?: (done: number, phase: string) => void): Promise<void>;
+  /** How it runs now (F3): frame times in ms over the last seconds, tier, what the governor left of the resolution, shader programs. */
+  perf?(): { fps: number; p95: number; worst: number; tier: string; scale: number; pixels: [number, number]; calls: number; triangles: number; programs: number; waiting: number; gpu: string };
   /** Dust storm strength 0..1 (the shamal): closes the haze and yellows the light. */
   setStorm?(amount: number): void;
   /** Sun altitude in degrees, and how much moonlight there is (0 = moonless, 1 = full moon high). */
@@ -1250,6 +1274,8 @@ export interface Settings {
   /** Music volume 0..1 under the master (default 0.8). */
   music?: number;
   headBob: boolean;
+  /** The tier is the machine's to choose (measured by the render system); false once the player has chosen one. */
+  auto?: boolean;
 }
 
 export interface SaveApi {

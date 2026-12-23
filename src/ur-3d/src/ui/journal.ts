@@ -4,7 +4,7 @@ import { h, markSvg, rule } from './dom';
 
 export interface Met { name: string; day: number; words: string }
 type Tab = 'jobs' | 'people' | 'codex' | 'finds' | 'purse';
-const TABS: [Tab, string][] = [['jobs', 'Jobs'], ['people', 'People'], ['codex', 'Codex'], ['finds', 'Finds'], ['purse', 'Purse']];
+const TABS: [Tab, string][] = [['jobs', 'To do'], ['people', 'People'], ['codex', 'Codex'], ['finds', 'Finds'], ['purse', 'Purse']];
 const MARK_WORD = { attested: 'Attested: the record says so', inferred: 'Inferred from the evidence', invented: 'Invented where the record is silent' };
 
 /** What he is doing, whom he has met, what he has learned, what he carries. */
@@ -15,7 +15,7 @@ export class Journal {
   private tab: Tab = 'jobs';
   private entry: string | null = null;
 
-  constructor(private game: Game, private met: Map<string, Met>, private close: () => void) {
+  constructor(private game: Game, private met: Map<string, Met>, private close: () => void, private todo: () => HTMLElement) {
     this.el.append(h('div', 'tablet', h('header', '', this.nav, h('div', 'hintkey', h('kbd', '', 'Tab'), ' put it away')), this.body));
   }
 
@@ -38,14 +38,14 @@ export class Journal {
 
   private jobs(): HTMLElement[] {
     const all = this.game.jobs.all, of = (s: JobInfo['state']) => all.filter((j) => j.state === s);
-    const out: HTMLElement[] = [], active = this.game.jobs.active ?? of('active')[0] ?? null;
+    const out: HTMLElement[] = [this.todo()], active = this.game.jobs.active ?? of('active')[0] ?? null;
     if (active) {
       const drop = h('button', 'quiet', 'Give it up');
       drop.addEventListener('click', () => {
         if (!drop.classList.contains('sure')) { drop.classList.add('sure'); drop.textContent = 'Give it up: are you sure?'; return; }
         this.game.jobs.abandon(); this.show();
       });
-      out.push(h('section', 'active', h('h3', '', active.title), h('p', 'by', `for ${this.who(active.giver)}`),
+      out.unshift(h('section', 'active', h('h3', '', active.title), h('p', 'by', `for ${this.who(active.giver)}`),
         active.objective ? h('p', 'goal', active.objective) : null, h('p', '', active.blurb), drop));
     }
     const list = (title: string, jobs: JobInfo[], cls: string) => {
@@ -54,7 +54,7 @@ export class Journal {
     list('Offered', of('available').filter((j) => j !== active), 'open');
     list('Failed; ask again tomorrow', of('failed'), 'open');
     list('Done', of('done'), 'done');
-    return out.length ? out : this.empty('No work yet', 'People with something to ask will call out to you. Look for the lozenge over their heads.');
+    return out;
   }
 
   private people(): HTMLElement[] {

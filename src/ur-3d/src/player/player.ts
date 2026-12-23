@@ -272,7 +272,7 @@ export class Player implements System, PlayerApi {
     let alpha = 1;
     if (!this.game.paused) {
       this.acc += dt - n * DT;
-      if (dt === DT || n >= 5 || this.acc < -1e-4 || this.acc > DT * 1.5) this.acc = n >= 5 || dt === DT ? 0 : clamp(this.acc, 0, DT);
+      if (dt === DT || this.acc < -1e-4 || this.acc >= DT) this.acc = n >= 3 || dt === DT ? 0 : clamp(this.acc, 0, DT); // 3: core/game.ts MAX_STEPS_PER_FRAME
       if (dt !== DT) alpha = clamp(this.acc / DT, 0, 1);
     }
     this.hands.mark(this.game.camera);

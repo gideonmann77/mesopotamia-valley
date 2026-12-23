@@ -2,12 +2,12 @@ import type { Game } from '../../core/api';
 import type { JobDef } from '../types';
 import type { Run } from '../run';
 import { press, race, scene } from '../steps';
-import { door, ways } from '../where';
+import { circuit, door } from '../where';
 
 const YARD = 'place.donkey_yard';
-/** Out from the yard, in at the great gate, along under the wall and home again. */
-const STOPS = [YARD, 'place.toll_station', 'place.great_gate', 'place.masons_yard', 'place.great_gate', 'place.merchants_assembly', YARD];
-const course = (g: Game) => ways(g.city, ...STOPS.filter((s) => g.city.place(s)).map((s) => door(g, s)));
+/** Out from the yard, in at the great gate, round the mason's yard and home by another street: the wide ones only. */
+const STOPS = [YARD, 'place.great_gate', 'place.masons_yard', 'place.great_gate', YARD];
+export const course = (g: Game) => circuit(g.city, STOPS.map((s) => g.city.place(s)?.anchor ?? g.city.landmark(s.replace('place.', ''))).filter((p) => !!p) as { x: number; z: number }[]);
 
 function lend(c: Run) {
   if (c.game.animals.all.some((a) => a.id === c.vars.donkey)) return;
@@ -30,10 +30,16 @@ export const donkeys: JobDef = {
   steps: {
     stake: press({ on: 'master', objective: 'Put your shekel in the bowl', prompt: 'Put in your stake', cost: 180, why: 'a stake', then: lend, next: 'race' }),
     race: race({
-      course: (c) => course(c.game), rivals: ['ada', 'itti'], enter: lend, gates: 8, codex: ['codex.donkeys_and_boats'],
+      course: (c) => course(c.game), rivals: ['ada', 'itti'], enter: lend, gates: 8, pace: 4.9, codex: ['codex.donkeys_and_boats'],
       say: [['master', '!Up! Up on them! At the shout!']], won: 'won', 
       // A race has always cost somebody a basket: while he is in the saddle a few knocks bring nobody running.
-      during: (c) => { if (c.game.player.mount !== null && c.game.heat.level > 0 && c.game.heat.level < 3) c.game.heat.clear(); },
+      during: (c) => {
+        const g = c.game;
+        if (g.player.mount === null) return;
+        if (g.heat.level > 0 && g.heat.level < 3) g.heat.clear();
+        // Nor does anyone he has knocked over get up and beat him out of the saddle: they shout, and that is all.
+        if (g.tick % 15 === 0) for (const n of g.npcs.near(c.me, 9, (q) => q.state === 'fighting' || q.state === 'chasing')) if (g.npcs.orderOf?.(n.id)?.kind !== 'stay') g.npcs.order(n.id, { kind: 'default' });
+      },
       lost: { fail: 'Beaten by a man on a pack-saddle. Your shekel is his' },
     }),
     won: scene({ objective: 'Three shekels in the bowl', at: YARD, r: 30, say: [['ada', 'Your donkey is a wild ass. I say it before Nanna.'], ['master', 'Pay him! Pay him! Next time I ride myself.']], next: { done: 'First home' }, timeout: 60, late: { done: 'First home' } }),

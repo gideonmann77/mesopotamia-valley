@@ -1,5 +1,5 @@
 /** The screen's arithmetic and wording: pure, no DOM, tested in tests/ui.test.ts. */
-import type { CrimeEvent, CrimeKind, Marker, Vec2 } from '../core/api';
+import type { Lead, CrimeEvent, CrimeKind, Marker, Vec2 } from '../core/api';
 
 const TAU = Math.PI * 2;
 
@@ -45,6 +45,7 @@ export function placeMarker(cx: number, cy: number, cw: number, w: number, h: nu
 /** How far each kind of marker is worth showing over the world (the compass shows the rest). */
 const RANGE: Record<Marker['kind'], number> = {
   objective: Infinity, job: Infinity, danger: 160, giver: 90, buyer: 80, donkey: 140, home: 140, place: 90,
+  waypoint: Infinity, happening: 120, tavern: 40, game: 25, race: 60, view: 60,
 };
 /** Kinds that hold to the edge of the screen when out of view. */
 export const CLAMPED: ReadonlySet<Marker['kind']> = new Set(['objective', 'job', 'danger']);
@@ -54,6 +55,30 @@ export function markerAlpha(kind: Marker['kind'], dist: number): number {
   const range = RANGE[kind];
   if (range === Infinity) return near * (dist < 60 ? 1 : Math.max(0.72, 1 - (dist - 60) / 1200));
   return near * Math.min(1, Math.max(0, (range - dist) / (range * 0.35)));
+}
+
+// ───────────── things to do ─────────────
+
+export const leadAt = (l: Lead) => (typeof l.at === 'function' ? l.at() : l.at ?? null);
+const FIRST: Record<Lead['kind'], number> = { happening: 0, giver: 1, today: 2, race: 3, game: 3, tavern: 3, view: 4, count: 5 };
+/** Only the nearest of these is worth a line. */
+const ONE = new Set<Lead['kind']>(['race', 'game', 'tavern', 'view']);
+/** The list as he would tell it: what is going on, who has work, what day it is, then the places. */
+export function orderLeads(all: readonly Lead[], me: { x: number; z: number }): { lead: Lead; dist: number | null }[] {
+  const had = new Set<string>();
+  return all.flatMap((lead) => { const p = leadAt(lead); return lead.at && !p ? [] : [{ lead, dist: p ? Math.hypot(p.x - me.x, p.z - me.z) : null }]; })
+    .sort((a, b) => FIRST[a.lead.kind] - FIRST[b.lead.kind] || (a.dist ?? 0) - (b.dist ?? 0))
+    .filter(({ lead: l }) => !ONE.has(l.kind) || (!had.has(l.kind) && !!had.add(l.kind)));
+}
+
+// ───────────── talk of the street ─────────────
+
+/** Beyond this nobody's words can be read over his head. */
+export const SPOKEN_RANGE = 14;
+/** Of those speaking, the two nearest the player can see, with how clearly their words stand. */
+export function pickSpoken<T extends { dist: number; onScreen: boolean; hidden: boolean }>(all: readonly T[], most = 2): (T & { alpha: number })[] {
+  return all.filter((q) => q.onScreen && !q.hidden && q.dist < SPOKEN_RANGE).sort((a, b) => a.dist - b.dist).slice(0, most)
+    .map((q) => ({ ...q, alpha: Math.min(1, (SPOKEN_RANGE - q.dist) / (SPOKEN_RANGE - 6)) }));
 }
 
 // ───────────── subtitles ─────────────

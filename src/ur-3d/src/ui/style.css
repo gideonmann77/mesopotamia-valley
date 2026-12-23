@@ -82,6 +82,11 @@
 #ui .sub.out { opacity: 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(.4em); } }
 
+/* talk of the street, over the speaker's head */
+.over-head { position: absolute; left: 0; top: 0; max-width: 15em; display: grid; justify-items: center; text-align: center; text-wrap: balance; line-height: 1.22; padding: .15em .6em .25em; border-radius: .3em; background: rgb(21 16 12 / .42); text-shadow: var(--edge); transition: opacity .25s; will-change: transform; }
+.over-head b { font-weight: 400; font-size: .84em; font-variant-caps: small-caps; letter-spacing: .05em; color: var(--lamp); }
+#ui .over-head.out { opacity: 0 !important; }
+
 /* ── notices ── */
 .toasts { position: absolute; right: 0; top: 24%; display: grid; justify-items: end; gap: .3em; }
 .toast { display: flex; align-items: center; gap: .6em; padding: .22em 1.5em .26em 2.8em; text-shadow: var(--edge); background: linear-gradient(90deg, transparent, rgb(21 16 12 / .5) 45%); animation: fromright .3s cubic-bezier(.2, .8, .3, 1); transition: opacity .4s, transform .4s; }
@@ -146,6 +151,21 @@
 .moon { width: 1.35em; height: 1.35em; }
 .lockhint { position: absolute; left: 50%; top: 72%; transform: translateX(-50%); padding: .3em 1em; background: rgb(21 16 12 / .6); border-radius: .3em; opacity: 0; transition: opacity .3s; }
 .lockhint.on { opacity: 1; }
+
+/* the one line about the keys */
+.tip { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); padding: .4em 1.3em .5em; font-size: 1.12em; white-space: nowrap; background: rgb(21 16 12 / .66); border-radius: .4em; opacity: 0; transition: opacity .6s; }
+.tip.on { opacity: 1; } .tip kbd { margin: 0 .3em 0 .9em; } .tip kbd:first-child { margin-left: 0; }
+
+/* things to do: on the map and at the head of the journal */
+.todo { color: var(--ink); }
+#ui .todo h4 { margin: 0 0 .3em; font-size: 1.15em; }
+#ui .todo button { display: grid; grid-template-columns: 1.5em 1fr auto; column-gap: .55em; align-items: center; width: 100%; text-align: left; padding: .3em .5em .38em; border-top: 1px solid rgb(74 44 22 / .26); line-height: 1.2; }
+#ui .todo button:not(:disabled):hover, #ui .todo button:focus-visible { background: rgb(74 44 22 / .14); }
+#ui .todo button.on { background: rgb(31 79 154 / .16); }
+#ui .todo button:disabled { cursor: default; opacity: 1; }
+.todo svg { width: 1.25em; height: 1.25em; } .todo .note { grid-column: 2; font-size: .92em; color: #5e4024; } .todo .far { grid-row: 1; grid-column: 3; white-space: nowrap; color: #5e4024; }
+.map .todo { position: absolute; right: 4.4vw; top: 7.5vh; width: 21em; max-height: 70vh; overflow: auto; padding: .9em 1em 1em; border-radius: .6em; background: rgb(226 198 156 / .95); box-shadow: 0 .2em .9em rgb(60 34 14 / .45); scrollbar-width: thin; }
+.journal .todo { margin-bottom: 1.6em; max-width: 46em; }
 
 /* ── panels ── */
 .panel { position: absolute; inset: 0; z-index: 6; pointer-events: auto; animation: appear .22s ease-out; }

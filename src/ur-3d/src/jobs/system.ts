@@ -2,6 +2,7 @@ import type { Game, JobInfo, JobsApi, JobState, NpcId, System, Vec3 } from '../c
 import type { Exit, JobDef, Step } from './types';
 import { inView, Leavers, place, Run, Speech } from './run';
 import { door, flat, yawTo } from './where';
+import { Guide } from './guide';
 
 /** What every other job waits for; let go, skipped, or absent from an old save, it counts as done. */
 const OPENING = 'opening';
@@ -45,7 +46,7 @@ export class JobsSystem implements System, JobsApi {
   private opened = false;
   private point: Saved['active'] = null;
   private resume: Saved['active'] = null;
-  private leavers!: Leavers;
+  private leavers!: Leavers; private guide!: Guide;
   private t = 0;
   private errandDay = -1;
   private rest = 0;
@@ -56,6 +57,8 @@ export class JobsSystem implements System, JobsApi {
   init(game: Game) {
     this.game = game; game.jobs = this;
     this.leavers = new Leavers(game);
+    this.guide = new Guide(game, () => [...this.offers.values()].map((o) => ({ def: o.def, at: () => game.npcs.get(o.npc)?.position ?? this.spotFor(o.def) })));
+    game.ui.leads?.('jobs', () => (this.run ? [] : this.guide.leads()));
     game.save.register('jobs', () => this.toSave(), (d) => this.fromSave(d));
     if (!this.opts.opening) this.done[OPENING] = 0;
     game.events.on('game-loaded', () => { this.opened = true; if (this.resume?.id !== OPENING && this.run?.def.id !== OPENING) this.done[OPENING] ??= 0; });
@@ -93,6 +96,7 @@ export class JobsSystem implements System, JobsApi {
     if (from) run.vars = structuredClone(from.vars);
     delete this.failed[i.id];
     i.state = 'active';
+    this.guide.reset(); if (this.game.ui.heading?.kind === 'giver') this.game.ui.waypoint?.(null);
     this.point = null;
     this.game.events.emit('job-started', { job: i.id });
     this.enter(from && i.def.steps[from.step] ? from.step : i.def.first);
@@ -149,7 +153,7 @@ export class JobsSystem implements System, JobsApi {
     run.end();
     this.run = null; this.point = null;
     i.objective = undefined;
-    this.rest = 4;
+    this.rest = 4; if (i.id === OPENING) this.guide.reset(true);
     if (how === 'done') {
       this.done[i.id] = day; delete this.failed[i.id]; i.state = 'done';
       if (!run.def.regard?.['done']) run.regard(run.def.giver, 10); else run.regard(run.def.giver, run.def.regard['done']);
@@ -268,6 +272,7 @@ export class JobsSystem implements System, JobsApi {
     }
     if (this.rest > 0) { this.rest -= dt; return; }
     for (const o of this.offers.values()) o.speech.step(dt);
+    this.guide.step(dt);
     if (this.t % 30) return;
     if (this.opts.errands && this.errandDay !== g.clock.day) this.newErrands();
     this.refresh();
@@ -297,6 +302,7 @@ export class JobsSystem implements System, JobsApi {
     this.errandDay = -1;
     if (this.opts.errands) this.newErrands();
     this.resume = d?.active ?? null;
+    this.guide.reset(true);
     this.rest = 1;
   }
 }

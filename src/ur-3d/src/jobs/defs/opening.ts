@@ -17,6 +17,8 @@ function flight(c: Run) {
 }
 /** The first proper light: before it he is a dark shape on a dark roof. */
 const LIGHT = 6.45;
+/** Where he stops to crow: near enough to know him again. */
+const perch = (c: Run) => along(flight(c), Math.min(5.5, lengthOf(flight(c)) / 4));
 const neighbour = (c: Run) => { flight(c); const b = c.game.city.plan.buildings[c.vars.end ?? -1]; return b ?? home(c); };
 
 /** The first morning (docs/v2/README.md "Shape of a session"): it teaches by having him do it. Invented. */
@@ -27,7 +29,7 @@ export const opening: JobDef = {
   cast: {
     amat: { person: 'person.amat_ninsun', at: (c) => court(c.game, home(c), 0.6, 0.3), fixed: true },
     door: { person: 'person.amat_ninsun', at: (c) => c.door(HOUSE) },
-    boy: { foe: true, person: 'person.pirhum', at: (c) => along(flight(c), Math.min(9, lengthOf(flight(c)) / 4)), fixed: true, speed: 6 },
+    boy: { foe: true, person: 'person.pirhum', at: perch, fixed: true, speed: 6 },
     man: { name: 'An old neighbour', role: 'townsperson', looks: { sex: 'm', age: 'old', beard: 'long' }, at: (c) => court(c.game, neighbour(c), 0.9, 0.9), fixed: true },
     cook: { person: 'person.ummi_tabat', at: (c) => c.door(SHOP) },
   },
@@ -35,7 +37,7 @@ export const opening: JobDef = {
   steps: {
     wake: scene({
       objective: 'Look round — the mouse. Walk — W A S D', checkpoint: true, marker: 'boy',
-      enter: (c) => { const k = c.game.clock; if (k.hour > 4 && k.hour < LIGHT) k.skipTo(LIGHT); const b = c.actor('boy'); if (b) { c.game.player.yaw = yawTo(c.me, b.position); c.fix('boy', () => along(flight(c), Math.min(9, lengthOf(flight(c)) / 4)), yawTo(b.position, c.me)); } },
+      enter: (c) => { const k = c.game.clock; if (k.hour > 4 && k.hour < LIGHT) k.skipTo(LIGHT); const b = c.actor('boy'); if (b) { c.game.player.yaw = yawTo(c.me, b.position); c.fix('boy', () => perch(c), yawTo(b.position, c.me)); } },
       say: [['amat', '!Little master! Are you awake?'], ['amat', '!That boy is on the roof! He has your mother\'s copper bowl!'], ['boy', '!You were asleep! It is mine now!']],
       codex: ['codex.city_oval'], next: 'roofs',
     }),

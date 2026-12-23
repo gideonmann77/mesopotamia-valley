@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FogGrid, SubtitleQueue, knownRegions, labelPoints, bearingTo, dateLine, groupCrimes, headingOf, markerAlpha, moonName, ordinal,
+  FogGrid, SubtitleQueue, orderLeads, pickSpoken, knownRegions, labelPoints, bearingTo, dateLine, groupCrimes, headingOf, markerAlpha, moonName, ordinal,
   phaseOf, placeMarker, quantity, relBearing, readingSeconds, silverToast, wrapPi,
 } from '../src/ui/logic';
 
@@ -30,6 +30,28 @@ describe('compass bearings', () => {
     expect(wrapPi(3 * Math.PI)).toBeCloseTo(Math.PI);
     expect(wrapPi(-1.5 * Math.PI)).toBeCloseTo(0.5 * Math.PI);
   });
+});
+
+describe('street talk over the speakers\' heads', () => {
+  const at = (id: number, dist: number, o: object = {}) => ({ id, dist, onScreen: true, hidden: false, ...o });
+  it('shows the two nearest who can be seen, and no more', () => {
+    expect(pickSpoken([at(1, 9), at(2, 3), at(3, 6)]).map((q) => q.id)).toEqual([2, 3]);
+    expect(pickSpoken([at(1, 2, { hidden: true }), at(2, 3, { onScreen: false }), at(3, 13)]).map((q) => q.id)).toEqual([3]);
+  });
+  it('fades with distance and is gone at fourteen metres', () => {
+    const a = (d: number) => pickSpoken([at(1, d)])[0]?.alpha ?? 0;
+    expect(a(3)).toBe(1); expect(a(11)).toBeLessThan(a(7)); expect(a(13.5)).toBeGreaterThan(0); expect(a(14)).toBe(0); expect(a(30)).toBe(0);
+  });
+});
+
+describe('things to do', () => {
+  const me = { x: 0, z: 0 }, L = (id: string, kind: any, x?: number) => ({ id, kind, title: id, ...(x === undefined ? {} : { at: { x, y: 0, z: 0 } }) });
+  it('puts what is happening and work first, nearest first, then the day, then the rest, one of each place', () => {
+    const got = orderLeads([L('far job', 'giver', 200), L('inn b', 'tavern', 90), L('left', 'count'), L('market', 'today'), L('near job', 'giver', 20), L('inn a', 'tavern', 30), L('fight', 'happening', 60), L('board', 'game', 5)], me);
+    expect(got.map((q) => q.lead.id)).toEqual(['fight', 'near job', 'far job', 'market', 'board', 'inn a', 'left']);
+    expect(got[1]!.dist).toBe(20); expect(got[3]!.dist).toBeNull();
+  });
+  it('leaves out what has gone', () => { expect(orderLeads([{ id: 'x', kind: 'happening', title: 'x', at: () => null }], me)).toEqual([]); });
 });
 
 describe('world markers on the screen', () => {

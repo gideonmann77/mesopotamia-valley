@@ -62,19 +62,19 @@ export class Reactions {
     this.lent = this.lent.filter((l) => { if (l.until > this.t) return true; const o = g.npcs.orderOf?.(l.id); if (o && (o === l.order || (l.order.kind === 'goto' && o === l.order.then))) g.npcs.order(l.id, { kind: 'default' }); this.fans = this.fans.filter((f) => f !== l.id); return false; });
     if (g.player.mode === 'riding' && Math.hypot(v.x, v.z) > 4.6 && this.t > this.quiet.gallop) {
       const n = this.idle(me, 9)[0];
-      if (n) { this.quiet.gallop = this.t + 9; g.npcs.say(n.id, this.pick(GALLOP), { shout: true }); }
+      if (n) { this.quiet.gallop = this.t + 9; g.npcs.say(n.id, this.pick(GALLOP), { shout: true, ambient: true }); }
     }
     this.broken = this.broken.filter((b) => this.t - b.t < 6);
     const last = this.broken[this.broken.length - 1];
     if (last && this.t > this.quiet.stall && this.broken.filter((b) => flat(b.at, last.at) < 4).length >= 4) {
       this.quiet.stall = this.t + 45;
-      this.idle(last.at, 18).slice(0, 5).forEach((n, i) => { const at = standAt(g.city, last.at, i + 2); this.lend(n, { kind: 'goto', to: at, then: { kind: 'stay', at, anim: i % 3 === 1 ? 'point' : 'idle', face: yawTo(at, last.at) } }, 16 + i); if (i === 1) g.npcs.say(n.id, this.pick(FALLEN)); });
+      this.idle(last.at, 18).slice(0, 5).forEach((n, i) => { const at = standAt(g.city, last.at, i + 2); this.lend(n, { kind: 'goto', to: at, then: { kind: 'stay', at, anim: i % 3 === 1 ? 'point' : 'idle', face: yawTo(at, last.at) } }, 16 + i); if (i === 1) g.npcs.say(n.id, this.pick(FALLEN), { ambient: true }); });
     }
     this.deeds = this.deeds.filter((d) => this.t - d < 150);
     if (this.deeds.length >= 3 && g.heat.level < 2 && !this.fans.length && this.t > this.quiet.tail && g.player.mode === 'foot') {
       const kids = this.idle(me, 26, 'child').slice(0, 3);
       if (kids.length) { this.quiet.tail = this.t + 180; this.deeds = []; kids.forEach((n, i) => { this.fans.push(n.id); this.lend(n, { kind: 'follow', target: 'player', distance: 2.2 + i * 0.7, run: true }, 45 + i * 3); }); }
     }
-    if (this.fans.length && this.t > this.talk) { this.talk = this.t + 9; const n = g.npcs.get(this.fans[Math.floor(g.rand() * this.fans.length)]!); if (n && flat(n.position, me) < 9) g.npcs.say(n.id, this.pick(TAIL), { shout: true }); }
+    if (this.fans.length && this.t > this.talk) { this.talk = this.t + 9; const n = g.npcs.get(this.fans[Math.floor(g.rand() * this.fans.length)]!); if (n && flat(n.position, me) < 9) g.npcs.say(n.id, this.pick(TAIL), { shout: true, ambient: true }); }
   }
 }

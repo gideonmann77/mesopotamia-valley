@@ -71,6 +71,39 @@ export function ways(city: CityApi, ...stops: Vec3[]): Vec3[] {
   return out;
 }
 
+/**
+ * A course through these stops by the wide streets only, for things that cannot turn on the spot: it
+ * passes by the stops, never up to their doors, and takes a street a second time only when there is no other.
+ */
+export function circuit(city: CityApi, stops: Vec2[], width = 3.8): Vec3[] {
+  const N = city.plan.nodes, out = new Map<number, { to: number; w: number; key: string }[]>(), used = new Set<string>();
+  for (const e of city.plan.edges) {
+    if (e.width < width || e.kind === 'stair') continue;
+    // The wider the better; but a quay is as wide as what lies on it leaves.
+    const w = flat(N[e.a]!, N[e.b]!) * (e.kind === 'quay' ? 1.5 : 1 + 0.12 * Math.max(0, 7 - e.width)), key = `${e.a}-${e.b}`;
+    for (const [a, b] of [[e.a, e.b], [e.b, e.a]] as const) { const l = out.get(a) ?? []; l.push({ to: b, w, key }); out.set(a, l); }
+  }
+  const nearest = (p: Vec2) => { let b = -1, d = Infinity; for (const i of out.keys()) { const q = flat(N[i]!, p); if (q < d) { d = q; b = i; } } return b; };
+  const at = stops.map(nearest), line = [at[0]!];
+  for (let i = 1; i < at.length; i++) {
+    const dist = new Map([[at[i - 1]!, 0]]), from = new Map<number, { a: number; key: string }>(), open = new Set([at[i - 1]!]), done = new Set<number>();
+    while (open.size) {
+      let u = -1; for (const o of open) if (u < 0 || dist.get(o)! < dist.get(u)!) u = o;
+      open.delete(u); done.add(u);
+      if (u === at[i]) break;
+      for (const e of out.get(u) ?? []) {
+        const d = dist.get(u)! + e.w * (used.has(e.key) ? 30 : 1);
+        if (!done.has(e.to) && d < (dist.get(e.to) ?? Infinity)) { dist.set(e.to, d); from.set(e.to, { a: u, key: e.key }); open.add(e.to); }
+      }
+    }
+    const leg: number[] = [];
+    for (let u = at[i]!; u !== at[i - 1]; ) { const f = from.get(u); if (!f) return ways(city, ...stops.map((p) => ({ ...p, y: city.heightAt(p.x, p.z) }))); leg.push(u); used.add(f.key); u = f.a; }
+    line.push(...leg.reverse());
+  }
+  // Where two streets meet there are often two nodes a step apart: one is enough.
+  return line.filter((n, i) => i === 0 || i === line.length - 1 || flat(N[n]!, N[line[i - 1]!]!) > 3).map((i) => ({ x: N[i]!.x, y: city.heightAt(N[i]!.x, N[i]!.z), z: N[i]!.z }));
+}
+
 export function lengthOf(p: Vec3[]): number { let l = 0; for (let i = 1; i < p.length; i++) l += flat(p[i - 1]!, p[i]!); return l; }
 
 /** The point `d` metres along a way, and which way it runs there. */

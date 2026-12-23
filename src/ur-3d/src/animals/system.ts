@@ -6,6 +6,7 @@ import { Doves } from './doves';
 import { angleDiff, boltHeading, pickOpenHeading } from './flee';
 import { flockStep, slide, type Pressure } from './flock';
 import { followStep, newFollow, shorten } from './follow';
+import { tint } from './gltf';
 import { gearOf, loadViews, type Views } from './models';
 import { planAnimals } from './population';
 import { newRide, RIDE, stepRide, type RideState, type RideWorld } from './ride';
@@ -71,11 +72,12 @@ export class AnimalsSystem implements System, AnimalsApi {
     const add = (o: THREE.Object3D, cast = true) => { o.userData.module = 'animals'; game.scene.add(o); game.look.shadows?.(o, cast, true); };
     for (const k of Object.values(this.views.kinds)) { add(k.near.mesh); if (k.far) add(k.far.mesh, false); }
     const far = new Set([this.views.farBlanket, this.views.farPacks, ...Object.values(this.views.farLoads)]); for (const h of gearOf(this.views)) add(h.mesh, !far.has(h));
-    this.ropes = new THREE.InstancedMesh(ropeGeometry(), new THREE.MeshStandardMaterial({ color: 0x9a8258, roughness: 1 }), 48);
-    this.ploughs = new THREE.InstancedMesh(ploughGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), 8);
+    const tackle = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+    this.ropes = new THREE.InstancedMesh(tint(ropeGeometry(), 0x9a8258), tackle, 48);
+    this.ploughs = new THREE.InstancedMesh(ploughGeometry(), tackle, 8);
     // A post at every tether (they stay put when the donkey is gone).
     const posts = this.all.filter((b) => b.tether && b.kind === 'donkey').map((b) => b.tether!);
-    const post = new THREE.InstancedMesh(postGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), Math.max(1, posts.length));
+    const post = new THREE.InstancedMesh(postGeometry(), tackle, Math.max(1, posts.length));
     posts.forEach((t, i) => post.setMatrixAt(i, this.m.makeTranslation(t.x, t.y, t.z))); post.count = posts.length; post.computeBoundingSphere();
     add(post);
     this.ropes.name = 'animals:ropes'; this.ploughs.name = 'animals:ploughs'; post.name = 'animals:posts';

@@ -4,11 +4,12 @@ import { createEventBus } from './events';
 import { Input } from './input';
 import { Clock } from './clock';
 import { createSave } from './save';
-import { loadSettings } from './settings';
+import { loadSettings, pixelRatio } from './settings';
 import { mulberry32 } from './rng';
 
 export const FIXED_DT = 1 / 60;
-const MAX_STEPS_PER_FRAME = 5;
+/** Slower than 20 frames a second the game runs slow rather than fall further behind (what is left over is dropped). */
+export const MAX_STEPS_PER_FRAME = 3;
 
 /**
  * The game object and its loop (docs/v2/architecture.md "Loop").
@@ -57,7 +58,7 @@ export class GameImpl implements Game {
 
   constructor(readonly canvas: HTMLCanvasElement, seed = 1740) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * this.settings.resolution);
+    this.renderer.setPixelRatio(pixelRatio(this.settings, window.devicePixelRatio));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.camera = new THREE.PerspectiveCamera(this.settings.fov, window.innerWidth / window.innerHeight, 0.12, 4000);
     this.camera.rotation.order = 'YXZ';
@@ -79,7 +80,7 @@ export class GameImpl implements Game {
 
   resize() {
     const w = window.innerWidth, h = window.innerHeight;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * this.settings.resolution);
+    this.renderer.setPixelRatio(pixelRatio(this.settings, window.devicePixelRatio));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -91,18 +92,17 @@ export class GameImpl implements Game {
     return (this.systems.find((s) => s.name === name) as T | undefined) ?? null;
   }
 
-  async init(onProgress?: (name: string, i: number, n: number) => void) {
+  async init(onProgress?: (name: string, i: number, n: number) => void | Promise<void>) {
     let i = 0;
     for (const s of this.systems) {
-      onProgress?.(s.name, i++, this.systems.length);
+      // Whoever shows the progress may take a frame to paint it.
+      await onProgress?.(s.name, i++, this.systems.length);
       const t0 = performance.now();
       await s.init?.(this);
       const ms = performance.now() - t0;
       if (ms > 50) console.info(`[init] ${s.name}: ${ms.toFixed(0)} ms`);
-      // Let the page breathe so the loading text can paint.
-      await new Promise((r) => setTimeout(r, 0));
     }
-    onProgress?.('ready', i, this.systems.length);
+    await onProgress?.('ready', i, this.systems.length);
   }
 
   start() {
@@ -133,7 +133,7 @@ export class GameImpl implements Game {
         this.acc -= FIXED_DT;
         steps++;
       }
-      if (steps === MAX_STEPS_PER_FRAME) this.acc = 0; // do not spiral
+      if (this.acc >= FIXED_DT) this.acc = 0; // do not spiral
     } else {
       this.input.endStep();
     }

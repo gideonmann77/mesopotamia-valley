@@ -70,6 +70,7 @@ uniform sampler2D urMapN;
 #endif
 uniform vec4 urTile;  // 1/size x, 1/size y, bump, detail
 uniform vec4 urVary;  // macro
+uniform float urFine; // 1 = relief from the normal maps
 vec3 urBump = vec3( 0.0 );
 float urRough = 1.0;
 #ifdef UR_TEX
@@ -93,11 +94,7 @@ const SURFACE = /* glsl */`
 	#endif
 	vec3 P = vUrPos, Px = dFdx( P ), Py = dFdy( P );
 	vec3 col = vec3( 0.0 ); float ro = 0.0;
-	#ifdef TONE_MAPPING
-		float fine = 0.0; // low setting: colour only, half the texture reads
-	#else
-		float fine = urTile.z * ( 1.0 - smoothstep( 45.0, 90.0, vViewPosition.z ) );
-	#endif
+	float fine = urFine > 0.0 ? urTile.z * ( 1.0 - smoothstep( 45.0, 90.0, vViewPosition.z ) ) : 0.0; // 0 = low setting: colour only, half the texture reads
 	#ifdef UR_LOCAL
 		float top = step( max( abs( N.x ), abs( N.z ) ), abs( N.y ) );
 	#else
@@ -248,6 +245,20 @@ let noise: THREE.Texture | null = null, waves: THREE.Texture | null = null;
 export const getNoise = () => (noise ??= noiseTexture());
 export const getWaves = () => (waves ??= waveTexture());
 
+/** 1 = normal maps are read, 0 = the low tier. Shared by every material: a change costs no new shader. */
+export const fineUniform = { value: 1 };
+
+/**
+ * three makes one program for vertex colours of three floats and another for four, and the city's batches use
+ * both. So these materials do not tell it of their colours, and declare the attribute themselves: one program.
+ */
+const COLOR_VERTEX = `#if ! defined( USE_COLOR ) && ! defined( USE_COLOR_ALPHA )
+#define USE_COLOR
+attribute vec3 color;
+#endif
+`, COLOR_FRAGMENT = '#if ! defined( USE_COLOR ) && ! defined( USE_COLOR_ALPHA )\n#define USE_COLOR\n#endif\n';
+const ownColor = (s: { vertexShader: string; fragmentShader: string }) => { s.vertexShader = COLOR_VERTEX + s.vertexShader; s.fragmentShader = COLOR_FRAGMENT + s.fragmentShader; };
+
 /** MeshStandardMaterial that keeps its shader when cloned. */
 export class UrMaterial extends THREE.MeshStandardMaterial {
   urKey = '';
@@ -256,8 +267,8 @@ export class UrMaterial extends THREE.MeshStandardMaterial {
   /** What a missing attribute reads as: untinted, unswayed. */
   defaultAttributeValues = { color: [1, 1, 1], sway: [0] };
 
-  constructor(p?: THREE.MeshStandardMaterialParameters) { super(p); this.vertexColors = true; }
-  override onBeforeCompile = (s: THREE.WebGLProgramParametersWithUniforms) => { Object.assign(s.uniforms, this.urUniforms); this.urInject(s); };
+  constructor(p?: THREE.MeshStandardMaterialParameters) { super(p); }
+  override onBeforeCompile = (s: THREE.WebGLProgramParametersWithUniforms) => { Object.assign(s.uniforms, this.urUniforms); this.urInject(s); ownColor(s); };
   override customProgramCacheKey() { return 'ur:' + this.urKey; }
   override copy(o: this) {
     super.copy(o);
@@ -278,7 +289,7 @@ function surface(name: MaterialName, d: Def, map: (t: Tex) => [THREE.Texture, TH
   const [su, sv] = d.size ?? [1, 1], f = d.flags ?? [], leaf = f.includes('LEAF');
   m.urUniforms = {
     urNoise: { value: getNoise() }, urTile: { value: new THREE.Vector4(1 / su, 1 / sv, d.bump ?? 0, d.detail ?? 1) },
-    urVary: { value: new THREE.Vector4(d.macro ?? 0, 0, 0, 0) }, urAtm: atmUniform,
+    urVary: { value: new THREE.Vector4(d.macro ?? 0, 0, 0, 0) }, urAtm: atmUniform, urFine: fineUniform,
   };
   if (d.tex) { const [c, n] = map(d.tex); m.urUniforms.urMapC = { value: c }; m.urUniforms.urMapN = { value: n }; }
   const defs = [d.tex ? 'UR_TEX' : '', d.space === 'local' ? 'UR_LOCAL' : '', ...f.map((x) => 'UR_' + x)].filter(Boolean);
@@ -330,7 +341,7 @@ function surface(name: MaterialName, d: Def, map: (t: Tex) => [THREE.Texture, TH
 /** Canals, river, harbours. Vertex colour tints the body: white = deep, darker/browner = shallow or muddy. */
 function water(): UrMaterial {
   const m = new UrMaterial({ color: '#51573f', roughness: 0.16, metalness: 0, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
-  m.name = 'ur:water'; m.urKey = 'water'; m.depthWrite = true;
+  m.name = 'ur:water'; m.urKey = 'water'; m.depthWrite = true; m.forceSinglePass = true; // a flat sheet hides nothing of itself
   m.urUniforms = { urWaves: { value: getWaves() }, urNoise: { value: getNoise() }, urAtm: atmUniform };
   m.urInject = (s) => {
     s.vertexShader = 'varying vec3 vUrPos;\n' + swap(s.vertexShader, '#include <project_vertex>', 'vUrPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\n#include <project_vertex>');
@@ -379,13 +390,18 @@ function water(): UrMaterial {
   return m;
 }
 
-class UrBasic extends THREE.MeshBasicMaterial { defaultAttributeValues = { color: [1, 1, 1] }; }
+class UrBasic extends THREE.MeshBasicMaterial {
+  defaultAttributeValues = { color: [1, 1, 1] };
+  override onBeforeCompile = ownColor;
+  override customProgramCacheKey() { return 'ur:basic'; }
+}
 
-export interface Library { get(name: MaterialName): THREE.Material; all: Map<string, THREE.Material>; ready: Promise<void> }
+export interface Library { get(name: MaterialName): THREE.Material; all: Map<string, THREE.Material>; ready: Promise<void>; textures(): THREE.Texture[] }
 
-export function createLibrary(anisotropy: number, small: boolean): Library {
+/** `fine`: the full-size textures (high tier). Otherwise those of 512 pixels, a quarter of the bytes and of the memory. */
+export function createLibrary(anisotropy: number, fine: boolean): Library {
   const loader = new THREE.TextureLoader(), cache = new Map<Tex, [THREE.Texture, THREE.Texture]>(), waits: Promise<unknown>[] = [];
-  const base = `${import.meta.env.BASE_URL}textures/`;
+  const base = `${import.meta.env.BASE_URL}textures/${fine ? '' : 'small/'}`;
   const load = (file: string, srgb: boolean) => {
     let done!: () => void; waits.push(new Promise<void>((r) => (done = r)));
     const t = loader.load(base + file, () => done(), undefined, () => { console.error('render: texture missing: ' + file); done(); });
@@ -395,17 +411,16 @@ export function createLibrary(anisotropy: number, small: boolean): Library {
   };
   const map = (t: Tex) => {
     let e = cache.get(t);
-    if (!e) cache.set(t, (e = [load(t + '_c.jpg', true), load(t + '_n.jpg', false)]));
+    if (!e) cache.set(t, (e = [load(t + '_c.webp', true), load(t + '_n.webp', false)]));
     return e;
   };
-  void small;
   const all = new Map<string, THREE.Material>();
   for (const [name, d] of Object.entries(DEFS)) all.set(name, surface(name as MaterialName, d, map));
   all.set('water', water());
-  const door = new UrBasic({ color: 0x0b0806, vertexColors: true, side: THREE.DoubleSide }); door.name = 'ur:shadow_door'; all.set('shadow_door', door);
-  const flame = new UrBasic({ vertexColors: true, side: THREE.DoubleSide }); flame.color.setRGB(7, 2.9, 0.75); flame.name = 'ur:flame'; all.set('flame', flame);
+  const door = new UrBasic({ color: 0x0b0806, side: THREE.DoubleSide }); door.name = 'ur:shadow_door'; all.set('shadow_door', door);
+  const flame = new UrBasic({ side: THREE.DoubleSide }); flame.color.setRGB(7, 2.9, 0.75); flame.name = 'ur:flame'; all.set('flame', flame);
   return {
-    all, ready: Promise.all(waits).then(() => {}),
+    all, ready: Promise.all(waits).then(() => {}), textures: () => [...cache.values()].flat(),
     get: (n) => { const m = all.get(n); if (!m) { console.warn('render: no material ' + n); return all.get('plaster')!; } return m; },
   };
 }

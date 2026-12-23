@@ -99,7 +99,7 @@ export class BrickTraffic {
       }
     });
     S.spoke -= dt;
-    if (S.boss && d < 22 && S.spoke <= 0) { S.spoke = 28; this.g.npcs.say(S.boss.id, LINES[(this.g.tick >> 6) % LINES.length]!, { shout: true }); }
+    if (S.boss && d < 22 && S.spoke <= 0) { S.spoke = 28; this.g.npcs.say(S.boss.id, LINES[(this.g.tick >> 6) % LINES.length]!, { shout: true, ambient: true }); }
     void me;
   }
 }

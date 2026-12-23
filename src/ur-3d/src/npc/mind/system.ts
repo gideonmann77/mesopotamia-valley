@@ -395,12 +395,13 @@ export class NpcSystem implements System, NpcApi {
 
   // ───────────── voice ─────────────
 
-  say(id: NpcId, text: string, opts: { shout?: boolean; seconds?: number } = {}) {
+  say(id: NpcId, text: string, opts: { shout?: boolean; seconds?: number; ambient?: boolean } = {}) {
     const a = this.ids.get(id);
     if (!a) return;
     const d = Math.sqrt(dist2(a.position, this.game.player.position));
     if (d <= (opts.shout ? HEAR_SHOUT : HEAR)) {
-      this.game.ui.subtitle(this.label(id), text, opts.seconds ?? 1.6 + text.length * 0.05);
+      const ui = this.game.ui, secs = opts.seconds ?? 1.6 + text.length * 0.05;
+      if (opts.ambient && ui.overhead) ui.overhead(id, this.label(id), text, secs + 0.8); else ui.subtitle(this.label(id), text, secs);
       this.game.audio.voice({ x: a.position.x, y: a.position.y + 1.5, z: a.position.z }, a.looks, opts.shout);
       this.barkAt = this.now; this.barkPri = 5;
     }
@@ -422,7 +423,8 @@ export class NpcSystem implements System, NpcApi {
     if (dist2(a.position, this.game.player.position) > r * r) return false;
     if (gap) a.callAt = this.now + gap * (0.7 + a.rand() * 0.6);
     const text = lines[Math.floor(a.rand() * lines.length)]!.replaceAll('{n}', L.PLAYER_NAME);
-    this.say(a.id, text, { shout });
+    // Only he who is after the player means the player.
+    this.say(a.id, text, { shout, ambient: !((a.order.kind === 'chase' || a.order.kind === 'fight') && a.order.target === 'player') });
     this.barkPri = pri;
     return true;
   }
