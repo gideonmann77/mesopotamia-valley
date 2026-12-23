@@ -29,9 +29,12 @@ export class RideDemo implements System {
     plan.water.push(...water); plan.anchors.push(...anchors);
     plan.districts.push({ id: 'demo_field', name: 'Field', kind: 'fields', outline: box(-160, 130, 160, 330), blurb: '' });
     const waterAt = (x: number, z: number) => water.find((w) => insidePolygon(x, z, w.outline)) ?? null;
-    const walkable = city.walkable.bind(city);
+    const walkable = city.walkable.bind(city), heightAt = city.heightAt.bind(city), districtAt = city.districtAt.bind(city);
+    const field = plan.districts[plan.districts.length - 1]!;
     game.city = {
       ...city, waterAt,
+      heightAt: (x, z) => { const w = waterAt(x, z); return w ? w.level - w.depth : heightAt(x, z); },
+      districtAt: (x, z) => (insidePolygon(x, z, field.outline) ? field.id : districtAt(x, z)),
       walkable: (x, z) => walkable(x, z) && !waterAt(x, z),
       anchors: (kind, district) => anchors.filter((q) => (!kind || q.kind === kind) && (!district || q.district === district)),
     };

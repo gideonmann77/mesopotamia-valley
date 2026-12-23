@@ -46,3 +46,14 @@ Reproportioned, reduced to four levels of detail, neutralised in colour and repa
 | `people.bin` (bodies, hair) | Universal Base Characters (standard edition). https://quaternius.com/packs/universalbasecharacters.html |
 | `people.bin` (clips) | Universal Animation Library and Universal Animation Library 2 (standard editions). https://quaternius.com/packs/universalanimationlibrary.html, https://quaternius.com/packs/universalanimationlibrary2.html |
 | `people-color.webp`, `people-normal.webp` | textures of Universal Base Characters |
+
+## Animals (`models/animals/`)
+
+By [Quaternius](https://quaternius.com), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Rescaled, recoloured, reduced and repacked by `tools/build-animals.mjs`. All other animals, the
+donkeys' blankets and packs, the plough and every boat are made in code (`src/animals/`, `src/boats/`).
+
+| File | Source |
+|---|---|
+| `donkey.glb` | Donkey, Ultimate Animated Animals. https://quaternius.com/packs/ultimateanimatedanimals.html |
+| `ox.glb` | Bull, same pack |

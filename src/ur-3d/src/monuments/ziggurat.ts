@@ -12,11 +12,11 @@ export const ZIG = {
   s1: { hx: 31.25, hz: 21.5, h: 11, lean: 1.4 },
   s2: { hx: 18, hz: 13, h: 5.7, lean: 0.55 },
   s3: { hx: 10, z0: -4.6, z1: 6.4, h: 2.9, lean: 0.25 },
-  shrine: { hx: 4.6, z0: -1.2, z1: 5.6, h: 5 },
+  shrine: { hx: 4.6, z0: 1, z1: 5.7, h: 5 },
   /** The stairs: a hundred steps each to the first stage. */
   steps: 100, stairWidth: 2.7,
   /** The gate tower's platform before the face. */
-  gate: { hx: 4.5, z0: -25.5, z1: -17.6 },
+  gate: { hx: 4.5, z0: -25.5, z1: -18.2 },
   central: { from: -55.5, to: -25.5 }, side: { from: 31.5, to: 4.5 },
   upper: { steps: 38, from: -16.6, to: -7 }, last: { steps: 19, from: -5.6, to: -0.9 },
   buttress: { w: 2.5, d: 0.4, pitch: 4.5 },
@@ -221,4 +221,4 @@ function shrine(s: Shape) {
 }
 
 /** The three ways up, foot to top, for tests and tools: local x, z and the level the feet stand at. */
-export const ZIG_ROUTE: readonly P3[] = [[0, Y0, Z.central.from - 2.5], [0, Y1, Z.central.to + 1], [0, Y1, Z.upper.from - 0.6], [0, Y2, Z.upper.to + 0.7], [0, Y3, Z.last.to + 0.5], [0, Y3, -1.9]];
+export const ZIG_ROUTE: readonly P3[] = [[0, Y0, Z.central.from - 2.5], [0, Y1, Z.central.to + 1], [0, Y1, Z.upper.from - 0.6], [0, Y2, Z.upper.to + 0.7], [0, Y3, Z.last.to + 0.5], [0, Y3, 0.3]];
