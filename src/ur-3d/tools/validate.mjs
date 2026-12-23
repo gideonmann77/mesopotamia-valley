@@ -1,5 +1,5 @@
 // Steps 1–8 of docs/v2/v2.validation.md, run in order and recorded. Step 9 needs a person.
-//   node tools/validate.mjs [--snapshot DIR] [--only 2,3,5] [--jobs 3] [--port 5181]
+//   node tools/validate.mjs [--snapshot DIR] [--only 2,3,5] [--jobs 1] [--port 5181]
 // With --snapshot the tree is first copied to DIR (as it would be checked out: no node_modules, no
 // dist) and everything runs there, so that `npm ci` does not pull the packages from under a running
 // dev server and edits made meanwhile do not blur the result. Without it, step 1 is checked with
@@ -10,6 +10,9 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
+import { setPriority } from 'node:os';
+
+setPriority(19); // the machine is shared: everything started from here gives way to its owner
 
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const here = resolve(import.meta.dirname, '..'), src = resolve(here, '..'), port = opt('port', '5181'), url = `http://localhost:${port}/`;
@@ -47,7 +50,7 @@ if (want(6) || want(7)) {
   for (let i = 0; i < 60; i++) { try { if ((await fetch(url)).ok) break; } catch { /* not yet */ } await new Promise((r) => setTimeout(r, 500)); }
   if (server.exitCode !== null) { report(6, 'preview', false, `the preview server did not start on port ${port}`); }
   else {
-    if (want(6)) { const r = run('node', ['tools/playtest.mjs', '--url', url, '--jobs', opt('jobs', '3')]); report(6, 'tools/playtest.mjs', r.code === 0, `exit ${r.code}; ${r.out.split('\n').at(-1)}; ${r.seconds} s`, r.out); }
+    if (want(6)) { const r = run('node', ['tools/playtest.mjs', '--url', url, '--jobs', opt('jobs', '1')]); report(6, 'tools/playtest.mjs', r.code === 0, `exit ${r.code}; ${r.out.split('\n').at(-1)}; ${r.seconds} s`, r.out); }
     if (want(7)) { const r = run('node', ['tools/shot.mjs', '--url', url, '--tour', '--out', 'shots/validation/']); report(7, 'tools/shot.mjs --tour', r.code === 0, `exit ${r.code}; ${r.out.split('\n').filter((l) => / calls /.test(l)).length} views; to be looked at`, r.out); }
   }
   server.kill();

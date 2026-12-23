@@ -20,7 +20,7 @@ interface Train {
 const LINES = {
   way: ['Alkā! Make way! Loaded beasts!', 'To the wall, to the wall!', 'Mind the jars! Mind your toes!', 'They will not stop for you, friend. I have asked them.'],
   stop: ['Move, man! They bite!', 'Imērka kīl! Whoa! Whoa!', 'In or out! You are a cork in a jar!', 'Two talents and a half on each, and you stand there!'],
-  scatter: ['My donkeys! Imērka kīl! Hold them!', 'Not the river! Not the river! Come back!', 'Ten litres of barley a day, and for this!'],
+  scatter: ['My donkeys! Imērka kīl! Hold them!', 'Not the river! Not the river! Come back!', 'Ten sila of barley a day, and for this!'],
   again: ['Easy, easy. Stand, daughter of a goat.', 'Got you. Now where is your brother?'],
 };
 
@@ -104,7 +104,7 @@ export class TrainTraffic {
   }
   private appear(t: Train) {
     const at = (k: number) => { const p = t.trail!.at(t.s - k); return { x: p.x, y: this.g.city.heightAt(p.x, p.z), z: p.z, yaw: p.yaw }; };
-    const p = at(0), w = this.cast.spawn({ role: 'herder', name: `driver ${t.n}`, position: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, looks: { sex: 'm', dress: 'kilt', headgear: 'turban', carries: 'staff' } });
+    const p = at(0), w = this.cast.spawn({ role: 'porter', name: `driver ${t.n}`, position: { x: p.x, y: p.y, z: p.z }, yaw: p.yaw, looks: { sex: 'm', dress: 'kilt', headgear: 'turban', carries: 'staff' } });
     if (!w) return;
     t.driver = new Puppet(this.g, w.id);
     for (let i = 0; i < t.count; i++) {

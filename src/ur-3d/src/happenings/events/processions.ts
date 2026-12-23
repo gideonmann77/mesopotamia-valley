@@ -30,23 +30,24 @@ const barred = (s: Scene, c: Column) => { const n = c.trail.nearest(s.me, c.s, M
 const walkOn = (s: Scene, col: Column, focus: Npc | null) => { s.each((dt) => { col.step(dt, barred(s, col)); }); if (focus) s.focus = focus.position; };
 
 export const funeral: Happening = {
-  id: 'funeral', title: 'A burial', people: 6, limit: 200, codex: ['codex.family_vault', 'codex.kispum'],
+  id: 'funeral', title: 'A burial', people: 6, limit: 205, codex: ['codex.family_vault', 'codex.kispum'],
   weight: hours(7, 18, 0.9), site: toDoor,
   *play(s): Beat {
     const col = new Column(s.g, s.site.way!, 6, 0.75), bier = s.thing('bier', s.site.at);
     const who: [number, number, string, Partial<Npc['looks']>][] = [
       [0, 0, 'the eldest son', { sex: 'm', dress: 'wrap', hair: 'shaven' }], [1.0, 0, 'a bearer', { sex: 'm', dress: 'kilt' }], [3.9, 0, 'a bearer', { sex: 'm', dress: 'kilt' }],
-      [5.2, -0.45, 'a wailing woman', { sex: 'f', hair: 'long', dress: 'wrap' }], [5.4, 0.45, 'a wailing woman', { sex: 'f', hair: 'long', dress: 'wrap' }], [6.6, 0, 'a daughter', { sex: 'f', age: 'young' }]];
+      [5.2, -0.45, 'a wailing woman', { sex: 'f', hair: 'long', dress: 'robe' }], [5.4, 0.45, 'a wailing woman', { sex: 'f', hair: 'long', dress: 'robe' }], [6.6, 0, 'a daughter', { sex: 'f', age: 'young', dress: 'robe' }]];
     const men = who.map(([back, side, name, looks]) => { const p = col.at(back, side), n = s.npc('townsperson', name, p, looks); s.carry(n, col.walker(back, side, back === 1.0 || back === 3.9 ? 'carry_walk' : 'walk', back === 1.0 || back === 3.9 ? 'carry_idle' : 'idle')); return n; });
     s.each(() => { const p = col.at(2.45); bier.set(p.x, p.y + 1.02 + Math.abs(Math.sin(col.s * 4)) * 0.02, p.z, p.yaw); });
     walkOn(s, col, men[1] ?? null);
-    let line = 0, k = 0, bowed = false;
+    let line = 0, k = 0, bowed = false, insult = false;
     yield* s.until(() => {
       if (s.t > line) { line = s.t + 8; const w = men[3 + (k++ % 2)] ?? null; s.say(w, ['A uru! My father, my father, who will pour your water?', 'He has gone down the road with no returning!', 'Ala! The door is dark! The dust is his bread!'][k % 3]!, true); if (w) s.sound('lament', w.position, 0.6); }
       if (!bowed && s.g.player.crouching && s.near(s.focus, 7)) { bowed = true; s.joined = true; s.regard(8, 16); s.say(men[0] ?? null, 'You bow to a man you never met. He would have liked you.'); }
-      return col.done || !!s.struck(men[0] ?? null);
-    }, 150);
-    if (!col.done) { s.branch = 'shamed'; s.regard(-15, 20); s.say(men[0] ?? null, 'At a burial! At a burial he does this!', true); yield 4; }
+      if (men.some((m) => s.struck(m))) insult = true;
+      return col.done || insult;
+    }, 185);
+    if (insult) { s.branch = 'shamed'; s.regard(-15, 20); s.say(men[0] ?? null, 'At a burial! At a burial he does this!', true); yield 4; }
     s.branch ||= bowed ? 'bowed' : 'buried';
     s.say(men[0] ?? null, 'Under the floor, by his mother. Mind the step. Keep his head up.'); bier.show(false); s.focus = s.site.to!; yield 5;
   },

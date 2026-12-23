@@ -56,3 +56,54 @@ for (const def of HAPPENINGS) describe(def.id, () => {
     console.log(def.id, branches.join('  '));
   }, 240000);
 });
+
+describe('blame', () => {
+  it('falls on nobody who only stood by', async () => {
+    for (const id of ['oil_slick', 'wrestlers', 'neighbours_quarrel', 'cutpurse']) {
+      const w = await start(id), s = play(w, 150); expect(w.g.log.filter((l: any) => l.type === 'crime').map((l: any) => l.e.kind), `${id} ${s.branch}`).toEqual([]);
+      if (id === 'wrestlers') expect(s.branch).toBe('watched');
+    }
+  }, 120000);
+  it('is not kept against one who strikes a burglar', async () => {
+    const w = await start('burglar'); let hit = false;
+    play(w, 40, () => { const n = w.npcs.all.find((q) => (q as any).name === 'a burglar'); if (n && !hit && w.street.scene!.t > 2) { hit = true; w.npcs.strike(n.id, 10, { x: 1, y: 0, z: 0 }); expect(w.g.heat.points).toBeGreaterThan(0); } });
+    expect(hit).toBe(true); expect(w.g.heat.points).toBe(0);
+  }, 60000);
+});
+
+describe('what only the player’s own feet decide', () => {
+  it('brushing against a mourner is not shoving him', async () => {
+    for (const [kind, branch] of [['none', 'buried'], ['shove', 'shamed']] as const) {
+      const w = await start('funeral'); w.me.motion = { kind, t: 0, stride: 0 }; let done = false;
+      const s = play(w, 202, () => { const n = w.npcs.all.find((q) => (q as any).name === 'the eldest son'); if (n && !done && w.street.scene!.t > 3) { done = true; w.g.events.emit('npc-shoved', { npc: n.id, by: 'player' }); } });
+      expect(s.branch).toBe(branch);
+    }
+  }, 90000);
+  it('a lost child is home when he has walked her there', async () => {
+    const w = await start('lost_child'); let marker: any = null; w.g.ui.addMarker = (m: any) => { marker = m; };
+    let led = false;
+    const s = play(w, 260, () => {
+      const u = [...w.uses.entries()].find(([k]) => k.endsWith(':lead')); if (u && !led) { led = true; u[1].onUse(); }
+      if (!marker || w.g.tick % 60) return;
+      const kid = w.npcs.all.find((n) => (n as any).name === 'a lost girl'); if (!kid) return;
+      const p = city.findPath(kid.position, marker.position)?.points ?? []; let left = 4; let at = { x: kid.position.x, z: kid.position.z };
+      for (const q of p) { const d = Math.hypot(q.x - at.x, q.z - at.z); if (d >= left) { at = { x: at.x + ((q.x - at.x) / d) * left, z: at.z + ((q.z - at.z) / d) * left }; break; } left -= d; at = { x: q.x, z: q.z }; }
+      w.put(at);
+    });
+    expect(s.branch).toBe('home'); expect(w.found).toContain('codex.names');
+  }, 90000);
+  it('the watch lets a man who stands go by, and chases one who runs', async () => {
+    for (const [run, branch] of [[false, 'stood'], [true, 'ran']] as const) {
+      const w = await start('night_watch'); let met = false;
+      const s = play(w, 82, () => { const n = w.npcs.all.find((q) => (q as any).name === 'the night watch'); if (!n) return; if (!met) { const f = { x: n.position.x - Math.sin(n.yaw) * 5, z: n.position.z - Math.cos(n.yaw) * 5 }; if (w.g.tick % 60 === 0 && w.street.scene!.t > 2 && city.walkable(f.x, f.z)) w.put(f); met = w.g.said.some((l: any) => /Who walks/.test(l.text)); } else if (run) { w.me.sprinting = true; w.me.velocity.x = 6; } });
+      expect(s.branch).toBe(branch); expect(w.g.log.some((l: any) => l.type === 'crime' && l.e.kind === 'evading')).toBe(run);
+    }
+  }, 90000);
+  it('a boat adrift can be brought back to its owner, or not', async () => {
+    for (const [near, branch] of [[true, 'returned'], [false, 'salvaged']] as const) {
+      const w = await start('drifting_boat'); w.step(1); const boat = w.boats.all[w.boats.all.length - 1]! as any;
+      const s = play(w, 260, () => { const sc = w.street.scene; if (!sc || sc.t < 3) return; const man = w.npcs.all.find((n) => (sc as any).folk.has(n.id))!; w.me.boat = near && sc.t > 6 ? null : boat.id; const to = near ? { x: man.position.x + 3, z: man.position.z } : { x: sc.site.to!.x + 60, z: sc.site.to!.z }; boat.body.x = boat.position.x = to.x; boat.body.z = boat.position.z = to.z; });
+      expect(s.branch).toBe(branch);
+    }
+  }, 60000);
+});

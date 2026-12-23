@@ -1,6 +1,6 @@
 import { atan2 as matan2 } from './maths';
 import type { StreetEdge, WaterBody } from '../../core/api';
-import { corners, cross, dist, inside, Hash, offsetLine, projT, type P, type Rect } from './geom';
+import { corners, cross, dist, inside, Hash, lineDist, offsetLine, projT, type P, type Rect } from './geom';
 import type { EdgeKind, Way } from './data';
 
 /**
@@ -81,12 +81,15 @@ export function layWays(ways: Way[], water: readonly WaterBody[], cityEdge: P[],
     });
   });
   // The water's edge, a little back from the brink, so that bridges start on firm ground.
-  const shores = water.filter((w) => w.id !== 'canal').map((w) => offsetLine(w.outline, areaSign(w.outline) * 3, true));
+  const shores = water.map((w) => offsetLine(w.outline, areaSign(w.outline) * 3, true));
   // Footpaths go round what stands on the wall.
   const bars = solid.map((r) => corners({ ...r, hx: r.hx + 1.7, hz: r.hz + 1.7 }));
   for (const s of segs) for (const shore of ways[s.w]!.water === 'gap' ? [...shores, ...bars, karum] : [...shores, ...(ways[s.w]!.country ? [karum] : [])]) for (let k = 0, j = shore.length - 1; k < shore.length; j = k++) {
     const c = cross(s.a, s.b, shore[j]!, shore[k]!);
-    if (c) s.cuts.push({ t: c.t, q: at(s, c.t) });
+    if (!c) continue;
+    // Where two waters meet, the way over both is one bridge.
+    const q = at(s, c.t);
+    if (!shores.includes(shore) || !water.some((w) => inside(w.outline, q.x, q.z) || lineDist(w.outline, q.x, q.z, true) < 2)) s.cuts.push({ t: c.t, q });
   }
   const net = new Network(), wayOf: number[] = [], pairs = new Map<number, number>();
   for (const s of segs) {

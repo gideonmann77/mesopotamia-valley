@@ -25,7 +25,7 @@ export const oilSlick: Happening = {
       if (sand) return true;
       const v = s.g.player.velocity;
       if (flat(s.me, p) < R && Math.hypot(v.x, v.z) > 3.4 && s.t - me > 3 && s.g.player.mode === 'foot') { me = s.t; slips++; s.joined = true; s.g.player.impulse({ x: v.x * 0.9, y: 1.5, z: v.z * 0.9 }); s.g.player.damage(3, 'a fall'); s.sound('slide', p); s.say(man, 'I would have warned you. I was crying.'); }
-      if (s.g.tick % 6 === 0) for (const n of s.g.npcs.near(p, R)) { if (n.id === man.id || down.has(n.id) || n.state === 'down' || n.state === 'stunned' || !['walking', 'fleeing', 'chasing', 'following'].includes(n.state)) continue; down.set(n.id, s.t); slips++; s.g.npcs.shove(n.id, { x: -Math.sin(n.yaw), y: 0, z: -Math.cos(n.yaw) }, 3.4); s.sound('slide', n.position); const line = pick(['Who greased the city?', 'My back! My tablets!', 'Is this a street or a frying pan?'], s.r); if (s.r.chance(0.7)) s.g.npcs.say(n.id, line, { shout: true }); }
+      if (s.g.tick % 6 === 0) for (const n of s.g.npcs.near(p, R)) { if (n.id === man.id || down.has(n.id) || n.state === 'down' || n.state === 'stunned' || !['walking', 'fleeing', 'chasing', 'following'].includes(n.state)) continue; down.set(n.id, s.t); slips++; s.topple(n, { x: -Math.sin(n.yaw), y: 0, z: -Math.cos(n.yaw) }, 3.4); s.sound('slide', n.position); const line = pick(['Who greased the city?', 'My back! My tablets!', 'Is this a street or a frying pan?'], s.r); if (s.r.chance(0.7)) s.g.npcs.say(n.id, line, { shout: true }); }
       return slips >= 4;
     }, 45);
     s.unuse('sand');
@@ -56,7 +56,9 @@ export const ovenFire: Happening = {
   weight: hours(5, 21, 0.8), site: (f) => { const d = f.door(), w = d && f.g.city.anchors('well').sort((a, b) => flat(a, d.at) - flat(b, d.at))[0]; return d && { ...d, to: standAt(f.g.city, w && flat(w, d.at) < 60 ? w : f.g.city.nearestNode(d.at.x + 18, d.at.z + 9)) }; },
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, b = s.site.building!, well = s.site.to!, top = { x: b.x, y: c.topAt(b.x, b.z) + 0.3, z: b.z };
-    s.focus = p; let heat = 1; let plume = s.smoke(top, 2.6, 1);
+    s.focus = p; let heat = 1; const d = b.doors[0]!, lintel = { x: d.x + Math.cos(d.facing) * 0.35, y: p.y + 1.9, z: d.z - Math.sin(d.facing) * 0.35 };
+    // It pours from the door as well as the roof: from the street the roof cannot be seen.
+    const plumes = [s.smoke(top, 3.2, 1), s.smoke(lintel, 1.5, 0.9)];
     const glow = s.lamp({ x: top.x, y: top.y + 0.4, z: top.z }); void glow;
     const wife = s.npc('townsperson', 'the householder', standAt(c, p, 1), { sex: 'f' }); s.pose(wife, 'shout', well);
     s.say(wife, 'Išātum! Fire! Fire in the kitchen!', true); s.sound('cry_fire', p);
@@ -73,10 +75,10 @@ export const ovenFire: Happening = {
     yield* s.until(() => {
       for (const q of chain) if (s.able(q.n)) { const o = s.g.npcs.orderOf?.(q.n.id); if (flat(q.n.position, q.to) < 2.1) { if (q.to === p) { threw++; heat -= 0.05; s.hold(q.n, 'none'); s.g.look.burst('splash', { ...p, y: p.y + 1.4 }, { count: 14 }); s.sound('splash', p); q.to = well; } else { s.hold(q.n, 'jar'); q.to = p; } s.go(q.n, q.to, true); } else if (!o || o.kind !== 'goto') s.go(q.n, q.to, true); }
       if (s.t > cry) { cry = s.t + 7; s.say(pick([wife, ...chain.map((q) => q.n)], s.r), pick(['Išātum! Bring jars! Anything that holds water!', 'It is the dung cakes! I told her about the dung cakes!', 'Watch the goods! Watch who watches the goods!', 'The roof is mud! Mud does not burn! Keep throwing!'], s.r), true); }
-      if (s.g.tick % 50 === 0) s.g.look.burst(heat > 0.5 ? 'sparks' : 'smoke', top, { count: 6 });
+      if (s.g.tick % 50 === 0) { s.g.look.burst(heat > 0.5 ? 'sparks' : 'smoke', lintel, { count: 8 }); s.g.look.burst('smoke', lintel, { count: 6, color: 0x4a423c }); }
       return heat <= 0;
     }, 75);
-    plume?.remove(); plume = null; s.unuse('fill'); s.unuse('throw');
+    plumes.forEach((q) => q?.remove()); s.unuse('fill'); s.unuse('throw');
     s.say(wife, 'Out. It is out. One oven, one mat, and all my eyebrows.');
     if (looted.size) { s.branch = 'looted'; s.joined = true; yield 2; s.say(wife, 'My shawl. Where are my things? Who takes from a burning house?', true); s.regard(-10); }
     else if (helped) { s.branch = 'helped'; yield 2; s.pose(wife, 'wave', s.me); s.say(wife, 'You ran in from the street with a jar. I saw you. Everyone saw you.'); s.regard(5 + helped * 4); s.pay(3 + helped * 3, 'help at a fire'); s.cheer('That one! He carried water like a donkey!'); }
@@ -91,7 +93,7 @@ export const wrestlers: Happening = {
   *play(s): Beat {
     const c = s.g.city, p = s.site.at, a = s.npc('townsperson', 'Red Belt', standAt(c, { x: p.x + 0.8, z: p.z }), { sex: 'm', age: 'young', dress: 'loincloth', build: 'heavy', cloth: 0xa63d2a }), b = s.npc('townsperson', 'the potter’s boy', standAt(c, { x: p.x - 0.8, z: p.z }), { sex: 'm', age: 'young', dress: 'loincloth', build: 'medium' });
     if (!a || !b) return;
-    s.foe(a); s.foe(b); s.pose(a, 'idle', b.position); s.pose(b, 'idle', a.position);
+    s.pose(a, 'idle', b.position); s.pose(b, 'idle', a.position);
     const ring = s.crowd(5, p, 3), bet = 10, red = s.r.chance(0.5); let on: 'a' | 'b' | null = null;
     s.say(ring[0] ?? a, 'Two falls of three! Who has silver? Who has eyes?', true);
     s.use('a', () => (on ? null : `Bet ${bet} grains on Red Belt`), () => a.position, () => { if (s.charge(bet, 'a bet')) on = 'a'; }, { radius: 3.6 });
@@ -105,7 +107,7 @@ export const wrestlers: Happening = {
       if (foul) break;
       // Red wins more bouts than not when the coin said so.
       const aWins = s.r.chance(red ? 0.7 : 0.3), loser = aWins ? b : a, winner = aWins ? a : b; score[aWins ? 'a' : 'b']++;
-      s.g.npcs.shove(loser.id, { x: loser.position.x - winner.position.x, y: 0, z: loser.position.z - winner.position.z }, 3); s.g.look.burst('dust', p, { count: 24 }); s.sound('thud', p); s.pose(winner, 'wave', s.me); ring.forEach((n, i) => { if (i < 3) s.pose(n, 'wave', p); });
+      s.topple(loser, { x: loser.position.x - winner.position.x, y: 0, z: loser.position.z - winner.position.z }, 3, winner); s.g.look.burst('dust', p, { count: 24 }); s.sound('thud', p); s.pose(winner, 'wave', s.me); ring.forEach((n, i) => { if (i < 3) s.pose(n, 'wave', p); });
       s.say(ring[1] ?? null, pick(['Down! That is a fall!', 'His mother felt that!', 'Get up! I have a fish on you!'], s.r), true); yield 3.4;
     }
     if (foul) { s.joined = true; s.branch = 'foul'; s.say(ring[0] ?? null, 'He laid hands on them! No bet! No bet!', true); if (on) s.g.wallet.add(bet, 'a bet returned'); yield 4; return; }
@@ -149,15 +151,16 @@ export const driftingBoat: Happening = {
     boat.owner = null; s.focus = boat.position; let line = 0, sent = 0;
     const back = () => flat(boat.position, man.position) < 6.5 && (g.player.boat !== boat.id);
     s.go(man, bank, true);
-    let stolenAt = 0, aboard = false;
+    let stolenAt = 0, aboard = false, given = false;
     const ok = yield* s.until(() => {
       if (s.t > line) { line = s.t + 10; s.pose(man, 'wave', boat.position); s.say(man, pick(aboard ? ['Here! Bring her here! To me!', 'That is it! Push from the back! The other back!'] : ['My boat! She has slipped her rope! Can anybody swim?', 'Two shekels of reed and bitumen, going to the sea!'], s.r), true); }
       if (g.player.boat === boat.id) { aboard = true; s.joined = true; if (flat(boat.position, bank) > 45) stolenAt += 1 / 60; }
       if (s.t > sent && !aboard) { sent = s.t + 5; const q = standAt(g.city, boat.position, 0, 18); if (flat(q, man.position) > 5) s.go(man, q, true); }
+      if (!aboard && s.t > 120) { given = true; return true; }
       return (aboard && back()) || stolenAt > 4;
-    }, aboard ? 200 : 120);
+    }, 240);
     if (stolenAt > 4) { s.branch = 'salvaged'; boat.mine = true; s.say(man, 'The other way! The other way! Šarrāqum!', true); s.crime('boat_theft', 180, 'a boat that had slipped its rope', man); yield 5; return; }
-    if (ok) { s.branch = 'returned'; g.boats.castOff?.(boat.id, false); boat.owner = man.id; s.say(man, 'She came back! They never come back! Here, for the ferryman’s son you should have been.'); s.pay(s.r.int(10, 20), 'a boat brought in'); man.regard += 40; s.regard(5); yield 5; return; }
+    if (ok && !given) { s.branch = 'returned'; g.boats.castOff?.(boat.id, false); boat.owner = man.id; s.say(man, 'She came back! They never come back! Here, for the ferryman’s son you should have been.'); s.pay(s.r.int(10, 20), 'a boat brought in'); man.regard += 40; s.regard(5); yield 5; return; }
     s.branch = 'lost'; s.say(man, 'Well. She was old. So am I.'); yield 4;
   },
 };

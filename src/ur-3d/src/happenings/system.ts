@@ -26,6 +26,8 @@ export class HappeningsSystem implements System {
   /** Over, but with things still lying about. */
   private after: Scene[] = [];
   private queue: string[] = []; private tried = 0; private game!: Game; private weather = 0; private begun = false;
+  /** The last to end: which, how and by which branch. */
+  ended: [string, string, string] | null = null;
   /** Tools: no happenings by themselves. */
   hush = false;
 
@@ -62,7 +64,7 @@ export class HappeningsSystem implements System {
     this.bricks.fixedUpdate(dt, h);
     this.procession.fixedUpdate(dt);
     this.reactions.fixedUpdate(dt);
-    if (this.scene) { const s = this.scene; if (!s.step(dt)) { this.after.push(s); this.scene = null; } }
+    if (this.scene) { const s = this.scene; if (!s.step(dt)) { this.ended = [s.def.id, s.outcome ?? '', s.branch]; this.after.push(s); this.scene = null; } }
     if (this.after.length && g.tick % 60 === 41) this.after = this.after.filter((s) => !s.sweep());
     if (!this.hush) this.direct(dt);
     this.cast.step(dt);
@@ -108,7 +110,7 @@ export class HappeningsSystem implements System {
       end: () => { self.scene?.finish('done'); },
       hush: (v: boolean) => { self.hush = v; },
       state: () => ({
-        scene: self.scene && { id: self.scene.def.id, t: self.scene.t, branch: self.scene.branch, at: { ...self.scene.focus } }, last: self.after.map((s) => [s.def.id, s.outcome, s.branch]),
+        scene: self.scene && { id: self.scene.def.id, t: self.scene.t, branch: self.scene.branch, at: { ...self.scene.focus } }, last: self.ended,
         people: self.cast?.size ?? 0, things: self.things?.out ?? 0, next: self.director?.left ?? 0, procession: self.procession?.at ?? null, herd: self.herds?.out ?? 0, herdAt: self.herds?.at ?? null,
         boats: self.boats?.boats.map((b) => ({ id: b.boat.id, kind: b.kind, trade: b.trade, lane: b.lane.id, x: b.boat.position.x, z: b.boat.position.z, yaw: b.boat.yaw, v: b.v, crew: b.crew.length, gang: b.gang.length, lost: b.lost })) ?? [],
         trains: self.trains?.trains.filter((t) => t.trail).map((t) => ({ n: t.n, s: t.s, length: t.trail!.length, at: t.trail!.at(t.s), load: t.load, beasts: t.beasts.length, scattered: t.scattered, stopped: t.stopped })) ?? [],

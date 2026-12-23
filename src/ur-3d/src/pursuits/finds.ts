@@ -153,7 +153,7 @@ export class Finds implements Part {
   private dealing(): Interactable {
     const g = this.game, npc = () => (this.deal ? g.npcs.get(this.deal.who) : null);
     return {
-      id: 'pursuits:find', radius: 2.4, hold: 0.6, priority: 0.4,
+      id: 'pursuits:find', radius: 2.4, hold: 0.6, priority: 1.5,
       position: () => { const p = npc()?.position; return p ? { x: p.x, y: p.y + 1.3, z: p.z } : { x: 0, y: -1000, z: 0 }; },
       prompt: () => { const d = this.deal, f = d && FINDS[d.n]!; return !d || !f || !npc() ? null : d.give ? `Give back ${f.name}` : `Sell ${f.name} — ${g.wallet.format(this.price(f))}`; },
       onUse: () => {

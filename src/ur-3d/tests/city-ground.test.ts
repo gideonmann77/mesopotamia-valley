@@ -29,6 +29,26 @@ describe('the ground', () => {
     }
     expect(bad.slice(0, 10)).toEqual([]);
   });
+  it('has solid floors at baseY right up to the walls, and the lanes\' earth outside them', () => {
+    const r = rng(13), bad: string[] = [];
+    for (let i = 0; i < 6000; i++) {
+      const b = r.pick(plan.buildings), out = i % 2 ? 0.12 : -0.12, onX = r.chance(0.5), s = r.chance(0.5) ? 1 : -1, ox = onX ? s * (b.hx + out) : r.range(-1, 1) * (b.hx - 0.1), oz = onX ? r.range(-1, 1) * (b.hz - 0.1) : s * (b.hz + out);
+      const x = b.x + ox * Math.cos(b.rot) + oz * Math.sin(b.rot), z = b.z - ox * Math.sin(b.rot) + oz * Math.cos(b.rot), h = city.heightAt(x, z), hit = phys.raycast({ x, y: 60, z }, { x: 0, y: -1, z: 0 }, 200);
+      if (!hit || Math.abs(hit.point.y - h) > 0.03) bad.push(`${b.id} ${b.kind} ${x.toFixed(1)},${z.toFixed(1)} says ${h.toFixed(2)}, is ${hit?.point.y.toFixed(2)}`);
+    }
+    expect(bad.slice(0, 10), `${bad.length} bad`).toEqual([]);
+  });
+  it('is drawn without a hole: looking down one always sees it', () => {
+    ground.group.updateMatrixWorld(true);
+    const r = rng(14), ray = new THREE.Raycaster(), chunks = ground.group.children.filter((m) => m.name.startsWith('ground')) as THREE.Mesh[], bad: string[] = [];
+    for (const m of chunks) (m.material as THREE.Material).side = THREE.FrontSide;
+    for (let i = 0; i < 1200; i++) {
+      const x = r.range(-200, 760), z = r.range(-430, 740), over = chunks.filter((m) => { const b = m.geometry.boundingBox!; return x >= b.min.x - 0.01 && x <= b.max.x + 0.01 && z >= b.min.z - 0.01 && z <= b.max.z + 0.01; });
+      ray.set(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObjects(over, false)[0], h = city.ground.height(x, z), f = city.buildingAt(x, z) >= 0 ? city.heightAt(x, z) - 0.05 : h;
+      if (!hit || Math.abs(hit.point.y - f) > 0.06 + (city.bridges.some((b) => Math.hypot(b.a.x - x, b.a.z - z) < 40) ? 2 : 0)) bad.push(`${x.toFixed(1)},${z.toFixed(1)} ${hit?.point.y.toFixed(2)} not ${f.toFixed(2)}`);
+    }
+    expect(bad.slice(0, 10), `${bad.length} bad`).toEqual([]);
+  }, 60000);
   it('agrees with heightAt along the canal at the Reed Gate street', () => {
     const r = rng(12), bad: string[] = [];
     for (let i = 0; i < 3000; i++) {

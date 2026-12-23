@@ -19,6 +19,14 @@ export function standAt(c: CityApi, p: Vec2, k = 0, reach = 7): Vec3 {
   const n = c.nearestNode(p.x, p.z);
   return ground(c, n.x, n.z);
 }
+/** The nearest dry bank: walkable() alone also says yes to water one can wade in. */
+export function bankAt(c: CityApi, p: Vec2, reach = 30): Vec3 | null {
+  for (let r = 0; r <= reach; r += 1) for (let i = 0; i < 16; i++) {
+    const x = p.x + Math.cos(i * 0.3927) * r, z = p.z + Math.sin(i * 0.3927) * r, w = c.waterAt(x, z);
+    if (c.walkable(x, z) && (!w || c.heightAt(x, z) > w.level + 0.02)) return ground(c, x, z);
+  }
+  return null;
+}
 /** The way there by the streets, both ends included. */
 export function wayTo(c: CityApi, a: Vec2, b: Vec2): Vec3[] | null {
   const p = c.findPath(a, b)?.points;

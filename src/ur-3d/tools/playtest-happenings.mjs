@@ -6,6 +6,7 @@ const arg = (n, d) => { const a = process.argv.find((q) => q === `--${n}` || q.s
 const only = arg('only', '') ? String(arg('only', '')).split(',') : null, shots = !!arg('shots', false), dir = 'shots/happenings';
 const { browser, page, logs, shot } = await openGame(String(arg('url', 'http://localhost:5180/')), { quality: shots ? 'high' : 'low', size: shots ? [1280, 720] : [480, 270], hud: true });
 let bad = 0;
+process.on('uncaughtException', async (e) => { console.error(e); await browser.close(); process.exit(1); });
 const ok = (yes, what) => { if (!yes) bad++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); };
 const want = (n) => !only || only.includes(n);
 const run = (fn, a) => page.evaluate(fn, a);
@@ -20,7 +21,7 @@ await run(() => {
       let best = null;
       for (let r = d; r < d + 8 && !best; r += 1) for (let k = 0; k < 16 && !best; k++) {
         const w = k * 0.3927, x = p.x + Math.cos(w) * r, z = p.z + Math.sin(w) * r;
-        if (!c.walkable(x, z)) continue;
+        if (!c.walkable(x, z) || (c.coverAt?.(x, z) ?? 0) > 0.1) continue;
         const y = c.heightAt(x, z), dx = p.x - x, dz = p.z - z, dy = p.y + up - (y + 1.6), l = Math.hypot(dx, dy, dz);
         if (Math.abs(y - p.y) > 4 || g.physics.raycast({ x, y: y + 1.6, z }, { x: dx / l, y: dy / l, z: dz / l }, l - 0.8, 1)) continue;
         best = { x, y, z, yaw: Math.atan2(-dx, -dz), pitch: Math.asin(dy / l) };
@@ -31,7 +32,7 @@ await run(() => {
     node: (p) => { const n = c.nearestNode(p.x, p.z); __ur.tp(n.x, n.y + 0.05, n.z, 0, 0); },
     warm: (n = 150) => __ur.step(n),
   };
-  __urHappen.hush(true);
+  __urHappen.hush(true); __ur.step(5);
 });
 
 // ── traffic ──
@@ -120,7 +121,7 @@ for (const id of list) {
   }, id);
   if (!r) { ok(false, `${id}: found no place`); continue; }
   await pic(id, 12);
-  const e = await run((id) => { for (let i = 0; i < 260; i++) { __ur.step(60); if (!H.st().scene) break; if (/donkey|cutpurse|funeral|wedding|prisoner|offering|beer|truant|lost|watch/.test(id) && i % 6 === 5) { const p = H.st().scene.at; H.look(p, 5); } } const st = H.st(); const uses = 0; return { over: !st.scene, last: st.last.at(-1), uses, err: __ur.errors?.length ?? 0 }; }, id);
+  const e = await run((id) => { for (let i = 0; i < 260; i++) { __ur.step(60); if (!H.st().scene) break; if (/donkey|cutpurse|funeral|wedding|prisoner|offering|beer|truant|lost|watch/.test(id) && i % 6 === 5) { const p = H.st().scene.at; H.look(p, 5); } } const st = H.st(); const uses = 0; return { over: !st.scene, last: st.last, uses, err: __ur.errors?.length ?? 0 }; }, id);
   ok(e.over && (!e.last || e.last[1] !== 'broke'), `${id}: began, played, ended (${e.last ? e.last.slice(1).join(', ') : 'nothing left'})`);
   await run(() => { H.node({ x: __ur.game.player.position.x + 90, z: __ur.game.player.position.z }); __ur.step(200); });
 }

@@ -34,7 +34,7 @@ export function monuments(): Site[] {
     M(4, 66.6, 12, 7, { kind: 'gatehouse', name: 'The Gate of Nanna', height: 7, baseY: 10, access: 'public', doors: [{ side: 'v-', width: 4 }, { side: 'v+', width: 4 }] }),
     M(130, -72, 44, 22, { kind: 'wall_segment', name: 'The Burial Ground of the En-priestesses', place: 'place.en_cemetery', height: 2.6, court: { ox: 0, oz: 0, hx: 21, hz: 10 }, doors: [{ side: 'u-', width: 1.4 }] }),
     // On the south-east rampart (Rim-Sîn I): outside the monuments' cluster but on their grid.
-    { r: { x: 532, z: 488, hx: 20, hz: 16, rot: GRID_ROT }, kind: 'temple', district: 'rampart', name: 'Temple of Enki', place: 'place.enki_temple', height: 6, access: 'sacred',
+    { r: { x: 532, z: 488, hx: 20, hz: 16, rot: GRID_ROT }, kind: 'temple', district: 'rampart', name: 'Temple of Enki', place: 'place.enki_temple', baseY: 4.6, height: 6, access: 'sacred',
       court: { ox: 3, oz: 0, hx: 6, hz: 5 }, doors: [{ side: 'u-', width: 2 }] },
   ];
 }

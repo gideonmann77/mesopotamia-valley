@@ -3,7 +3,7 @@ import type { Boat, Game, Npc, Vec2, Vec3 } from '../../core/api';
 import { hold, Puppet, type Cast } from '../cast';
 import type { Ropes, Thing, Things } from '../things';
 import { Trail, type Along } from '../trail';
-import { flat, ground, inView, standAt, yawTo } from '../util';
+import { bankAt, flat, ground, inView, standAt, yawTo } from '../util';
 import type { WaterWays } from '../water';
 import { about } from './schedule';
 
@@ -258,7 +258,7 @@ export class BoatTraffic {
       if (!men.length) continue;
       const y = b.boat.position, L = LENGTH[b.kind] * 0.36, from = { x: y.x - Math.sin(b.boat.yaw) * L, y: y.y + 1.5, z: y.z - Math.cos(b.boat.yaw) * L };
       let a = from;
-      men.forEach((p, i) => { const h = { x: p.x, y: p.y + 1.25, z: p.z }; ropes.put(a, h, i ? 0.05 : Math.max(0.15, 0.9 - b.v * 0.5)); a = h; });
+      men.forEach((p, i) => { const h = { x: p.x, y: p.y + 1.25, z: p.z }; ropes.put(a, h, i ? 0.05 : Math.max(0.12, 0.5 - b.v * 0.4)); a = h; });
     }
   }
 
@@ -309,9 +309,9 @@ export class BoatTraffic {
     for (const m of b.crew) {
       const n = m.p.npc;
       if (!n) continue;
-      const w = c.waterAt(n.position.x, n.position.z), wet = w && !c.walkable(n.position.x, n.position.z);
-      if (!wet) { if (m.at !== 'side') { m.at = 'side'; this.g.npcs.order(n.id, { kind: 'stay', anim: 'shout', face: yawTo(n.position, me) }); } continue; }
-      const to = standAt(c, n.position, 0, 26), d = flat(n.position, to) || 1, v = 1.1 * dt;
+      const w = c.waterAt(n.position.x, n.position.z), bank = w && c.heightAt(n.position.x, n.position.z) < w.level - 0.05 ? bankAt(c, n.position) : null;
+      if (!w || !bank) { if (m.at !== 'side') { m.at = 'side'; this.g.npcs.order(n.id, { kind: 'stay', anim: 'shout', face: yawTo(n.position, me) }); } continue; }
+      const to = bank, d = flat(n.position, to) || 1, v = 1.1 * dt;
       m.p.put(n.position.x + ((to.x - n.position.x) / d) * v, w.level - 0.05, n.position.z + ((to.z - n.position.z) / d) * v, yawTo(n.position, to), 'swim', true);
     }
     if (b.lost > 25) { for (const m of b.crew) this.cast.dismiss(m.p.id); b.crew = []; }

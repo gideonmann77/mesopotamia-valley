@@ -3,7 +3,7 @@ import type { Sling } from './sling';
 import { Every, Extras, flat, line, yawTo, type Part } from './util';
 
 const NEAR = 45, FAR = 80, TIME = 50;
-const ROUNDS = [{ pots: 3, shots: 7, stake: 5, up: 0 }, { pots: 4, shots: 8, stake: 10, up: 2.5 }, { pots: 5, shots: 9, stake: 20, up: 5 }] as const;
+const ROUNDS = [{ pots: 3, shots: 7, stake: 5, up: -4 }, { pots: 4, shots: 8, stake: 10, up: -1 }, { pots: 5, shots: 9, stake: 20, up: 3 }] as const;
 /** Where the boys stand their pots: a line to throw from, and the foot of the bank it faces. */
 export interface Ground { line: Vec3; mark: Vec3; ux: number; uz: number }
 
@@ -69,10 +69,11 @@ export class PotRange implements Part {
   }
   private finish(won: boolean) {
     const g = this.game, r = ROUNDS[this.round]!, b = this.extras.ready('b0'), keeps = won && !this.sling.owned;
+    if (keeps) this.sling.owned = true; // before the lending ends, or the pouch goes back with it
     this.stop();
     if (!won) { this.done = g.clock.day; if (b) g.npcs.say(b.id, 'Ha! My sister throws better, and she is four!'); g.ui.toast('The boys keep your silver', 'bad'); return; }
     g.wallet.add(r.stake * 2, 'won from the boys'); g.audio.play('job_done', { volume: 0.7 });
-    if (keeps) { this.sling.owned = true; this.sling.take(true); g.ui.toast('The sling is yours. G puts it away', 'good'); }
+    if (keeps) { this.sling.take(true); g.ui.toast('The sling is yours. G puts it away', 'good'); }
     if (++this.round >= ROUNDS.length) { this.round = 0; this.done = g.clock.day; if (b) g.npcs.say(b.id, 'That was my mother\'s bowl. Run. Run!', { shout: true }); }
     else if (b) g.npcs.say(b.id, keeps ? 'Keep it. Keep it! Now farther up.' : 'Luck! Again, and farther up!');
   }

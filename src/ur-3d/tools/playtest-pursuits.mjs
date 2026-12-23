@@ -50,7 +50,7 @@ await part('finds', async () => {
   check('taking the god\'s things is sacrilege', sac.includes('sacrilege'), sac);
   const sale = await ev(() => {
     K.free(); const g = __ur.game, t = P.finds.list.find((q) => q.find.owner && !P.finds.got.has(q.n)); __ur.tp(t.spot.x, t.y + 0.1, t.spot.z, 0, 0); K.go(1);
-    const f = pt.flat, me = g.player.position; const h = g.plan ?? g.city.plan.buildings[g.city.plan.home].doors[0]; const c = { x: h.x + Math.cos(h.facing) * 2, z: h.z - Math.sin(h.facing) * 2 }; pt.stand(c.x, c.z);
+    const h = g.plan ?? g.city.plan.buildings[g.city.plan.home].doors[0]; const c = { x: h.x + Math.cos(h.facing) * 2, z: h.z - Math.sin(h.facing) * 2 }; pt.stand(c.x, c.z); const me = { ...g.player.position };
     const id = g.npcs.spawn({ role: 'merchant', name: 'Test', looks: { sex: 'm' }, position: { x: me.x + 1.1, y: me.y, z: me.z + 0.3 }, pinned: true, scripted: true }).id;
     const s = g.wallet.grains; K.go(1); pt.face({ x: me.x + 1.1, y: me.y + 1.2, z: me.z + 0.3 }); K.go(0.7); const p = K.prompt(); __ur.hold('use', true); K.go(1.2); __ur.hold('use', false); const out = { p, silver: g.wallet.grains - s, item: t.find.name, kept: P.finds.kept.size }; g.npcs.despawn(id); return out;
   });
@@ -84,7 +84,7 @@ await part('squares', async () => {
   const won = end.tally.won > end.was.won;
   check('a whole game is played to its end and the silver settled', end.phase === 'over' && (won ? end.change === end.stake * 2 : end.change === 0 && end.tally.lost > end.was.lost), end);
   const up = await ev(() => { K.go(3.5); return { on: P.squares.on, mode: __ur.game.player.mode }; }); check('he is on his feet again', !up.on && up.mode === 'foot', up);
-  const leave = await ev(() => { const b = B; pt.stand(b.seat.x, b.seat.z); pt.face({ x: b.x, y: b.y + 0.4, z: b.z }); K.go(1); __ur.press('use'); K.go(1.5); const on = P.squares.on; __ur.press('back'); K.go(0.5); return { on, after: P.squares.on, mode: __ur.game.player.mode }; });
+  const leave = await ev(() => { const b = B; pt.stand(b.seat.x, b.seat.z); pt.face({ x: b.x, y: b.y + 0.4, z: b.z }); K.go(1); const g = __ur.game, was = { prompt: K.prompt(), opp: P.squares.extras.get('opp')?.state, heat: g.heat.level, here: P.squares.here?.id, mode: g.player.mode, d: +pt.flat(b, g.player.position).toFixed(2) }; __ur.press('use'); K.go(1.5); const on = P.squares.on; __ur.press('back'); K.go(0.5); return { was, on, ended: P.squares.ended, after: P.squares.on, mode: __ur.game.player.mode }; });
   check('stepping back gets up', leave.on && !leave.after && leave.mode === 'foot', leave);
 });
 
@@ -115,8 +115,8 @@ await part('sling', async () => {
   });
   await shot('sling-range');
   check('the boys lend him a sling and take his bet', range.boy && range.lent && range.pots === 3 && range.stake > 0, range);
-  const won = await ev(() => { const g = __ur.game, R = P.range, S = P.sling; S.better = true; let i = 0; for (; i < 14 && R.on; i++) { const p = R.pots.find((q) => !q.broken); if (!p) break; pt.face({ x: p.position.x, y: p.position.y + 0.15 + (i % 3) * 0.14, z: p.position.z }); __ur.hold('strike', true); K.go(1.3); __ur.hold('strike', false); K.go(1.3); } K.go(2); return { on: R.on, i, broken: R.broken, owned: S.owned, round: R.round }; });
-  check('the round comes to an end', !won.on, won);
+  const won = await ev(() => { const g = __ur.game, R = P.range, S = P.sling; S.better = true; let i = 0; for (; i < 14 && R.on; i++) { const p = R.pots.find((q) => !q.broken); if (!p) break; pt.face({ x: p.position.x, y: p.position.y, z: p.position.z }); __ur.hold('strike', true); K.go(1.3); __ur.hold('strike', false); K.go(1.3); } K.go(2); return { on: R.on, i, broken: R.broken, left: S.bullets, owned: S.owned, round: R.round }; });
+  check('the pots can be broken: the round is won and the sling is his', !won.on && won.owned && won.left > 0 && won.round === 1, won);
   const duck = await ev(() => {
     K.free(9); const g = __ur.game, S = P.sling; S.owned = true; S.better = true; S.bullets = 16; if (!S.ready) S.take(true);
     const d = g.animals.all.filter((a) => a.kind === 'duck'); if (!d.length) return { ducks: 0 };
@@ -151,7 +151,7 @@ await part('tavern', async () => {
   await shot('tavern-court');
   const beer = await ev(() => { const g = __ur.game, T = P.tavern, j = T.jar.at, me = g.player.position, d = pt.flat(j, me) || 1; __ur.tp(j.x + (me.x - j.x) / d * 1.2, j.y + 0.1, j.z + (me.z - j.z) / d * 1.2, 0, 0); K.go(0.3); pt.face({ ...j, y: j.y + 0.8 }); const s = g.wallet.grains; K.go(0.3); const p = K.prompt(); __ur.hold('use', true); K.go(1.6); __ur.hold('use', false); K.go(0.3); return { p, paid: s - g.wallet.grains, tipsy: +g.player.tipsy.toFixed(2) }; });
   check('beer through a straw', beer.paid >= 3 && beer.tipsy > 0, beer);
-  const talk = await ev(() => { P.tavern.talk.wait = 0.1; K.go(2); return { ...P.tavern.talk }; }); await shot('tavern-talk'); check('the drinkers talk', !!talk.reply || talk.wait > 1, talk);
+  const talk = await ev(() => { P.tavern.talk.wait = 0.1; P.tavern.talk.reply = ''; K.go(2); const T = P.tavern, me = __ur.game.player.position, w = (k) => { const n = T.extras.get(k); return n && [n.state, +pt.flat(n.position, me).toFixed(1), +(n.position.y - me.y).toFixed(1)]; }; return { ...T.talk, here: T.here?.name, a: w('a'), b: w('b'), wife: w('wife'), slow: T.slow.t, court: T.here?.court }; }); await shot('tavern-talk'); check('the drinkers talk', !!talk.reply || talk.wait > 1, talk);
   const bout = await ev(() => { const g = __ur.game, T = P.tavern, n = T.extras.ready('man'), me = g.player.position, d = pt.flat(n.position, me) || 1; __ur.tp(n.position.x + (me.x - n.position.x) / d * 1.3, n.position.y + 0.1, n.position.z + (me.z - n.position.z) / d * 1.3, 0, 0); K.go(0.5); pt.face({ x: n.position.x, y: n.position.y + 1.2, z: n.position.z }); K.go(0.3); const p = K.prompt(); T.begin(); window.S0 = g.wallet.grains; for (let i = 0; i < 90 && !T.bout?.open; i++) __ur.step(3); __ur.step(2); return { p, on: !!T.bout, open: T.bout?.open }; });
   await shot('tavern-wrestle'); check('he takes hold', bout.on, bout);
   const won = await ev(() => { const g = __ur.game, T = P.tavern; let n = 0; while (T.bout && n++ < 1500) { if (T.bout.open && !T.bout.took) __ur.press('strike', 2); __ur.step(3); } return { n, wins: T.wins, change: g.wallet.grains - S0, mode: g.player.mode }; });
@@ -180,13 +180,19 @@ await part('race', async () => {
 await part('net', async () => {
   const r = await ev(() => {
     K.free(17.2); const g = __ur.game, N = P.net; N.owned = true; const m = g.city.plan.anchors.filter((a) => a.kind === 'mooring'); let spot = null;
-    for (const a of m) { for (let k = 0; k < 16 && !spot; k++) { const x = a.x + Math.cos(k / 2.55) * 3, z = a.z + Math.sin(k / 2.55) * 3; if (!g.city.waterAt(x, z) && g.city.walkable(x, z)) for (let j = 0; j < 16; j++) { const wx = x + Math.cos(j / 2.55) * 4.2, wz = z + Math.sin(j / 2.55) * 4.2, w = g.city.waterAt(wx, wz); if (w && w.level - g.city.heightAt(wx, wz) > 0.5 && g.city.heightAt(x, z) - w.level < 2.5) { spot = { x, z, wx, wz }; break; } } } if (spot) break; }
+    for (const a of m) { for (let k = 0; k < 16 && !spot; k++) { const x = a.x + Math.cos(k / 2.55) * 3, z = a.z + Math.sin(k / 2.55) * 3; if (!g.city.waterAt(x, z) && g.city.walkable(x, z)) for (let j = 0; j < 16; j++) { const wx = x + Math.cos(j / 2.55) * 7.5, wz = z + Math.sin(j / 2.55) * 7.5, w = g.city.waterAt(wx, wz); if (w && w.level - g.city.heightAt(wx, wz) > 0.5 && g.city.heightAt(x, z) - w.level < 2.5) { pt.stand(x, z); pt.face({ x: wx, y: g.player.position.y - 0.5, z: wz }); K.go(0.6); if (K.prompt() === 'net:cast') { spot = { x, z, wx, wz }; break; } } } } if (spot) break; }
     if (!spot) return { spot }; pt.stand(spot.x, spot.z); pt.face({ x: spot.wx, y: g.player.position.y - 0.5, z: spot.wz }); K.go(1); const p = K.prompt(); const n0 = g.wallet.has?.('item.grilled_fish') ?? 0; let got = 0, casts = 0;
     for (; casts < 6 && !got; casts++) { __ur.hold('use', true); let i = 0; __ur.step(4); while (N.state === 'gather' && N.t - N.risen > 0.3 && i++ < 600) __ur.step(2); __ur.step(6); __ur.hold('use', false); if (casts === 0) { } K.go(0.45); got = N.got; if (!got) K.go(3); }
     return { p, state: N.state, got, casts };
   });
-  await shot('net-cast'); check('the cast net takes fish', r.got > 0, r);
+  const seen = await ev(() => { const N = P.net, g = __ur.game; K.go(2.5); for (const n of g.npcs.near(g.player.position, 6)) g.npcs.shove(n.id, { x: g.player.forward().x * -1, y: 0, z: -g.player.forward().z }, 0); __ur.hold('use', true); K.go(0.6); const st = N.state; __ur.hold('use', false); K.go(0.4); pt.face(N.at); __ur.step(1); return { st, now: N.state, mesh: !!N.mesh?.visible, at: N.at, from: { ...g.player.eye } }; });
+  await shot('net-cast'); check('the net is seen in the air', seen.mesh, seen); check('the cast net takes fish', r.got > 0, r);
   await ev(() => K.go(2.5));
+});
+
+await part('save', async () => {
+  const r = await ev(() => { const g = __ur.game, t = P.finds.list.find((q) => q.spot.place === 'loft' && !P.finds.got.has(q.n)); __ur.tp(t.spot.x, t.y + 0.1, t.spot.z, 0, 0); K.go(1); P.sling.owned = true; P.views.seen.add('kiln'); const n = P.finds.count; g.save.saveNow(); P.finds.got.clear(); P.finds.kept.clear(); P.sling.owned = false; P.views.seen.clear(); g.save.loadNow(); return { n, after: P.finds.count, sling: P.sling.owned, views: P.views.seen.size }; });
+  check('what he has found is kept in the save', r.n > 0 && r.after === r.n && r.sling && r.views > 0, r);
 });
 
 const cost = await ev(() => { K.free(12); const g = __ur.game; pt.stand(P.squares.boards[3].x + 5, P.squares.boards[3].z); K.go(5); const near = g.cost.get('pursuits'); __ur.tp(700, 6, -300, 0, 0); K.go(5); return { near: +near.toFixed(3), far: +g.cost.get('pursuits').toFixed(3) }; });

@@ -1,6 +1,7 @@
-import type { BridgeInfo, Building, CityApi, CityPlan, DistrictId, NavPath, QuayInfo, StreetNode, Surface, Vec2, Vec3, WallRun, WaterBody } from '../core/api';
-import { dist, Hash, inside, lerp, offsetLine, projT, rectOverlap, toLocal } from './plan/geom';
-import { NORTH_HARBOUR, PRECINCT, WALL, WALL_THICK, WEST_HARBOUR } from './plan/data';
+import type { Anchor, BridgeInfo, Building, CityApi, CityPlan, DistrictId, NavPath, QuayInfo, StreetNode, Surface, Vec2, Vec3, WallRun, WaterBody } from '../core/api';
+import { dist, Hash, inside, lerp, lineDist, projT, rectOverlap, toLocal } from './plan/geom';
+import { KARUM_QUAY, NORTH_HARBOUR, PRECINCT, WALL_THICK, WATER_LEVEL, WEST_HARBOUR } from './plan/data';
+import { floorsOf } from './plan/footing';
 import { terrainOf } from './plan';
 import { COARSE, DECK, FINE, fieldAt, isMeadow, surfaceOfCrop, type Terrain } from './plan/terrain';
 
@@ -8,6 +9,9 @@ import { COARSE, DECK, FINE, fieldAt, isMeadow, surfaceOfCrop, type Terrain } fr
 
 export const SURFACES: Surface[] = ['dust', 'mudbrick', 'bakedbrick', 'mud', 'field', 'grass', 'wood', 'water'];
 const S = Object.fromEntries(SURFACES.map((s, i) => [s, i])) as Record<Surface, number>;
+
+/** Shallower than this is wet mud, not water. */
+const DRY = 0.05;
 
 export class City implements CityApi {
   readonly ground: Terrain;
@@ -20,20 +24,27 @@ export class City implements CityApi {
   /** What the ground is made of, vertex for vertex with the height grids. */
   readonly fineSurface = new Uint8Array(FINE.nx * FINE.nz);
   readonly coarseSurface = new Uint8Array(COARSE.nx * COARSE.nz);
+  /** How trodden the city's ground is, 0–255: the middle of a lane most. For the eye only. */
+  readonly fineTread = new Uint8Array(FINE.nx * FINE.nz);
   private bh = new Hash(12);
   private bhWide = new Hash(48);
+  /** Level floors, one or more to a building (footing.ts). */
+  readonly floors: { x: number; z: number; hx: number; hz: number; rot: number; c: number; s: number; y: number }[] = [];
+  readonly fh = new Hash(12);
   private eh = new Hash(24);
   private wh = new Hash(64);
   private dh = new Map<number, string | null | undefined>();
   private brh = new Hash(16);
   private adjStart: Int32Array; private adjTo: Int32Array; private adjCost: Float32Array;
   private byDistrict = new Map<string, { ids: number[]; cum: number[]; total: number }>();
-  private anchorIndex = new Map<string, CityPlan['anchors']>();
+  private anchorIndex = new Map<string, Anchor[]>();
+  /** How many of `plan.anchors` the index holds, and the last of them. */
+  private indexed = 0; private lastIndexed: Anchor | undefined;
 
   constructor(readonly plan: CityPlan) {
     this.ground = terrainOf(plan);
     const { buildings, nodes, edges, water } = plan;
-    buildings.forEach((b, i) => { this.bh.addRect(i, b); this.bhWide.add(i, b.x, b.z, b.x, b.z); });
+    buildings.forEach((b, i) => { this.bh.addRect(i, b); this.bhWide.add(i, b.x, b.z, b.x, b.z); for (const f of floorsOf(b)) { this.fh.addRect(this.floors.length, f); this.floors.push({ ...f, c: Math.cos(f.rot), s: Math.sin(f.rot), y: b.baseY }); } });
     water.forEach((w, i) => { const xs = w.outline.map((q) => q.x), zs = w.outline.map((q) => q.z); this.wh.add(i, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); });
     const deg = new Int32Array(nodes.length + 1);
     edges.forEach((e, i) => {
@@ -62,7 +73,6 @@ export class City implements CityApi {
       this.adjTo[fill[e.a]!] = e.b; this.adjCost[fill[e.a]!++] = c;
       this.adjTo[fill[e.b]!] = e.a; this.adjCost[fill[e.b]!++] = c;
     }
-    for (const a of plan.anchors) for (const k of [a.kind, a.kind + '|' + a.district, '|' + a.district]) { const l = this.anchorIndex.get(k); if (l) l.push(a); else this.anchorIndex.set(k, [a]); }
     this.paint();
   }
 
@@ -86,7 +96,15 @@ export class City implements CityApi {
     for (let iz = 0, i = 0; iz < COARSE.nz; iz++) for (let ix = 0; ix < COARSE.nx; ix++, i++) this.coarseSurface[i] = g.coarseWater[i]! < 5 ? S.mud : plain(COARSE.x0 + ix * 4, COARSE.z0 + iz * 4);
     const { nodes, edges } = this.plan;
     for (const e of edges) {
-      const a = nodes[e.a]!, b = nodes[e.b]!, brick = e.kind === 'quay' && e.width > 4 || ((e.kind === 'processional' || e.kind === 'stair' || e.name === 'Precinct Wall Lane') && inside(PRECINCT, (a.x + b.x) / 2 + 0.01, (a.z + b.z) / 2));
+      const a = nodes[e.a]!, b = nodes[e.b]!;
+      if (e.kind !== 'bridge' && a.x > FINE.x0 && a.x < 832 && a.z > FINE.z0 && a.z < 960) {
+        const R = e.width / 2 + 1.4, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+        for (let iz = Math.max(0, Math.ceil((Math.min(a.z, b.z) - R - FINE.z0) / 2)); iz <= Math.min(FINE.nz - 1, (Math.max(a.z, b.z) + R - FINE.z0) / 2); iz++) for (let ix = Math.max(0, Math.ceil((Math.min(a.x, b.x) - R - FINE.x0) / 2)); ix <= Math.min(FINE.nx - 1, (Math.max(a.x, b.x) + R - FINE.x0) / 2); ix++) {
+          const x = FINE.x0 + ix * 2 - a.x, z = FINE.z0 + iz * 2 - a.z, t = Math.max(0, Math.min(1, (x * dx + z * dz) / l2)), d = Math.sqrt((x - dx * t) ** 2 + (z - dz * t) ** 2), i = iz * FINE.nx + ix;
+          if (d < R) this.fineTread[i] = Math.max(this.fineTread[i]!, 255 * Math.min(1, (R - d) / 1.6));
+        }
+      }
+      const brick = e.kind === 'quay' && e.width > 4 || ((e.kind === 'processional' || e.kind === 'stair' || e.name === 'Precinct Wall Lane') && inside(PRECINCT, (a.x + b.x) / 2 + 0.01, (a.z + b.z) / 2));
       if (!brick && e.kind !== 'path' && e.kind !== 'gate' && e.kind !== 'processional') continue;
       const s = brick ? S.bakedbrick : S.dust;
       for (const [q, grid] of [[FINE, this.fineSurface], [COARSE, this.coarseSurface]] as const) {
@@ -109,6 +127,10 @@ export class City implements CityApi {
     return y;
   }
   heightAt(x: number, z: number): number {
+    for (const i of this.fh.at(x, z)) {
+      const f = this.floors[i]!, dx = x - f.x, dz = z - f.z;
+      if (Math.abs(dx * f.c - dz * f.s) <= f.hx && Math.abs(dx * f.s + dz * f.c) <= f.hz) return f.y;
+    }
     const h = this.ground.height(x, z), l = this.brh.at(x, z);
     return l.length ? Math.max(h, this.bridgeAt(x, z)) : h;
   }
@@ -122,7 +144,7 @@ export class City implements CityApi {
   }
   surfaceAt(x: number, z: number): Surface {
     if (this.brh.at(x, z).length && this.bridgeAt(x, z) > -Infinity) return 'wood';
-    if (this.waterAt(x, z) && this.ground.height(x, z) < this.waterAt(x, z)!.level) return 'water';
+    if (this.waterAt(x, z)) return 'water';
     let ix = Math.round((x - FINE.x0) / 2), iz = Math.round((z - FINE.z0) / 2);
     if (ix >= 0 && iz >= 0 && ix < FINE.nx && iz < FINE.nz) return SURFACES[this.fineSurface[iz * FINE.nx + ix]!]!;
     ix = Math.max(0, Math.min(COARSE.nx - 1, Math.round((x - COARSE.x0) / 4))); iz = Math.max(0, Math.min(COARSE.nz - 1, Math.round((z - COARSE.z0) / 4)));
@@ -156,16 +178,20 @@ export class City implements CityApi {
     return out;
   }
   waterAt(x: number, z: number): WaterBody | null {
-    if (this.ground.waterDist(x, z) > 4) return null;
+    if (this.ground.waterDist(x, z) > 4 || this.ground.height(x, z) > WATER_LEVEL - DRY) return null;
     let best: WaterBody | null = null;
     for (const i of this.wh.at(x, z)) { const w = this.plan.water[i]!; if ((!best || w.depth > best.depth) && inside(w.outline, x, z)) best = w; }
+    if (best) return best;
+    // Just outside the outline, where the bank dips under all the same.
+    let bd = 6;
+    this.wh.query(x - 4, z - 4, x + 4, z + 4, (i) => { const w = this.plan.water[i]!, d = lineDist(w.outline, x, z, true); if (d < bd) { bd = d; best = w; } });
     return best;
   }
+  depthAt(x: number, z: number): number { return this.waterAt(x, z) ? WATER_LEVEL - this.ground.height(x, z) : 0; }
   walkable(x: number, z: number): boolean {
     if (Math.abs(x) > this.plan.extent || Math.abs(z) > this.plan.extent || this.buildingAt(x, z) >= 0) return false;
     if (this.brh.at(x, z).length && this.bridgeAt(x, z) > -Infinity) return true;
-    const w = this.waterAt(x, z);
-    if (w && this.ground.height(x, z) < w.level) return false;
+    if (this.waterAt(x, z)) return false;
     if (this.ground.wallDist(x, z) > 2) return true;
     const { gates, breaches } = this.plan.wall; // on the wall itself, but where it is open
     return gates.some((g) => Math.hypot(g.x - x, g.z - z) < g.width / 2 + 0.3) || breaches.some((g) => Math.hypot(g.x - x, g.z - z) < g.width / 2);
@@ -251,10 +277,37 @@ export class City implements CityApi {
     }
     return { x: out.x, y: this.heightAt(out.x, out.z), z: out.z };
   }
-  anchors(kind?: CityPlan['anchors'][number]['kind'], district?: DistrictId) {
-    if (!kind && !district) return this.plan.anchors;
-    return this.anchorIndex.get(district ? `${kind ?? ''}|${district}` : kind!) ?? [];
+  anchors(kind?: Anchor['kind'], district?: DistrictId): Anchor[] {
+    const all = this.plan.anchors;
+    if (!kind && !district) return all;
+    // Other modules push onto the plan's list: take in what is new, or start again if some are gone.
+    if (all.length !== this.indexed || all[all.length - 1] !== this.lastIndexed) {
+      if (all.length < this.indexed || all[this.indexed - 1] !== this.lastIndexed) { this.indexed = 0; this.anchorIndex.clear(); }
+      const late = this.indexed > 0;
+      for (let i = this.indexed; i < all.length; i++) this.index(all[i]!, late);
+      this.indexed = all.length; this.lastIndexed = all[all.length - 1];
+    }
+    const key = district ? `${kind ?? ''}|${district}` : kind!;
+    let l = this.anchorIndex.get(key); if (!l) this.anchorIndex.set(key, (l = []));
+    return l;
   }
+  /** `late`: its owner may have put it in the lists already. */
+  private index(a: Anchor, late: boolean) {
+    for (const k of [a.kind, a.kind + '|' + a.district, '|' + a.district]) { const l = this.anchorIndex.get(k); if (!l) this.anchorIndex.set(k, [a]); else if (!late || !l.includes(a)) l.push(a); }
+  }
+  addAnchor(a: Anchor) { this.plan.anchors.push(a); this.forgetPlace(a); }
+  removeAnchor(a: Anchor | string) {
+    const all = this.plan.anchors, i = typeof a === 'string' ? all.findIndex((q) => q.id === a) : all.indexOf(a);
+    if (i < 0) return;
+    this.forgetPlace(all[i]!); all.splice(i, 1); this.reindex();
+  }
+  moveAnchor(a: Anchor, to: Partial<Pick<Anchor, 'x' | 'y' | 'z' | 'rot' | 'district' | 'building'>>) {
+    const moved = to.district !== undefined && to.district !== a.district;
+    Object.assign(a, to); this.forgetPlace(a);
+    if (moved) this.reindex();
+  }
+  private reindex() { this.indexed = 0; this.lastIndexed = undefined; this.anchorIndex.clear(); }
+  private forgetPlace(a: Anchor) { if (a.place) this.places.delete(a.place); }
   private places = new Map<string, ReturnType<CityApi['place']>>();
   place(id: string): ReturnType<CityApi['place']> {
     const key = id.startsWith('place.') ? id : 'place.' + id;
@@ -305,13 +358,9 @@ function wallRuns(plan: CityPlan): WallRun[] {
 }
 /** Where the banks are built quays rather than mud. */
 function quayLines(): QuayInfo[] {
-  const cut = (l: Vec2[], z0: number, z1: number) => {
-    const at = (z: number) => { for (let i = 0; i + 1 < l.length; i++) { const a = l[i]!, b = l[i + 1]!; if ((a.z - z) * (b.z - z) <= 0 && a.z !== b.z) return { x: lerp(a.x, b.x, (z - a.z) / (b.z - a.z)), z }; } return l[0]!; };
-    return [at(z0), ...l.filter((q) => q.z > z0 && q.z < z1), at(z1)];
-  };
   const n = NORTH_HARBOUR, w = WEST_HARBOUR;
   return [
-    { id: 'karum', name: 'The Quay of Ur', line: cut(offsetLine(WALL, 57, true).slice(5, 9), 88, 278), top: 1.2, water: 'moat', landLeft: true },
+    { id: 'karum', name: 'The Quay of Ur', line: KARUM_QUAY, top: 1.2, water: 'moat', landLeft: true },
     { id: 'north_harbour_west', name: 'Harbour Quay', line: [n[5]!, n[4]!, { x: 181, z: -244 }], top: 1.3, water: 'north_harbour', landLeft: false },
     { id: 'north_harbour_east', name: 'Harbour Quay', line: [{ x: 202, z: -251.8 }, n[3]!], top: 1.3, water: 'north_harbour', landLeft: false },
     { id: 'west_harbour', name: 'West Harbour Quay', line: [w[0]!, w[1]!, w[2]!], top: 1.3, water: 'west_harbour', landLeft: true },

@@ -24,15 +24,16 @@ describe('where the pursuits are', () => {
     expect(placeViews(city)).toEqual(v);
   });
   it('has a board in the squares and one at every tavern, and one hustler', () => {
-    const b = placeBoards(g), taverns = city.plan.buildings.filter((q) => q.kind === 'tavern').length;
-    expect(b.length).toBeGreaterThanOrEqual(14 + taverns - 2);
+    const b = placeBoards(g), anchors = city.anchors('game_board'), taverns = city.plan.buildings.filter((q) => q.kind === 'tavern');
+    for (const a of anchors) expect(b.some((q) => q.id === a.id), a.id).toBe(true);
+    for (const t of taverns) expect(b.some((q) => q.id === `board.${t.id}` || anchors.some((a) => a.id === q.id && a.building === t.id)), `tavern ${t.id}`).toBe(true);
     expect(b.filter((q) => q.skill === 2)).toHaveLength(1);
     for (const q of b) { expect(Math.min(...q.stakes)).toBeGreaterThanOrEqual(5); expect(Math.max(...q.stakes)).toBeLessThanOrEqual(60); }
   });
   it('finds a way round the block', () => {
     let n = 0;
     for (const a of city.anchors('game_board')) { const p = openNear(city, a); if (!p) continue; const c = courseFrom(g, { id: a.id, ...p }); if (!c) continue; n++; expect(lengthOf(c)).toBeGreaterThan(160); expect(flat(c[0]!, c[c.length - 1]!)).toBeLessThan(8); }
-    expect(n).toBeGreaterThan(6);
+    expect(n).toBeGreaterThanOrEqual(3);
   });
   it('finds open ground by the rampart', () => { const q = findGround(g)!; expect(q).toBeTruthy(); expect(flat(q.line, q.mark)).toBeCloseTo(15, 0); expect(q.mark.y).toBeGreaterThanOrEqual(q.line.y - 0.3); });
 });

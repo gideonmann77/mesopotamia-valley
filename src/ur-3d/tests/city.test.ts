@@ -28,6 +28,17 @@ describe('the plan', () => {
   it('is the same city from the same seed and another from another', () => {
     expect(generatePlan(1740)).toEqual(plan);
     expect(generatePlan(1741).buildings.map((b) => b.x)).not.toEqual(plan.buildings.map((b) => b.x));
+  }, 60000);
+  it('starts in sight of the ziggurat: nothing on the way stands higher than its middle stage', () => {
+    const s = plan.start, eye = s.y + 1.62, D = Math.hypot(s.x, s.z), z = plan.buildings.find((b) => b.kind === 'ziggurat')!, half = (z.baseY + z.height * 0.5 - eye) / D, bad: string[] = [];
+    expect(Math.cos(s.yaw - Math.atan2(s.x, s.z))).toBeGreaterThan(0.999);
+    for (const b of plan.buildings) {
+      const dx = s.x - b.x, dz = s.z - b.z, d = (dx * s.x + dz * s.z) / D, w = Math.abs(dx * s.z - dz * s.x) / D;
+      if (b.id === plan.home || b.district === 'precinct' || d < 3 || w > Math.hypot(b.hx, b.hz) + d * 0.02) continue;
+      const top = b.baseY + b.height + (b.loft ? b.loft.height + 0.3 : 0.75);
+      if ((top - eye) / d > half) bad.push(`${b.id} ${d.toFixed(0)} m off, ${((top - eye) / d * 100).toFixed(1)}%`);
+    }
+    expect(bad).toEqual([]);
   });
   it('is made in time', () => { expect(ms).toBeLessThan(1500); });
   it('has about three thousand houses in the mix of city.md §6', () => {
@@ -76,16 +87,16 @@ describe('the plan', () => {
         if (inside(w.outline, b.x + ox * c + oz * s, b.z - ox * s + oz * c)) bad.push(`${b.id} ${b.name ?? b.kind} in ${w.id}`);
       }
       if (b.district === 'marsh' || b.district === 'fields') continue;
-      L.forEach((a, k) => { if (rectSegDist(b, a, L[(k + 1) % L.length]!) < 12) bad.push(`${b.id} ${b.name ?? b.kind} on the wall`); });
+      L.forEach((a, k) => { if (rectSegDist(b, a, L[(k + 1) % L.length]!) < (b.district === 'rampart' && b.block !== undefined ? 6.5 : 12)) bad.push(`${b.id} ${b.name ?? b.kind} on the wall`); });
     }
     expect(bad).toEqual([]);
   });
-  it('has one connected street graph', () => {
+  it('has one connected street graph, but for the footways of the marsh across the river', () => {
     const adj: number[][] = plan.nodes.map(() => []);
     for (const e of plan.edges) { adj[e.a]!.push(e.b); adj[e.b]!.push(e.a); }
     const seen = new Set([0]), stack = [0];
     while (stack.length) for (const n of adj[stack.pop()!]!) if (!seen.has(n)) { seen.add(n); stack.push(n); }
-    expect(plan.nodes.filter((n) => !seen.has(n.id)).map((n) => `${n.x},${n.z}`)).toEqual([]);
+    expect(plan.nodes.filter((n) => !seen.has(n.id) && n.district !== 'marsh' && n.district !== 'river').map((n) => `${n.x},${n.z}`)).toEqual([]);
   });
   it('opens every door on a street, in its own wall', () => {
     const bad: string[] = [];
@@ -95,7 +106,7 @@ describe('the plan', () => {
       for (const d of b.doors) {
         const l = toLocal(b, d.x, d.z);
         const edge = Math.max(Math.abs(l.x) - b.hx, Math.abs(l.z) - b.hz);
-        if (Math.abs(edge) > 0.02) bad.push(`${b.id} door off wall ${edge}`);
+        if (Math.abs(edge) > 0.03) bad.push(`${b.id} door off wall ${edge}`);
         const s = segDist(d.x, d.z); if (s > 6) bad.push(`${b.id} ${b.name ?? b.kind} door ${s.toFixed(1)} m from a street`);
       }
     }

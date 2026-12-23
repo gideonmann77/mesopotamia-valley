@@ -113,7 +113,7 @@ export class Taverns implements Part {
   /** Two drinkers tell each other the quarter's news, in the words of the quarter's own people. */
   private overheard(dt: number) {
     const g = this.game, t = this.talk, a = this.extras.ready('a'), b = this.extras.ready('b');
-    if (!a || !b || flat(a.position, g.player.position) > 8 || Math.abs(a.position.y - g.player.position.y) > 2) return;
+    if (!a || !b || flat(a.position, g.player.position) > 11 || Math.abs(a.position.y - g.player.position.y) > 2) return;
     if (t.reply) { if ((t.left -= dt) <= 0) { g.npcs.say(b.id, t.reply); t.reply = ''; } return; }
     if ((t.wait -= dt) > 0) return;
     t.wait = 14 + g.rand() * 10;
@@ -130,7 +130,7 @@ export class Taverns implements Part {
     const g = this.game, b = this.here!;
     if (g.heat.level < 2 || this.now - this.cried < 25 || flat(b, g.player.position) > Math.max(b.hx, b.hz) + 3) return;
     const w = this.extras.ready('wife') ?? this.wifeOf(b);
-    if (!w || !(g.npcs.seesPlayer?.(w.id) ?? g.npcs.canSee(w.id, g.player.position))) return;
+    if (!w || flat(w.position, g.player.position) > 12 || !(flat(w.position, g.player.position) < 6 || (g.npcs.seesPlayer?.(w.id) ?? g.npcs.canSee(w.id, g.player.position)))) return;
     this.cried = this.now;
     g.npcs.say(w.id, g.rand() < 0.5 ? 'He is here! In my house! I say it before everyone, he is here!' : 'Watch! WATCH! I will not die for this one!', { shout: true });
     g.events.emit('noise', { at: { ...w.position }, radius: 60, kind: 'cry_thief' });

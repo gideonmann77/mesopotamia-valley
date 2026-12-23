@@ -113,20 +113,25 @@ export class Scene {
   private lines: { a: () => Vec3 | null; b: () => Vec3 | null; sag: number }[] = [];
   private steps: ((dt: number) => void)[] = [];
   private seen = 0; private gone = 0; private told = false;
-  private hits = new Map<NpcId, 'shoved' | 'struck'>(); private foes = new Set<NpcId>(); private calm: number;
+  private hits = new Map<NpcId, 'shoved' | 'struck'>(); private foes = new Set<NpcId>(); private calm: number; private fair = false;
 
   constructor(readonly g: Game, readonly def: Happening, readonly site: Site, private cast: Cast, private things: Things, seed: number) {
     this.r = rng(seed); this.focus = site.at; this.calm = g.heat.points ?? 0;
     this.offs.push(
-      g.events.on('npc-shoved', (e) => { if (e.by === 'player' && this.folk.has(e.npc)) this.hit(e.npc, 'shoved'); }),
+      g.events.on('npc-shoved', (e) => {
+        if (e.by !== 'player' || !this.folk.has(e.npc)) return;
+        // The same event tells of brushing against someone: that trips a thief, and is nothing to anyone else.
+        const m = g.player.motion?.kind;
+        if (m === undefined || m === 'shove' || this.foes.has(e.npc)) this.hit(e.npc, 'shoved');
+      }),
       g.events.on('npc-struck', (e) => { if (e.by === 'player' && this.folk.has(e.npc)) this.hit(e.npc, 'struck'); }));
     this.script = def.play(this);
   }
   get me() { return this.g.player.position; }
   private hit(id: NpcId, how: 'shoved' | 'struck') {
     this.hits.set(id, how);
-    // A blow at a thief in the act is no crime: the heat it raised is put back.
-    if (this.foes.has(id)) { const h = this.g.heat.points ?? 0; if (h > this.calm) { if (this.calm < 1) this.g.heat.clear(); else this.g.heat.add(this.calm - h, 'a fair fight'); } }
+    // A blow at a thief in the act is no crime: the heat it raised is put back at the next step, when the crime has been counted.
+    if (this.foes.has(id)) this.fair = true;
   }
 
   // ── the players ──
@@ -138,6 +143,8 @@ export class Scene {
   }
   /** He may be knocked about without the watch minding. */
   foe(n: Npc | null) { if (n) this.foes.add(n.id); }
+  /** Off his feet by his own fault (or that of `by`), not the player's. */
+  topple(n: Npc | null, dir: Vec3, force: number, by: Npc | null = n) { if (n) this.g.npcs.shoveFrom?.(n.id, dir, force, (by ?? n).id); }
   /** Has the player laid hands on him since last asked? */
   struck(n: Npc | null): 'shoved' | 'struck' | null { const h = n ? this.hits.get(n.id) ?? null : null; if (n && h) this.hits.delete(n.id); return h; }
   able(n: Npc | null): n is Npc { return !!n && this.cast.has(n.id) && n.state !== 'down' && n.state !== 'stunned'; }
@@ -223,6 +230,7 @@ export class Scene {
   step(dt: number): boolean {
     if (this.outcome) return false;
     this.t += dt;
+    if (this.fair) { this.fair = false; const h = this.g.heat.points ?? 0; if (h > this.calm) { if (this.calm < 1) this.g.heat.clear(); else this.g.heat.add(this.calm - h, 'a fair fight'); } }
     const d = flat(this.focus, this.me), mind = d > LEFT;
     this.gone = mind ? this.gone + dt : 0;
     if (this.gone > 3) return this.finish('left');

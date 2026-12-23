@@ -733,6 +733,8 @@ export interface NpcApi {
   /** Player-inflicted effects. */
   shove(id: NpcId, dir: Vec3, force: number): void;
   strike(id: NpcId, damage: number, dir: Vec3): void;
+  /** Knocked over by someone other than the player, or by nobody (his own id: he slipped). No crime. */
+  shoveFrom?(id: NpcId, dir: Vec3, force: number, by: 'player' | NpcId): void;
   /** Can this person see that point right now (range, cone, walls, light)? */
   canSee(id: NpcId, p: Vec3, visibility?: number): boolean;
   /** Count of people on duty of a role currently chasing the player. */

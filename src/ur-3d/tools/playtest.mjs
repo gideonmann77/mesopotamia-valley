@@ -5,6 +5,9 @@
 // Writes shots/playtest/summary.json and the scripts' pictures beside it.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { makeContext, openGame, PlaytestFailure } from './playtests/lib.mjs';
+import { setPriority } from 'node:os';
+
+setPriority(19); // the machine is shared: everything started from here gives way to its owner
 
 export const SCRIPTS = ['boot', 'move', 'city', 'people', 'mischief', 'watch', 'ride', 'job', 'day', 'perf'];
 

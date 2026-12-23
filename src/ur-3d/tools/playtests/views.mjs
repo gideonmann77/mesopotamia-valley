@@ -30,8 +30,10 @@ export function viewHelpers() {
     const five = c.landmark('five_ways'), chapel = place('place.ninshubur_chapel'), cv = beside(chapel.doors[0], 6, 12);
     add('carfax', 'Carfax (the Five Ways) with its chapel', 9.5, { ...from(cv, chapel), pitch: 4 });
 
-    const stalls = P.anchors.filter((a) => a.kind === 'stall'), way = P.edges.filter((e) => e.name === 'The Great Way').map(seg).filter((s) => c.walkable(s.a.x, s.a.z));
-    const gw = way.flatMap((s) => [s, { ...s, a: s.b, b: s.a, u: { x: -s.u.x, z: -s.u.z } }]).map((s) => { const p = { x: s.a.x + s.u.x, z: s.a.z + s.u.z }; return { s, p, n: stalls.filter((a) => { const f = (a.x - p.x) * s.u.x + (a.z - p.z) * s.u.z, o = Math.abs((a.x - p.x) * s.u.z - (a.z - p.z) * s.u.x); return f > 2 && f < 34 && o < 7; }).length, d: open(p, s.u, 40) }; }).sort((a, b) => b.n + b.d / 10 - a.n - a.d / 10)[0];
+    // Always the same place, by the plan alone (the stretch of the way that is 727 m east), and always
+    // into the city: one run's cost can then be set beside another's.
+    const way = P.edges.filter((e) => e.name === 'The Great Way').map(seg).flatMap((s) => [s, { ...s, a: s.b, b: s.a, u: { x: -s.u.x, z: -s.u.z } }]).filter((s) => pt.flat(s.b, zig) < pt.flat(s.a, zig) && c.walkable(s.a.x, s.a.z));
+    const gs = way.sort((a, b) => Math.abs(a.a.x - 728.7) - Math.abs(b.a.x - 728.7))[0], gw = { s: gs, p: { x: gs.a.x + gs.u.x, z: gs.a.z + gs.u.z } };
     add('great-way', 'the great way with its stalls and crowd, mid-morning', 9.5, from(gw.p, gw.s.b));
 
     const foot = pt.toWorld(z, 3, -57); add('ziggurat-stair', 'the foot of the ziggurat stair', 8.5, { ...from(foot, pt.toWorld(z, 0, -20)), pitch: 14 });

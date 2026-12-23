@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Game, NpcId, Vec3 } from '../core/api';
 import { clamp, ease, Every, type Part } from './util';
 
-const PRICE = 24, OUT = 4.2;
+const PRICE = 24, OUT = 4.4;
 type State = 'none' | 'gather' | 'cast' | 'haul';
 /** What a cast brings up: `late` is seconds between the rise and the letting go. Pure. */
 export function catchOf(late: number, rich: number, rand: () => number): number {
@@ -73,7 +73,7 @@ export class CastNet implements Part {
     const g = this.game, p = g.player, me = p.position, f = p.forward(), l = Math.hypot(f.x, f.z) || 1;
     this.water = null;
     if (this.owned && (p.mode === 'boating' || (p.mode === 'foot' && p.grounded))) {
-      const x = me.x + f.x / l * OUT, z = me.z + f.z / l * OUT, w = g.city.waterAt(x, z);
+      const far = OUT + 1.5 * clamp(me.y + 0.8, 0, 3.2), x = me.x + f.x / l * far, z = me.z + f.z / l * far, w = g.city.waterAt(x, z);
       if (w && w.level - g.city.heightAt(x, z) > 0.35 && me.y - w.level < 3.2 && f.y > -0.95) this.water = { x, y: w.level + 0.02, z };
     }
     this.seller = this.owned ? null : g.npcs.near(me, 2.6, (n) => n.role === 'fisher' && n.state !== 'down' && n.state !== 'fleeing')[0]?.id ?? null;

@@ -15,7 +15,7 @@ import type { System } from './core/api';
  * stub. Tools can leave modules out: `?skip=npc,audio` or `?only=city,render`.
  *
  * ORDER: content 10, render 15 (forced), city 20, houses 22, monuments 24, scenery 26, audio 40, ui 50, player 60, props 70, npc 80,
- *        animals 90, boats 100, play 110, jobs 120.
+ *        animals 90, boats 100, play 110, pursuits 115, happenings 118, jobs 120.
  */
 interface ModuleIndex { order: number; createSystems(): System[] }
 

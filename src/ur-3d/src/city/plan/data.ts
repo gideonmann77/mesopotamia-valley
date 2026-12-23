@@ -1,7 +1,7 @@
 import { sin as msin, cos as mcos } from './maths';
 import { len as mlen } from './geom';
 import type { StreetEdge, WaterBody } from '../../core/api';
-import { curve, offsetLine, p, pts, ribbon, type P, type Rect } from './geom';
+import { cross, curve, inside, offsetLine, p, pts, ribbon, type P, type Rect } from './geom';
 
 /**
  * The fixed facts of the plan: bible §1.1 as given, and the hand-laid main ways, waters
@@ -47,6 +47,26 @@ export const RIVER_LINE = curve(pts([[-365, -1560], [-335, -1100], [-372, -650],
 export const NORTH_WATER_GATE = p(53, -357.5), WEST_WATER_GATE = p(-77, 355);
 /** Cuttings through the bank for the gates on foot: half width of the level way. */
 export const PASSAGES = [{ x: 579, z: 150, half: 3.2 }, { x: 24, z: -331.2, half: 2 }, { x: -66, z: 402, half: 2 }, { x: 300, z: 748.7, half: 3.2 }];
+/** Where the banks are built quays (queries.ts `quayLines` draws the same faces). `land` = 1 where the land is on the left of the line on the map. */
+const cutZ = (l: P[], z0: number, z1: number): P[] => {
+  const at = (z: number) => { for (let i = 0; i + 1 < l.length; i++) { const a = l[i]!, b = l[i + 1]!; if ((a.z - z) * (b.z - z) <= 0 && a.z !== b.z) return p(a.x + ((b.x - a.x) * (z - a.z)) / (b.z - a.z), z); } return l[0]!; };
+  return [at(z0), ...l.filter((q) => q.z > z0 && q.z < z1), at(z1)];
+};
+export const KARUM_QUAY = cutZ(offsetLine(WALL, 57, true).slice(5, 9), 88, 278);
+export const QUAY_FACES: { line: P[]; land: 1 | -1; depth: number; out: number }[] = [
+  { line: KARUM_QUAY, land: 1, depth: 2.6, out: 8 },
+  { line: [NORTH_HARBOUR[5]!, NORTH_HARBOUR[4]!, NORTH_HARBOUR[3]!], land: -1, depth: 2.5, out: 14 },
+  { line: [WEST_HARBOUR[0]!, WEST_HARBOUR[1]!, WEST_HARBOUR[2]!], land: 1, depth: 2.1, out: 10 },
+];
+/** Channels kept open for boats through the silt: half width of the full depth. */
+export const DREDGED: { line: P[]; half: number; depth: number }[] = [
+  { line: [p(210, -276), p(110, -285), p(84, -318), p(78, -330), NORTH_WATER_GATE, p(30, -383), p(12, -396)], half: 5, depth: 2.4 },
+  { line: [p(6, 296), p(-20, 330), p(-46, 352), WEST_WATER_GATE, p(-150, 372), p(-310, 392)], half: 5, depth: 2.3 },
+  { line: [p(-6, 256), p(22, 311), p(-28, 366)], half: 6, depth: 2.1 },
+  { line: [p(192, -266), ...CANAL, p(40, 625), p(20, 660)], half: 1.4, depth: 2 },
+  { line: curve(pts([[-330, 640], [-450, 720], [-600, 840], [-800, 930], [-1000, 1010], [-1250, 1030]]), 40), half: 3, depth: 1.5 },
+  { line: curve(pts([[-760, 950], [-700, 1120], [-520, 1210], [-300, 1180], [-130, 1050], [-60, 880]]), 40), half: 3, depth: 1.5 },
+];
 const MOAT_LINE = [p(-330, -345), p(-160, -330), ...offsetLine(WALL, 45, true).slice(25), ...offsetLine(WALL, 45, true).slice(0, 13), p(372, 880)];
 
 export function waterBodies(): WaterBody[] {
@@ -98,16 +118,36 @@ export const RING: P[] = (() => {
   // Round the temple of Enki, which stands on the bank.
   const k = r.findIndex((q) => q.z > 440 && q.x > 500);
   r.splice(k, 1, p(556, 425), p(532, 446), p(497, 476), p(523, 524), p(526, 545));
+  // Its corner by the canal's mouth stands back from the water, so that the bridge there is one straight deck.
+  r[r.findIndex((q) => mlen(q.x - 81.6, q.z - 580.3) < 3)] = p(78.6, 576.1);
   return r;
 })();
-const canalSide = (d: number) => offsetLine(curve([p(182, -270), ...CANAL, p(52, 600)], 24), d);
+/** The towpaths keep the canal's own bends. */
+const canalSide = (d: number) => offsetLine([p(182, -270), ...curve(CANAL, 20), p(52, 600)], d);
+/** Streets inside the wall end at the lane along its foot; only gates and breaches go on through the bank. */
+function toRing(w: Way): Way {
+  if (w.kind === 'path' || w.kind === 'gate' || w.closed || w.country || w.line === RING || /^(Under the Wall|The River Strip|The Great Way)$/.test(w.name ?? '') || w.line.every((q) => q.x > 620)) return w;
+  const line = [...w.line];
+  for (const end of [0, 1]) {
+    if (end) line.reverse();
+    while (line.length > 1 && !inside(RING, line[0]!.x, line[0]!.z)) {
+      let t = -1;
+      RING.forEach((a, i) => { const c = cross(line[0]!, line[1]!, a, RING[(i + 1) % RING.length]!); if (c && c.t > t) t = c.t; });
+      if (t < 0) { line.shift(); continue; }
+      line[0] = p(line[0]!.x + (line[1]!.x - line[0]!.x) * t, line[0]!.z + (line[1]!.z - line[0]!.z) * t);
+      break;
+    }
+    if (end) line.reverse();
+  }
+  return line.length > 1 ? { ...w, line } : w;
+}
 
 export function mainWays(): Way[] {
   const W = (name: string | undefined, kind: EdgeKind, width: number, line: number[][] | P[], more: Partial<Way> = {}): Way =>
     ({ name, kind, width, line: Array.isArray(line[0]) ? pts(line as number[][]) : (line as P[]), ...more });
   const ringRiver = [...RING.slice(RING.length - 9, RING.length - 1)];
   const k0 = RING.length - 9;
-  return [
+  return ([
     // The foot of the wall.
     W('Under the Wall', 'street', 4, [...RING.slice(RING.length - 2), ...RING.slice(0, k0 + 1)]),
     W('The River Strip', 'street', 11, ringRiver),
@@ -135,7 +175,7 @@ export function mainWays(): Way[] {
     W('West Harbour Quay', 'quay', 5, [[-98, 258], [-60, 255], [-14, 228], [47, 313], [-30, 396], [-62, 400]]),
     // Between quarters.
     W('Potters Street', 'street', 4.2, [[-30, -56], [-62, -92], [-100, -118], [-146, -156]]),
-    W('Barley Street', 'street', 4.2, [[160, -42], [235, -62], [304, -58], [331, -50], [400, -40], [470, -70], [500, -90]]),
+    W('Barley Street', 'street', 4.2, [[160, -42], [235, -62], [304, -58], [331, -50], [400, -40], [462, -66]]),
     W('Mat-weavers Street', 'street', 3.8, [[200, -30], [212, -110], [192, -190], [173, -244]]),
     W('Boatmen Street', 'street', 4, [[90, -150], [40, -200], [0, -240], [-46, -256]]),
     W('Street of Ningal', 'street', 4.2, [[205, 215], [262, 246], [311, 262], [346, 254], [430, 240], [500, 246], [580, 246]]),
@@ -187,10 +227,13 @@ export function mainWays(): Way[] {
     W('Field Path', 'path', 3, [[420, -600], [640, -420], [830, -180], [1000, 172]], { country: true }),
     W('Field Path', 'path', 3, [[510, -1000], [900, -820], [1180, -340], [1240, 160]], { country: true }),
     W('Field Path', 'path', 3, [[1060, 520], [1300, 560], [1500, 700]], { country: true }),
+    // Footways of reed and mud through the marsh, across the river from the city.
+    W('Reed Causeway', 'path', 1.8, [[-374, 588], [-430, 640], [-580, 668], [-690, 728], [-800, 748], [-880, 772], [-960, 806], [-1020, 884]], { country: true }),
+    W('Reed Causeway', 'path', 1.8, [[-430, 640], [-375, 722], [-310, 792], [-330, 900], [-420, 1050]], { country: true }),
     W('Kiln Path', 'path', 4, [[640, -420], [760, -560], [900, -820]], { country: true }),
     W('River Path', 'path', 3, [[5, -350], [-120, -520], [-240, -760], [-215, -1100], [-245, -1500]], { country: true, water: 'gap' }),
     W('River Path', 'path', 3, [[-120, -520], [140, -640], [420, -600]], { country: true }),
-  ];
+  ] as Way[]).map(toRing);
 }
 /** A short straight way across the wall at the point nearest `at`, `half` metres to either side. */
 export function acrossWall(at: P, half: number): P[] {

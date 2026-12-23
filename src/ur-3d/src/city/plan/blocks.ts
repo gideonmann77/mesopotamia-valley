@@ -1,7 +1,7 @@
 import { sin as msin, cos as mcos, atan2 as matan2, atan as matan } from './maths';
 import type { Door } from '../../core/api';
 import type { Rng } from '../../core/rng';
-import { len, area, centroid, clamp, corners, cross, dist, Hash, inside, lerp, projT, rectOverlap, rectSegDist, toLocal, toWorld, type P, type Rect } from './geom';
+import { segDist, len, area, centroid, clamp, corners, cross, dist, Hash, inside, lerp, projT, rectOverlap, rectSegDist, toLocal, toWorld, type P, type Rect } from './geom';
 import type { Face, Network, PolyEdge } from './network';
 
 /**
@@ -30,7 +30,7 @@ export const STYLES: Record<string, Style> = {
   quay: { grid: true, deep: 40, long: 70, lanes: [4, 4, 3.5], mix: [0, 0.35, 0.65], blind: 0 },
 };
 
-export interface Lot { r: Rect; cls: SizeClass; block: number; door: Door }
+export interface Lot { r: Rect; cls: SizeClass; block: number; door: Door; /** Kept to one storey (houses against the bank). */ low?: true; /** A lean-to in an odd corner. */ shed?: true }
 export interface Block { face: Face; id: number; district: string; c: P; area: number }
 /** A round open place in the lanes. */
 export interface Square { c: P; r: number }
@@ -84,8 +84,13 @@ function cut(net: Network, f: Face, width: number, dir: P, frac: number, box: Bo
   for (let k = 0; k < 7; k++) {
     const fr = clamp(frac + (k ? r.range(-0.1, 0.1) : 0), 0.2, 0.8);
     const u = alongU ? lerp(box.u0, box.u1, fr) : (box.u0 + box.u1) / 2, w = alongU ? (box.v0 + box.v1) / 2 : lerp(box.v0, box.v1, fr);
-    const o = { x: u * box.ux - w * box.uz, z: u * box.uz + w * box.ux };
-    if (!inside(f.v, o.x, o.z)) continue;
+    let o = { x: u * box.ux - w * box.uz, z: u * box.uz + w * box.ux };
+    if (!inside(f.v, o.x, o.z)) {
+      // A crooked piece of land: start from wherever along the cut there is land.
+      const on = [0.35, 0.65, 0.2, 0.8, 0.1, 0.9].map((q) => { const U = alongU ? u : lerp(box.u0, box.u1, q), W = alongU ? lerp(box.v0, box.v1, q) : w; return { x: U * box.ux - W * box.uz, z: U * box.uz + W * box.ux }; }).find((q) => inside(f.v, q.x, q.z));
+      if (!on) continue;
+      o = on;
+    }
     const turn = st.grid ? 0 : r.range(-0.16, 0.16), c = mcos(turn), s = msin(turn);
     const dx = dir.x * c - dir.z * s, dz = dir.x * s + dir.z * c;
     const h1 = hit(f, o, dx, dz), h2 = hit(f, o, -dx, -dz);
@@ -198,7 +203,7 @@ export function isClear(pk: Packer, x: Rect): boolean {
   for (const k of pk.keep) if (rectOverlap(x, k) > 0.01) return false;
   for (const sq of pk.squares) if (Math.abs(sq.c.x - x.x) < R + sq.r && Math.abs(sq.c.z - x.z) < R + sq.r && rectSegDist(x, sq.c, sq.c) < sq.r) return false;
   let ok = true;
-  pk.hash.query(x.x - R, x.z - R, x.x + R, x.z + R, (i) => { if (ok) { const g = pk.streets[i]!; if (rectSegDist(x, g.a, g.b) < g.hw - 0.05) ok = false; } });
+  pk.hash.query(x.x - R, x.z - R, x.x + R, x.z + R, (i) => { if (ok) { const g = pk.streets[i]!; if (segDist(g.a, g.b, x.x, x.z) < R - 5 + g.hw && rectSegDist(x, g.a, g.b) < g.hw - 0.05) ok = false; } });
   return ok;
 }
 export type Side = 'v+' | 'v-' | 'u+' | 'u-';
@@ -232,6 +237,49 @@ export function bigRect(pk: Packer, f: Face, w: number, d: number): Rect | null 
   return null;
 }
 
+/** A plot of exactly w × d, square to its block, as near to `at` as one can be had with a door on a lane. */
+export function exactRect(pk: Packer, blocks: readonly Block[], at: P, w: number, d: number, r: Rng): { x: Rect; b: Block; door: Door } | null {
+  let best: { x: Rect; b: Block; door: Door } | null = null, bd = Infinity;
+  for (const b of [...blocks].sort((p, q) => dist(p.c, at) - dist(q.c, at)).slice(0, 14)) {
+    const box = tightBox(b.face.v), ring = inset(b.face, 0.12), rot = -matan2(box.uz, box.ux);
+    for (const turn of [0, 1]) {
+      const hx = (turn ? d : w) / 2, hz = (turn ? w : d) / 2;
+      for (let u = box.u0 + hx; u <= box.u1 - hx; u += 1) for (let v = box.v0 + hz; v <= box.v1 - hz; v += 1) {
+        const c = { x: u * box.ux - v * box.uz, z: u * box.uz + v * box.ux }, l = dist(c, at);
+        if (l >= bd) continue;
+        const x: Rect = { ...c, hx: w / 2, hz: d / 2, rot: rot + (turn ? Math.PI / 2 : 0) };
+        if (!corners(x).every((q) => inside(ring, q.x, q.z)) || !isClear(pk, x)) continue;
+        const door = (['v-', 'v+', 'u+', 'u-'] as Side[]).map((sd) => doorOn(pk, x, sd, r, 1.1)).find((q) => q);
+        if (door) { best = { x, b, door }; bd = l; }
+      }
+    }
+  }
+  return best;
+}
+
+/** Party walls close up: a house beside a slot too narrow for anyone grows out to its neighbour or its lane. */
+export function closeUp(pk: Packer, blocks: readonly Block[], lots: Lot[]): void {
+  const h = new Hash(12), GROW = 2.4;
+  lots.forEach((l, i) => h.addRect(i, { ...l.r, hx: l.r.hx + GROW, hz: l.r.hz + GROW }));
+  lots.forEach((l, i) => {
+    if (l.low) return;
+    const near = new Set<number>();
+    const R = len(l.r.hx, l.r.hz) + GROW; h.query(l.r.x - R, l.r.z - R, l.r.x + R, l.r.z + R, (j) => { if (j !== i) near.add(j); });
+    const face = blocks[l.block]!.face.v;
+    const ok = (x: Rect) => { for (const j of near) if (rectOverlap(lots[j]!.r, x) > 0.004) return false; return corners(x).every((q) => inside(face, q.x, q.z)) && isClear(pk, x); };
+    for (const [ax, sg] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]] as const) {
+      const hk = ax === 'x' ? 'hx' : 'hz', front = toLocal(l.r, l.door.x, l.door.z);
+      if (Math.abs(front[ax] - sg * l.r[hk]) < 0.05) continue; // not the door's own wall
+      const grown = (g: number): Rect => ({ ...l.r, ...toWorld(l.r, ax === 'x' ? (sg * g) / 2 : 0, ax === 'z' ? (sg * g) / 2 : 0), [hk]: l.r[hk] + g / 2 });
+      if (2 * l.r[hk] > 16 || !ok(grown(0.03))) continue;
+      let lo = 0.03, hi = GROW;
+      if (ok(grown(hi))) continue; // open ground, not a slot: that is a yard
+      for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (ok(grown(m))) lo = m; else hi = m; }
+      if (lo > 0.05) l.r = grown(lo);
+    }
+  });
+}
+
 /** Small houses squeezed into the odd corners the rows left, square to their lane. */
 export function infill(pk: Packer, blocks: Block[], lots: Lot[], r: Rng): void {
   const h = new Hash(12), n0 = pk.streets.length;
@@ -248,7 +296,7 @@ export function infill(pk: Packer, blocks: Block[], lots: Lot[], r: Rng): void {
       if (built(probe.x, probe.z)) { d += 1.6; continue; }
       const bi = faces.at(probe.x, probe.z).find((i) => inside(blocks[i]!.face.v, probe.x, probe.z));
       if (bi === undefined) continue;
-      for (const [w, dp] of [[10, 11], [8, 9.5], [6, 9], [7, 6.5], [5, 6.6]] as const) {
+      for (const [w, dp] of [[10, 11], [8, 9.5], [6, 9], [7, 6.5], [5, 6.6], [6.4, 5], [5, 5]] as const) {
         const c = at(front + dp / 2), x: Rect = { x: c.x, z: c.z, hx: w / 2, hz: dp / 2, rot };
         if (!corners(x).every((q) => inside(blocks[bi]!.face.v, q.x, q.z))) continue;
         let hit = false;
@@ -256,7 +304,7 @@ export function infill(pk: Packer, blocks: Block[], lots: Lot[], r: Rng): void {
         if (hit || !isClear(pk, x)) continue;
         const door = doorOn(pk, x, s > 0 ? 'v-' : 'v+', r);
         if (!door) continue;
-        lots.push({ r: x, cls: 4 * x.hx * x.hz > 78 ? 'court' : 'linear', block: blocks[bi]!.id, door });
+        lots.push({ r: x, cls: 4 * x.hx * x.hz > 78 ? 'court' : 'linear', block: blocks[bi]!.id, door, ...(dp <= 6.6 ? { shed: true as const } : {}) });
         h.addRect(lots.length - 1, x);
         d += w * 0.6;
         break;

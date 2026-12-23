@@ -1,7 +1,7 @@
 # Findings of the integration tests
 
 Ordered by severity. Commands are run in `src/ur-3d`. Line numbers are those of the
-working tree on 2026-12-23 about 21:00 UTC; the tree was changing while this was written.
+working tree on 2026-12-23, 21:00 to 22:00 UTC; the tree was changing while this was written.
 State: **open**, **fixed** (seen fixed on a later run).
 
 ## 1. At a staffed stall E sells the player's cloth instead of taking the goods — open, blocks play
@@ -28,7 +28,7 @@ no prop is under the reticle; or make it a hold.
 
 ## 2. At heat 2 the scripted player never gets away — open
 
-**Symptom.** `node tools/playtest.mjs watch`: seized in every one of six runs, with four ways of
+**Symptom.** `node tools/playtest.mjs watch`: seized in every run, on both full passes, with four ways of
 fleeing (longest path from them; several legs with hiding; the canal; the canal, turning off
 when a man stands ahead). A trace of one run, a line a second (distance to each man):
 
@@ -80,11 +80,22 @@ smaller on screen than the lofts next door, and under the reticle.
 **Suggested fix.** Thin the fog with height so that its upper stages stand clear, light them with
 the first sun, and keep the neighbours' lofts out of that line.
 
-## 5. Too much is drawn on the great way — open
+## 5. Four of ten views are over the drawing budget — open
 
-See the table in `validation-results.md`. The budget is 600 calls and 1.5 M triangles.
-Likely culprits: stalls and their goods, and people, drawn again for the shadow map (the
-difference between the "frame" and "view" columns).
+**Symptom.** `node tools/playtest.mjs perf`, alone on the machine, quality high (budget in
+`docs/v2/architecture.md` §4: 600 calls, 1.8 M triangles in view):
+
+| View | Calls a frame | Triangles in view |
+|---|---|---|
+| great way | 1027 | 2.20 M |
+| Carfax | 693 | 1.82 M |
+| home roof at dawn | 622 | 1.79 M |
+| kārum | 603 | 1.31 M |
+
+**Cause.** Not identified. A clue: the great way takes 583 calls and 1.56 M on a page that went
+straight there, and 1027 and 2.20 M after three other places. Either things left behind go on being
+drawn, or the fresh page had not yet built its close-up houses; which of the two was not tested.
+The shadow map accounts for only about 150 of the calls there.
 
 ## 6. Most stalls have nobody at them — open
 
@@ -94,11 +105,11 @@ build). The others stand stocked and unattended, and taking from those is no the
 **Cause.** Not identified. **Why it matters.** Free goods everywhere, and an empty-looking market
 in `04-great-way.png`.
 
-## 7. Sixteen or so people out at midnight, children among them — open, code or spec
+## 7. Sixteen to nineteen people out at midnight, children among them — open, code or spec
 
-`people` counts 15 near the player's street and the great way at midnight where the workflow
-allows fewer than ten: 7 are soldiers on their posts, 3 the watch, and two are children, one
-walking and one "working". The soldiers are reasonable; the children are not.
+`people` allows fewer than ten near the player's street and the great way. It counted 16 on the first
+full pass and 19 on the second: 7 soldiers on their posts, 3 of the watch, and others, among them
+two children, one walking and one "working". The soldiers are reasonable; the children are not.
 
 ## 8. The prompt and the HUD say more than the design allows — open, minor
 
@@ -118,11 +129,27 @@ within about 3 m of the bank none is found and he goes over the side.
 `shots/validation/08-rampart-breach.png` is mostly the inside of a man's face at arm's length:
 people walk right up to a standing player. The mesh should fade, or people keep 0.8 m away.
 
+## 11. The player's own hands look like stacked loaves — open
+
+In every latest view two lumps of ribbed brown segments stand at the bottom edge, with no wrist or
+palm, at all times. It is the thing the player will see most.
+
+## 12. Two new modules are not in the ORDER list — open, minor
+
+`npx vitest run tests/integration-contract.test.ts` (22:00): 2 failed, 29 passed. `src/pursuits`
+(115) and `src/happenings` (118) are missing from the ORDER comment in `src/main.ts:17`. Add them.
+
+## 13. Making the plan takes a little over its time on a busy machine — open, may be only load
+
+`tests/city.test.ts` "is made in time": 1537 and 1570 ms against a limit of 1500 ms, on the two
+runs in which it failed, with the load average above 20. It passed on the first full pass.
+Not tried on a quiet machine.
+
 ## Fixed while this was being written
 
 - **Physics cost grew with every quarter visited** (`src/houses/system.ts`): colliders of visited
   cells were never released: 10,327 at the start, 26,542 after seven quarters and back at the
-  start. The houses module now lets them go beyond `LET_GO`; to be confirmed by `perf`.
+  start. The houses module now lets them go beyond `LET_GO`. Confirmed: `perf` finds 8,400 to 15,200 in ten places one after another.
 - `src/player/body.ts` imported `../npc/body` directly (architecture §3); the contract test,
   which failed on it, now passes.
 - Eight type errors and two of three failing unit tests were in this harness's own new test
@@ -131,5 +158,6 @@ people walk right up to a standing player. The mesh should fade, or people keep 
 ## Withdrawn
 
 An earlier `perf` run put the physics step at 40 to 85 ms. That was measured beside software
-drawing, on the same processors, and is wrong as a cost: measured before anything is drawn, it is 2 to
-5 ms. `perf` now times the step first.
+drawing, on the same processors, and is wrong as a cost: `perf` now
+times the step before anything is drawn: 3.62 ms on average, within the 4 ms budget. (With three
+browsers running at once it still read 5.6 and 8.2 ms.)

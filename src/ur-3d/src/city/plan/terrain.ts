@@ -1,9 +1,9 @@
 import { sin as msin, cos as mcos } from './maths';
 import { len as mlen } from './geom';
-import type { Building, StreetEdge, Surface, WaterBody } from '../../core/api';
+import type { StreetEdge, Surface, WaterBody } from '../../core/api';
 import { rng, hash32 } from '../../core/rng';
-import { clamp, inside, lattice, lerp, segDist, smooth, toLocal, type P, type Rect } from './geom';
-import { BREACHES, BREACH_WIDTH, CREST, CREST_HALF, PASSAGES, POLYS, PRECINCT, RAMPART_HALF, WALL, WATER_LEVEL, toUV } from './data';
+import { clamp, inside, lattice, lerp, projT, segDist, smooth, toLocal, type P, type Rect } from './geom';
+import { BREACHES, BREACH_WIDTH, CREST, CREST_HALF, DREDGED, PASSAGES, POLYS, PRECINCT, QUAY_FACES, RAMPART_HALF, WALL, WATER_LEVEL, toUV } from './data';
 
 /**
  * The ground as two height grids: 2 m squares over the city and its waters, 4 m squares
@@ -15,6 +15,11 @@ export const DECK = 1.3;
 export const FINE = { x0: -448, z0: -576, step: 2, nx: 641, nz: 769 } as const;
 export const COARSE = { x0: -1536, z0: -1536, step: 4, nx: 769, nz: 769 } as const;
 const FAR = 99;
+/** Ground brought level round a building that stands alone. */
+export interface Pad extends Rect { baseY: number; doors: readonly P[]; /** Stands proud on its own terrace: the ground is level all round it. */ place?: boolean; /** Metres over which it runs out. */ blend: number }
+
+/** Heights and distances are kept to these steps, so that a baked plan is exactly the made one (bake.ts). */
+export const HEIGHT_STEP = 250, DIST_STEP = 64;
 
 export class Terrain {
   readonly fine = new Float32Array(FINE.nx * FINE.nz);
@@ -29,8 +34,10 @@ export class Terrain {
   readonly fineWall = new Float32Array(FINE.nx * FINE.nz).fill(FAR);
   readonly noise: (x: number, z: number) => number;
 
-  constructor(readonly seed: number, readonly water: readonly WaterBody[]) {
+  /** `ready`: the grids will be filled in from a baked plan. */
+  constructor(readonly seed: number, readonly water: readonly WaterBody[], ready = false) {
     this.noise = lattice(rng(hash32(seed, 'ground')));
+    if (ready) return;
     const mound = this.mound();
     const n = this.noise;
     const plain = (x: number, z: number) => 0.05 + 0.5 * n(x / 90, z / 90) + 0.12 * n(x / 17, z / 17) + fieldRelief(x, z);
@@ -73,11 +80,11 @@ export class Terrain {
       const x = x0 + ix * S, z = z0 + iz * S;
       if (!inside(WALL, x, z)) continue;
       let h = 2.6;
-      h = Math.max(h, 7 - d(POLYS.AH, x, z) / 24, 7 - d(POLYS.EM, x, z) / 14, 8 - d(PRECINCT, x, z) / 14, 3.4 - d(POLYS.south, x, z) / 40);
-      for (const w of low) h = Math.min(h, 1.5 + d(w.outline, x, z) / 8);
+      h = Math.max(h, 7 - d(POLYS.AH, x, z) / 24, 7 - d(POLYS.EM, x, z) / 17, 8 - d(PRECINCT, x, z) / 17, 3.4 - d(POLYS.south, x, z) / 40);
+      for (const w of low) h = Math.min(h, 1.5 + d(w.outline, x, z) / 12);
       a[iz * nx + ix] = h;
     }
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < 4; k++) {
       for (let iz = 1; iz < nz - 1; iz++) for (let ix = 1; ix < nx - 1; ix++) {
         const i = iz * nx + ix;
         b[i] = (a[i]! * 4 + (a[i - 1]! + a[i + 1]! + a[i - nx]! + a[i + nx]!) * 2 + a[i - nx - 1]! + a[i - nx + 1]! + a[i + nx - 1]! + a[i + nx + 1]!) / 16;
@@ -199,11 +206,31 @@ export class Terrain {
       let h = WATER_LEVEL - depth * smooth(-s / edge);
       if (b?.kind === 'harbour' || b?.kind === 'marsh') {
         // Half silted: bars of mud break the surface away from the working quay.
-        const bar = this.noise(x / 24 + 40, z / 24 + 7) * 0.7 + this.noise(x / 9, z / 9 + 60) * 0.3;
+        const bar = this.noise(x / 24 + 40, z / 24 + 7) * 0.7 + this.noise(x / 9, z / 9 + 60) * 0.3 + (b.id === 'west_harbour' ? 0.08 : 0);
         const free = b.id === 'north_harbour' ? smooth((lineSide(x, z) - 22) / 25) : 1;
         h += free * smooth((bar - 0.6) / 0.14) * (depth * smooth(-s / edge) + 0.45);
       }
       g[i] = h;
+    }
+    this.dredge(grid, g, sd);
+  }
+  /** Water kept open for boats: basins along the quays and channels to the river; the mud lies elsewhere. */
+  private dredge(grid: typeof FINE | typeof COARSE, g: Float32Array, sd: Float32Array) {
+    for (const { line, half, depth } of DREDGED) for (let k = 0; k + 1 < line.length; k++) {
+      const a = line[k]!, b = line[k + 1]!, side = 4;
+      this.band(grid, a, b, half + side, (i, x, z) => {
+        if (sd[i]! > -0.6) return;
+        g[i] = Math.min(g[i]!, WATER_LEVEL - depth * smooth((half + side - segDist(a, b, x, z)) / side));
+      });
+    }
+    // A built quay goes down sheer: deep water right up to its face.
+    for (const { line, land, depth, out } of QUAY_FACES) for (let k = 0; k + 1 < line.length; k++) {
+      const a = line[k]!, b = line[k + 1]!, l = mlen(b.x - a.x, b.z - a.z), nx = (land * (b.z - a.z)) / l, nz = (-land * (b.x - a.x)) / l;
+      this.band(grid, a, b, out + 4, (i, x, z) => {
+        const d = -((x - a.x) * nx + (z - a.z) * nz), t = projT(a, b, x, z), e = Math.abs(d) < 1e-6 ? 0 : segDist(a, b, x, z) - Math.abs(d);
+        if (d < -0.5 || t <= 0 || t >= 1 || e > 0.01) return;
+        g[i] = Math.min(g[i]!, WATER_LEVEL - depth * smooth((out + 4 - d) / 4));
+      });
     }
   }
   /** Make the two grids meet without a crack. */
@@ -217,26 +244,81 @@ export class Terrain {
     }
   }
 
-  /** Cut the ground under each house down to its floor, so a slope never stands in a room. */
-  settle(plan: { buildings: readonly Building[]; nodes: readonly P[]; edges: readonly StreetEdge[] }) {
+  /**
+   * Fit the ground to what stands on it: level pads round the monuments, abutments at the
+   * bridges, and the streets eased until none is steeper than 1 in 7. Under the houses it stays
+   * as the lanes have it; their floors are laid apart from it (footing.ts).
+   */
+  shape(sites: readonly Pad[], nodes: readonly P[], edges: readonly Pick<StreetEdge, 'a' | 'b' | 'width' | 'kind' | 'name'>[]) {
     const f = this.fine;
-    // Abutments: the ground comes up to meet a bridge's deck.
-    for (const e of plan.edges) if (e.kind === 'bridge') for (const q of [plan.nodes[e.a]!, plan.nodes[e.b]!]) this.band(FINE, q, q, 12, (i, x, z) => {
-      if (this.fineWater[i]! > 0.5) f[i] = Math.max(f[i]!, DECK - Math.max(0, mlen(x - q.x, z - q.z) - e.width / 2 - 1.2) / 5);
+    const best = new Map<number, [number, number]>();
+    for (const b of sites) {
+      const R = b.blend + 2, c = Math.abs(mcos(b.rot)), s = Math.abs(msin(b.rot)), ex = b.hx * c + b.hz * s + R, ez = b.hx * s + b.hz * c + R;
+      this.band(FINE, { x: b.x - ex, z: b.z - ez }, { x: b.x + ex, z: b.z + ez }, 0, (i, x, z) => {
+        const l = toLocal(b, x, z), d = mlen(Math.max(0, Math.abs(l.x) - b.hx), Math.max(0, Math.abs(l.z) - b.hz));
+        let k = Infinity; for (const q of b.doors) k = Math.min(k, mlen(x - q.x, z - q.z));
+        // Earth is brought up over a wall's footings; a bank behind it is left standing, but not before a door.
+        const foot = b.baseY - (b.place ? 0.2 : 0.9), up = f[i]! < foot ? 1 - smooth((d - 2) / b.blend) : 0, door = 1 - smooth((k - 3.4) / b.blend), w = Math.max(up, door);
+        if (w <= 0 || this.fineWater[i]! < 2.5) return;
+        const o = best.get(i); if (!o || w > o[0]) best.set(i, [w, door >= up ? b.baseY : foot]);
+      });
+    }
+    for (const [i, [w, y]] of best) f[i] = lerp(f[i]!, y, w);
+    for (const e of edges) if (e.kind === 'bridge') for (const q of [nodes[e.a]!, nodes[e.b]!]) this.band(FINE, q, q, 14, (i, x, z) => {
+      if (this.fineWater[i]! > 0.5) f[i] = Math.max(f[i]!, DECK - Math.max(0, mlen(x - q.x, z - q.z) - e.width / 2 - 1.6) / 7);
     });
-    const { buildings } = plan;
-    for (const b of buildings) {
-      if (b.kind === 'wall_segment' || b.kind === 'gatehouse') continue;
-      const c = Math.abs(mcos(b.rot)), s = Math.abs(msin(b.rot));
-      const ex = b.hx * c + b.hz * s, ez = b.hx * s + b.hz * c;
-      const ix0 = Math.max(0, Math.ceil((b.x - ex - FINE.x0) / 2)), ix1 = Math.min(FINE.nx - 1, Math.floor((b.x + ex - FINE.x0) / 2));
-      const iz0 = Math.max(0, Math.ceil((b.z - ez - FINE.z0) / 2)), iz1 = Math.min(FINE.nz - 1, Math.floor((b.z + ez - FINE.z0) / 2));
-      for (let iz = iz0; iz <= iz1; iz++) for (let ix = ix0; ix <= ix1; ix++) {
-        const l = toLocal(b as Rect, FINE.x0 + ix * 2, FINE.z0 + iz * 2);
-        if (Math.abs(l.x) <= b.hx && Math.abs(l.z) <= b.hz) { const i = iz * FINE.nx + ix; f[i] = Math.min(f[i]!, b.baseY); }
+    // Causeways of reeds and mud keep a man's feet dry.
+    for (const e of edges) if (e.name === 'Reed Causeway' && e.kind === 'path') for (const [grid, g] of [[FINE, f], [COARSE, this.coarse]] as const) {
+      const a = nodes[e.a]!, b = nodes[e.b]!, half = Math.max(1.6, grid.step * 0.75);
+      this.band(grid, a, b, half + 3, (i, x, z) => { g[i] = Math.max(g[i]!, -0.2 - Math.max(0, segDist(a, b, x, z) - half) / 2.5); });
+    }
+    for (let k = 0; k < 3; k++) this.grade(nodes, edges);
+    this.stitch();
+    this.pad = undefined;
+    for (const [g, k] of [[this.fine, HEIGHT_STEP], [this.coarse, HEIGHT_STEP], [this.fineWater, DIST_STEP], [this.coarseWater, DIST_STEP], [this.fineWall, DIST_STEP]] as const) for (let i = 0; i < g.length; i++) g[i] = Math.round(g[i]! * k) / k;
+  }
+
+  private get scratch() { return (this.pad ??= { sumV: new Float64Array(this.fine.length), sumY: new Float64Array(this.fine.length), top: new Float64Array(this.fine.length) }); }
+  private pad: { sumV: Float64Array; sumY: Float64Array; top: Float64Array } | undefined;
+  private grade(nodes: readonly P[], edges: readonly Pick<StreetEdge, 'a' | 'b' | 'width' | 'kind'>[]) {
+    const f = this.fine, max = 1 / 7.2;
+    const h: number[] = [], fixed: boolean[] = [], at = new Int32Array(nodes.length).fill(-1);
+    const put = (x: number, z: number, y = this.height(x, z)) => { h.push(y); fixed.push(false); return h.length - 1; };
+    const node = (n: number) => (at[n]! >= 0 ? at[n]! : (at[n] = put(nodes[n]!.x, nodes[n]!.z)));
+    const A: number[] = [], B: number[] = [], M: number[] = [], runs: { e: Pick<StreetEdge, 'a' | 'b' | 'width'>; ids: number[] }[] = [];
+    for (const e of edges) if (e.kind === 'bridge') for (const n of [e.a, e.b]) { const i = node(n); h[i] = Math.max(h[i]!, DECK); fixed[i] = true; }
+    for (const e of edges) {
+      if (e.kind === 'path' || e.kind === 'stair' || e.kind === 'bridge') continue;
+      const a = nodes[e.a]!, b = nodes[e.b]!, L = mlen(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(L / 2)), ids = [node(e.a)];
+      for (let k = 1; k < n; k++) ids.push(put(lerp(a.x, b.x, k / n), lerp(a.z, b.z, k / n)));
+      ids.push(node(e.b));
+      for (let k = 0; k < n; k++) { A.push(ids[k]!); B.push(ids[k + 1]!); M.push((L / n) * max); }
+      runs.push({ e, ids });
+    }
+    for (let k = 0, again = true; k < 400 && again; k++) {
+      again = false;
+      for (let q = 0, n = A.length; q < n; q++) {
+        const p = k & 1 ? n - 1 - q : q, a = A[p]!, b = B[p]!, d = h[b]! - h[a]!, m = M[p]!, over = d > m ? d - m : d < -m ? d + m : 0;
+        if (over < 0.004 && over > -0.004) continue;
+        if (fixed[a] && fixed[b]) continue;
+        again = true;
+        if (fixed[a]) h[b]! -= over; else if (fixed[b]) h[a]! += over; else { h[a]! += over / 2; h[b]! -= over / 2; }
       }
     }
-    this.stitch();
+    // Lay the eased ways: the full width and a step beside it, then out to the ground as it was.
+    const { sumV, sumY, top } = this.scratch, touched: number[] = [];
+    for (const { e, ids } of runs) {
+      const a = nodes[e.a]!, b = nodes[e.b]!, n = ids.length - 1, full = e.width / 2 + 1.5;
+      this.band(FINE, a, b, full + 4, (i, x, z) => {
+        const t = projT(a, b, x, z), d = mlen(lerp(a.x, b.x, t) - x, lerp(a.z, b.z, t) - z), w = 1 - smooth((d - full) / 4);
+        if (w <= 0 || this.fineWater[i]! < 0.6) return;
+        const s = t * n, k = Math.min(n - 1, s | 0), y = lerp(h[ids[k]!]!, h[ids[k + 1]!]!, s - k), v = w / (0.4 + d * d) / (0.4 + d * d);
+        // Where two ways run close, the nearer one rules.
+        if (sumV[i] === 0) touched.push(i);
+        sumV[i]! += v; sumY[i]! += v * y; if (w > top[i]!) top[i] = w;
+      });
+    }
+    for (const i of touched) { f[i] = lerp(f[i]!, sumY[i]! / sumV[i]!, top[i]!); sumV[i] = sumY[i] = top[i] = 0; }
   }
 
   /** Height of the ground (the bed, under water). Split along the same diagonal as the mesh and the collider. */

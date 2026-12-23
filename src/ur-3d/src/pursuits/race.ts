@@ -52,7 +52,7 @@ export class Footraces implements Part {
     const names = ['Ḫabil-Ea', 'Sukkallum', 'Warassa'];
     for (let i = 0; i < 3; i++) {
       const q = openNear(g.city, { x: s.x + (i - 1) * 1.1, z: s.z + (i % 2) * 0.9 }) ?? s;
-      this.extras.put(`r${i}`, { role: 'townsperson', name: names[i]!, looks: { sex: 'm', age: 'young', dress: 'loincloth', beard: 'none', build: 'slight' }, position: { x: q.x, y: q.y, z: q.z }, speed: 5.55 + i * 0.3 + Math.min(0.45, this.won * 0.12) }, i ? 'idle' : 'wave', yawTo(q, g.player.position));
+      this.extras.put(`r${i}`, { role: 'townsperson', name: names[i]!, looks: { sex: 'm', age: 'young', dress: 'loincloth', beard: 'none', build: 'slight' }, position: { x: q.x, y: q.y, z: q.z }, speed: 5 + i * 0.3 + Math.min(0.6, this.won * 0.15) }, i ? 'idle' : 'wave', yawTo(q, g.player.position));
     }
     if (this.ranDay.get(s.id) !== g.clock.day && g.heat.level === 0) g.npcs.say(this.extras.get('r0')!.id, 'You! Long-legs! Can you run, or only walk about?', { shout: true });
   }

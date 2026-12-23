@@ -18,12 +18,9 @@ const H = (id: string, name: string, x: number, z: number, district: string, kin
 /** Ordinary houses that become named ones: the nearest of a fitting size. Chosen in this order. */
 export const HOUSE_PLACES: HousePlace[] = [
   H('family_house', "Your Father's House", 452, 340, 'old_quarter', 'house', 'private', [110, 175]),
-  H('house_of_abisum', 'House of the General', 365, 280, 'old_quarter', 'big_house', 'private', [165, 400]),
-  H('house_of_ea_nasir', 'House of Ea-nāṣir', 380, 310, 'old_quarter', 'house', 'private', [100, 260], true),
   H('ninshubur_chapel', 'Chapel of Ninšubur at the Five Ways', 430, 360, 'old_quarter', 'chapel', 'sacred', [45, 130]),
   H('hendursag_chapel', 'Chapel of Hendursag', 420, 335, 'old_quarter', 'chapel', 'sacred', [45, 130]),
   H('cook_shop', 'The Cook-Shop', 410, 332, 'old_quarter', 'shop', 'public', [40, 110]),
-  H('khan', 'The Khan', 414, 350, 'old_quarter', 'big_house', 'public', [120, 400], true),
   H('school_house', 'The House of Tablets', 385, 372, 'old_quarter', 'school', 'private', [90, 200]),
   H('house_of_ili_ippalsam', 'House of Ili-ippalsam', 446, 386, 'old_quarter', 'house', 'private', [80, 180]),
   H('coppersmith', "The Coppersmith's", 393, 288, 'old_quarter', 'workshop', 'public', [60, 160]),
@@ -36,11 +33,24 @@ export const HOUSE_PLACES: HousePlace[] = [
   H('diviners_house', 'House of the Diviner', 132, 262, 'clergy_quarter', 'house', 'private', [80, 200]),
   H('house_of_iddin_ningal', 'House of Iddin-Ningal', 62, 278, 'clergy_quarter', 'house', 'private', [80, 200]),
   H('house_of_ibbi_ilabrat', 'House of the Chief Mason', 114, 306, 'clergy_quarter', 'house', 'private', [80, 200]),
-  H('house_of_sin_nada', 'House of Sîn-nādā', 401, 628, 'south_quarter', 'big_house', 'private', [190, 420], true),
   H('gatekeepers_house', 'House of the Gatekeeper', 548, 172, 'rampart', 'house', 'private', [60, 200]),
   H('tavern_harbour', 'The Heron', 108, -214, 'north_quarter', 'tavern', 'public', [80, 200], true),
   H('tavern_gate', 'The Unladen Donkey', 500, 168, 'east_quarter', 'tavern', 'public', [80, 200], true),
   H('tavern_potters', 'The Cracked Jar', -90, 90, 'west_quarter', 'tavern', 'public', [60, 200], true),
+];
+
+/** Houses whose measured plan the bible gives: laid out first, at their true size, on the plot nearest their address. */
+export interface ExactPlace extends HousePlace { w: number; d: number; storeys: 1 | 2; court: { ox: number; oz: number; hx: number; hz: number } }
+const X = (h: HousePlace, w: number, d: number, storeys: 1 | 2, ox: number, oz: number, hx: number, hz: number): ExactPlace => ({ ...h, w, d, storeys, court: { ox, oz, hx, hz } });
+export const EXACT_PLACES: ExactPlace[] = [
+  // 1 Old Street: two long back rooms at one end, the court of 6.9 m beside them (bible §3.5).
+  X(H('house_of_ea_nasir', 'House of Ea-nāṣir', 380, 310, 'old_quarter', 'house', 'private', undefined, true), 23.5, 10, 1, -0.9, 0, 3.45, 2.45),
+  // Area 3: court 5 × 5 m, two staircases (§3.1).
+  X(H('house_of_abisum', 'House of the General', 365, 280, 'old_quarter', 'big_house', 'private'), 17.5, 16.5, 2, 0, 0, 2.5, 2.5),
+  // 11 Paternoster Row: nineteen rooms (§3.1).
+  X(H('khan', 'The Khan', 410, 345, 'old_quarter', 'big_house', 'public', undefined, true), 21, 17, 1, 0, 0, 4, 3),
+  // Area 5: 16 × 16 m, court 4.5 × 6.5 m (§3.3).
+  X(H('house_of_sin_nada', 'House of Sîn-nādā', 401, 628, 'south_quarter', 'big_house', 'private', undefined, true), 16, 16, 2, 0, 0, 3.25, 2.25),
 ];
 
 /** Large buildings given a block to themselves before the houses are packed. */

@@ -43,7 +43,7 @@ export class Squares implements Part {
     this.game = game; this.extras = new Extras(game); this.boards = placeBoards(game);
     game.save.register('pursuits.squares', () => ({ ...this.tally }), (d) => { this.tally = { won: d?.won ?? 0, lost: d?.lost ?? 0 }; this.leave(true); });
     game.interact.add({
-      id: 'squares:sit', radius: 2.1, priority: 0.7,
+      id: 'squares:sit', radius: 2.1, priority: 1.5,
       position: () => { const b = this.here; return b ? { x: b.x, y: b.y + 0.5, z: b.z } : { x: 0, y: -1000, z: 0 }; },
       prompt: () => {
         const b = this.here;

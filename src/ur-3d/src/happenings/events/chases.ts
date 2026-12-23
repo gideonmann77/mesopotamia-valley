@@ -25,7 +25,7 @@ export const cutpurse: Happening = {
     yield () => {
       if (s.t - cried > 6 && s.able(owner)) { cried = s.t; s.say(owner, next(['Šarrāqum! Ṣabtāšu! Seize him!', 'Stop him! The one with my purse!', 'Thief! Will nobody put out a foot?'], s.r), true); }
       if (s.struck(thief) || !s.able(thief)) down = true;
-      else if (crosses(s, thief) && s.g.player.motion?.kind !== 'stumble' && s.t > 1.5) { s.g.npcs.shove(thief.id, { x: thief.position.x - s.me.x, y: 0, z: thief.position.z - s.me.z }, 5); s.joined = true; down = true; }
+      else if (crosses(s, thief) && s.g.player.motion?.kind !== 'stumble' && s.t > 1.5) { s.topple(thief, { x: thief.position.x - s.me.x, y: 0, z: thief.position.z - s.me.z }, 5); s.joined = true; down = true; }
       return down || flat(thief.position, far) < 3 || flat(thief.position, owner.position) > 34;
     };
     if (!down) { // he got away
@@ -60,7 +60,7 @@ export const boltingDonkey: Happening = {
   weight: day(1.4), site: (f) => f.passing(40, 40),
   *play(s): Beat {
     const way = s.site.way!, A = s.g.animals, a = way[0]!, b = way[1]!, ass = s.beast('donkey', a, yawTo(a, b));
-    const man = s.npc('herder', 'the donkey’s master', a, { sex: 'm', dress: 'kilt', headgear: 'turban' }, 4.4);
+    const man = s.npc('porter', 'the donkey’s master', a, { sex: 'm', dress: 'kilt', headgear: 'turban' }, 4.4);
     if (!ass || !man || !A.bolt) return;
     ass.owner = man.id; A.pack?.(ass.id, 'panniers'); s.focus = ass.position;
     s.sound('donkey_bray', ass.position); s.say(man, 'Imērka kīl! Hold my donkey! Hold her!', true);
@@ -159,7 +159,7 @@ export const lostChild: Happening = {
     s.order(girl, { kind: 'follow', target: 'player', distance: 1.2, run: true });
     yield* s.talk([girl, 'They call me Nūr-ilī. It means light of my god. There is a red post. That way.']);
     s.g.ui.addMarker({ id: `happening:${s.n}`, position: home, kind: 'place', label: 'Her mother’s door' });
-    const mother = s.npc('townsperson', 'her mother', home, { sex: 'f', dress: 'wrap' }); s.pose(mother, 'search');
+    const mother = s.npc('townsperson', 'her mother', home, { sex: 'f', dress: 'robe' }); s.pose(mother, 'search');
     s.focus = girl.position;
     const there = yield* s.until(() => flat(girl.position, home) < 5 || !s.able(girl), 150);
     s.g.ui.removeMarker(`happening:${s.n}`);
