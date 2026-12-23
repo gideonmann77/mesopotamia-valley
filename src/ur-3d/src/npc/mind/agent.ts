@@ -114,6 +114,8 @@ export class Agent implements Npc {
   stop: Stop | null = null;
   until = 0;
   leg = 0;
+  /** The well, stall or seat he has a place at (id), so that no more than a few crowd one. */
+  claim: string | null = null;
   thinkAt = 0;
   home: Vec3 = { x: 0, y: 0, z: 0 };
   homeKnown = false;

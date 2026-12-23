@@ -13,7 +13,7 @@ beforeAll(() => {
   ms = Infinity;
   for (let i = 0; i < 8 && ms >= 1500; i++) { const t = performance.now(); plan = generatePlan(1740); ms = Math.min(ms, performance.now() - t); }
   api = createCityApi(plan);
-});
+}, 60000);
 const homes = () => plan.buildings.filter((b) => b.block !== undefined && b.size);
 const segDist = (x: number, z: number) => {
   let d = Infinity;

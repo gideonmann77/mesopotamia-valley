@@ -88,8 +88,8 @@ export function steer(s: NpcSystem, a: Agent, tx: number, tz: number, speed: num
     if (b === a || Math.abs(b.position.y - p.y) > 1.2 || b === a.partner) continue;
     const ox = p.x - b.position.x, oz = p.z - b.position.z;
     const q = Math.max(0.05, Math.hypot(ox, oz));
-    if (q < 0.62) { // too close: apart
-      const k = ((0.62 - q) / 0.62) * 2.6;
+    if (q < 0.74) { // too close: apart
+      const k = ((0.74 - q) / 0.74) * 2.6;
       // Two on the very same spot part by their numbers.
       if (q < 0.06) { const w = a.id * 2.4; wx += Math.cos(w) * k; wz += Math.sin(w) * k; } else { wx += (ox / q) * k; wz += (oz / q) * k; }
     }

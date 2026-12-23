@@ -27,6 +27,8 @@ export class Places {
   readonly houses = new Map<string, Building[]>();
   readonly taverns: Building[] = [];
   readonly playgrounds = new Map<string, Vec3[]>();
+  /** How many are at each visited place, or on their way. */
+  readonly guests = new Map<string, number>();
   private takenStalls = new Set<string>();
   private perPlace = new Map<string, number>();
 
@@ -248,6 +250,7 @@ function whereNow(s: NpcSystem, a: Agent): Where {
 const stop = (p: Vec3, pose: AnimName, state: Stop['state'], secs: number, more?: Partial<Stop>): Stop => ({ x: p.x, y: p.y, z: p.z, pose, state, secs, ...more });
 
 function chooseStop(s: NpcSystem, a: Agent): Stop {
+  if (a.claim) { s.places.guests.set(a.claim, (s.places.guests.get(a.claim) ?? 1) - 1); a.claim = null; }
   const r = a.rand, leg = a.leg++;
   switch (a.where) {
     case 'work': {
@@ -307,19 +310,21 @@ function visit(s: NpcSystem, a: Agent): Stop {
     return stop(p, r() < 0.3 ? 'wave' : 'idle', 'idle', r() < 0.2 ? 3 : 0.4, { speed: near ? 4.2 * a.fit : 2.6 });
   }
   // People drift to where there are people; and so there are people where the player is.
-  const pl = s.pl, close = !pl.away && Math.hypot(pl.x - a.home.x, pl.z - a.home.z) < 380 && r() < 0.65;
-  const cx = close ? pl.x : a.home.x, cz = close ? pl.z : a.home.z, reach = close ? 75 : 130;
+  const pl = s.pl, close = !pl.away && Math.hypot(pl.x - a.home.x, pl.z - a.home.z) < 420 && r() < 0.75;
+  const cx = close ? pl.x : a.home.x, cz = close ? pl.z : a.home.z, reach = close ? 70 : 130;
   let total = 0, got: Anchor | null = null;
   if (r() < 0.75) for (const q of s.places.visits) {
     const d = Math.abs(q.x - cx) + Math.abs(q.z - cz);
-    if (d > reach || d < 4) continue;
+    if (d > reach || d < 4 || (s.places.guests.get(q.id) ?? 0) >= (q.kind === 'stall' ? 3 : 4)) continue;
     let w = VISIT[q.kind]!.weight;
     if (q.kind === 'well' && a.looks.sex === 'f') w *= 3;
     total += w;
     if (r() * total < w) got = q;
   }
   if (got) {
-    const v = VISIT[got.kind]!, p = s.places.spot(got.x, got.z, 1 + (a.seed % 9));
+    const guests = s.places.guests.get(got.id) ?? 0;
+    s.places.guests.set(got.id, guests + 1); a.claim = got.id;
+    const v = VISIT[got.kind]!, p = s.places.spot(got.x, got.z, 1 + ((hash32(got.id) + guests) % 10));
     const face = yawTo(got.x - p.x, got.z - p.z);
     const fetch = got.kind === 'well' && (a.looks.sex === 'f' || a.role === 'slave');
     if (fetch) a.leg = -1; // the next stop is home, with the water
@@ -375,7 +380,9 @@ export function tickDay(s: NpcSystem, a: Agent, dt: number) {
   if (a.phase === 'do') {
     if (d > 1.3) { a.phase = 'go'; return; }
     a.state = st.state; a.pose = st.pose;
-    if (d > 0.45) steer(s, a, st.x, st.z, 0.7, dt); else stand(s, a, dt, st.face);
+    // Jostled off his mark: a man at his post goes back to it, anyone else is as well where he is.
+    if (d > 0.45 && a.where === 'about') { st.x = p.x; st.z = p.z; }
+    if (d > 0.45 && a.where !== 'about') steer(s, a, st.x, st.z, 0.7, dt); else stand(s, a, dt, st.face);
     if (a.post?.kind === 'stall' && a.where === 'work') callWares(s, a);
     else if (a.role === 'beggar' && a.d2 < 36) s.bark(a, L.BEG, 0, false, 25);
     return;

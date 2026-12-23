@@ -248,6 +248,7 @@ export class NpcSystem implements System, NpcApi {
     const a = this.ids.get(id);
     if (!a) return;
     if (a.partner) endTalk(this, a);
+    if (a.claim) this.places.guests.set(a.claim, (this.places.guests.get(a.claim) ?? 1) - 1);
     a.body?.dispose(); a.body = null;
     a.active = false;
     const last = this.list.pop()!;

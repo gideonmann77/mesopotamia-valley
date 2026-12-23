@@ -17,7 +17,7 @@ async function world(hour: number) {
   (game as any).city = city;
   game.physics.raycast = () => null;
   const sys = new NpcSystem({ bodies: nullBodies });
-  const t0 = performance.now(); await sys.init(game); if (process.env.NPC_LOG) console.log('init ms', performance.now() - t0);
+  await sys.init(game);
   const step = (n: number) => { for (let i = 0; i < n; i++) { (game.clock as any).advance(DT); sys.fixedUpdate(DT); (game as any).tick++; } };
   return { game, sys, step, all: sys.all as unknown as Agent[] };
 }
@@ -28,15 +28,12 @@ describe('the cast in the city of Ur', () => {
     const w = await world(9.5);
     go(w.game, { x: 412, z: 330 });
     let bad = 0, n = 0; const who = new Map<string, string>();
-    const cost: number[] = [];
     for (let i = 0; i < 90; i++) {
-      const t0 = performance.now(); w.step(40); cost.push((performance.now() - t0) / 40);
+      w.step(40);
       for (const a of w.all) if (a.active && !a.indoors) { n++; if (!city.walkable(a.position.x, a.position.z)) { bad++; who.set(a.name, `${a.role} ${a.where} ${a.position.x.toFixed(1)},${a.position.z.toFixed(1)}`); } }
     }
-    cost.sort((a, b) => a - b);
-    if (process.env.NPC_LOG) console.log(`cost median ${cost[45]!.toFixed(3)} max ${cost[89]!.toFixed(3)} ms; bad ${bad}/${n}`, [...who].slice(0, 10), `out ${w.all.filter((a) => !a.indoors).length}/${w.all.length}`);
     expect(w.all.length).toBeGreaterThanOrEqual(300);
-    expect(bad / n).toBeLessThan(0.002);
+    expect(bad / n, [...who].slice(0, 5).join('; ')).toBeLessThan(0.002);
     expect(w.all.filter((a) => !a.indoors).length).toBeGreaterThan(w.all.length * 0.5);
     w.game.clock.set(3, 1); w.step(60);
     expect(w.all.filter((a) => !a.indoors).length).toBeLessThan(w.all.length * 0.15);
@@ -46,12 +43,13 @@ describe('the cast in the city of Ur', () => {
     const w = await world(10);
     const seen: Record<string, number> = {};
     for (const d of ['old_quarter', 'east_quarter', 'clergy_quarter', 'north_quarter', 'west_quarter', 'south_quarter', 'karum', 'precinct']) {
-      const k = city.plan.nodes.filter((q) => q.district === d), p = k[Math.floor(k.length / 2)]!;
-      go(w.game, p); w.step(60 * 40);
-      seen[d] = w.sys.near(w.game.me.position, 60).length;
+      const k = city.plan.nodes.filter((q) => q.district === d), n = [0.2, 0.5, 0.8].map((f) => {
+        go(w.game, k[Math.floor(k.length * f)]!); w.step(60 * 30);
+        return w.sys.near(w.game.me.position, 60).length;
+      });
+      seen[d] = (n[0]! + n[1]! + n[2]!) / 3;
     }
-    if (process.env.NPC_LOG) console.log('within 60 m', seen);
-    for (const v of Object.values(seen)) expect(v).toBeGreaterThanOrEqual(3);
+    for (const v of Object.values(seen)) expect(v, JSON.stringify(seen)).toBeGreaterThanOrEqual(5);
   }, 120000);
 
   it('those who walk get where they are going', async () => {
@@ -67,7 +65,6 @@ describe('the cast in the city of Ur', () => {
       }
     }
     const stuck = [...track].filter(([, l]) => l.still > 12).map(([id]) => w.all.find((a) => a.id === id)!);
-    if (process.env.NPC_LOG) console.log('stuck', stuck.map((a) => [a.name, a.role, a.where, a.phase, a.position, a.stop, a.stuckN]));
-    expect(stuck.length).toBeLessThanOrEqual(1);
+    expect(stuck.length, stuck.map((a) => `${a.name} ${a.where} ${JSON.stringify(a.position)}`).join('; ')).toBeLessThanOrEqual(1);
   }, 60000);
 });
