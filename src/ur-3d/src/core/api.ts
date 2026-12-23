@@ -249,6 +249,8 @@ export interface DynamicBody {
   applyImpulse(v: Vec3): void;
   /** Kinematic while carried; dynamic when let go. */
   setKinematic(k: boolean): void;
+  /** Whether the player bumps into it (default) or passes through; it still touches everything else. */
+  setBlocksPlayer?(b: boolean): void;
   remove(): void;
 }
 
@@ -451,6 +453,8 @@ export interface CityApi {
   buildingsNear(x: number, z: number, radius: number): Building[];
   /** Water body at the point, or null. */
   waterAt(x: number, z: number): WaterBody | null;
+  /** 0..1: how well the plants at a point hide a man (standing reeds). Set by the scenery module; > 0.4 counts as 'in the reeds'. */
+  coverAt?(x: number, z: number): number;
   /** True where a person on foot may stand at ground level (street, square, field: not inside walls or water). */
   walkable(x: number, z: number): boolean;
   /** Street-graph routing for people and animals. Null when unreachable. */
@@ -474,6 +478,8 @@ export interface CityApi {
   readonly quays?: readonly QuayInfo[];
   /** Ids of buildings that share a wall with this one (roofs one can step to), by nearness. */
   neighbours?(building: number): number[];
+  /** Set by the monuments: is this spot in or by a closed building open to anyone (a gate hall), or closed though the plan does not say so? Null = judge by the building. */
+  zoneAt?(p: Vec3): 'open' | 'closed' | null;
 }
 
 // ───────────────────────────── player ─────────────────────────────
@@ -525,6 +531,8 @@ export interface PlayerApi {
   boardBoat?(boat: number): boolean;
   /** 0 sober … 1 very drunk: a mild sway of the view. Set by the needs rules. */
   tipsy?: number;
+  /** While riding: breath left in the beast, 0..1; `stamina` then gives the same. */
+  readonly mountWind?: number;
   /** Food and drink: stamina back to full. */
   restoreStamina?(): void;
 }
@@ -721,6 +729,8 @@ export interface NpcApi {
   orderOf?(id: NpcId): NpcOrder;
   /** Does this person see the player right now (cached for a fraction of a second)? */
   seesPlayer?(id: NpcId): boolean;
+  /** Everyone whose home is this building, there or not. */
+  residentsOf?(building: number): Npc[];
 }
 
 export type AnimalKind = 'donkey' | 'sheep' | 'goat' | 'ox' | 'dog' | 'pig' | 'goose' | 'duck' | 'pigeon' | 'cat';

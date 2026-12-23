@@ -1,5 +1,7 @@
+import { roundStall } from './stalls';
 import type { Vec3 } from '../../core/api';
 import type { Agent, Hop } from './agent';
+import { inYard } from './household';
 import { Route } from './route';
 import type { NpcSystem } from './system';
 
@@ -21,14 +23,16 @@ export function turn(a: Agent, yaw: number, dt: number, rate = TURN) {
 /** May he put his feet there? On a roof: a surface at about his height. */
 function open(s: NpcSystem, a: Agent, x: number, z: number): boolean {
   const c = s.game.city;
+  if (a.yard && !inYard(a.yard, x, z)) return false;
+  if (a.yard && !a.yard.roof) return true;
   if (a.onRoof) return Math.abs(c.topAt(x, z) - a.position.y) < 0.95;
-  return c.walkable(x, z);
+  return c.walkable(x, z) && !s.stallAt(x, z);
 }
 
 /** On a bridge, a stair or in a gate the street graph knows better than the ground does. */
 function onWay(a: Agent, x: number, z: number): boolean {
   const r = a.route;
-  if (!r || a.onRoof || r.done || r.i < 1) return false;
+  if (!r || a.onRoof || a.yard || r.done || r.i < 1) return false;
   const p = r.pts[r.i - 1]!, q = r.pts[r.i]!;
   const dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz;
   if (l2 < 0.01) return false;
@@ -103,7 +107,16 @@ export function steer(s: NpcSystem, a: Agent, tx: number, tz: number, speed: num
     }
   }
 
-  // Stalls, wells, trees: round them.
+  // Market stalls: past the nearer end of them.
+  if (speed > 0.2 && !a.onRoof && !a.yard) {
+    const m = s.stallHash.query(p.x + dx, p.z + dz, 2.9, near);
+    for (let i = 0; i < m; i++) {
+      const q = s.stalls[near[i]!]!, k = roundStall(q, p.x, p.z, dx, dz, Math.min(2, brake ? d : 2), 0.3);
+      if (k) { wx = wx * 0.55 - dz * k * speed * 1.2; wz = wz * 0.55 + dx * k * speed * 1.2; }
+    }
+  }
+
+  // Wells, ovens, trees: round them.
   if (speed > 0.2 && !a.onRoof) {
     const m = s.things.query(p.x + dx * 0.6, p.z + dz * 0.6, 1.5, near);
     for (let i = 0; i < m; i++) {
@@ -158,6 +171,7 @@ export function lineClear(s: NpcSystem, a: Agent, x: number, z: number, max = 14
   a.clear = false;
   if (d > max) return false;
   const c = s.game.city, ux = dx / (d || 1), uz = dz / (d || 1);
+  if (a.yard) return (a.clear = inYard(a.yard, x, z));
   for (let t = 0.5; t < d - 0.2; t += 0.5) {
     const w = 0.28;
     if (!c.walkable(p.x + ux * t - uz * w, p.z + uz * t + ux * w) || !c.walkable(p.x + ux * t + uz * w, p.z + uz * t - ux * w)) return false;
@@ -215,6 +229,7 @@ function stuck(s: NpcSystem, a: Agent, speed: number, dt: number) {
 export function travel(s: NpcSystem, a: Agent, to: Vec3, speed: number, dt: number, opts?: { replan?: number; urgent?: boolean; reach?: number }): boolean {
   const p = a.position, d = Math.hypot(to.x - p.x, to.z - p.z);
   if (d < (opts?.reach ?? 0.6)) return true;
+  if (a.yard) { steer(s, a, to.x, to.z, speed, dt); return false; }
   if (d < 14 && lineClear(s, a, to.x, to.z)) {
     a.route = null; a.routeAt = -1e9;
     steer(s, a, to.x, to.z, speed, dt);
@@ -284,9 +299,13 @@ export function roofTravel(s: NpcSystem, a: Agent, tx: number, tz: number, targe
   const c = s.game.city, p = a.position;
   const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
   if (d < 0.4 && !targetLow) { stand(s, a, dt); return; }
-  if (Math.abs(c.topAt(p.x + ux * 0.6, p.z + uz * 0.6) - p.y) < 0.95 && (d > 0.6 || !targetLow)) { steer(s, a, tx, tz, speed, dt); return; }
+  const level = (k: number) => Math.abs(c.topAt(p.x + ux * k, p.z + uz * k) - p.y) < 0.95;
+  if (level(0.6) && level(0.32) && (d > 0.6 || !targetLow || c.buildingAt(tx, tz) >= 0)) { steer(s, a, tx, tz, speed, dt); return; }
   for (let k = 0.8; k <= 4; k += 0.4) {
-    const x = p.x + ux * k, z = p.z + uz * k, t = c.topAt(x, z), up = t - p.y;
+    const x = p.x + ux * k, z = p.z + uz * k, t = c.topAt(x, z), up = t - p.y, on = c.buildingAt(x, z) >= 0;
+    // An upper room or a parapet too high to jump: up it by the hands. A lower roof: down onto it.
+    if (on && up >= 1.6) { if (!targetLow && up <= MAX_CLIMB && k < 1.4) { startHop(a, 'climb', { x, y: t, z }, 0.5 + up * 0.35, true); return; } break; }
+    if (on && up <= -3 && up > -MAX_CLIMB && !targetLow) { startHop(a, 'drop', { x, y: t, z }, 0.8, true); return; }
     if (c.buildingAt(x, z) >= 0 && up < 1.6 && up > -3) { startHop(a, 'jump', { x: x + ux * 0.3, y: c.topAt(x + ux * 0.3, z + uz * 0.3), z: z + uz * 0.3 }, 0.25 + k * 0.1, true); return; }
     if (targetLow && c.walkable(x, z)) { startHop(a, 'drop', { x, y: c.heightAt(x, z), z }, 0.7, false); return; }
   }

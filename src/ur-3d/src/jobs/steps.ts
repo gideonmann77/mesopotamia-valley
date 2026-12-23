@@ -123,16 +123,18 @@ export function take(o: Common & { name: string; prop: (c: Run) => PropSpec; pro
 }
 
 /** Bring what is in the hands to a place whole; a donkey may carry it instead. */
-export function carry(o: Common & { name: string; to: Target; r?: number; next: Exit; broken: Exit; within?: number; fragile?: boolean; load?: string }): Step {
+export function carry(o: Common & { name: string; to: Target; r?: number; next: Exit; broken: Exit; /** Seconds allowed, worked out from the way there. */ within?: (c: Run) => number; fragile?: boolean; load?: string }): Step {
   const what = o.load ?? 'a jar of oil', loaded = (c: Run) => c.game.animals.all.find((a) => a.id === c.local.on) ?? null;
-  return make({ ...o, timeout: o.within ?? o.timeout, objective: (c) => {
+  return make({ ...o, objective: (c) => {
     const base = typeof o.objective === 'function' ? o.objective(c) : o.objective ?? '', p = c.thing(o.name);
-    const clock = o.within ? `  ·  ${Math.max(0, Math.ceil(o.within - c.t))}` : '';
+    const left = Math.max(0, Math.ceil((c.limit ?? 0) - c.t));
+    const clock = c.limit ? `  ·  ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '';
     return (p && !p.held ? 'Take it up again' : base) + clock;
   } }, {
     outs: { next: o.next, broken: o.broken },
     marker: (c) => { const p = c.thing(o.name); return p && !p.held ? p.position : c.at(o.to); },
     enter: (c) => {
+      if (o.within) c.limit = o.within(c);
       c.local.health = c.game.player.health;
       const beast = () => c.game.animals.near(c.me, 2.6, 'donkey')[0] ?? null;
       c.use('load', {
@@ -254,7 +256,7 @@ export function chase(o: Common & {
       const waiting = o.waits !== undefined && d > o.waits;
       const v = waiting ? 0.05 : L.burst > 0 ? burst : L.wind < 4 && d < 12 ? base * 0.9 : d > 35 ? base * 0.72 : base;
       if (v !== L.v) { L.v = v; c.pace(o.who, v); }
-      if (waiting && o.jeers?.length && !(L.jeerAt > c.t)) { L.jeerAt = c.t + 6; c.say(o.who, o.jeers[(L.jeer = (L.jeer ?? -1) + 1) % o.jeers.length]!); }
+      if (waiting && o.jeers?.length && !(L.jeerAt > c.t)) { L.jeerAt = c.t + 9; c.say(o.who, o.jeers[(L.jeer = (L.jeer ?? -1) + 1) % o.jeers.length]!); }
       // Knocked off his way by somebody else: on he goes from the nearest point.
       if (L.last && flat(L.last, n.position) < 0.01 && !waiting) { if ((L.still = (L.still ?? 0) + dt) > 3) { L.still = 0; rejoin(c, o.who, L.path); } } else L.still = 0;
       L.last = { ...n.position };
@@ -366,6 +368,9 @@ export function escort(o: Common & { who: string; path: (c: Run) => Vec3[]; next
     enter: (c) => {
       const L = c.local; L.path = o.path(c); L.end = L.path[L.path.length - 1]; L.length = lengthOf(L.path); L.met = []; L.on = []; L.held = 0; L.apart = 0; L.go = 0;
       c.vars.route = L.path;
+      // Taken up again from a save: he waited beside the player, not where he was first met.
+      const w = c.actor(o.who);
+      if (w && flat(w.position, c.me) > 30) place(w, c.spot(c.me, 1));
       c.order(o.who, { kind: 'follow', target: 'player', distance: 1.8, run: true });
     },
     tick: (c, dt) => {
@@ -412,7 +417,7 @@ export function escort(o: Common & { who: string; path: (c: Run) => Vec3[]; next
       if (out === 'down') { c.game.events.emit('player-down', { cause: 'a beating' }); return; }
       if (out === 'taken') { const w = c.at(o.who)!; c.game.player.teleport({ x: w.x + 130, y: w.y, z: w.z }); return; }
       const f = (L.on as string[] | undefined)?.find((q) => !c.down.has(q)), n = f ? c.actor(f) : null, w = c.actor(o.who);
-      if (n) { beside(c, f!, 1.1); if (Math.floor(c.t * 60) % 20 === 0) c.game.npcs.strike(n.id, 40, { x: -1, y: 0, z: 0 }); return; }
+      if (n) { beside(c, f!, 1.1); if (L[`do:${f}`] === 'player' && Math.floor(c.t * 60) % 20 === 0) c.game.npcs.strike(n.id, 40, { x: -1, y: 0, z: 0 }); return; }
       if (w && L.path && flat(w.position, c.me) < 9) { L.go += 6 / 60; c.game.player.teleport(along(L.path, L.go)); }
     },
   });

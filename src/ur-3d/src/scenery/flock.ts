@@ -23,6 +23,8 @@ export interface Level {
   sow(x0: number, z0: number, size: number, out: Sow): void;
   /** Thin out toward the far edge rather than stop. Needs the sowing to be in no order. */
   fade?: boolean;
+  /** Past this distance ever fewer are drawn (they hide one another). Needs the same. */
+  thin?: number;
 }
 export interface FlockDef { name: string; cell: number; /** Cells along a block. */ block: number; levels: Level[] ; /** Level drawn for whole blocks beyond the cells' reach. */ far?: Level; /** Highest thing, for culling. */ tall: number }
 
@@ -70,8 +72,9 @@ export class Flock {
   }
   private put(li: number, l: Level, ix: number, iz: number, size: number, d: number, reach: number, v: View) {
     const b = this.bag(li, l, ix, iz, size, v); if (!b || !b.n) return;
-    if (d > 42) { sphere.center.set((ix + 0.5) * size, b.y + this.def.tall / 2, (iz + 0.5) * size); sphere.radius = size * 0.71 + this.def.tall / 2 + 2; if (!v.frustum.intersectsSphere(sphere)) return; }
+    if (d > (l.parts[0]!.cast ? 42 : size)) { sphere.center.set((ix + 0.5) * size, b.y + this.def.tall / 2, (iz + 0.5) * size); sphere.radius = size * 0.71 + this.def.tall / 2 + 2; if (!v.frustum.intersectsSphere(sphere)) return; }
     let n = b.n; if (l.fade) n = Math.ceil(n * v.quality * Math.min(1, Math.max(0.12, (reach - d) / (reach * 0.55))));
+    if (l.thin && d > l.thin) n = Math.ceil(n * Math.max(0.3, (l.thin / d) * (0.4 + 0.6 * v.quality)));
     const w = this.draws[li]!; if (w.n + n > w.cap) this.grow(w, w.n + n);
     if (n === b.n) { (w.m.array as Float32Array).set(b.m, w.n * 16); (w.c.array as Float32Array).set(b.c, w.n * 3); }
     else { const M = w.m.array as Float32Array, C = w.c.array as Float32Array, o = w.n * 16, oc = w.n * 3; for (let i = 0; i < n * 16; i++) M[o + i] = b.m[i]!; for (let i = 0; i < n * 3; i++) C[oc + i] = b.c[i]!; }
@@ -80,7 +83,7 @@ export class Flock {
 
   refresh(v: View, scale: number) {
     this.hungry = false;
-    const { cell, block, levels, far } = this.def, B = cell * block, last = levels.length - 1, reach = levels[last]!.to * scale, max = far ? far.to : reach;
+    const { cell, block, levels, far } = this.def, B = cell * block, last = levels.length - 1, reach = levels[last]!.to * scale, max = far ? far.to * (0.35 + 0.65 * scale) : reach;
     for (const d of this.draws) d.n = 0;
     for (let bx = Math.floor((v.x - max) / B); bx <= Math.floor((v.x + max) / B); bx++) for (let bz = Math.floor((v.z - max) / B); bz <= Math.floor((v.z + max) / B); bz++) {
       const cx = (bx + 0.5) * B, cz = (bz + 0.5) * B, D = Math.hypot(cx - v.x, cz - v.z);

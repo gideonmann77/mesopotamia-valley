@@ -4,9 +4,10 @@ import { HomeSystem } from './home';
 import { JudgmentSystem } from './judgment';
 import { NeedsSystem } from './needs';
 import { TradeSystem } from './trade';
+import { ZonesSystem } from './zones';
 
-/** Heat, judgment, trade, food and home, in boot order. */
+/** Heat, trespass, judgment, trade, food and home, in boot order. */
 export function createRuleSystems(): System[] {
   const heat = new HeatSystem(), trade = new TradeSystem();
-  return [heat, trade, new JudgmentSystem(heat, trade), new NeedsSystem(), new HomeSystem(heat)];
+  return [heat, new ZonesSystem(), trade, new JudgmentSystem(heat, trade), new NeedsSystem(), new HomeSystem(heat)];
 }

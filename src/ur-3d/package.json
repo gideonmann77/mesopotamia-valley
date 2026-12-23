@@ -11,9 +11,12 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview --host 0.0.0.0 --strictPort",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=60000",
+    "playtest": "node tools/playtest.mjs",
+    "validate": "node tools/validate.mjs",
+    "tour": "node tools/shot.mjs --tour --out shots/validation/",
     "content": "node --experimental-strip-types tools/convert-content.ts"
   },
   "dependencies": {

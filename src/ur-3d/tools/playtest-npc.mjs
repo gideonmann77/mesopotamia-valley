@@ -80,7 +80,8 @@ const walk = await page.evaluate(() => {
     for (const n of g.npcs.all) {
       if (!n.active || n.indoors) continue;
       seen++;
-      if (!g.city.walkable(n.position.x, n.position.z)) { bad++; where[n.name] = [n.role, n.state, +n.position.x.toFixed(1), +n.position.z.toFixed(1)]; }
+      // Those at home stand in their courts or on their roofs, at the height of the floor there.
+      if (n.yard ? Math.abs(n.position.y - g.city.topAt(n.position.x, n.position.z)) > 0.4 : !g.city.walkable(n.position.x, n.position.z)) { bad++; where[n.name] = [n.role, n.state, +n.position.x.toFixed(1), +n.position.z.toFixed(1)]; }
       const l = last.get(n.id); if (l) moved += Math.hypot(n.position.x - l[0], n.position.z - l[1]);
       last.set(n.id, [n.position.x, n.position.z]);
     }

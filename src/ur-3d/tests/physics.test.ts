@@ -61,4 +61,22 @@ describe('physics', () => {
     p.step(1 / 60);
     expect(p.capsuleBlocked({ x: 10, y: 0.05, z: 10 }, 0.3, 1.75)).toBe(true);
   });
+
+  it('a loose thing can be told to let the player through, and still lies on the ground', () => {
+    const p = new Physics();
+    p.addStaticBox({ x: 0, y: -0.5, z: 0 }, { x: 50, y: 0.5, z: 50 }, 0, { layer: Layer.World });
+    const d = p.addDynamic({ kind: 'box', hx: 0.4, hy: 0.6, hz: 0.4 }, { x: 0, y: 0.62, z: -2 }, 400, { layer: Layer.Prop });
+    for (let i = 0; i < 30; i++) p.step(1 / 60);
+    /** How far past the box he gets. */
+    const walk = () => { d.setTransform({ x: 0, y: 0.61, z: -2 }); d.setLinvel({ x: 0, y: 0, z: 0 }); const c = p.createCharacter({ x: 0, y: 0.9, z: 0 }, 0.3, 1.75); for (let i = 0; i < 90; i++) { c.move({ x: 0, y: -0.02, z: -0.05 }); p.step(1 / 60); } return d.position.z - c.position.z; };
+    expect(walk()).toBeLessThan(0);
+    d.setBlocksPlayer!(false);
+    expect(walk()).toBeGreaterThan(1);
+    expect(d.position.y).toBeCloseTo(0.6, 1);
+    d.setBlocksPlayer!(true);
+    expect(walk()).toBeLessThan(0);
+    // Carried it touches nothing; let go, it keeps what it was last told.
+    d.setBlocksPlayer!(false); d.setKinematic(true); d.setKinematic(false);
+    expect(walk()).toBeGreaterThan(1);
+  });
 });

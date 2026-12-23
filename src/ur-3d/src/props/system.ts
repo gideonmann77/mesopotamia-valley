@@ -4,6 +4,7 @@ import { hash32, rng } from '../core/rng';
 import { AWNING, dress, type Dressing, type Fixture, type Item } from './dress';
 import { demoAnchors } from './demo';
 import { POLES } from './fixtures';
+import { toSaved, type SavedProp } from './keep';
 import type { KindSpec, Model, ScatterName } from './models';
 import { Blame, DamageReports, takePrompt, TheftLedger, withArticle, type DamageTally } from './rules';
 import { Scatter } from './scatter';
@@ -13,6 +14,8 @@ import type { Slot } from './batch';
 
 /** Above this speed (m/s; he sprints at 7.4) he ploughs through a stall instead of bumping into it. */
 const PLOUGH = 5;
+/** Most loose things kept in a save. */
+const MAX_KEPT = 80;
 const G_STEP = (9.81 * 1.6) / 60;
 /** What goes into the bag when a small thing without a good id is taken. */
 const BAG_ITEM: Partial<Record<PropKind, [string, number]>> = { bread: ['item.bread', 1], fish: ['item.grilled_fish', 1], onions: ['item.onions', 1], dates: ['good.dates', 10], ingot: ['good.copper', 5] };
@@ -32,6 +35,8 @@ export class Rec implements Prop, Drawn {
   claimed = false; paid = false; holds?: string; site: Site | null = null; gone = false;
   /** In flight from the player's hand; people it has already hit on the way. */
   thrown = false; hit: NpcId[] = [];
+  /** What its colour was drawn from. */
+  seed = 1;
   constructor(readonly id: number, readonly kind: PropKind, readonly variant: number, readonly spec: KindSpec, readonly model: Model, public shape: Shape) {
     this.range = RANGE[spec.size];
     this.breakAt = (model.tough ? Infinity : spec.breakAt ?? Infinity) * (0.85 + 0.5 * (hash32(id, 'b') / 2 ** 32));
@@ -103,6 +108,7 @@ export class PropsSystem implements System, PropsApi {
     game.events.on('day-started', () => { for (const s of this.sites) s.stale = true; });
     game.events.on('crime', (e) => { if (e.kind === 'assault') this.told = true; });
     game.events.on('npc-shoved', (e) => this.onStumble(e.npc, e.by));
+    game.save.register('props', () => this.toSave(), (d) => this.fromSave(d));
   }
 
   dressAnchors(anchors: readonly Anchor[] = []) {
@@ -185,7 +191,7 @@ export class PropsSystem implements System, PropsApi {
     const r = new Rec(this.nextId++, kind, v, spec, spec.models[v]!, this.vis.shapes[kind]![v]!);
     const t = spec.tints[(seed >>> 8) % spec.tints.length]!, k = 0.94 + 0.12 * (((seed >>> 16) & 255) / 255);
     r.tint.setRGB(t[0]! * k, t[1]! * k, t[2]! * k);
-    r.value = spec.value;
+    r.value = spec.value; r.seed = seed;
     return r;
   }
   private enter(r: Rec) { this.recs.set(r.id, r); this.grid.add(r); }
@@ -199,9 +205,44 @@ export class PropsSystem implements System, PropsApi {
     if (this._held === r) this._held = null;
   }
 
+  // ── saving: stalls are laid out afresh, everything else is kept ──
+
+  private toSave(): SavedProp[] {
+    const me = this.game.player.position, all = [...this.recs.values()].filter((r) => !r.broken && (r.held || r.site === null));
+    // The nearest matter most, should he have littered half the city.
+    if (all.length > MAX_KEPT) all.sort((a, b) => Number(b.held) - Number(a.held) || a.p.distanceToSquared(me as THREE.Vector3) - b.p.distanceToSquared(me as THREE.Vector3)).length = MAX_KEPT;
+    return all.map((r) => toSaved(r, r.owner === null ? undefined : this.game.npcs.get(r.owner)?.name));
+  }
+  private fromSave(d: readonly SavedProp[]) {
+    const g = this.game;
+    if (this._held) this.drop(this._held);
+    for (const r of [...this.recs.values()]) if (r.site === null) this.drop(r);
+    this.ledger = new TheftLedger(); this.bagged.clear(); this.kept.length = 0; this.keptUntil = g.tick + 600;
+    for (const s of d) {
+      if (!this.vis.kinds[s.kind]) continue;
+      const r = this.make(s.kind, s.variant, s.seed), same = s.owner !== undefined && g.npcs.get(s.owner)?.name === s.ownerName;
+      r.p.set(...s.p); r.q.set(...s.q); r.home.copy(r.p);
+      r.owner = same ? s.owner! : null; r.good = s.good; r.name = s.name; r.value = s.value; r.holds = s.holds;
+      r.forSale = !!s.forSale; r.claimed = !!s.claimed; r.paid = !!s.paid;
+      this.enter(r); this.kept.push(r);
+      if (s.held) { this.grid.remove(r); r.held = true; this._held = r; this.heldT = 1; this.vis.show(r, true); }
+    }
+  }
+  /** Restored, and for ten seconds given back to whoever lays the same thing out again (a job taken up at its checkpoint). */
+  private kept: Rec[] = []; private keptUntil = 0;
+  private again(def: PropDef): Rec | null {
+    if (!this.kept.length) return null;
+    if (this.game.tick > this.keptUntil) { this.kept.length = 0; return null; }
+    const name = def.name ?? (def.good ? this.game.content.good(def.good)?.lotName : undefined);
+    const i = this.kept.findIndex((r) => !r.gone && r.kind === def.kind && r.good === def.good && r.name === name && r.holds === def.holds);
+    return i < 0 ? null : this.kept.splice(i, 1)[0]!;
+  }
+
   // ── PropsApi ──
 
   spawn(def: PropDef): Prop {
+    const have = this.again(def);
+    if (have) return have;
     const seed = hash32(def.kind, Math.round(def.position.x * 10), Math.round(def.position.z * 10), this.nextId);
     const lot = def.good ? this.game.content.good(def.good) : null;
     const r = this.make(def.kind, def.variant ?? (def.kind === 'bundle_reeds' && def.good === 'good.reed_mats' ? 'mats' : undefined), seed);
@@ -442,12 +483,10 @@ export class PropsSystem implements System, PropsApi {
 
   /**
    * What a running man bowls over does not stop him: for a moment it touches everything but
-   * him. (DynamicBody has no word for this yet, so it reaches for Rapier's collider and does
-   * without if there is none.)
+   * him.
    */
   private passThrough(r: Rec, on: boolean) {
-    const col = (r.body as unknown as { col?: { setCollisionGroups(g: number): void } } | null)?.col;
-    col?.setCollisionGroups((Layer.Prop << 16) | Layer.World | Layer.Prop | (on ? 0 : Layer.Player));
+    r.body?.setBlocksPlayer?.(!on);
     if (on) this.ghosts.set(r, this.game.tick); else this.ghosts.delete(r);
   }
   private solidAgain(me: Vec3) {

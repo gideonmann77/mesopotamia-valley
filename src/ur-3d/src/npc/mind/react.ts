@@ -54,6 +54,7 @@ export function tickReact(s: NpcSystem, a: Agent, dt: number): boolean {
     if (then && !a.scripted && a.order.kind === 'default') {
       if (then === 'fight') { s.bark(a, L.FIGHT_BACK, 3, true); beginOrder(s, a, { kind: 'fight', target: 'player' }); }
       else if (then === 'panic') { s.bark(a, L.RUN_AWAY, 3, true); setReact(s, a, 'panic', 9, s.pl.x, s.pl.z); }
+      else if (then === 'seeoff') beginOrder(s, a, { kind: 'chase', target: 'player', leash: 7, search: 1 });
       else { s.bark(a, L.SHOVED, 3, true); setReact(s, a, 'angry', 1.8, s.pl.x, s.pl.z); }
       return !!a.react;
     }
@@ -229,8 +230,24 @@ function respond(s: NpcSystem, a: Agent, e: CrimeEvent, mine: boolean, first: bo
   setReact(s, a, 'gawk', 4 + roll * 5, x, z, roll < 0.5 || first);
 }
 
+/** Goods broken: their owner cries out over them, and sees whoever did it off his pitch. The law is another matter (onCrime). */
+export function onBroken(s: NpcSystem, e: { at: Vec3; owner?: number; value: number }) {
+  const a = e.owner === undefined ? null : s.byId(e.owner);
+  if (!a || !a.active || a.indoors || a.scripted || a.react?.kind === 'down') return;
+  const p = a.position, pl = s.pl;
+  if (Math.hypot(p.x - e.at.x, p.z - e.at.z) > 12) return;
+  const his = !pl.away && Math.hypot(pl.x - e.at.x, pl.z - e.at.z) < 6 && s.canSee(a.id, pl, 1);
+  if (a.order.kind !== 'default' || a.react?.kind === 'angry' || a.react?.kind === 'stumble' || a.react?.kind === 'hit') return;
+  // Once for the lot: a toppled stall is one grievance.
+  if (his) a.regard = Math.max(-100, a.regard - Math.min(6, 1 + e.value * 0.3));
+  s.bark(a, L.VICTIM.damage ?? L.SHOVED, 3, true);
+  setReact(s, a, his ? 'angry' : 'gawk', 1.3, e.at.x, e.at.z, true);
+  a.after = his && a.fighter ? 'seeoff' : null;
+}
+
 /** A crash, a whistle, running feet: idle heads turn, and those who search go to it. */
 export function onNoise(s: NpcSystem, e: { at: Vec3; radius: number; kind: string }) {
+  s.house.noise(e.at, e.radius);
   let heads = 0;
   for (const a of s.list) {
     if (!a.active || a.indoors) continue;

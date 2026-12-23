@@ -26,9 +26,10 @@ for (const a of args.filter((s) => /^[\w-]+=[-\d.]/.test(s))) {
     // Hold the camera where asked, whatever is underfoot.
     u.tp(x, y, z, yaw, pitch); u.step(2); u.tp(x, y, z, yaw, pitch);
     const c = u.game.camera; c.position.set(x, y + 1.62, z); c.rotation.set((pitch * Math.PI) / 180, (yaw * Math.PI) / 180, 0, 'YXZ'); c.updateMatrixWorld();
+    u.step(3); c.position.set(x, y + 1.62, z); c.rotation.set((pitch * Math.PI) / 180, (yaw * Math.PI) / 180, 0, 'YXZ'); c.updateMatrixWorld();
     for (let i = 0; i < 3; i++) u.render();
     const i = u.game.renderer.info.render; return { calls: i.calls, tris: i.triangles, x: +x.toFixed(1), z: +z.toFixed(1) };
   }, [x, y, z, yaw, pitch, hour === undefined ? undefined : Number(hour)]);
-  await page.screenshot({ path: `shots/monuments/${name}.png` }); console.log(name, JSON.stringify(out));
+  await page.screenshot({ path: `shots/monuments/${name}.png`, timeout: 240000 }); console.log(name, JSON.stringify(out));
 }
 await browser.close();

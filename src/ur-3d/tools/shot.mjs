@@ -3,8 +3,11 @@
 //        [--hour 7.5] [--day 1] [--steps 30] [--quality low|medium|high] [--size 1280x720]
 //        [--eval "js run in page before the shot"] [--state]
 // Several --tp values give several shots: name-1.png, name-2.png …
+//   node tools/shot.mjs --tour --out shots/validation/ [--url …] [--view name,name] [--size 1600x900]
+// takes the twelve views of docs/v2/v2.validation.md step 7 (tools/playtests/views.mjs), with the HUD
+// as the player has it, and writes views.json beside them.
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -13,6 +16,7 @@ const all = (name) => args.flatMap((a, i) => (a === '--' + name ? [args[i + 1]] 
 const out = opt('out', 'shots/shot.png');
 const [w, h] = opt('size', '1280x720').split('x').map(Number);
 const quality = opt('quality', 'high');
+if (args.includes('--tour')) { await tour(); process.exit(process.exitCode ?? 0); }
 const url = new URL(opt('url', 'http://localhost:5180/'));
 url.searchParams.set('quality', quality);
 url.searchParams.set('tool', '1');
@@ -48,3 +52,28 @@ if (args.includes('--state')) console.log(JSON.stringify(await page.evaluate(() 
 const errs = await page.evaluate(() => window.__ur.errors);
 for (const l of [...logs, ...errs.map((e) => '[error] ' + e)]) console.log(l);
 await browser.close();
+
+/** The twelve views. Exit 1 if one could not be taken or the page reported an error. */
+async function tour() {
+  const { openGame, capture } = await import('./playtests/lib.mjs'), { viewHelpers } = await import('./playtests/views.mjs');
+  const dir = opt('out', 'shots/validation/').replace(/\/?$/, '/'), [tw, th] = opt('size', '1600x900').split('x').map(Number), want = opt('view')?.split(',');
+  const at = new URL(opt('url', 'http://localhost:5180/'));
+  mkdirSync(dir, { recursive: true });
+  const { page, browser, errors } = await openGame(at.href, { params: { quality }, size: [tw, th], tries: at.port === '5180' ? 3 : 1 });
+  await page.evaluate(viewHelpers);
+  const views = (await page.evaluate(() => pt.views())).map((v, i) => ({ n: i + 1, ...v })).filter((v) => !want || want.includes(v.name)), record = [];
+  for (const v of views) {
+    const file = `${dir}${String(v.n).padStart(2, '0')}-${v.name}.png`;
+    try {
+      await page.evaluate((v) => pt.stage(v), v);
+      await capture(page, file, 2);
+      const draw = await page.evaluate(() => { const s = __ur.state(); return { ...__ur.measure(), at: s.player.position, grounded: s.player.grounded, people: __ur.game.npcs.near(__ur.game.player.position, 40, (n) => !n.indoors).length, hud: [...document.querySelectorAll('#ui *')].filter((e) => !e.children.length && e.textContent.trim() && e.checkVisibility?.({ checkOpacity: true })).map((e) => e.textContent.trim()).slice(0, 12) }; });
+      record.push({ ...v, file, ...draw });
+      console.log(`${file}  ${v.what}  ${draw.calls} calls ${(draw.tris / 1e6).toFixed(2)} M tris, ${draw.people} people within 40 m`);
+    } catch (e) { errors.push(`${v.name}: ${e.message.split('\n')[0]}`); console.log(`${file}  FAIL: ${e.message.split('\n')[0]}`); }
+  }
+  writeFileSync(`${dir}views.json`, JSON.stringify(record, null, 1));
+  for (const e of [...new Set(errors)]) console.log(`[error] ${e}`);
+  process.exitCode = errors.length || record.length < views.length ? 1 : 0;
+  await browser.close();
+}

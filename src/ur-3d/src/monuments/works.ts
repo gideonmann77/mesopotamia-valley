@@ -6,7 +6,6 @@ import type { Part, Shape } from './shape';
 export interface Work { near: Shape; far?: Shape; reach: number }
 interface Placed { mesh: THREE.Group; x: number; z: number; r: number; reach: number; on: boolean; slot: number }
 
-/** Materials of small detail, shared by neighbours so that they cost one draw for all of them. */
 const NO_CAST = new Set<MaterialName>(['foliage', 'shadow_door', 'flame', 'reed']);
 
 function geometry(p: Part): THREE.BufferGeometry {
@@ -53,6 +52,13 @@ export class Works {
     }
     this.solids(w.near, building);
   }
+  /** A shape on its own, shown and hidden by whoever asked for it. */
+  loose(s: Shape): THREE.Group {
+    const g = new THREE.Group(); g.name = s.name;
+    for (const [m, p] of s.parts) { const mesh = new THREE.Mesh(geometry(p), this.game.look.material(m)); mesh.matrixAutoUpdate = false; this.game.look.shadows(mesh, true, true); g.add(mesh); }
+    return g;
+  }
+  farTriangles = 0;
   solids(s: Shape, building?: number): number[] {
     const ph = this.game.physics, out: number[] = [];
     for (const q of s.solids) {
@@ -68,7 +74,7 @@ export class Works {
       const g = geometry(f.part), index = new Uint32Array(f.part.ix); g.setIndex(new THREE.BufferAttribute(index.slice(), 1));
       const mesh = new THREE.Mesh(g, this.game.look.material(m)); mesh.name = `monuments far:${m}`; mesh.matrixAutoUpdate = false; g.computeBoundingSphere();
       this.game.look.shadows(mesh, true, true); this.group.add(mesh);
-      this.far.set(m, { mesh, index, spans: f.spans });
+      this.far.set(m, { mesh, index, spans: f.spans }); this.farTriangles += index.length / 3;
     }
     this.farParts.clear();
   }

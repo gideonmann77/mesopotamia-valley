@@ -48,6 +48,8 @@ export interface CastMember {
   at: (c: Run) => Vec3;
   /** Held on the spot (in a court or on a roof, where no street leads). */
   fixed?: boolean;
+  /** A man the job sets on him: nobody calls the watch for a blow at this one. */
+  foe?: boolean;
   anim?: string;
 }
 
@@ -65,7 +67,8 @@ export interface JobDef {
   /** v1 place where the giver waits when he is not out and about. */
   where?: string;
   needs?: string[];
-  fromDay?: number;
+  /** Offered once this many jobs are done, or after this many days whatever he has done. */
+  after?: number;
   /** Anything else that must be so: modules present, places in the plan. */
   when?: (g: Game) => boolean;
   /** Offered again the day after it is done. */

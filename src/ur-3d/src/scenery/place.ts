@@ -19,8 +19,8 @@ const TAU = Math.PI * 2;
 /** A model's front is +z; an anchor's `rot` is a facing (0 = +x). */
 const face = (rot: number) => rot + Math.PI / 2;
 const LIVED = new Set(['house', 'big_house', 'shop', 'workshop', 'tavern', 'school', 'bakery', 'hut']);
-/** Parapets stand this high over a roof; planks and lines go over them (city.md §5: 0.5–0.8). */
-export const PARAPET = 0.62;
+/** Parapets stand this high over a roof; planks and lines go over them (city.md §5: 0.4–0.78). */
+export const PARAPET = 0.79;
 
 export function arrange(city: CityApi): Arrangement { return new Arranger(city).run(); }
 
@@ -54,6 +54,7 @@ class Arranger {
   // ── the plan's own anchors ──
   private anchors() {
     const { site, city } = this;
+    for (const a of city.anchors('stall')) this.claim(a.x, a.z, 1.35);
     for (const a of city.plan.anchors) {
       const s = hash32(a.id), r = rng(s);
       switch (a.kind) {
@@ -67,7 +68,7 @@ class Arranger {
         case 'mooring': this.mooring(a); break;
         case 'seat': {
           const x = a.x - Math.cos(a.rot) * 0.24, z = a.z + Math.sin(a.rot) * 0.24; if (!site.passable(x, z, 0.26) || site.shore(x, z) < 1) break;
-          const p = this.put('bench', x, z, face(a.rot)); this.solid(p, 0, 0, 0.85, 0.22, 0, 0.45, 'bench', 'plaster' as Solid['surface']); this.claim(x, z, 0.6); break;
+          const p = this.put('bench', x, z, face(a.rot)); this.solid(p, 0, 0, 0.85, 0.22, 0, 0.45, 'bench', 'plaster'); this.claim(x, z, 0.6); break;
         }
         case 'game_board': if (site.passable(a.x, a.z, 0.3)) { const p = this.put('game_board', a.x, a.z, face(a.rot)); this.solid(p, 0, 0, 0.3, 0.19, 0, 0.34, 'game_board', 'mudbrick'); this.claim(a.x, a.z, 0.5); } break;
         case 'shrine': {
@@ -81,11 +82,6 @@ class Arranger {
       }
     }
     for (const a of city.anchors('tree')) this.anchorTree(a);
-    for (const a of city.anchors('ladder')) if (a.what === 'palm' && a.building !== undefined) {
-      // The palm by the wall: the way up to that block's roofs.
-      const b = city.plan.buildings[a.building]!, x = a.x + Math.cos(a.rot) * 0.05, z = a.z - Math.sin(a.rot) * 0.05, y = this.y(x, z);
-      this.palm(x, z, Math.max(6.2, b.baseY + b.height - y + 2.6 + dice(b.id, 3, 1)), 0.86, hash32(a.id), 0.012);
-    }
   }
   /** The nearest free spot to a wanted one. */
   private nudge(x: number, z: number, r: number, far: number): P | null {
@@ -236,8 +232,8 @@ class Arranger {
       const a = plan.nodes[e.a]!, b = plan.nodes[e.b]!, L = Math.hypot(b.x - a.x, b.z - a.z), market = !!e.name && MARKET.test(e.name);
       if (a.district === 'precinct' && b.district === 'precinct') return;
       for (let t = 1.4, k = 0; t < L - 1.2; t += 2.5, k++) {
-        const roll = dice(ei, k, 1), clump = this.site.noise((a.x + b.x) / 60 + k * 0.2, (a.z + b.z) / 60);
-        const wantMat = market ? clump > 0.36 && roll < 0.8 : roll < 0.035, wantLine = e.width < 5 && roll > 0.9, wantPlank = e.width < 3.6 && roll > 0.35 && roll < 0.75;
+        const roll = dice(ei, k, 1), clump = this.site.noise((a.x + b.x) / 60 + k * 0.07, (a.z + b.z) / 60);
+        const wantMat = market ? clump > 0.36 && roll < 0.8 : roll < 0.035, wantLine = e.width < 5 && roll > 0.82, wantPlank = e.width < 3.6 && roll > 0.35 && roll < 0.75;
         if (!wantMat && !wantLine && !wantPlank) continue;
         const w = this.walls(e, t, e.width / 2 + 2.2); if (!w) continue;
         const g = this.y(w.x, w.z), yaw = Math.atan2(w.nx, w.nz) + Math.PI / 2, top = (q: Building) => q.baseY + q.height;
@@ -246,9 +242,9 @@ class Arranger {
           this.puts.push(p); shade.push(w); for (const [ox, hx, dy] of [[-0.37, 0.13, 0.12], [0, 0.24, 0.215], [0.37, 0.13, 0.12]] as const) this.solid(p, ox * w.gap, 0, hx * w.gap, wide * 0.48, -dy * sag - 0.05, -dy * sag, 'awning', 'reed');
           continue;
         }
-        if (wantLine && w.gap < 5.2 && !lines.some((q) => Math.hypot(q.x - w.x, q.z - w.z) < 14) && !shade.some((q) => Math.hypot(q.x - w.x, q.z - w.z) < 3)) {
-          const y0 = top(w.left) + 0.45, y1 = top(w.right) + 0.45; if (Math.abs(y0 - y1) > 1.2 || Math.min(y0, y1) < g + 3.4) continue;
-          const wool = dice(ei, k, 5) < 0.4, over = w.gap + 0.5; this.puts.push({ model: wool ? 'skeins' : 'washing' + (ei & 1), x: w.x, y: (y0 + y1) / 2, z: w.z, rot: yaw, sx: over, sy: 1, sz: 1, roll: Math.atan2(y1 - y0, over) * -1 }); lines.push(w); continue;
+        if (wantLine && w.gap < 5.2 && !lines.some((q) => Math.hypot(q.x - w.x, q.z - w.z) < 11) && !shade.some((q) => Math.hypot(q.x - w.x, q.z - w.z) < 3)) {
+          const y0 = top(w.left) + 0.92, y1 = top(w.right) + 0.92; if (Math.abs(y0 - y1) > 1.2 || Math.min(y0, y1) < g + 3.7) continue;
+          const wool = dice(ei, k, 5) < 0.4, over = w.gap + 1.1; for (const [s, q] of [[1, w.left], [-1, w.right]] as const) { const d = w.gap / 2 + 0.55, X = w.x + w.nx * s * d, Z = w.z + w.nz * s * d; this.puts.push({ model: 'hitch', x: X, y: top(q), z: Z, rot: yaw, sx: 0.7, sy: 0.96, sz: 0.7 }); this.roofTaken.push({ x: X, z: Z, r: 0.4 }); } this.puts.push({ model: wool ? 'skeins' : 'washing' + (ei & 1), x: w.x, y: (y0 + y1) / 2, z: w.z, rot: yaw, sx: over, sy: 1, sz: 1, roll: Math.atan2(y1 - y0, over) * -1 }); lines.push(w); continue;
         }
         if (wantPlank && w.gap <= 3.5 && w.gap > 1.2) {
           const dy = top(w.left) - top(w.right); if (Math.abs(dy) > 0.6) continue;
@@ -268,7 +264,9 @@ class Arranger {
     const inn = 0.72, len = Math.hypot(w.gap + inn * 2, dy), l = w.left.baseY + w.left.height + PARAPET, r = w.right.baseY + w.right.height + PARAPET, rot = Math.atan2(w.nx, w.nz), pitch = -Math.asin(dy / len), y = (l + r) / 2 + 0.05;
     this.puts.push({ model: 'planks', x: w.x, y, z: w.z, rot, sx: 1, sy: 1, sz: len, pitch });
     this.solids.push({ x: w.x, y: y - 0.045, z: w.z, hx: 0.36, hy: 0.045, hz: len / 2, rot, pitch, part: 'plank', surface: 'wood' });
-    for (const [s, b] of [[1, w.left], [-1, w.right]] as const) { const d = w.gap / 2 + inn + 0.21, x = w.x + w.nx * s * d, z = w.z + w.nz * s * d, base = b.baseY + b.height, p: Put = { model: 'step', x, y: base, z, rot, sx: 1, sy: 0.35, sz: 1 }; this.puts.push(p); this.solid(p, 0, 0, 0.42, 0.2, 0, 0.35, 'step', 'mudbrick'); this.roofTaken.push({ x, z, r: 1 }); this.roofTaken.push({ x: w.x + w.nx * s * (w.gap / 2 + 0.4), z: w.z + w.nz * s * (w.gap / 2 + 0.4), r: 0.9 }); }
+    for (const [s, b] of [[1, w.left], [-1, w.right]] as const) { const d = w.gap / 2 + inn + 0.21, x = w.x + w.nx * s * d, z = w.z + w.nz * s * d, base = b.baseY + b.height, p: Put = { model: 'step', x, y: base, z, rot, sx: 1, sy: 0.42, sz: 1 }; this.puts.push(p); this.solid(p, 0, 0, 0.42, 0.2, 0, 0.42, 'step', 'mudbrick');
+      // The end lies on a pier just inside the parapet, so it holds whether there is a parapet or not.
+      const e = w.gap / 2 + 0.49, pier: Put = { ...p, x: w.x + w.nx * s * e, z: w.z + w.nz * s * e, sx: 1.02, sy: PARAPET, sz: 0.96 }; this.puts.push(pier); this.solid(pier, 0, 0, 0.42, 0.19, 0, PARAPET, 'step', 'mudbrick'); this.roofTaken.push({ x, z, r: 1 }); this.roofTaken.push({ x: w.x + w.nx * s * (w.gap / 2 + 0.4), z: w.z + w.nz * s * (w.gap / 2 + 0.4), r: 0.9 }); }
     this.planks.push({ a: w.left.id, b: w.right.id, at: { x: w.x, z: w.z }, length: w.gap, rise: Math.abs(dy), y });
   }
 
@@ -293,13 +291,13 @@ class Arranger {
       };
       const turn = () => b.rot + r.int(0, 3) * (Math.PI / 2) + r.range(-0.08, 0.08), on = (model: string, rad: number, rot = turn(), more: Partial<Put> = {}): Put | null => { const w = spot(rad); return w ? this.put(model, w.x, w.z, rot, { y, ...more }) : null; };
       const water = b.district === 'north_quarter' || b.district === 'marsh' || b.district === 'karum', poor = b.kind === 'hut';
-      if (r.chance(0.2) && !poor) { const p = on('sleep_shelter', 1.45); if (p) { for (const sx of [-1.2, 1.2]) for (const sz of [-0.9, 0.9]) this.solid(p, sx, sz, 0.04, 0.04, 0, 1.7, 'post', 'wood'); this.solid(p, 0, 0, 1.3, 1, 1.74, 1.8, 'awning', 'reed'); this.puts.push({ ...p, model: 'bedding', x: p.x + 0.3 * Math.cos(p.rot), z: p.z - 0.3 * Math.sin(p.rot) }); } }
-      if (r.chance(0.42)) on('bedding', 0.75); if (r.chance(0.3)) on('bedroll', 0.5); if (r.chance(0.25)) on('bedding', 0.75);
+      if (r.chance(0.25) && !poor) { const p = on('sleep_shelter', 1.45); if (p) { for (const sx of [-1.2, 1.2]) for (const sz of [-0.9, 0.9]) this.solid(p, sx, sz, 0.04, 0.04, 0, 1.7, 'post', 'wood'); this.solid(p, 0, 0, 1.3, 1, 1.74, 1.8, 'awning', 'reed'); this.puts.push({ ...p, model: 'bedding', x: p.x + 0.3 * Math.cos(p.rot), z: p.z - 0.3 * Math.sin(p.rot) }); } }
+      if (r.chance(0.55)) on('bedding', 0.75); if (r.chance(0.3)) on('bedroll', 0.5); if (r.chance(0.25)) on('bedding', 0.75);
       if (r.chance(water ? 0.28 : 0.03)) { const p = on('fish_rack', 0.95); if (p) this.solid(p, 0, 0, 0.9, 0.1, 0, 1.4, 'rack', 'wood'); }
-      if (r.chance(0.3)) { const p = on('drying_rack', 0.9); if (p) this.solid(p, 0, 0, 0.88, 0.45, 0.6, 0.77, 'rack', 'reed'); }
-      if (r.chance(0.32)) { const p = on('roof_jars', 0.6); if (p) this.solid(p, 0.2, -0.05, 0.4, 0.35, 0, 0.62, 'jars', 'mudbrick'); }
+      if (r.chance(0.4)) { const p = on('drying_rack', 0.9); if (p) this.solid(p, 0, 0, 0.88, 0.45, 0.6, 0.77, 'rack', 'reed'); }
+      if (r.chance(0.42)) { const p = on('roof_jars', 0.6); if (p) this.solid(p, 0.2, -0.05, 0.4, 0.35, 0, 0.62, 'jars', 'mudbrick'); }
       if (r.chance(0.13)) on('roof_poles', 1.3); if (r.chance(0.13)) { const p = on('reed_screen', 1.1); if (p) this.solid(p, 0, 0, 1.2, 0.04, 0, 1.4, 'screen', 'reed'); }
-      if (r.chance(0.12)) { // a line between two posts
+      if (r.chance(0.22)) { // a line between two posts
         const w = spot(1.6); if (w) { const rot = turn(), n = r.chance(0.3) ? 'skeins' : 'washing' + r.int(0, 1), len = 2.9; this.puts.push({ model: n, x: w.x, y: y + 1.75, z: w.z, rot, sx: len, sy: 1, sz: 1 }); for (const s of [-1, 1]) this.puts.push({ model: 'hitch', x: w.x + Math.cos(rot) * s * len / 2, y, z: w.z - Math.sin(rot) * s * len / 2, rot, sx: 0.7, sy: 1.72, sz: 0.7 }); }
       }
     }
@@ -317,7 +315,7 @@ class Arranger {
     for (const b of this.city.plan.buildings) {
       const d = b.doors[0]; if (!d || !LIVED.has(b.kind) || b.ruined || b.kind === 'hut') continue;
       const r = rng(hash32(b.seed, 'door')), rot = face(d.facing);
-      if (r.chance(b.kind === 'tavern' ? 1 : b.kind === 'big_house' ? 0.28 : 0.1)) { const q = this.onWall(b, (r.chance(0.5) ? 1 : -1) * (d.width / 2 + 0.55), 0, 0.17); if (q) { const y = this.y(q.x + Math.cos(d.facing) * 0.4, q.z - Math.sin(d.facing) * 0.4) + 1.6; this.puts.push({ model: 'lamp_niche', x: q.x, y, z: q.z, rot }); this.glows.push({ x: q.x + Math.cos(d.facing) * 0.09, y: y + 0.02, z: q.z - Math.sin(d.facing) * 0.09, kind: 'door' }); } }
+      if (r.chance(b.kind === 'tavern' ? 1 : b.kind === 'big_house' ? 0.45 : 0.2)) { const q = this.onWall(b, (r.chance(0.5) ? 1 : -1) * (d.width / 2 + 0.55), 0, 0.17); if (q) { const y = this.y(q.x + Math.cos(d.facing) * 0.4, q.z - Math.sin(d.facing) * 0.4) + 1.6; this.puts.push({ model: 'lamp_niche', x: q.x, y, z: q.z, rot }); this.glows.push({ x: q.x + Math.cos(d.facing) * 0.09, y: y + 0.02, z: q.z - Math.sin(d.facing) * 0.09, kind: 'door' }); } }
       if (r.chance(b.district === 'west_quarter' || b.district === 'north_quarter' ? 0.07 : 0.02)) for (const s of [2.4, -2.4]) { const q = this.onWall(b, s, 0, 1.15); if (q && !this.busy(q.x, q.z, 0.6)) { this.puts.push({ model: 'dung_wall', x: q.x, y: this.y(q.x + Math.cos(d.facing) * 0.4, q.z - Math.sin(d.facing) * 0.4), z: q.z, rot }); break; } }
     }
   }

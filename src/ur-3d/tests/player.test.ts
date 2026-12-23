@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { airVelocity, fallDamage, fallFrom, groundVelocity, interactScore, mantlePath, mantleTime, vaultPath, visibilityOf } from '../src/player/motion';
+import { bodyAnim, type BodyLook } from '../src/player/body';
 import { FIRST, readProfile, SAMPLE } from '../src/player/ledge';
 
 const run = (v0: number, wish: number, ref: number) => { let v = { x: v0, z: 0 }, n = 0; while (Math.abs(v.x - wish) > 1e-6 && n < 200) { v = groundVelocity(v.x, v.z, wish, 0, ref, 1 / 60); n++; } return n / 60; };
@@ -87,5 +88,32 @@ describe('visibility', () => {
     expect(visibilityOf({ ...d, crouching: true, reeds: true })).toBe(0.25);
     expect(visibilityOf({ ...d, daylight: 0, moonAge: 0 })).toBeCloseTo(10 / 35, 1);
     expect(visibilityOf({ ...d, daylight: 0 })).toBeGreaterThan(0.5);
+  });
+});
+
+describe('what his body does, seen from outside', () => {
+  const still: BodyLook = { mode: 'foot', motion: 'none', speed: 0, up: 0, grounded: true, crouching: false, sprinting: false, holding: null };
+  const name = (o: Partial<BodyLook>) => bodyAnim({ ...still, ...o }).name;
+  it('stands, walks, runs and sprints by how fast he goes', () => {
+    expect([0, 1.5, 4.2, 7.4].map((speed) => name({ speed, sprinting: speed > 6 }))).toEqual(['idle', 'walk', 'run', 'sprint']);
+    expect(name({ crouching: true })).toBe('cower');
+  });
+  it('carries with both arms unless it is a stick', () => {
+    expect([0, 1.5, 4.2].map((speed) => name({ speed, holding: 'jar' }))).toEqual(['carry_idle', 'carry_walk', 'carry_walk']);
+    expect(name({ holding: 'stick' })).toBe('idle');
+  });
+  it('has a figure for every mode', () => {
+    expect((['riding', 'boating', 'swimming', 'climbing', 'ladder', 'down', 'sleeping'] as const).map((mode) => name({ mode }))).toEqual(['ride', 'pole', 'swim', 'climb', 'climb', 'down', 'sleep']);
+    expect(name({ motion: 'mantle' })).toBe('climb');
+    expect(name({ motion: 'stumble' })).toBe('stumble');
+  });
+  it('hangs still on the wall when he does not climb', () => {
+    expect(bodyAnim({ ...still, mode: 'ladder', up: 0 }).speed).toBe(0);
+    expect(bodyAnim({ ...still, mode: 'ladder', up: 1.6 }).speed).toBeGreaterThan(0.5);
+  });
+  it('strikes with the fist, or with what he holds, once', () => {
+    expect(bodyAnim({ ...still, motion: 'strike' })).toMatchObject({ name: 'punch', once: true });
+    expect(bodyAnim({ ...still, motion: 'strike', holding: 'stick' })).toMatchObject({ name: 'strike', once: true });
+    expect(bodyAnim({ ...still, motion: 'shove', speed: 7, mode: 'riding' }).name).toBe('ride');
   });
 });

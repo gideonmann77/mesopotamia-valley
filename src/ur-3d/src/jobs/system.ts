@@ -3,6 +3,8 @@ import type { Exit, JobDef, Step } from './types';
 import { inView, Leavers, place, Run, Speech } from './run';
 import { door, flat, yawTo } from './where';
 
+/** What every other job waits for; let go, skipped, or absent from an old save, it counts as done. */
+const OPENING = 'opening';
 const NAME = 'Nūr-Sîn';
 const CALL = 10, LEFT = 18;
 
@@ -55,7 +57,8 @@ export class JobsSystem implements System, JobsApi {
     this.game = game; game.jobs = this;
     this.leavers = new Leavers(game);
     game.save.register('jobs', () => this.toSave(), (d) => this.fromSave(d));
-    game.events.on('game-loaded', () => { this.opened = true; });
+    if (!this.opts.opening) this.done[OPENING] = 0;
+    game.events.on('game-loaded', () => { this.opened = true; if (this.resume?.id !== OPENING && this.run?.def.id !== OPENING) this.done[OPENING] ??= 0; });
     game.events.on('player-arrested', () => { if (this.run) this.lose('The judges have had you.'); });
     game.events.on('player-down', () => { const s = this.step(); if (!s) return; if (s.outs['down']) this.go('down'); else this.lose('You were put down in the dust.'); });
     game.events.on('slept', () => { this.rest = 1; });
@@ -102,8 +105,8 @@ export class JobsSystem implements System, JobsApi {
     if (s.checkpoint || !this.point) this.point = { id: run.def.id, step: id, vars: structuredClone(run.vars) };
     this.guard(() => s.enter?.(run));
     if (this.run !== run || run.step !== id) return;
-    if (s.marker !== undefined) run.mark('goal', s.marker);
-    this.tell(s);
+    this.guard(() => { if (s.marker !== undefined) run.mark('goal', s.marker); this.tell(s); });
+    if (this.run !== run || run.step !== id) return;
     this.game.events.emit('job-step', { job: run.def.id, step: id });
   }
 
@@ -154,7 +157,8 @@ export class JobsSystem implements System, JobsApi {
       g.ui.banner(i.title, [text, pay ? g.wallet.format(pay) : ''].filter(Boolean).join('  ·  '), 5);
       g.events.emit('job-completed', { job: i.id });
     } else {
-      this.failed[i.id] = day; i.state = 'failed';
+      if (i.id === OPENING) this.done[i.id] = day; else this.failed[i.id] = day;
+      i.state = 'failed';
       if (!quiet) g.ui.banner(i.title, `${text}  ·  Ask again tomorrow`, 5);
       g.events.emit('job-failed', { job: i.id, reason: text });
     }
@@ -170,10 +174,12 @@ export class JobsSystem implements System, JobsApi {
     if (d.id === this.opts.opening || this.run) return false;
     if (d.id in this.done && !(d.repeat && this.done[d.id]! < c.day)) return false;
     if (d.id in this.failed && this.failed[d.id]! >= c.day) return false;
-    if ((d.fromDay ?? 1) > c.day || d.needs?.some((n) => !(n in this.done))) return false;
+    if ((d.after ?? 0) > Math.max(this.jobsDone(), c.day - 1) || d.needs?.some((n) => !(n in this.done))) return false;
     if (from <= to ? c.hour < from || c.hour >= to : c.hour < from && c.hour >= to) return false;
     return d.when ? d.when(g) : true;
   }
+
+  private jobsDone() { let n = 0; for (const id in this.done) if (this.infos.get(id)?.def.kind !== 'errand' && id !== OPENING) n++; return n; }
 
   private refresh() {
     const givers = new Set<string>();
@@ -232,7 +238,7 @@ export class JobsSystem implements System, JobsApi {
     const busy = g.heat.level > 1 || n.state === 'down' || n.state === 'fleeing' || n.state === 'fighting';
     if (d < CALL && Math.abs(n.position.y - me.y) < 7 && !busy) {
       if (!o.called) {
-        o.called = true;
+        o.called = true; n.met = true;
         g.npcs.say(n.id, `${NAME}!`, { shout: d > 5 });
         o.speech.add([['', ''], ...o.def.brief.map((b): [string, string] => ['', b])]);
       }
@@ -256,7 +262,7 @@ export class JobsSystem implements System, JobsApi {
       let out: string | null | undefined | void = null;
       this.guard(() => { run.fixedUpdate(dt); out = s.tick(run, dt); });
       if (this.run !== run) return;
-      if (!out && run.t > s.timeout) out = 'late';
+      if (!out && run.t > (run.limit ?? s.timeout)) out = 'late';
       if (out) this.go(out); else if (this.t % 10 === 0) this.tell(s);
       return;
     }
@@ -287,7 +293,7 @@ export class JobsSystem implements System, JobsApi {
   private fromSave(d: Saved | null) {
     if (this.run) { this.run.end(); const i = this.infos.get(this.run.def.id)!; i.objective = undefined; i.state = 'hidden'; this.run = null; }
     for (const o of [...this.offers.values()]) this.withdraw(o);
-    this.done = { ...d?.done }; this.failed = { ...d?.failed }; this.opened = true;
+    this.done = d ? { ...d.done } : { [OPENING]: 0 }; this.failed = { ...d?.failed }; this.opened = true;
     this.errandDay = -1;
     if (this.opts.errands) this.newErrands();
     this.resume = d?.active ?? null;

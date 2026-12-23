@@ -24,13 +24,13 @@ async function world(hour: number) {
 const go = (g: FakeGame, p: { x: number; z: number }) => Object.assign(g.me.position, { x: p.x, y: city.heightAt(p.x, p.z), z: p.z });
 
 describe('the cast in the city of Ur', () => {
-  it('is at home at night, at its posts by day, and nobody stands in a wall or in the water', async () => {
+  it('is at home at night, at its posts by day, and nobody stands in a wall, in the water or among the goods of a stall', async () => {
     const w = await world(9.5);
     go(w.game, { x: 412, z: 330 });
     let bad = 0, n = 0; const who = new Map<string, string>();
     for (let i = 0; i < 90; i++) {
       w.step(40);
-      for (const a of w.all) if (a.active && !a.indoors) { n++; if (!city.walkable(a.position.x, a.position.z)) { bad++; who.set(a.name, `${a.role} ${a.where} ${a.position.x.toFixed(1)},${a.position.z.toFixed(1)}`); } }
+      for (const a of w.all) if (a.active && !a.indoors) { n++; if (a.yard ? Math.abs(a.position.y - city.topAt(a.position.x, a.position.z)) > 0.3 : !city.walkable(a.position.x, a.position.z) || w.sys.stallAt(a.position.x, a.position.z, -0.1)) { bad++; who.set(a.name, `${a.role} ${a.where} ${a.position.x.toFixed(1)},${a.position.z.toFixed(1)}`); } }
     }
     expect(w.all.length).toBeGreaterThanOrEqual(300);
     expect(bad / n, [...who].slice(0, 5).join('; ')).toBeLessThan(0.002);

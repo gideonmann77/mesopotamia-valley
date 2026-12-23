@@ -2,6 +2,12 @@ import type { Looks, NpcRole } from '../../core/api';
 import { hash32 } from '../../core/rng';
 
 /** Where a person should be at an hour (docs/v2/play.md §8). Pure and deterministic. */
+/**
+ * The evening procession, by the clock: the sun of month VIII sets at about 17.3, so the priests
+ * gather in the last hour of light, set out under a low sun and arrive with the dusk.
+ */
+export const MUSTER = 15.8, SETS_OUT = 16.7, PROCESSION: readonly [number, number] = [MUSTER, 18.6];
+
 export type Where = 'home' | 'work' | 'about' | 'tavern' | 'procession';
 
 export interface Sched {
@@ -40,7 +46,7 @@ export function whereabouts(p: Sched, hour: number, day: number): Where {
   const j = draw(p, day, 'jitter') - 0.5;
   const work = p.at === undefined ? workHours(p) : null;
   if (p.at === 'away') return 'home';
-  if (p.role === 'priest' && between(hour, 16.4, 18.9) && !p.bystander) return 'procession';
+  if (p.role === 'priest' && between(hour, PROCESSION[0], PROCESSION[1]) && !p.bystander) return 'procession';
   if (p.at !== undefined && p.at !== 'home') return 'work';
   const onDuty = p.role === 'watch' || p.role === 'soldier';
   if (work && between(hour, (work[0] + j * 0.4 + 24) % 24, (work[1] + j * 0.6 + 24) % 24)) {

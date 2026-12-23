@@ -268,7 +268,7 @@ describe('hands and the E key', () => {
     w.press('strike'); w.step(20); expect(strike).toHaveBeenCalledTimes(1); expect(strike.mock.calls[0]![1]).toBe(34);
     w.press('throw'); w.step(20); expect(shove).toHaveBeenCalledTimes(1); expect(shove.mock.calls[0]![1].z).toBeCloseTo(-1);
     npc.position.z = p.z + 1.4; w.press('strike'); w.step(30); expect(strike).toHaveBeenCalledTimes(1);
-    w.game.props = { held: { id: 1, kind: 'jar' }, release, near: () => [], smash: vi.fn() } as any;
+    w.game.props = { held: { id: 1, kind: 'jar', position: { x: 0, y: 0, z: 0 } }, release, near: () => [], smash: vi.fn() } as any;
     w.press('throw', 40); w.step(3); expect(release).toHaveBeenCalledTimes(1); expect(release.mock.calls[0]![0].z).toBeLessThan(-12);
     w.press('drop'); w.step(2); expect(release).toHaveBeenCalledTimes(2);
   });
@@ -294,5 +294,21 @@ describe('riding and boating', () => {
     w.game.boats = { near: () => [{ id: 9, position: w.player.position }], board: () => true, leave: () => { w.game.events.emit('boat-left', { boat: 9 }); return shore; }, drive: () => ({ position: { x: O.x + 57, y: O.y, z: O.z - 10 }, yaw: 0, speed: 0 }) } as any;
     w.press('use'); expect(w.player.mode).toBe('boating'); expect(w.player.boat).toBe(9); w.step(10);
     w.press('use'); w.step(10); expect(w.player.mode).toBe('foot'); expect(w.local().x).toBeCloseTo(62, 0); expect(w.local().y).toBeGreaterThan(1.1);
+  });
+});
+
+describe('on the donkey', () => {
+  it('the wind shown is the beast\'s, and his own is as he left it', () => {
+    w.at(0, 0, 40); w.player.stamina = 0.4;
+    const animals: any = w.game.animals;
+    Object.assign(animals, { wind: 0.7, mount: () => true, dismount() {}, drive: () => ({ position: { ...w.player.position }, yaw: 0, speed: 0 }) });
+    expect(w.player.ride(1)).toBe(true);
+    w.step(5);
+    expect(w.player.stamina).toBeCloseTo(0.7);
+    expect(w.player.mountWind).toBeCloseTo(0.7);
+    w.press('use'); w.step(2);
+    expect(w.player.mode).toBe('foot');
+    expect(w.player.mountWind).toBeUndefined();
+    expect(w.player.stamina).toBeGreaterThan(0.38); expect(w.player.stamina).toBeLessThan(0.5);
   });
 });

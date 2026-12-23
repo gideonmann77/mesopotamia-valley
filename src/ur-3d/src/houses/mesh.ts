@@ -51,9 +51,26 @@ export class Buf {
   }
 }
 
+/** Timber lying east and west, or north and south: the wood's grain runs along a mesh's own Y, so these are hung as meshes laid down. */
+export type Layer3 = MaterialName | 'wood>x' | 'wood>z';
+export const LAID = { 'wood>x': new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2), 'wood>z': new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2) };
+
+/** The finished mesh of one layer. */
+export function hang(name: Layer3, b: Buf, material: (m: MaterialName) => THREE.Material): THREE.Mesh {
+  const g = b.geometry(), laid = name === 'wood>x' || name === 'wood>z', mesh = new THREE.Mesh(g, material(laid ? 'wood' : (name as MaterialName)));
+  mesh.name = `houses ${name}`; mesh.matrixAutoUpdate = false;
+  if (laid) {
+    const p = g.attributes.position!.array as Float32Array, n = g.attributes.normal!.array as Int8Array, x = name === 'wood>x';
+    for (let i = 0; i < p.length; i += 3) { const a = p[i]!, c = p[i + 1]!, d = p[i + 2]!; if (x) { p[i] = -c; p[i + 1] = a; } else { p[i + 1] = d; p[i + 2] = -c; } }
+    for (let i = 0; i < n.length; i += 4) { const a = n[i]!, c = n[i + 1]!, d = n[i + 2]!; if (x) { n[i] = -c; n[i + 1] = a; } else { n[i + 1] = d; n[i + 2] = -c; } }
+    g.computeBoundingSphere(); mesh.quaternion.copy(LAID[name]); mesh.updateMatrix();
+  }
+  return mesh;
+}
+
 export class Out {
-  readonly bufs = new Map<MaterialName, Buf>();
-  get(m: MaterialName): Buf { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
+  readonly bufs = new Map<Layer3, Buf>();
+  get(m: Layer3): Buf { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
   get tris() { let n = 0; for (const b of this.bufs.values()) n += b.ni / 3; return n; }
 }
 
@@ -83,6 +100,8 @@ export class Frame {
     const v = [k0, k1, k2, k3].map((k, i) => this.vert(b, p[i]![0], p[i]![1], p[i]![2], n[0], n[1], n[2], t, k));
     b.quad(v[0]!, v[1]!, v[2]!, v[3]!);
   }
+  /** The layer for timber lying along the frame's own x (or z). */
+  lying(alongX: boolean): Layer3 { return Math.abs(alongX ? this.c : this.s) > 0.7071 ? 'wood>x' : 'wood>z'; }
   /** A box; `skip` leaves faces out by letter: b(ottom) t(op) and x X z Z for the low and high sides. */
   box(b: Buf, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, t: Rgb, k = 1, skip = 'b') {
     const foot = k * 0.78;

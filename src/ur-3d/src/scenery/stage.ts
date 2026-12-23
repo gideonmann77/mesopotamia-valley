@@ -10,7 +10,7 @@ import { Cells } from './site';
 export interface Shape { mat: MaterialName; hi: THREE.BufferGeometry; lo?: THREE.BufferGeometry | null }
 export interface Model { parts: Shape[]; /** Seen out to this far, metres. */ range: number; cast?: boolean }
 export interface Put { model: string; x: number; y: number; z: number; rot: number; sx?: number; sy?: number; sz?: number; pitch?: number; roll?: number; tint?: readonly [number, number, number] }
-export interface Solid { x: number; y: number; z: number; hx: number; hy: number; hz: number; rot: number; pitch?: number; part: string; surface: 'wood' | 'reed' | 'mudbrick' | 'bakedbrick' | 'dust' | 'stone' | 'bitumen'; /** A round post of radius hx. */ round?: boolean; climb?: boolean }
+export interface Solid { x: number; y: number; z: number; hx: number; hy: number; hz: number; rot: number; pitch?: number; part: string; surface: 'wood' | 'reed' | 'plaster' | 'mudbrick' | 'bakedbrick' | 'dust' | 'stone' | 'bitumen'; /** A round post of radius hx. */ round?: boolean; climb?: boolean }
 
 const CELL = 32, FINE = 40;
 interface Slot { batch: THREE.BatchedMesh; id: number; hi: number; lo: number }

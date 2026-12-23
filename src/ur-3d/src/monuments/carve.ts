@@ -16,7 +16,7 @@ export interface Room {
   ceil?: number;
   wall?: MaterialName; ground?: MaterialName | null; groundTint?: number;
   /** Half-columns along its walls (courts). */
-  columns?: { r: number; pitch: number; h: number };
+  columns?: { r: number; pitch: number; h: number; /** Doors in the wall that no column may stand before. */ clear?: { x: number; z: number }[] };
 }
 export interface Cut { x0: number; x1: number; z0: number; z1: number; top: number; floor?: number }
 export interface Carve {
@@ -94,7 +94,7 @@ export function carve(s: Shape, c: Carve): void {
           const v0 = Math.max(u0, m - w), v1 = Math.min(u1, m + w), o0 = dir > 0 ? at : at - d, o1 = dir > 0 ? at + d : at, y0 = b.out ? bottom : b.room?.floor ?? base, o: Opt = { ...tint, foot: b.out ? base : y0, skip: axis === 'x' ? (dir > 0 ? 'w' : 'e') : (dir > 0 ? 'n' : 's') };
           const put = (m: MaterialName, ya: number, yb: number, oo: Opt) => (axis === 'x' ? s.box(m, o0, o1, ya, yb, v0, v1, oo) : s.box(m, v0, v1, ya, yb, o0, o1, oo));
           if (b.out && c.footing) { put('bakedbrick', y0, base + c.footing, { ...o, tint: 1, solid: false }); put(outer, base + c.footing, top, { ...o, foot: undefined, solid: false }); }
-          else put(outer, y0, top, { ...o, solid: false });
+          else { const w = b.room?.wall ?? outer; put(w, y0, top, { ...o, solid: false, ...(w === outer || w === 'plaster' ? {} : { tint: 1 }) }); }
           if (d === bt.d) { if (axis === 'x') s.block(o0, o1, y0, top, v0, v1, 'wall', surfaceOf(outer)); else s.block(v0, v1, y0, top, o0, o1, 'wall', surfaceOf(outer)); }
         }
       }
@@ -102,7 +102,7 @@ export function carve(s: Shape, c: Carve): void {
     const col = b.room?.columns;
     if (col) {
       const n = Math.max(1, Math.floor((L - 0.3) / col.pitch)), y0 = b.room!.floor ?? base;
-      for (let k = 0; k < n; k++) { const m = u0 + ((k + 0.5) / n) * L; if (axis === 'x') s.halfColumn('bakedbrick', at, m, y0, y0 + col.h, col.r, dir > 0 ? 0 : Math.PI, { foot: y0 }); else s.halfColumn('bakedbrick', m, at, y0, y0 + col.h, col.r, dir > 0 ? Math.PI / 2 : -Math.PI / 2, { foot: y0 }); }
+      for (let k = 0; k < n; k++) { const m = u0 + ((k + 0.5) / n) * L; if (col.clear?.some((q) => (axis === 'x' ? Math.hypot(q.x - at, q.z - m) : Math.hypot(q.z - at, q.x - m)) < 1.2)) continue; if (axis === 'x') s.halfColumn('bakedbrick', at, m, y0, y0 + col.h, col.r, dir > 0 ? 0 : Math.PI, { foot: y0 }); else s.halfColumn('bakedbrick', m, at, y0, y0 + col.h, col.r, dir > 0 ? Math.PI / 2 : -Math.PI / 2, { foot: y0 }); }
       const o0 = dir > 0 ? at : at - col.r * 0.8, o1 = dir > 0 ? at + col.r * 0.8 : at;
       if (axis === 'x') s.block(o0, o1, y0, y0 + col.h, u0, u1, 'wall', 'bakedbrick'); else s.block(u0, u1, y0, y0 + col.h, o0, o1, 'wall', 'bakedbrick');
     }

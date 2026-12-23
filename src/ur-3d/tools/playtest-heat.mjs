@@ -235,11 +235,18 @@ const has = await ev(() => {
   let stored = null, bed = null;
   if (chest) {
     // Through the E key: look at it, press, press again.
-    const c = chest.position, yaw = Math.atan2(-(c.x - s.x), -(c.z - s.z)) * 180 / Math.PI;
-    u.tp(s.x, s.y, s.z, yaw, -40); u.step(10);
+    // It stands by the bed, which need not be in the room he starts in: go up to it where there is floor.
+    const c = chest.position, floor = c.y - 0.6; let at = s;
+    for (let k = 0; k < 16; k++) {
+      const x = c.x + Math.cos(k * 0.3927) * 1.1, z = c.z + Math.sin(k * 0.3927) * 1.1;
+      if (g.physics.capsuleBlocked({ x, y: floor + 0.06, z }, 0.32, 1.7, 1) || !g.physics.raycast({ x, y: floor + 0.5, z }, { x: 0, y: -1, z: 0 }, 0.8, 1)) continue;
+      at = { x, y: floor + 0.02, z }; break;
+    }
+    const yaw = Math.atan2(-(c.x - at.x), -(c.z - at.z)) * 180 / Math.PI;
+    u.tp(at.x, at.y, at.z, yaw, -40); u.step(10);
     const prompt = g.interact.current?.prompt();
     u.press('use'); const away = g.wallet.items.size; u.step(10); u.press('use');
-    stored = { prompt, away, back: g.wallet.items.get('good.tin') };
+    stored = { prompt, away, back: g.wallet.items.get('good.tin'), from: Math.hypot(c.x - s.x, c.z - s.z), stood: at !== s };
     u.tp(s.x, s.y, s.z, yaw + 180, -40); u.step(10); bed = g.interact.current?.prompt();
   }
   g.player.health = 40; window.__night = g.clock.day;

@@ -12,8 +12,11 @@ import * as L from './lines';
 import { followRoute, lineClear, tickHop } from './move';
 import { beginOrder, tickOrder } from './orders';
 import { inCone, sightRange } from './perception';
-import { dodge, endReact, endTalk, onCrime, onNoise, setReact, shoved, struck, tickReact } from './react';
+import { onBroken, dodge, endReact, endTalk, onCrime, onNoise, setReact, shoved, struck, tickReact } from './react';
+import { inStall, stallOf, type Stall } from './stalls';
+import { MUSTER, PROCESSION } from './schedule';
 import { rng } from '../../core/rng';
+import { Households } from './household';
 import { Route } from './route';
 
 /**
@@ -47,6 +50,7 @@ export class NpcSystem implements System, NpcApi {
   readonly hash = new SpatialHash(3, 1024);
   graph!: StreetGraph;
   places!: Places;
+  readonly house = new Households(this);
   bodies: Bodies | null = null;
   rand: () => number = () => 0.5;
   /** The player as the people see him, refreshed each step. */
@@ -87,11 +91,13 @@ export class NpcSystem implements System, NpcApi {
     this.graph = new StreetGraph(game.city.plan);
     this.places = new Places(game.city);
     this.obstruct();
+    this.places.goods = (x, z) => !!this.stallAt(x, z, 0.2);
     this.bodies = await this.opts.bodies(game);
     this.populate();
     game.npcs = this;
     game.events.on('crime', (e) => this.onDeed(e));
     game.events.on('noise', (e) => onNoise(this, e));
+    game.events.on('prop-broken', (e) => onBroken(this, e));
     game.events.on('hour', () => this.gossipHour());
     game.save.register('npcs', () => this.toSave(), (d) => this.fromSave(d));
     game.interact.add({
@@ -107,10 +113,21 @@ export class NpcSystem implements System, NpcApi {
 
   /** Stalls, wells, trees and the like stand in the open: known to those who walk round them. */
   readonly things = new SpatialHash(3, 4096);
+  stalls: Stall[] = [];
+  readonly stallHash = new SpatialHash(4, 1024);
+  /** The stall whose goods lie here, if any. */
+  stallAt(x: number, z: number, pad = 0): Stall | null {
+    const n = this.stallHash.query(x, z, 1.7 + pad * 1.5, this.scratch2);
+    for (let i = 0; i < n; i++) { const q = this.stalls[this.scratch2[i]!]!; if (inStall(q, x, z, pad)) return q; }
+    return null;
+  }
+  private scratch2 = new Int32Array(8);
   thingR = new Float32Array(0); thingX = new Float32Array(0); thingZ = new Float32Array(0);
   private obstruct() {
-    const R: Partial<Record<string, number>> = { stall: 0.8, well: 0.8, oven: 0.55, tree: 0.3, prop_cluster: 0.55, shrine: 0.35, fire: 0.45, game_board: 0.3 };
+    const R: Partial<Record<string, number>> = { well: 0.8, oven: 0.55, tree: 0.3, prop_cluster: 0.55, shrine: 0.35, fire: 0.45, game_board: 0.3 };
     const c = this.game.city, l = c.plan.anchors.filter((a) => R[a.kind] !== undefined && c.buildingAt(a.x, a.z) < 0);
+    this.stalls = c.plan.anchors.filter((a) => a.kind === 'stall').map(stallOf);
+    this.stalls.forEach((q, i) => this.stallHash.insert(i, q.x, q.z));
     this.thingR = new Float32Array(l.length); this.thingX = new Float32Array(l.length); this.thingZ = new Float32Array(l.length);
     l.forEach((a, i) => { this.things.insert(i, a.x, a.z); this.thingR[i] = R[a.kind]!; this.thingX[i] = a.x; this.thingZ[i] = a.z; });
   }
@@ -212,6 +229,8 @@ export class NpcSystem implements System, NpcApi {
   byId(id: NpcId): Agent | null { return this.ids.get(id) ?? null; }
   get(id: NpcId): Npc | null { return this.byId(id); }
   byPerson(person: string): Npc | null { return this.persons.get(person) ?? null; }
+
+  residentsOf(building: number): Agent[] { return this.house.residents(building); }
 
   near(p: Vec3, radius: number, filter?: (n: Npc) => boolean): Npc[] {
     const out: { a: Agent; d: number }[] = [], r2 = radius * radius;
@@ -394,6 +413,7 @@ export class NpcSystem implements System, NpcApi {
   playerOut() { return this.playerHeld() || this.game.player.mode === 'down' || this.game.player.health <= 0; }
 
   groundAt(a: Agent, x: number, z: number): number {
+    if (a.yard) return a.yard.y;
     const h = this.game.city.heightAt(x, z), r = a.route;
     if (!r || r.done || r.i < 1 || this.game.city.walkable(x, z)) return h;
     const p = r.pts[r.i - 1]!, q = r.pts[r.i]!, dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz || 1;
@@ -403,6 +423,8 @@ export class NpcSystem implements System, NpcApi {
 
   /** Is this step out of a wall, for someone who has got into one? */
   outward(a: Agent, x: number, z: number): boolean {
+    const y = a.yard; // toward the middle of his own court
+    if (y) return Math.hypot(y.x - x, y.z - z) < Math.hypot(y.x - a.position.x, y.z - a.position.z);
     const n = this.game.city.nearestNode(a.position.x, a.position.z);
     return Math.hypot(n.x - x, n.z - z) < Math.hypot(n.x - a.position.x, n.z - a.position.z);
   }
@@ -552,6 +574,7 @@ export class NpcSystem implements System, NpcApi {
 
   // ───────────── the two tiers ─────────────
 
+  wakeUp(a: Agent) { this.wake(a); }
   private wake(a: Agent) {
     if (a.active || a.indoors) return;
     a.active = true; this.active.push(a);
@@ -561,6 +584,10 @@ export class NpcSystem implements System, NpcApi {
   }
 
   private rest(a: Agent) {
+    if (a.yard) { // out of the player's reach: he is simply at home
+      a.yard = null; a.onRoof = false; a.indoors = true; a.state = 'sleeping';
+      a.position.x = a.home.x; a.position.y = a.home.y; a.position.z = a.home.z;
+    }
     if (!a.active) return;
     a.active = false; a.bodyLast = this.now;
     if (a.partner) endTalk(this, a);
@@ -609,7 +636,7 @@ export class NpcSystem implements System, NpcApi {
     const jump = g.clock.elapsed - this.lastElapsed;
     this.lastElapsed = g.clock.elapsed;
     if (jump > 1200 || jump < 0) this.replace();
-    if (this.tick % 15 === 0) { this.retier(); this.range = this.eyes(); }
+    if (this.tick % 15 === 0) { this.house.tick(); this.retier(); this.range = this.eyes(); }
 
     const act = this.active;
     this.hash.clear();
@@ -684,6 +711,19 @@ export class NpcSystem implements System, NpcApi {
       this.draw(a, a.body, dt);
     }
     this.bodies.update(dt);
+    this.lamps();
+  }
+
+  /** Every fourth man of the evening procession bears a lamp. (Invented: the texts have torches and lamps at night rites, not who held them.) */
+  private lit = new Map<Agent, { remove(): void; setPosition(p: Vec3): void }>();
+  private lampAt: Vec3 = { x: 0, y: 0, z: 0 };
+  private lamps() {
+    const look = this.game.look, at = this.lampAt;
+    const bears = (a: Agent) => a.active && a.where === 'procession' && a.order.kind === 'default';
+    const hold = (a: Agent) => { at.x = a.dx - Math.sin(a.dyaw - 0.6) * 0.42; at.y = a.dy + 1.2; at.z = a.dz - Math.cos(a.dyaw - 0.6) * 0.42; return at; };
+    for (const [a, l] of this.lit) if (bears(a)) l.setPosition(hold(a)); else { l.remove(); this.lit.delete(a); }
+    if (!look?.addLamp || this.game.clock.hour < MUSTER || this.game.clock.hour > PROCESSION[1]) return;
+    for (const a of this.active) if (a.file >= 0 && a.file % 4 === 0 && !this.lit.has(a) && bears(a)) this.lit.set(a, look.addLamp({ ...hold(a) }, { intensity: 1.1, radius: 7, flicker: true }));
   }
 
   private draw(a: Agent, b: NonNullable<Agent['body']>, dt: number) {

@@ -1,17 +1,19 @@
 import * as THREE from 'three';
 import { Layer, type Game, type Npc, type PropKind, type Vec3 } from '../core/api';
-import { approach, clamp, lerp, smooth } from './motion';
+import { Arms, type ArmsPose, type ArmsView } from './arms';
+import { clamp, lerp, smooth } from './motion';
 import { T } from './tuning';
 
 const FRAGILE = new Set<PropKind>(['jar', 'pot', 'bowl', 'storage_jar', 'tablet', 'beer_jug', 'lamp', 'basket', 'chicken_cage']);
 
-export type HandsPose = 'rest' | 'run' | 'reach' | 'hidden';
+export type HandsPose = ArmsPose;
 
-/** Strike, shove, throw, put down (docs/v2/play.md §3), and the plain arms that show them. */
+/** Strike, shove, throw, put down (docs/v2/play.md §3), and the arms that show them. */
 export class Hands {
   /** Seconds since the last blow or shove began; large when idle. */
   private strikeT = 9;
   private shoveT = 9;
+  private thrownT = 9;
   private pendingStrike = false;
   private pendingShove = false;
   private left = false;
@@ -24,7 +26,7 @@ export class Hands {
   get swing() { return Math.min(1, Math.min(this.strikeT / 0.3, this.shoveT / 0.35)); }
 
   step(dt: number, enabled: boolean, eye: Vec3, look: Vec3, vel: Vec3) {
-    this.strikeT += dt; this.shoveT += dt;
+    this.strikeT += dt; this.shoveT += dt; this.thrownT += dt;
     const { input, props } = this.game;
     if (!enabled) { this.charging = false; this.charge = 0; this.pendingStrike = this.pendingShove = false; return; }
     const held = props.held;
@@ -40,7 +42,7 @@ export class Hands {
         this.charge = Math.min(1, this.charge + dt / T.throwCharge);
         if (!input.down('throw')) {
           const v = lerp(T.throwMin, T.throwMax, smooth(this.charge));
-          this.charging = false; this.charge = 0; this.strikeT = 0;
+          this.charging = false; this.charge = 0; this.strikeT = 0; this.thrownT = 0;
           props.release({ x: look.x * v + vel.x * 0.8, y: look.y * v + 1.6 + Math.max(0, vel.y * 0.5), z: look.z * v + vel.z * 0.8 });
           this.game.audio.play('throw', { at: eye, volume: 0.6 });
         }
@@ -124,58 +126,28 @@ export class Hands {
   }
 
   // ── the arms ──
-  private root = new THREE.Group();
-  private arms: THREE.Group[] = [];
-  private reach = 0;
-  private bobT = 0;
+  private arms = new Arms();
+  private inv = new THREE.Matrix4(); private hv = new THREE.Vector3();
+  private view: ArmsView = { pose: 'hidden', stride: 0, speed: 0, strike: 9, shove: 9, thrown: 9, left: false, charge: 0, held: null };
 
-  build(camera: THREE.Object3D) {
-    const skin = new THREE.MeshStandardMaterial({ color: 0x8d5a3a, roughness: 0.85 });
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Group();
-      // Bare arms: the cloth of a man's wrap leaves them free.
-      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.029, 0.62, 14).rotateX(Math.PI / 2), skin);
-      fore.position.z = 0.33;
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8), skin);
-      palm.scale.set(0.95, 0.85, 1.05);
-      arm.add(fore, palm);
-      for (let i = 0; i < 4; i++) {
-        const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0115, 0.03, 3, 6), skin);
-        f.position.set((i - 1.5) * 0.02, -0.004, -0.04); f.rotation.x = 0.25;
-        arm.add(f);
-      }
-      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.035, 3, 6), skin);
-      thumb.position.set(-side * 0.036, -0.014, -0.022); thumb.rotation.set(0.9, 0, side * 0.7);
-      arm.add(thumb);
-      arm.userData.side = side;
-      this.arms.push(arm);
-      this.root.add(arm);
-    }
-    this.root.traverse((o) => { o.frustumCulled = false; });
-    // Drawn small and close: the same picture, and the hands never sink into the wall he climbs.
-    this.root.scale.setScalar(0.4);
-    camera.add(this.root);
+  build(camera: THREE.Object3D) { this.arms.build(camera); }
+
+  /**
+   * Per frame, before the camera is moved: where the held thing stood in the last picture. The props
+   * module places it after us, so this is a frame old; in the view it hardly moves, so nobody sees it.
+   */
+  mark(camera: THREE.Camera) {
+    const h = this.game.props.held;
+    if (!h) { this.view.held = null; return; }
+    camera.updateMatrixWorld(); this.inv.copy(camera.matrixWorld).invert();
+    this.hv.set(h.position.x, h.position.y, h.position.z).applyMatrix4(this.inv);
+    // Just taken up, it is still where it lay: the hands come up as it does.
+    const v = (this.view.held ??= { kind: h.kind, x: 0, y: 0, z: 0 }), far = this.hv.z > -0.2 || this.hv.length() > 1.6;
+    v.kind = h.kind; v.x = far ? 0.27 : this.hv.x; v.y = far ? -0.6 : this.hv.y; v.z = far ? -0.6 : this.hv.z;
   }
-
-  /** Per frame: place the arms. `stride` in steps. */
-  draw(dt: number, pose: HandsPose, stride: number, speed: number, holding: boolean) {
-    const show = pose !== 'hidden' && !holding;
-    this.root.visible = show;
-    if (!show) return;
-    this.reach = approach(this.reach, pose === 'reach' ? 1 : 0, 16, dt);
-    this.bobT = approach(this.bobT, pose === 'run' ? clamp((speed - 3) / 4.4, 0, 1) : 0, 9, dt);
-    for (const arm of this.arms) {
-      const side = arm.userData.side as number;
-      const punch = this.strikeT < 0.3 && (side < 0) === this.left ? Math.sin(Math.PI * Math.pow(this.strikeT / 0.3, 0.6)) : 0;
-      const shove = this.shoveT < 0.35 ? Math.sin(Math.PI * Math.pow(this.shoveT / 0.35, 0.6)) : 0;
-      const swing = Math.sin(stride * Math.PI) * side * this.bobT;
-      const act = Math.max(punch, shove);
-      // Out of view at rest; up and forward when used.
-      const x = side * lerp(lerp(0.27, 0.22, this.reach), shove > 0 ? 0.16 : 0.05, act);
-      const y = lerp(lerp(-0.42, -0.24, this.bobT) + swing * 0.07, 0.02, this.reach);
-      const z = lerp(-0.34 - swing * 0.12, -0.46, this.reach);
-      arm.position.set(x, lerp(y, -0.13, act), lerp(z, -0.7, act));
-      arm.rotation.set(lerp(lerp(0.35, 0.75, this.bobT), shove > 0 ? 0.5 : 0.42, act) + this.reach * 0.5, side * lerp(0.3, 0.12, act), side * -0.15);
-    }
+  draw(dt: number, pose: HandsPose, stride: number, speed: number) {
+    const v = this.view;
+    v.pose = pose; v.stride = stride; v.speed = speed; v.strike = this.strikeT; v.shove = this.shoveT; v.thrown = this.thrownT; v.left = this.left; v.charge = this.charge;
+    this.arms.draw(dt, v);
   }
 }

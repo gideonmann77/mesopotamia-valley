@@ -42,6 +42,7 @@ function finish(s: NpcSystem, a: Agent, then: NpcOrder | undefined) {
 
 export function tickOrder(s: NpcSystem, a: Agent, dt: number) {
   const o = a.order;
+  if (a.yard && o.kind !== 'default') s.house.leave(a, dt);
   switch (o.kind) {
     case 'default': return; // the day itself: daily.ts
     case 'goto':
@@ -104,6 +105,7 @@ function route(s: NpcSystem, a: Agent, o: Extract<NpcOrder, { kind: 'route' }>, 
 /** Run away: to a place, or by whatever streets lead farthest from the threat. */
 export function flee(s: NpcSystem, a: Agent, from: Vec3, to: Vec3 | undefined, run: boolean, dt: number, done?: () => void) {
   a.state = 'fleeing'; a.pose = 'idle';
+  if (a.yard && !a.yard.roof) return s.house.goIn(a); // shuts himself in a back room
   if (a.onRoof) return comeDown(s, a, dt);
   const v = run ? a.run : a.walk * 1.3, p = a.position;
   if (to) { if (travel(s, a, to, v, dt)) (done ?? (() => finish(s, a, undefined)))(); return; }

@@ -90,10 +90,10 @@ export type Species = 'fig' | 'pomegranate' | 'tamarisk' | 'poplar';
 interface Habit { h: number; blobs: [number, number, number, number, number][]; stems: number; trunk: number; leaf: number; long: number; tones: string[]; bark: string; droop: number }
 /** Blobs: centre x, y, z, radius, squash. Sizes in metres for a tree of scale 1. */
 const HABIT: Record<Species, Habit> = {
-  fig: { h: 4, stems: 3, trunk: 0.11, leaf: 0.17, long: 1.1, droop: 0.25, bark: '#8f8574', tones: ['#5c7a34', '#6d8a3c', '#4b682e'], blobs: [[0, 2.9, 0, 1.25, 0.8], [1.05, 2.4, 0.3, 0.95, 0.75], [-0.8, 2.5, 0.75, 1, 0.75], [-0.35, 2.35, -1.0, 0.95, 0.75], [0.6, 3.3, -0.5, 0.75, 0.8]] },
-  pomegranate: { h: 3, stems: 5, trunk: 0.05, leaf: 0.095, long: 1.7, droop: 0.05, bark: '#7b6a54', tones: ['#5f7a36', '#76863a', '#4d6a30', '#8a8a3c'], blobs: [[0, 2.1, 0, 0.85, 1], [0.6, 1.6, 0.2, 0.65, 0.95], [-0.5, 1.65, 0.4, 0.65, 0.95], [-0.05, 1.5, -0.6, 0.7, 0.9]] },
-  tamarisk: { h: 4.5, stems: 4, trunk: 0.09, leaf: 0.15, long: 3.2, droop: 0.9, bark: '#6d5844', tones: ['#7d8c66', '#8b9570', '#6d7f5c', '#a08f78'], blobs: [[0, 3.1, 0, 1.15, 1.05], [1.2, 2.6, 0.4, 0.9, 1], [-1.0, 2.7, 0.7, 0.95, 1], [-0.4, 2.4, -1.1, 0.95, 1], [0.8, 3.4, -0.6, 0.7, 1]] },
-  poplar: { h: 11, stems: 1, trunk: 0.2, leaf: 0.2, long: 1.15, droop: 0.2, bark: '#a68a5e', tones: ['#7d8a45', '#8f9448', '#6a7c3c', '#a9973f'], blobs: [[0, 9.3, 0, 1.2, 1.35], [0.5, 7.2, 0.3, 1.5, 1.1], [-0.6, 5.7, -0.2, 1.6, 0.95], [0.55, 4.3, -0.6, 1.25, 0.85], [-0.2, 7.9, 0.7, 1.1, 1]] },
+  fig: { h: 4, stems: 3, trunk: 0.11, leaf: 0.098, long: 1.15, droop: 0.25, bark: '#8f8574', tones: ['#5c7a34', '#6d8a3c', '#4b682e'], blobs: [[0, 2.9, 0, 1.25, 0.8], [1.05, 2.4, 0.3, 0.95, 0.75], [-0.8, 2.5, 0.75, 1, 0.75], [-0.35, 2.35, -1.0, 0.95, 0.75], [0.6, 3.3, -0.5, 0.75, 0.8]] },
+  pomegranate: { h: 3, stems: 5, trunk: 0.05, leaf: 0.058, long: 1.9, droop: 0.05, bark: '#7b6a54', tones: ['#5f7a36', '#76863a', '#4d6a30', '#8a8a3c'], blobs: [[0, 2.1, 0, 0.85, 1], [0.6, 1.6, 0.2, 0.65, 0.95], [-0.5, 1.65, 0.4, 0.65, 0.95], [-0.05, 1.5, -0.6, 0.7, 0.9]] },
+  tamarisk: { h: 4.5, stems: 4, trunk: 0.09, leaf: 0.05, long: 4.6, droop: 0.9, bark: '#6d5844', tones: ['#7d8c66', '#8b9570', '#6d7f5c', '#a08f78'], blobs: [[0, 3.1, 0, 1.15, 1.05], [1.2, 2.6, 0.4, 0.9, 1], [-1.0, 2.7, 0.7, 0.95, 1], [-0.4, 2.4, -1.1, 0.95, 1], [0.8, 3.4, -0.6, 0.7, 1]] },
+  poplar: { h: 11, stems: 1, trunk: 0.2, leaf: 0.12, long: 1.15, droop: 0.2, bark: '#a68a5e', tones: ['#7d8a45', '#8f9448', '#6a7c3c', '#a9973f'], blobs: [[0, 9.3, 0, 1.2, 1.35], [0.5, 7.2, 0.3, 1.5, 1.1], [-0.6, 5.7, -0.2, 1.6, 0.95], [0.55, 4.3, -0.6, 1.25, 0.85], [-0.2, 7.9, 0.7, 1.1, 1]] },
 };
 /** `leaves` blades spread over the outsides of the crown's masses, darker within and below. Trunk is a separate mesh near (wood), part of this one far. */
 export function crown(sp: Species, leaves: number, size: number, trunkIn: boolean): Geo {
@@ -129,39 +129,45 @@ const DRY = '#c2ab6c', GREEN = '#7f8d49', PLUME = '#cdb793';
 /** A clump about a metre across, 1 unit = its full height with plumes. */
 export function reedClump(stems: number, leaves: number): Geo {
   const p = new Pen(true), r = rng(3);
+  // Old growth between the stems: broad, dim blades that close the view and the ground.
+  for (let i = 0; i < 9; i++) { const a = i * 2.4 + 1, o = 0.25 + 0.6 * r(), x = Math.cos(a) * o, z = Math.sin(a) * o, d = r() * 3.14, w = 0.035 + 0.03 * r(), h = 0.3 + 0.45 * r(), c = L(r() < 0.6 ? '#97875a' : '#6f7a48', 0.8 + 0.25 * r()), v = p.vert(x - Math.cos(d) * w, 0, z - Math.sin(d) * w, 0.3, 0.8, 0.2, 0, mul(c, 0.5)); p.vert(x + Math.cos(d) * w, 0, z + Math.sin(d) * w, 0.3, 0.8, 0.2, 0, mul(c, 0.5)); p.vert(x + r.range(-0.3, 0.3), h, z + r.range(-0.3, 0.3), 0.3, 0.8, 0.2, 3 * h, c); p.tri(v, v + 1, v + 2); }
   for (let i = 0; i < stems; i++) {
-    const a = i * 2.39996, o = 0.62 * Math.sqrt((i + 0.4) / stems), x = Math.cos(a) * o, z = Math.sin(a) * o, h = 0.72 + r() * 0.28, lx = Math.cos(a + r()) * 0.1 * r() * 3, lz = Math.sin(a + r()) * 0.1 * r() * 3, d = r() * 3.14, wx = Math.cos(d) * 0.014, wz = Math.sin(d) * 0.014;
-    const dry = r() < 0.55, c0 = mul(L(dry ? '#a8925a' : '#7a8248'), 0.62), c1 = L(dry ? DRY : GREEN), X = (t: number) => x + lx * t * t, Z = (t: number) => z + lz * t * t, nx = Math.cos(a) * 0.6, nz = Math.sin(a) * 0.6, sw = (t: number) => 5 * t * t;
-    const v = p.vert(X(0) - wx, 0, Z(0) - wz, nx, 0.6, nz, 0, c0); p.vert(X(0) + wx, 0, Z(0) + wz, nx, 0.6, nz, 0, c0); p.vert(X(1) + wx * 0.5, h, Z(1) + wz * 0.5, nx, 0.6, nz, sw(1), c1);
-    p.tri(v, v + 1, v + 2);
+    const a = i * 2.39996, o = 0.74 * Math.sqrt((i + 0.4) / stems), x = Math.cos(a) * o, z = Math.sin(a) * o, h = 0.68 + r() * 0.25, la = a + r() * 2, lx = Math.cos(la) * 0.26 * r(), lz = Math.sin(la) * 0.26 * r(), d = r() * 3.14, wx = Math.cos(d) * 0.011, wz = Math.sin(d) * 0.011;
+    const dry = r() < 0.5, c0 = mul(L(dry ? '#98855a' : '#6c7546'), 0.55), c1 = L(dry ? DRY : GREEN), nx = Math.cos(a) * 0.6, nz = Math.sin(a) * 0.6, X = (t: number) => x + lx * t * t, Z = (t: number) => z + lz * t * t, sw = (t: number) => 5 * t * t;
+    const v = p.vert(x - wx, 0, z - wz, nx, 0.6, nz, 0, c0); p.vert(x + wx, 0, z + wz, nx, 0.6, nz, 0, c0); p.vert(X(1) + wx * 0.6, h, Z(1) + wz * 0.6, nx, 0.6, nz, sw(1), c1); p.vert(X(1) - wx * 0.6, h, Z(1) - wz * 0.6, nx, 0.6, nz, sw(1), c1);
+    p.tri(v, v + 1, v + 2).tri(v, v + 2, v + 3);
     for (let k = 0; k < leaves; k++) {
-      const t = 0.22 + (0.62 * (k + r() * 0.8)) / leaves, b = a + k * 2.6 + r(), len = 0.2 + 0.07 * r(), ux = Math.cos(b), uz = Math.sin(b), y = h * t, bx = X(t), bz = Z(t), c = mix(mul(L(r() < 0.35 ? DRY : GREEN), 0.72 + 0.4 * t), c1, 0.25), w = 0.022;
-      const reach = len * 3.4, q = p.vert(bx, y, bz, ux * 0.4, 0.8, uz * 0.4, sw(t), mul(c, 0.85)); p.vert(bx + ux * reach * 0.5 - uz * w, y + len * 0.5, bz + uz * reach * 0.5 + ux * w, ux * 0.4, 0.8, uz * 0.4, sw(t) + 0.6, c); p.vert(bx + ux * reach * 0.5 + uz * w, y + len * 0.5, bz + uz * reach * 0.5 - ux * w, ux * 0.4, 0.8, uz * 0.4, sw(t) + 0.6, c); p.vert(bx + ux * reach, y + len * 0.42, bz + uz * reach, ux * 0.4, 0.8, uz * 0.4, sw(t) + 1.5, mul(c, 1.1));
+      const t = 0.12 + (0.78 * (k + r() * 0.8)) / leaves, b = a + k * 2.6 + r(), rise = 0.05 + 0.1 * r(), reach = 0.38 + 0.4 * r(), ex = Math.cos(b), ez = Math.sin(b), y = h * t, bx = X(t), bz = Z(t), c = mul(L(r() < 0.42 ? DRY : r() < 0.4 ? '#95a05c' : GREEN), 0.5 + 0.62 * t), w = 0.018, fall = 0.1 * r();
+      const q = p.vert(bx, y, bz, ex * 0.4, 0.8, ez * 0.4, sw(t), mul(c, 0.8)); p.vert(bx + ex * reach * 0.45 - ez * w, y + rise, bz + ez * reach * 0.45 + ex * w, ex * 0.4, 0.8, ez * 0.4, sw(t) + 0.6, c); p.vert(bx + ex * reach * 0.45 + ez * w, y + rise, bz + ez * reach * 0.45 - ex * w, ex * 0.4, 0.8, ez * 0.4, sw(t) + 0.6, c); p.vert(bx + ex * reach, y + rise - fall, bz + ez * reach, ex * 0.4, 0.8, ez * 0.4, sw(t) + 1.5, mul(c, 1.12));
       p.tri(q, q + 1, q + 2).tri(q + 1, q + 3, q + 2);
     }
-    if (i % 5 !== 4) { const pw = 0.055, tx = X(1), tz = Z(1), c = L(PLUME, 0.85 + r() * 0.3), ox = Math.cos(a + 1) * 0.1, oz = Math.sin(a + 1) * 0.1, q = p.vert(tx, h - 0.05, tz, nx, 0.7, nz, 5, mul(c, 0.8)); p.vert(tx - uz(d) * pw + ox * 0.4, h + 0.03, tz + ux(d) * pw + oz * 0.4, nx, 0.7, nz, 5.4, c); p.vert(tx + uz(d) * pw + ox * 0.4, h + 0.03, tz - ux(d) * pw + oz * 0.4, nx, 0.7, nz, 5.4, c); p.vert(tx + ox, h + 0.085, tz + oz, nx, 0.7, nz, 6, c); p.tri(q, q + 1, q + 2).tri(q + 1, q + 3, q + 2); }
+    if (i % 6 !== 5) { // the plume: a drooping brush, all to the lee
+      const c = L(r() < 0.6 ? PLUME : '#a98f6c', 0.8 + r() * 0.3), tx = X(1), tz = Z(1);
+      for (let k = 0; k < 4; k++) { const e = la + (k - 1.5) * 0.6, l = 0.07 + 0.06 * r(), y0 = h - 0.05 + k * 0.012, w = 0.017, v = p.vert(tx - Math.sin(e) * w, y0, tz + Math.cos(e) * w, nx, 0.7, nz, 5, mul(c, 0.78)); p.vert(tx + Math.sin(e) * w, y0 + 0.01, tz - Math.cos(e) * w, nx, 0.7, nz, 5, mul(c, 0.9)); p.vert(tx + Math.cos(e) * l * (0.4 + k * 0.12), y0 + 0.075 - k * 0.006, tz + Math.sin(e) * l * (0.4 + k * 0.12), nx, 0.7, nz, 6, c); p.tri(v, v + 1, v + 2); }
+    }
   }
   return p.build();
 }
-const ux = Math.cos, uz = Math.sin;
-/** A stand four metres square, for the middle distance: broad blades and plumes. */
-export function reedStand(blades: number): Geo {
-  const p = new Pen(true), r = rng(8), n = Math.ceil(Math.sqrt(blades));
-  for (let i = 0; i < blades; i++) {
-    const x = ((i % n) + r()) / n * 4.4 - 2.2, z = (Math.floor(i / n) + r()) / n * 4.4 - 2.2, h = 0.7 + r() * 0.26, d = r() * 3.14, w = 0.2 + r() * 0.12, wx = Math.cos(d) * w, wz = Math.sin(d) * w, c = L(r() < 0.5 ? DRY : GREEN, 0.85 + r() * 0.3), lo = mul(c, 0.5), nx = Math.cos(d * 2) * 0.5, nz = Math.sin(d * 2) * 0.5, ox = r.range(-0.3, 0.3), oz = r.range(-0.3, 0.3);
-    const v = p.vert(x - wx, 0, z - wz, nx, 0.7, nz, 0, lo); p.vert(x + wx, 0, z + wz, nx, 0.7, nz, 0, lo); p.vert(x + wx * 0.8 + ox, h * 0.72, z + wz * 0.8 + oz, nx, 0.7, nz, 2.5, c); p.vert(x - wx * 0.75 + ox, h * 0.84, z - wz * 0.75 + oz, nx, 0.7, nz, 3, c); p.vert(x + ox * 1.4, h * 1.02, z + oz * 1.4, nx, 0.7, nz, 5, L(PLUME, 0.95));
-    p.tri(v, v + 1, v + 2).tri(v, v + 2, v + 3).tri(v + 3, v + 2, v + 4);
+/** A stand four metres square, for the middle distance: combs of blades, dark and close below, separate at the top. */
+export function reedStand(combs: number, teeth: number): Geo {
+  const p = new Pen(true), r = rng(8);
+  for (let i = 0; i < combs; i++) {
+    const d = i * 1.05 + r() * 0.5, cx = r.range(-1.5, 1.5), cz = r.range(-1.5, 1.5), dx = Math.cos(d), dz = Math.sin(d), W = 1.35, nx = -dz * 0.4, nz = dx * 0.4, lo = L('#6f6b40', 0.5), md = L('#94884f', 0.75);
+    for (let k = 0; k < 3; k++) { const m = (k - 1) * 0.75 + r.range(-0.2, 0.2), w = 0.62, v = p.vert(cx + dx * (m - w), 0, cz + dz * (m - w), nx, 0.8, nz, 0, lo); p.vert(cx + dx * (m + w), 0, cz + dz * (m + w), nx, 0.8, nz, 0, lo); p.vert(cx + dx * m, 0.5 + r() * 0.2, cz + dz * m, nx, 0.8, nz, 1.5, md); p.tri(v, v + 1, v + 2); }
+    for (let k = 0; k < teeth; k++) {
+      const u = ((k + 0.5 + r.range(-0.4, 0.4)) / teeth) * 2 - 1, x = cx + dx * u * W, z = cz + dz * u * W, h = 0.72 + r() * 0.26, w = 0.09 + 0.05 * r(), ox = r.range(-0.2, 0.2), oz = r.range(-0.2, 0.2), c = L(r() < 0.45 ? DRY : r() < 0.35 ? '#95a05c' : GREEN, 0.82 + r() * 0.3), q = p.vert(x - dx * w, 0, z - dz * w, nx, 0.8, nz, 0, mul(c, 0.5)); p.vert(x + dx * w, 0, z + dz * w, nx, 0.8, nz, 0, mul(c, 0.5));
+      if (k % 2) { p.vert(x + ox, h, z + oz, nx, 0.8, nz, 5, c); p.tri(q, q + 1, q + 2); }
+      else { const t = L(PLUME, 0.8 + r() * 0.25); p.vert(x + dx * 0.05 + ox * 0.8, h - 0.1, z + dz * 0.05 + oz * 0.8, nx, 0.8, nz, 4, t); p.vert(x - dx * 0.05 + ox * 0.8, h - 0.1, z - dz * 0.05 + oz * 0.8, nx, 0.8, nz, 4, c); p.vert(x + ox * 1.4, h + 0.02, z + oz * 1.4, nx, 0.8, nz, 5, t); p.tri(q, q + 1, q + 2).tri(q, q + 2, q + 3).tri(q + 3, q + 2, q + 4); }
+    }
   }
   return p.build();
 }
-/** Twelve metres of reed bed seen from far off or above: a rough-topped slab. */
+/** Twelve metres of reed bed seen from far off or above: rough, spiked, its hollows dark, its edges running down. */
 export function reedBed(): Geo {
-  const p = new Pen(true), r = rng(4), n = 4, S = 12.6, i0: number[] = [], y: number[] = [];
-  const at = (i: number) => (i / n - 0.5) * S;
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = 0.78 + r() * 0.24, a = r() * 6.28; y.push(h); i0.push(p.vert(at(i) + r.range(-0.6, 0.6), h, at(j) + r.range(-0.6, 0.6), Math.cos(a) * 0.45, 1, Math.sin(a) * 0.45, 3, mix(L(DRY), L((i + j) % 2 ? GREEN : PLUME), r() * 0.75))); }
+  const p = new Pen(true), r = rng(4), n = 4, S = 20, i0: number[] = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const rim = i === 0 || j === 0 || i === n || j === n, h = rim ? 0.02 : 0.7 + r() * 0.1, a = r() * 6.28, k = rim ? 0.4 : 0.5 + r() * 0.36; i0.push(p.vert((i / n - 0.5) * S + r.range(-1, 1) * (rim ? 1.4 : 1), h, (j / n - 0.5) * S + r.range(-1, 1) * (rim ? 1.4 : 1), Math.cos(a) * 0.14, 1, Math.sin(a) * 0.14, 2, mul(L((i + j) % 2 ? '#80784a' : '#9a8a58'), k))); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = i0[j * (n + 1) + i]!, b = i0[j * (n + 1) + i + 1]!, c = i0[(j + 1) * (n + 1) + i]!, d = i0[(j + 1) * (n + 1) + i + 1]!; p.tri(a, c, b).tri(b, c, d); }
-  const edge = (i: number, j: number, i2: number, j2: number, nx: number, nz: number) => { const a = j * (n + 1) + i, b = j2 * (n + 1) + i2, c = L(DRY, 0.55), t = L(DRY, 0.95), v = p.vert(at(i), 0, at(j), nx, 0.4, nz, 0, c); p.vert(at(i2), 0, at(j2), nx, 0.4, nz, 0, c); p.vert(at(i2), y[b]!, at(j2), nx, 0.4, nz, 3, t); p.vert(at(i), y[a]!, at(j), nx, 0.4, nz, 3, t); p.tri(v, v + 1, v + 2).tri(v, v + 2, v + 3); };
-  for (let k = 0; k < n; k += 2) { edge(k, n, k + 2, n, 0, 1); edge(k + 2, 0, k, 0, 0, -1); edge(n, k + 2, n, k, 1, 0); edge(0, k, 0, k + 2, -1, 0); }
+  for (let i = 0; i < 16; i++) { const x = r.range(-6.6, 6.6), z = r.range(-6.6, 6.6), a = r() * 3.14, w = 0.7 + r() * 0.5, h = 0.74 + r() * 0.24, c = L(r() < 0.5 ? DRY : r() < 0.5 ? GREEN : PLUME, 0.8 + r() * 0.25), v = p.vert(x - Math.cos(a) * w, 0.25, z - Math.sin(a) * w, 0, 0.9, 0.3, 1, mul(c, 0.55)); p.vert(x + Math.cos(a) * w, 0.25, z + Math.sin(a) * w, 0, 0.9, 0.3, 1, mul(c, 0.55)); p.vert(x + r.range(-0.4, 0.4), h, z + r.range(-0.4, 0.4), 0, 0.9, 0.3, 4, c); p.tri(v, v + 1, v + 2); }
   return p.build();
 }
 
@@ -187,9 +193,13 @@ export function grassPatch(): Geo {
   return p.build();
 }
 /** Camel-thorn and weeds: a low grey-green wiry bush. */
-export function thornBush(n = 70): Geo {
+export function thornBush(n = 250): Geo {
   const p = new Pen(true), r = rng(24);
-  for (let i = 0; i < n; i++) { const a = i * 2.4, u = r(), s = Math.sqrt(1 - u * u * 0.7), len = 0.34 + r() * 0.2, dx = Math.cos(a) * s, dz = Math.sin(a) * s, x = dx * len * 0.25, z = dz * len * 0.25, c = F(r() < 0.6 ? '#7f8a55' : '#a0955f', 0.8 + r() * 0.4), w = 0.03; const v = p.vert(x - dz * w * 0.4, u * 0.05, z + dx * w * 0.4, dx, 0.8, dz, 0, mul(c, 0.55)); p.vert(x + dx * len - dz * w, 0.08 + u * len, z + dz * len + dx * w, dx, 0.8, dz, 0.7, c); p.vert(x + dx * len + dz * w, 0.05 + u * len, z + dz * len - dx * w, dx, 0.8, dz, 0.7, c); p.tri(v, v + 1, v + 2); }
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39996, u = Math.pow(r(), 0.8), s = Math.sqrt(1 - u * u * 0.85), k = (0.24 + r() * 0.2) * (i % 4 ? 1 : 1.15), dx = Math.cos(a) * s, dz = Math.sin(a) * s, X = dx * k * 1.25, Y = 0.03 + u * k * 0.95, Z = dz * k * 1.25, c = F(r() < 0.55 ? '#7a8558' : r() < 0.5 ? '#94905e' : '#5f6d47', 0.62 + 0.55 * u + r() * 0.2), nx = dx, nz = dz;
+    if (i % 5 === 0) { const w = 0.006, v = p.vert(X * 0.1 - dz * w, 0, Z * 0.1 + dx * w, nx, 0.8, nz, 0, F('#6d5c44')); p.vert(X * 0.1 + dz * w, 0, Z * 0.1 - dx * w, nx, 0.8, nz, 0, F('#6d5c44')); p.vert(X * 1.25, Y * 1.3, Z * 1.25, nx, 0.8, nz, 0.7, F('#a39a72')); p.tri(v, v + 1, v + 2); continue; }
+    const t = r() * 6.28, l = 0.026 + r() * 0.026, w = 0.008, ex = Math.cos(t) * l, ey = (0.3 + r() * 0.7) * l, ez = Math.sin(t) * l; const v = p.vert(X - ez * w / l, Y, Z + ex * w / l, nx, u + 0.4, nz, 0.5, c); p.vert(X + ez * w / l, Y, Z - ex * w / l, nx, u + 0.4, nz, 0.5, c); p.vert(X + ex, Y + ey, Z + ez, nx, u + 0.4, nz, 0.7, mul(c, 1.2)); p.vert(X - ex * 0.8, Y + ey * 0.5, Z - ez * 0.9 + 0.02, nx, u + 0.4, nz, 0.7, mul(c, 1.1)); p.tri(v, v + 1, v + 2).tri(v + 1, v, v + 3);
+  }
   return p.build();
 }
 /** Sesame, cut and stood up to dry in little stooks (month VIII). */
@@ -199,8 +209,9 @@ export function stook(): Geo {
   return p.build();
 }
 /** A garden bed 3 × 1.2 m: rows of onions and leeks on a raised, watered bed. Leaves only; the bed is `gardenBed`. */
-export function gardenRows(): Geo {
+export function gardenRows(lo = false): Geo {
   const p = new Pen(true), r = rng(26);
+  if (lo) { for (let row = 0; row < 4; row++) for (let i = 0; i < 7; i++) tuft(p, (i / 6 - 0.5) * 2.7, (row - 1.5) * 0.27, 2, 0.36, 0.055, 0.12, F('#5f7c46'), F('#6f9450', 0.9 + r() * 0.25), r, 0.9); return p.build(); }
   for (let row = 0; row < 4; row++) for (let i = 0; i < 13; i++) { const leek = row < 2; if (r() < 0.93) tuft(p, (i / 12 - 0.5) * 2.7 + r() * 0.06, (row - 1.5) * 0.27, leek ? 5 : 4, leek ? 0.4 : 0.32, leek ? 0.02 : 0.011, leek ? 0.16 : 0.08, F('#7d9a5a'), F(leek ? '#5f8450' : '#7fa04e', 0.9 + r() * 0.25), r, 0.9); }
   return p.build();
 }

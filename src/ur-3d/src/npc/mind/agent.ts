@@ -5,6 +5,7 @@ import { hash32, rng, type Rng } from '../../core/rng';
 import type { AnimName, BodyHandle } from '../body/api';
 import type { Route } from './route';
 import type { Where } from './schedule';
+import type { Yard } from './household';
 
 /** Somewhere to be for a while, and what to do there. */
 export interface Stop {
@@ -103,7 +104,7 @@ export class Agent implements Npc {
 
   // reactions
   react: React | null = null;
-  after: 'fight' | 'panic' | 'angry' | null = null;
+  after: 'fight' | 'panic' | 'angry' | 'seeoff' | null = null;
   falls = false;
   reactedAt = -1e9;
   hurtDay = -1;
@@ -119,6 +120,10 @@ export class Agent implements Npc {
   thinkAt = 0;
   home: Vec3 = { x: 0, y: 0, z: 0 };
   homeKnown = false;
+  /** Index of the house he lives in, or -1. */
+  homeId = -1;
+  /** In a court, a room or on a roof at home, off the streets. */
+  yard: Yard | null = null;
   /** Where he works now, and the place it belongs to ('' = his own trade's, as the city allows). */
   post: Post | null = null;
   postAt = '';

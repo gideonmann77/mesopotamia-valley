@@ -20,7 +20,7 @@ export interface Room extends Void { kind: RoomKind }
 /** A stretch of one side: against a neighbour, or open. */
 export interface Seg { a: number; b: number; nb: Building | null; /** Neighbour's roof above this floor. */ top: number }
 export interface Parapet { side: Side; a: number; b: number; y0: number; y1: number; thick: number }
-export interface Fix { mat: MaterialName; x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; solid?: boolean; tone?: Rgb; part?: string; surface?: Surface; skip?: string; /** Seen only from near by. */ }
+export interface Fix { mat: MaterialName; x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; solid?: boolean; tone?: Rgb; part?: string; surface?: Surface; skip?: string }
 export interface Turned { mat: MaterialName; x: number; z: number; rings: [number, number][]; seg: number; tone?: Rgb; /** Radius and height of its collider. */ solid?: [number, number] }
 /** A flight or ramp from its foot to its head, `w` wide. */
 export interface Ramp { x0: number; z0: number; y0: number; x1: number; z1: number; y1: number; w: number; steps: number }
@@ -33,7 +33,7 @@ export interface House {
   segs: [Seg[], Seg[], Seg[], Seg[]];
   block: Block; rooms: Room[]; court: Flat | null;
   doors: StreetDoor[]; hatch: { side: Side; a: number; b: number; y0: number; y1: number } | null;
-  parapets: Parapet[]; ladders: Ladder[]; ramps: Ramp[]; fixes: Fix[]; turned: Turned[]; loft: Loft | null;
+  parapets: Parapet[]; /** Breaks in the parapet where a way up arrives. */ gaps: { side: Side; a: number; b: number }[]; ladders: Ladder[]; ramps: Ramp[]; fixes: Fix[]; turned: Turned[]; loft: Loft | null;
   lamps: [number, number, number][]; smokes: [number, number, number][];
   spots: { kind: Anchor['kind']; what: string; x: number; z: number; rot: number }[];
   /** Share of sightline: metres between the street door's middle and the lobby's inner door. */
@@ -119,7 +119,7 @@ export function design(b: Building, ctx: Ctx): House {
   const fine = b.size === 'large' || b.size === 'commercial' || b.kind === 'chapel' || !!b.place;
   const h: House = {
     b, f, seed: b.seed, H, walk, segs, block: { x0: -b.hx, x1: b.hx, z0: -b.hz, z1: b.hz, bottom: -1.6, top: H, slab: SLAB }, rooms: [], court: null, doors: [], hatch: null,
-    parapets: [], ladders: [], ramps: [], fixes: [], turned: [], loft: null, lamps: [], smokes: [], spots: [], offset: null,
+    parapets: [], gaps: [], ladders: [], ramps: [], fixes: [], turned: [], loft: null, lamps: [], smokes: [], spots: [], offset: null,
     brick: r.chance(fine ? 0.8 : b.size === 'court' ? 0.42 : 0.15) ? r.range(0.35, fine ? 1.5 : 0.9) : 0, white: r.chance(0.7), tone: [K[0] * k, K[1] * k, K[2] * k],
   };
   // The hole for the ground: where the land falls away the walls go deeper.
@@ -145,10 +145,46 @@ export function design(b: Building, ctx: Ctx): House {
     else if (h.court) roundCourt(h, t, r, ctx);
     else inFile(h, t, r);
   }
+  if (b.kind === 'chapel' && door) facade(h, door);
+  if (!walk && b.stair) stairHead(h);
   loft(h, ctx);
   climbs(h, r, ctx);
   if (b.kind !== 'ruin' && b.kind !== 'reed_hut') parapets(h, r);
   return h;
+}
+
+/** Stepped reveals about a chapel's door and its two red guardians (bible §3.6). */
+function facade(h: House, d: StreetDoor) {
+  const half = d.side % 2 ? h.b.hz : h.b.hx, top = Math.min(d.hi + 0.5, h.H - 0.1), foot = h.block.bottom;
+  const W: Rgb = [0.92, 0.84, 0.72], y0 = foot;
+  // Two nested frames, each standing further out than the one within.
+  for (const [i, out] of [[0, 0.1], [1, 0.2]] as const) {
+    const near = d.w / 2 + 0.05 + i * 0.22, far = near + 0.22, over = top - 0.2 + i * 0.2;
+    if (d.mid - far < -half || d.mid + far > half) continue;
+    for (const s of [-1, 1]) h.fixes.push({ mat: 'plaster_white', ...band(h.b, d.side, d.mid + Math.min(s * near, s * far), d.mid + Math.max(s * near, s * far), out), y0, y1: over, solid: true, tone: W });
+    h.fixes.push({ mat: 'plaster_white', ...band(h.b, d.side, d.mid - far, d.mid + far, out), y0: over, y1: over + 0.2, solid: true, tone: W, skip: '' });
+  }
+  for (const s of [-1, 1]) {
+    const u = d.mid + s * (d.w / 2 + 0.76);
+    if (Math.abs(u) > half - 0.2) continue;
+    const q = band(h.b, d.side, u - 0.18, u + 0.18, 0.36, 0), y = d.sill - 0.07, red: Rgb = [1, 0.27, 0.2], P = (du: number, o: number): [number, number] => { const v = band(h.b, d.side, u + du, u + du, 0, o); return [v.x0, v.z0]; };
+    h.fixes.push({ mat: 'bakedbrick', ...q, y0: foot, y1: y + 0.3, solid: true });
+    // A bull-man: hoofed legs apart, a broad chest with folded arms, round head and black beard, two horns.
+    const turn = (du: number, o: number, rings: [number, number][], mat: 'pottery' | 'bitumen' = 'pottery', seg = 8) => { const [x, z] = P(du, o); h.turned.push({ mat, x, z, seg, ...(mat === 'pottery' ? { tone: red } : {}), rings: rings.map(([a, b]) => [a, y + 0.3 + b]) }); };
+    for (const e of [-0.055, 0.055]) turn(e, 0.17, [[0.055, 0], [0.038, 0.09], [0.055, 0.24]], 'pottery', 6);
+    turn(0, 0.17, [[0.09, 0.2], [0.1, 0.27], [0.125, 0.42], [0.11, 0.49], [0.04, 0.52], [0.045, 0.54], [0.075, 0.59], [0.078, 0.64], [0.05, 0.7], [0.01, 0.72]], 'pottery', 9);
+    turn(0, 0.235, [[0.012, 0.42], [0.045, 0.49], [0.058, 0.57], [0.02, 0.6]], 'bitumen', 6);
+    for (const e of [-0.075, 0.075]) turn(e, 0.17, [[0.024, 0.65], [0.02, 0.69], [0.005, 0.73]], 'pottery', 5);
+    h.fixes.push({ mat: 'pottery', ...band(h.b, d.side, u - 0.14, u + 0.14, 0.06, 0.24), y0: y + 0.62, y1: y + 0.68, tone: red, skip: '' });
+  }
+}
+
+/** The covered head of the stair on a shut house's roof. */
+function stairHead(h: House) {
+  const s = h.b.stair!, c = h.court, l = h.b.loft, e = 0.45, q = { x0: s.ox - e, x1: s.ox + e, z0: s.oz - e, z1: s.oz + e }, T: Rgb = [0.9, 0.87, 0.83];
+  if ((c && overlap(q, c, 0.15)) || (l && overlap(q, { x0: l.ox - l.hx, x1: l.ox + l.hx, z0: l.oz - l.hz, z1: l.oz + l.hz }, 0.1))) return;
+  h.fixes.push({ mat: 'plaster', ...q, y0: h.H, y1: h.H + 0.26, solid: true, tone: T }, { mat: 'shadow_door', x0: q.x0 + 0.12, x1: q.x1 - 0.12, z0: q.z0 + 0.12, z1: q.z1 - 0.12, y0: h.H + 0.26, y1: h.H + 0.267, skip: 'bxXzZ' });
+  for (const o of [-0.16, 0.16]) h.fixes.push({ mat: 'wood', x0: s.ox + o - 0.025, x1: s.ox + o + 0.025, z0: s.oz + 0.2, z1: s.oz + 0.25, y0: h.H + 0.2, y1: h.H + 0.85, tone: WOOD });
 }
 
 /** A strip `deep` metres out from a side. */
@@ -277,13 +313,14 @@ function roundCourt(h: House, t: Turn, r: Rng, ctx: Ctx) {
       }
     } else if (deep >= 1.02 && deep < 6 && u1 - u0 > run + 1.05) {
       for (const s of [pref, -pref]) {
-        const end = s > 0 ? u1 : u0, start = end - s * run, open = end - s * run * 0.72;
+        const end = s > 0 ? u1 : u0, start = end - s * run, open = end - s * run * 0.88;
         const q = t.rect(Math.min(open, end), Math.max(open, end), back1 - FLIGHT, back1);
         if (!free(q, 0.35)) continue;
         // One must be able to get to its foot.
         const z0 = Math.min(start, start - s * 0.95), z1 = Math.max(start, start - s * 0.95);
-        const reach = Math.min(z1, cu1) - Math.max(z0, cu0) >= 0.9, wide = deep >= FLIGHT + 0.8 && Math.min(cu1, Math.max(end, start - s)) - Math.max(cu0, Math.min(end, start - s)) > 1.15, rest = (s > 0 ? z0 - u0 : u1 - z1) - ti;
-        if (!reach && !wide && rest < 1.3) continue;
+        const meets = (p: number, z: number) => Math.min(z, cu1) - Math.max(p, cu0) >= 1.12, restU: [number, number] = s > 0 ? [u0, z0 - 0.05 - ti] : [z1 + 0.05 + ti, u1];
+        const reach = meets(z0, z1), wide = deep >= FLIGHT + 0.8 && meets(Math.min(end, z0, z1), Math.max(end, z0, z1)), rest = restU[1] - restU[0] > 1.3 && meets(restU[0], restU[1]);
+        if (!reach && !wide && !rest) continue;
         foot = [z0, z1]; hole = q; holeU = [Math.min(start, end), Math.max(start, end)];
         const [x0, zz0] = t.pt(start, back1 - FLIGHT / 2), [x1, zz1] = t.pt(end, back1 - FLIGHT / 2);
         h.ramps.push({ x0, z0: zz0, y0: 0, x1, z1: zz1, y1: rise, w: FLIGHT, steps: Math.round(rise / 0.25) });
@@ -400,7 +437,7 @@ const at = (t: Turn, u0: number, u1: number, v0: number, v1: number) => t.rect(u
 function furnish(h: House, t: Turn, cells: Cell[], r: Rng, hole: Flat | null) {
   const { b } = h, passes = h.rooms.filter((q) => q.kind === 'pass' || q.kind === 'door');
   const brick: Rgb = [0.82, 0.78, 0.74], mud: Rgb = [0.66, 0.62, 0.58];
-  const clear = (q: Flat, pad = 0.35) => !passes.some((p) => overlap(q, p, pad)) && !(hole && overlap(q, hole, 0.2)) && !h.ramps.some((p) => overlap(q, { x0: Math.min(p.x0, p.x1) - p.w / 2, x1: Math.max(p.x0, p.x1) + p.w / 2, z0: Math.min(p.z0, p.z1) - p.w / 2, z1: Math.max(p.z0, p.z1) + p.w / 2 }, 0.1));
+  const clear = (q: Flat, pad = 0.68) => !passes.some((p) => overlap(q, p, pad)) && !(hole && overlap(q, hole, 0.2)) && !h.ramps.some((p) => overlap(q, { x0: Math.min(p.x0, p.x1) - p.w / 2, x1: Math.max(p.x0, p.x1) + p.w / 2, z0: Math.min(p.z0, p.z1) - p.w / 2, z1: Math.max(p.z0, p.z1) + p.w / 2 }, 0.1));
   const spot = (kind: Anchor['kind'], what: string, u: number, v: number) => { const [x, z] = t.pt(u, v); h.spots.push({ kind, what, x, z, rot: 0 }); };
   /** Against one of the room's walls, wherever there is a clear stretch of it. */
   const against = (c: Cell, len: number, deep: number, order: readonly number[]): { q: Flat; u: number; v: number; wall: number } | null => {
@@ -465,7 +502,7 @@ function furnish(h: House, t: Turn, cells: Cell[], r: Rng, hole: Flat | null) {
       else if (r.chance(b.kind === 'storehouse' ? 0.9 : 0.55)) { const o = against(c, b.kind === 'storehouse' ? 2.6 : 1.3, 0.8, [2, 3, 0, 1]); if (o) { h.fixes.push({ mat: 'plaster', ...o.q, y0: 0, y1: 0.75, solid: true, tone: mud }); const q = o.q; h.fixes.push({ mat: 'shadow_door', x0: q.x0 + 0.1, x1: q.x1 - 0.1, z0: q.z0 + 0.1, z1: q.z1 - 0.1, y0: 0.75, y1: 0.757, skip: 'bxXzZ' }); } spot('work', 'store', (c.u0 + c.u1) / 2, (c.v0 + c.v1) / 2); }
     } else if (c.kind === 'lobby' && !h.ramps.length) {
       const [x, z] = t.pt(c.u0 + 0.4, c.v1 - 0.35);
-      h.fixes.push({ mat: 'bitumen', x0: x - 0.16, x1: x + 0.16, z0: z - 0.16, z1: z + 0.16, y0: 0, y1: 0.035, skip: 'bxXzZ' });
+      h.fixes.push({ mat: 'shadow_door', x0: x - 0.16, x1: x + 0.16, z0: z - 0.16, z1: z + 0.16, y0: 0, y1: 0.035, skip: 'bxXzZ' });
     }
   }
 }
@@ -473,7 +510,7 @@ function furnish(h: House, t: Turn, cells: Cell[], r: Rng, hole: Flat | null) {
 function vat(h: House, t: Turn, c: Cell, r: Rng, clear: (q: Flat, pad?: number) => boolean) {
   for (let i = 0; i < 10; i++) {
     const u = r.chance(0.5) ? c.u0 + 0.45 : c.u1 - 0.45, v = r.range(c.v0 + 0.45, c.v1 - 0.45), [x, z] = t.pt(u, v), q = { x0: x - 0.42, x1: x + 0.42, z0: z - 0.42, z1: z + 0.42 };
-    if (!clear(q, 0.2) || h.fixes.some((k) => k.solid && overlap(k, q)) || h.turned.some((k) => Math.hypot(k.x - x, k.z - z) < 0.9)) continue;
+    if (!clear(q, 0.6) || h.fixes.some((k) => k.solid && overlap(k, q)) || h.turned.some((k) => Math.hypot(k.x - x, k.z - z) < 0.9)) continue;
     h.turned.push(bigJar(x, z)); return;
   }
 }
@@ -549,7 +586,7 @@ function climbs(h: House, r: Rng, ctx: Ctx) {
       if (s && rise < 4.6) {
         const g = G(mid, 0.4), [x0, z0] = P(mid, D / 2), [x1, z1] = P(mid + s * run, D / 2);
         h.ramps.push({ x0, z0, y0: g, x1, z1, y1: h.H, w: D, steps: Math.round((h.H - g) / 0.24) });
-        gaps.push({ side, a: mid + s * run - (s > 0 ? 1.3 : 0), b: mid + s * run + (s > 0 ? 0 : 1.3), of: h });
+        h.gaps.push({ side, a: mid + s * run - (s > 0 ? 1.3 : 0), b: mid + s * run + (s > 0 ? 0 : 1.3) });
         continue;
       }
       what = 'ladder';
@@ -569,7 +606,7 @@ function climbs(h: House, r: Rng, ctx: Ctx) {
       mid = q;
     }
     h.ladders.push({ side, at: (side === 0 || side === 3 ? -1 : 1) * (side % 2 ? b.hx : b.hz), mid, y0: G(mid, 0.2) - 0.1, y1: h.H + 0.95, kind: what === 'palm' ? 'trunk' : 'ladder' });
-    gaps.push({ side, a: mid - 0.6, b: mid + 0.6, of: h });
+    h.gaps.push({ side, a: mid - 0.6, b: mid + 0.6 });
   }
   // Out of the court again. Two storeys cannot be climbed by hand.
   const c = h.court;
@@ -590,11 +627,8 @@ function climbs(h: House, r: Rng, ctx: Ctx) {
     if (best) h.ladders.push(best);
   }
 }
-/** Breaks in the parapet where a way up arrives. */
-const gaps: { side: Side; a: number; b: number; of: House }[] = [];
-
 function parapets(h: House, r: Rng) {
-  const { b } = h, thick = 0.27, mineGaps = gaps.filter((g) => g.of === h); gaps.length = 0;
+  const { b } = h, thick = 0.27;
   const L = h.loft?.block;
   for (let s = 0 as Side; s < 4; s++) {
     const up = r.range(0.42, 0.78), none = r.chance(b.kind === 'hut' ? 0.7 : 0.13), edge = s === 0 ? -b.hz : s === 2 ? b.hz : s === 1 ? b.hx : -b.hx;
@@ -607,12 +641,9 @@ function parapets(h: House, r: Rng) {
       } else if (none) continue;
       let cuts: [number, number][] = [[g.a, g.b]];
       const take = (a: number, e: number) => { cuts = cuts.flatMap(([p, q]): [number, number][] => (e <= p || a >= q ? [[p, q]] : [[p, Math.max(p, a)], [Math.min(q, e), q]])); };
-      for (const q of mineGaps) if (q.side === s) take(q.a, q.b);
+      for (const q of h.gaps) if (q.side === s) take(q.a, q.b);
       if (L && Math.abs((s === 0 ? L.z0 : s === 2 ? L.z1 : s === 1 ? L.x1 : L.x0) - edge) < 0.4) take(s % 2 ? L.z0 : L.x0, s % 2 ? L.z1 : L.x1);
       for (const [a, e] of cuts) if (e - a > 0.3) h.parapets.push({ side: s, a, b: e, y0, y1, thick });
     }
   }
-  // Now and then a low wall across a big roof.
-  void y;
 }
-const y = 0;

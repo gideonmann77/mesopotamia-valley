@@ -4,7 +4,7 @@ import type { AnimName } from '../body/api';
 import type { Agent, Post, Stop } from './agent';
 import * as L from './lines';
 import { comeDown, followRoute, stand, steer, tryMove, yawTo } from './move';
-import { whereabouts, type Sched, type Where } from './schedule';
+import { SETS_OUT, whereabouts, type Sched, type Where } from './schedule';
 import type { NpcSystem } from './system';
 
 /** The daily round: where each person lives and works, and what he does when he gets there. */
@@ -60,11 +60,20 @@ export class Places {
       for (let i = 0; i < n; i++) {
         const w = ((i * 3 + k * 7) % 10) * 0.628;
         const px = x + Math.cos(w) * r, pz = z + Math.sin(w) * r;
-        if (c.walkable(px, pz)) return { x: px, y: c.heightAt(px, pz), z: pz };
+        if (c.walkable(px, pz) && !this.goods(px, pz)) return { x: px, y: c.heightAt(px, pz), z: pz };
       }
     }
     const n = c.nearestNode(x, z);
     return { x: n.x, y: n.y, z: n.z };
+  }
+
+  /** Do a stall's goods lie here? Nobody is sent to stand among them. */
+  goods: (x: number, z: number) => boolean = () => false;
+
+  /** Before the goods of a stall, side by side. */
+  customer(q: Anchor, k: number): Vec3 | null {
+    const nx = Math.cos(q.rot), nz = -Math.sin(q.rot), w = [0, 0.8, -0.8][k % 3]!, x = q.x + nx * 1.75 - nz * w, z = q.z + nz * 1.75 + nx * w;
+    return this.city.walkable(x, z) ? { x, y: this.city.heightAt(x, z), z } : null;
   }
 
   /** In front of a door, on the street side. */
@@ -88,6 +97,7 @@ export class Places {
       const l = this.houses.get(d) ?? [...this.houses.values()][0];
       if (l?.length) { house = l[hash32(a.seed, 'home') % l.length]!; door = house.doors[0] ?? null; }
     }
+    a.homeId = house?.id ?? -1;
     if (house) { a.home = this.door(house, door).at; a.homeKnown = true; }
     else if (!at) { const q = c.randomStreetPoint(a.rand, d); a.home = this.spot(q.x, q.z); }
     a.district = d;
@@ -153,8 +163,9 @@ export class Places {
     const c = this.city, nx = Math.cos(best.rot), nz = -Math.sin(best.rot), side = a.seed & 1 ? 1 : -1;
     const face = yawTo(nx, nz);
     let at: Vec3 | null = null;
-    for (const [ox, oz] of [[-nx, -nz], [-nz * side, nx * side], [nz * side, -nx * side], [nx, nz]] as const) {
-      const px = best.x + ox * 1.15, pz = best.z + oz * 1.15;
+    // Table and goods take up the front (stalls.ts); where a wall is close he squeezes in behind them.
+    for (const [o, w] of [[-1.15, 0], [-0.85, 0], [-0.7, 0], [-0.7, 0.8 * side], [-0.7, -0.8 * side], [0, 1.75 * side], [0, -1.75 * side], [1.7, 0]] as const) {
+      const px = best.x + nx * o - nz * w, pz = best.z + nz * o + nx * w;
       if (c.walkable(px, pz)) { at = { x: px, y: c.heightAt(px, pz), z: pz }; break; }
     }
     at ??= this.spot(best.x, best.z, 1);
@@ -238,7 +249,7 @@ function sched(a: Agent, at: string | undefined): Sched {
   return { at, bystander: a.role === 'priest' && a.file < 0, role: a.role, sex: a.looks.sex, age: a.looks.age, hours: a.data?.hours, seed: a.seed };
 }
 
-function whereNow(s: NpcSystem, a: Agent): Where {
+export function whereNow(s: NpcSystem, a: Agent): Where {
   const h = s.game.clock.hour, day = s.game.clock.day;
   if (a.hurtDay >= 0) { if (day > a.hurtDay && h > 6) a.hurtDay = -1; else return 'home'; }
   if (absent(s, a)) return 'home';
@@ -324,7 +335,7 @@ function visit(s: NpcSystem, a: Agent): Stop {
   if (got) {
     const guests = s.places.guests.get(got.id) ?? 0;
     s.places.guests.set(got.id, guests + 1); a.claim = got.id;
-    const v = VISIT[got.kind]!, p = s.places.spot(got.x, got.z, 1 + ((hash32(got.id) + guests) % 10));
+    const v = VISIT[got.kind]!, p = (got.kind === 'stall' ? s.places.customer(got, guests) : null) ?? s.places.spot(got.x, got.z, 1 + ((hash32(got.id) + guests) % 10));
     const face = yawTo(got.x - p.x, got.z - p.z);
     const fetch = got.kind === 'well' && (a.looks.sex === 'f' || a.role === 'slave');
     if (fetch) a.leg = -1; // the next stop is home, with the water
@@ -358,7 +369,7 @@ function plan(s: NpcSystem, a: Agent) {
   }
   if (!a.stop) setStop(a, chooseStop(s, a));
   if (a.phase === 'do' && s.now >= a.until) {
-    if (a.where === 'procession' && a.leg === 1 && s.game.clock.hour < 17.4 + a.file * 0.03) { a.until = s.now + 1; return; }
+    if (a.where === 'procession' && a.leg === 1 && s.game.clock.hour < SETS_OUT + a.file * 0.02) { a.until = s.now + 1; return; }
     nextStop(s, a);
   }
 }
@@ -372,6 +383,7 @@ function arrive(s: NpcSystem, a: Agent) {
 
 /** Near the player: walks every step of it. */
 export function tickDay(s: NpcSystem, a: Agent, dt: number) {
+  if (a.yard) return s.house.live(a, dt);
   if (a.onRoof) return comeDown(s, a, dt);
   plan(s, a);
   if (a.where === 'procession' && a.d2 < 400) s.bark(a, L.HYMN, 0, true, 40);
@@ -447,7 +459,7 @@ export function placeByHour(s: NpcSystem, a: Agent) {
   const st = chooseStop(s, a);
   setStop(a, st);
   a.position.x = st.x; a.position.y = st.y; a.position.z = st.z;
-  a.onRoof = false; a.hop = null; a.fall = 0; a.vx = a.vz = a.kx = a.kz = 0;
+  a.yard = null; a.onRoof = false; a.hop = null; a.fall = 0; a.vx = a.vz = a.kx = a.kz = 0;
   a.yaw = st.face ?? a.rand() * 6.28;
   a.indoors = false; a.state = st.state;
   a.thinkAt = s.now + a.rand() * 1.5;

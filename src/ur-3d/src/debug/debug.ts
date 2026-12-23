@@ -18,6 +18,8 @@ export interface DebugApi {
   hold(a: Action, down: boolean): void;
   look(yawDeg: number, pitchDeg: number): void;
   state(): Record<string, unknown>;
+  /** Draw a frame and count it: everything in it (shadow maps, post passes), and the view of the scene alone. */
+  measure(): { calls: number; tris: number; viewCalls: number; viewTris: number; programs: number; geometries: number; textures: number };
   errors: string[];
 }
 
@@ -43,6 +45,18 @@ export class DebugSystem implements System {
       press: (a, steps = 2) => { game.input.setVirtual(a, true); game.stepManually(steps); game.input.setVirtual(a, false); game.stepManually(1); },
       hold: (a, down) => game.input.setVirtual(a, down),
       look: (yawDeg, pitchDeg) => game.input.addVirtualLook((yawDeg * Math.PI) / 180, (pitchDeg * Math.PI) / 180),
+      measure: () => {
+        const r = game.renderer, info = r.info, auto = info.autoReset, shadows = r.shadowMap.autoUpdate, need = r.shadowMap.needsUpdate;
+        info.autoReset = false; info.reset();
+        api.render();
+        const { calls, triangles } = info.render;
+        info.reset();
+        r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false;
+        r.render(game.scene, game.camera);
+        const view = { viewCalls: info.render.calls, viewTris: info.render.triangles };
+        r.shadowMap.autoUpdate = shadows; r.shadowMap.needsUpdate = need; info.autoReset = auto;
+        return { calls, tris: triangles, ...view, programs: info.programs?.length ?? 0, geometries: info.memory.geometries, textures: info.memory.textures };
+      },
       state: () => ({
         tick: game.tick, hour: game.clock.hour, day: game.clock.day,
         player: {

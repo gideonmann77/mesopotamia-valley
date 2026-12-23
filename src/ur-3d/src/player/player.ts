@@ -2,6 +2,7 @@ import {
   Layer, type CharacterBody, type ColliderTag, type Game, type MoveResult, type PlayerApi, type PlayerMode,
   type Surface, type System, type Vec3,
 } from '../core/api';
+import { PlayerBody } from './body';
 import { CameraRig } from './camera';
 import { Hands } from './hands';
 import { Interact } from './interact';
@@ -34,7 +35,11 @@ export class Player implements System, PlayerApi {
   yaw = 0;
   pitch = 0;
   health = 100;
-  stamina = 1;
+  /** His own breath; while he rides, the beast's is what counts and what is shown. */
+  private breath = 1;
+  get stamina() { return this.mountWind ?? this.breath; }
+  set stamina(v: number) { this.breath = v; }
+  get mountWind(): number | undefined { return this._mode === 'riding' ? this.game.animals.wind : undefined; }
   grounded = false;
   crouching = false;
   sprinting = false;
@@ -50,6 +55,7 @@ export class Player implements System, PlayerApi {
   private mover!: Mover;
   private rig = new CameraRig();
   private hands!: Hands;
+  private figure!: PlayerBody;
   private interact!: Interact;
   private _mode: PlayerMode = 'foot';
   private vel: Vec3 = { x: 0, y: 0, z: 0 };
@@ -98,12 +104,13 @@ export class Player implements System, PlayerApi {
     this.yaw = s.yaw;
     this.interact = new Interact(game);
     this.hands = new Hands(game);
+    this.figure = new PlayerBody(game);
     this.hands.build(game.camera);
     game.player = this;
     game.interact = this.interact;
     this.teleport(s, s.yaw);
     game.save.register('player',
-      () => ({ p: this.safeSpot(), yaw: this.yaw, pitch: this.pitch, health: this.health, stamina: this.stamina }),
+      () => ({ p: this.safeSpot(), yaw: this.yaw, pitch: this.pitch, health: this.health, stamina: this.breath }),
       (d) => {
         this.leaveVehicle();
         this._mode = 'foot';
@@ -266,10 +273,26 @@ export class Player implements System, PlayerApi {
       if (dt === DT || n >= 5 || this.acc < -1e-4 || this.acc > DT * 1.5) this.acc = n >= 5 || dt === DT ? 0 : clamp(this.acc, 0, DT);
       if (dt !== DT) alpha = clamp(this.acc / DT, 0, 1);
     }
+    this.hands.mark(this.game.camera);
     this.rig.render(this.game, this.game.camera, alpha, this.yaw + this.sway(0.31, 0.030), this.pitch + this.sway(0.47, 0.018), dt, this.position.y);
+    this.drawFigure(dt);
     const hidden = this.rig.thirdPerson || this._mode === 'boating' || this._mode === 'riding' || FROZEN.has(this._mode);
     const reaching = !!this.script && this.script.kind !== 'vault' || this._mode === 'climbing' || this._mode === 'ladder' || this._mode === 'swimming';
-    this.hands.draw(dt, hidden ? 'hidden' : reaching ? 'reach' : this.sprinting ? 'run' : 'rest', this.stride, Math.hypot(this.vel.x, this.vel.z), !!this.game.props.held);
+    this.hands.draw(dt, hidden ? 'hidden' : reaching ? 'reach' : this.sprinting ? 'run' : 'rest', this.stride, Math.hypot(this.vel.x, this.vel.z));
+  }
+
+  /** The man himself, for the camera behind him. */
+  private drawFigure(dt: number) {
+    const m = this._mode, v = this.vel, speed = Math.hypot(v.x, v.z), g = this.game;
+    const show = this.rig.thirdPerson && m !== 'cutscene';
+    if (show || g.tick > 30) this.figure.make();
+    let at: Vec3 = this.rig.feet, turn: number | null = speed > 0.6 ? Math.atan2(-v.x, -v.z) : null;
+    if (m === 'riding') { const a = g.animals.all?.find((q) => q.id === this.mount); if (a) at = a.position; turn = this.vehicle.yaw; }
+    else if (m === 'boating') turn = this.vehicle.yaw;
+    else if (m === 'climbing' || m === 'ladder') turn = Math.atan2(this.wall.nx, this.wall.nz);
+    else if (this.script) { const s = this.script, dx = s.to.x - s.from.x, dz = s.to.z - s.from.z; if (Math.hypot(dx, dz) > 0.05) turn = Math.atan2(-dx, -dz) + (s.kind === 'descend' ? Math.PI : 0); }
+    const mo = this.motion;
+    this.figure.draw(dt, show, at, { mode: m, motion: mo.kind, speed, up: v.y, grounded: this.grounded || this.airTime < 0.12, crouching: this.crouching, sprinting: this.sprinting, holding: g.props.held?.kind ?? null, way: this.vehicle.speed }, mo.t, this.yaw, turn);
   }
 
   /** Beer: the view wanders a little. */
@@ -826,15 +849,15 @@ export class Player implements System, PlayerApi {
 
   private stepStamina(dt: number) {
     const moving = Math.hypot(this.vel.x, this.vel.z) > 0.5;
-    if (this._mode === 'climbing') { this.stamina -= dt / T.climbStamina; this.restT = 0; }
-    else if (this.sprinting && this._mode === 'foot' && !this.exhausted && !this.script) { this.stamina -= dt / T.sprintStamina; this.restT = 0; }
+    if (this._mode === 'climbing') { this.breath -= dt / T.climbStamina; this.restT = 0; }
+    else if (this.sprinting && this._mode === 'foot' && !this.exhausted && !this.script) { this.breath -= dt / T.sprintStamina; this.restT = 0; }
     else if (!this.script) {
       this.restT += dt;
-      if (this.restT > 0.35) this.stamina += (dt / T.refill) * (moving ? 0.6 : 1) * (this.exhausted && this.sprinting ? 0.4 : 1);
+      if (this.restT > 0.35) this.breath += (dt / T.refill) * (moving ? 0.6 : 1) * (this.exhausted && this.sprinting ? 0.4 : 1);
     }
-    this.stamina = clamp(this.stamina, 0, 1);
-    if (this.stamina <= 0) this.exhausted = true;
-    else if (this.stamina > T.exhaustedUntil) this.exhausted = false;
+    this.breath = clamp(this.breath, 0, 1);
+    if (this.breath <= 0) this.exhausted = true;
+    else if (this.breath > T.exhaustedUntil) this.exhausted = false;
   }
 
   private onTerrain(f: Vec3) { return f.y < this.game.city.heightAt(f.x, f.z) + 0.6; }

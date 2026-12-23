@@ -196,7 +196,12 @@ class Dyn implements DynamicBody {
   setKinematic(k: boolean) {
     this.body.setBodyType(k ? RAPIER.RigidBodyType.KinematicPositionBased : RAPIER.RigidBodyType.Dynamic, true);
     // Carried things must not push the player around.
-    this.col.setCollisionGroups(k ? groups(Layer.Prop, 0) : groups(Layer.Prop, Layer.World | Layer.Prop | Layer.Player));
+    this.regroup();
+  }
+  private blocks = true;
+  setBlocksPlayer(b: boolean) { if (b !== this.blocks) { this.blocks = b; this.regroup(); } }
+  private regroup() {
+    this.col.setCollisionGroups(this.body.isKinematic() ? groups(Layer.Prop, 0) : groups(Layer.Prop, Layer.World | Layer.Prop | (this.blocks ? Layer.Player : 0)));
   }
   remove() { this.phys.dropDynamic(this); }
 }

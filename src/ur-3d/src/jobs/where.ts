@@ -30,6 +30,13 @@ export function door(g: Game, place: string, k = 0): Vec3 {
   return spot(g.city, h ?? g.city.plan.start, k);
 }
 
+/** In front of a building's door. */
+export function front(g: Game, b: Building, k = 0): Vec3 {
+  const d = b.doors[0];
+  return spot(g.city, d ? { x: d.x + Math.cos(d.facing) * 1.2, z: d.z - Math.sin(d.facing) * 1.2 } : b, k);
+}
+export const named = (city: CityApi, name: RegExp): Building | null => city.plan.buildings.find((b) => name.test(b.name ?? '')) ?? null;
+
 const world = (b: Building, ox: number, oz: number): Vec2 => ({
   x: b.x + ox * Math.cos(b.rot) + oz * Math.sin(b.rot), z: b.z - ox * Math.sin(b.rot) + oz * Math.cos(b.rot),
 });
@@ -100,7 +107,16 @@ export function breach(city: CityApi, near: Vec2): { inside: Vec3; outside: Vec3
  * ends `min`–`max` metres on, with a neighbour's court at its foot if there is one.
  */
 export interface RoofRun { points: Vec3[]; leaps: number; end: Building | null }
-export function roofRun(city: CityApi, from: Vec3, min = 35, max = 75): RoofRun | null {
+/** What stands on a roof at a point: its height and whether it is a parapet; null where nothing is built yet. */
+export type Probe = (x: number, z: number, roof: number) => { y: number; parapet: boolean } | null;
+export function probe(g: Game): Probe {
+  return (x, z, roof) => {
+    const h = g.physics.raycast?.({ x, y: roof + 2.4, z }, { x: 0, y: -1, z: 0 }, 9, 1);
+    if (!h || h.tag?.part === undefined) return null;
+    return { y: h.point.y, parapet: h.tag.part === 'parapet' };
+  };
+}
+export function roofRun(city: CityApi, from: Vec3, min = 35, max = 75, look?: Probe): RoofRun | null {
   const R = max + 6, W = 2 * R + 1, start = city.buildingAt(from.x, from.z);
   const ys = new Float32Array(W * W).fill(NaN), at = (i: number, j: number) => ({ x: from.x + (i - R), z: from.z + (j - R) });
   const roof = (i: number, j: number): number => {
@@ -110,6 +126,8 @@ export function roofRun(city: CityApi, from: Vec3, min = 35, max = 75): RoofRun 
       const { x, z } = at(i, j), b = city.buildingAt(x, z), y = city.topAt(x, z);
       const B = b >= 0 ? city.plan.buildings[b]! : null;
       ys[k] = B && !B.ruined && B.access !== 'sacred' && y > B.baseY + 2 ? y : -Infinity;
+      // Not over a stair-well, nor through a drying-rack.
+      if (look && ys[k]! > -Infinity && (i !== R || j !== R)) for (const [ex, ez] of [[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]] as const) { const h = look(x + ex, z + ez, y); if (h && !h.parapet && Math.abs(h.y - y) > 0.45 && city.buildingAt(x + ex, z + ez) === b) { ys[k] = -Infinity; break; } }
     }
     return ys[k]!;
   };
@@ -162,6 +180,24 @@ export function roofRun(city: CityApi, from: Vec3, min = 35, max = 75): RoofRun 
     if (!a || !b) return true;
     return Math.abs((q.x - a.x) - (b.x - q.x)) > 0.01 || Math.abs((q.z - a.z) - (b.z - q.z)) > 0.01 || Math.abs(q.y - a.y) > 0.01 || Math.abs(b.y - q.y) > 0.01;
   });
+  if (look) hurdle(points, look);
   const e = points[points.length - 1]!, end = city.plan.buildings[city.buildingAt(e.x, e.z)] ?? null;
   return { points, leaps: leap[best]!, end };
+}
+
+/** Put a hop into a way over the roofs wherever a parapet crosses it. */
+function hurdle(points: Vec3[], look: Probe) {
+  for (let i = points.length - 1; i > 0; i--) {
+    const a = points[i - 1]!, b = points[i]!, l = flat(a, b), add: Vec3[] = [];
+    let last = -9;
+    for (let d = 0.2; d < l; d += 0.12) {
+      const t = d / l, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, y = a.y + (b.y - a.y) * t, h = look(x, z, y);
+      if (!h?.parapet || h.y < y + 0.15 || d - last < 1) continue;
+      const from = Math.max(-0.7, last + 0.95 - d); last = d;
+      const p = (dd: number, yy: number) => { const q = Math.min(1, Math.max(0, (d + dd) / l)); return { x: a.x + (b.x - a.x) * q, z: a.z + (b.z - a.z) * q, y: yy }; };
+      add.push(p(from, a.y), p(0.14, h.y), p(0.95, b.y));
+    }
+    points.splice(i, 0, ...add);
+  }
+  for (let i = points.length - 1; i > 0; i--) if (far3(points[i]!, points[i - 1]!) < 0.12) points.splice(i, 1);
 }

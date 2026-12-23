@@ -1,7 +1,7 @@
 import type { JobDef } from '../types';
 import type { Run } from '../run';
 import { chase, escape, press, scene, take } from '../steps';
-import { along, court, lengthOf, roofRun, spot, way } from '../where';
+import { along, court, lengthOf, probe, roofRun, spot, way, yawTo } from '../where';
 
 const HOUSE = 'place.family_house', SHOP = 'place.cook_shop';
 const home = (c: Run) => c.game.city.plan.buildings[c.game.city.plan.home]!;
@@ -9,7 +9,7 @@ const home = (c: Run) => c.game.city.plan.buildings[c.game.city.plan.home]!;
 /** The boy's way over the roofs, worked out once and kept; by the lanes if this city has no roofs to run. */
 function flight(c: Run) {
   if (!c.vars.flight) {
-    const g = c.game, s = g.city.plan.start, r = roofRun(g.city, s);
+    const g = c.game, s = g.city.plan.start, r = roofRun(g.city, s, 35, 75, probe(g));
     const p = r?.points ?? way(g.city, c.door(HOUSE), spot(g.city, { x: s.x + 60, z: s.z }));
     c.vars.flight = p; c.vars.end = r?.end?.id ?? null;
   }
@@ -25,7 +25,7 @@ export const opening: JobDef = {
   cast: {
     amat: { person: 'person.amat_ninsun', at: (c) => court(c.game, home(c), 0.6, 0.3), fixed: true },
     door: { person: 'person.amat_ninsun', at: (c) => c.door(HOUSE) },
-    boy: { person: 'person.pirhum', at: (c) => along(flight(c), Math.min(5, lengthOf(flight(c)) / 4)), fixed: true, speed: 4.6 },
+    boy: { foe: true, person: 'person.pirhum', at: (c) => along(flight(c), Math.min(9, lengthOf(flight(c)) / 4)), fixed: true, speed: 6 },
     man: { name: 'An old neighbour', role: 'townsperson', looks: { sex: 'm', age: 'old', beard: 'long' }, at: (c) => court(c.game, neighbour(c), 0.9, 0.9), fixed: true },
     cook: { person: 'person.ummi_tabat', at: (c) => c.door(SHOP) },
   },
@@ -33,14 +33,14 @@ export const opening: JobDef = {
   steps: {
     wake: scene({
       objective: 'Look round — the mouse. Walk — W A S D', checkpoint: true, marker: 'boy',
-      enter: (c) => { c.actor('boy'); },
+      enter: (c) => { const b = c.actor('boy'); if (b) { c.game.player.yaw = yawTo(c.me, b.position); c.fix('boy', () => along(flight(c), Math.min(9, lengthOf(flight(c)) / 4)), yawTo(b.position, c.me)); } },
       say: [['amat', '!Little master! Are you awake?'], ['amat', '!That boy is on the roof! He has your mother\'s copper bowl!'], ['boy', '!You were asleep! It is mine now!']],
       codex: ['codex.city_oval'], next: 'roofs',
     }),
     roofs: chase({
-      who: 'boy', objective: 'After him! Run — hold Shift. Jump — Space', prompt: 'Catch hold of him',
+      who: 'boy', objective: (c) => ((c.at('boy')?.y ?? 0) - c.me.y > 2 ? 'Back up after him — jump at a wall or take a ladder, Space' : 'After him! Run — hold Shift. Jump — Space'), prompt: 'Catch hold of him',
       path: (c) => { const f = flight(c), n = c.actor('boy')!, k = f.findIndex((q) => Math.hypot(q.x - f[0]!.x, q.z - f[0]!.z) > Math.hypot(n.position.x - f[0]!.x, n.position.z - f[0]!.z) + 0.3); return f.slice(Math.max(0, k)); },
-      speed: 4.7, burst: 5.9, waits: 15, jeers: ['!Is that how they run in the north?', '!Grandfather! This way!', '!Mind the gap, merchant!'],
+      speed: 5.7, burst: 7, waits: 15, jeers: ['!Is that how they run in the north?', '!Grandfather! This way!', '!Mind the gap, merchant!'],
       caught: 'dropped', away: 'tossed', timeout: 240, late: 'tossed',
     }),
     dropped: take({

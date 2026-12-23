@@ -24,8 +24,8 @@ export interface BodyView {
   lean: number;
 }
 
-interface Pose { x: number; y: number; z: number; pitch: number; roll: number; fov: number }
-const pose = (): Pose => ({ x: 0, y: 0, z: 0, pitch: 0, roll: 0, fov: 0 });
+interface Pose { /** Height of the feet. */ feet: number; x: number; y: number; z: number; pitch: number; roll: number; fov: number }
+const pose = (): Pose => ({ feet: 0, x: 0, y: 0, z: 0, pitch: 0, roll: 0, fov: 0 });
 
 /**
  * The camera (docs/v2/play.md §2 "Feel"). Everything that moves is computed in fixed
@@ -46,6 +46,8 @@ export class CameraRig {
   private lean = 0;
   private dist: number = T.tpDistance;
   thirdPerson = false;
+  /** Where the feet are drawn, between the steps and eased over kerbs as the view is. */
+  readonly feet: Vec3 = { x: 0, y: 0, z: 0 };
 
   /** A landing or a blow: pushes the view down by a spring. */
   kick(v: number) { this.dipV -= v; }
@@ -82,7 +84,7 @@ export class CameraRig {
 
   private side = 0;
   private compute(feet: Vec3, bobY: number, side: number) {
-    this.b.x = feet.x; this.b.z = feet.z;
+    this.b.x = feet.x; this.b.z = feet.z; this.b.feet = feet.y + this.stepOff;
     this.side = side * 0.016;
     this.b.y = feet.y + lerp(this.eyeH, 0.32, this.collapse) + this.stepOff + this.dip + bobY;
   }
@@ -91,6 +93,7 @@ export class CameraRig {
   render(game: Game, cam: THREE.PerspectiveCamera, alpha: number, yaw: number, pitch: number, dt: number, feetY: number) {
     const { a, b } = this;
     let x = lerp(a.x, b.x, alpha), y = lerp(a.y, b.y, alpha), z = lerp(a.z, b.z, alpha);
+    this.feet.x = x; this.feet.y = lerp(a.feet, b.feet, alpha); this.feet.z = z;
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     x += cy * this.side; z -= sy * this.side;
     // Smoothing must not lift the eye through a ceiling.
