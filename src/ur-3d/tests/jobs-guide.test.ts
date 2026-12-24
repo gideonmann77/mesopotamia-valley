@@ -28,5 +28,10 @@ describe('a lead for a free man', () => {
     f.run(50); expect(f.told.length).toBeGreaterThan(n); expect(f.way()!.id).not.toBe(first); expect(f.told.at(-1)).toMatch(/is looking for|wants/);
     f.sys.start('job.oil_jar'); expect(f.way()).toBeNull(); const m = f.told.length; f.run(1); void m; expect(f.way()).toBeNull();
   });
+  it('waits while he is talking with somebody', () => {
+    const f = free(true), talk: any = { state: { with: 7 } }; f.w.raw.system = (n: string) => (n === 'talk' ? talk : null);
+    f.run(20); expect(f.way()).toBeNull(); expect(f.told).toEqual([]);
+    talk.state.with = null; f.run(6); expect(f.way()?.kind).toBe('giver');
+  });
   it('waits while the watch is after him', () => { const f = free(); f.w.raw.heat.level = 2; f.run(20); expect(f.way()).toBeNull(); });
 });

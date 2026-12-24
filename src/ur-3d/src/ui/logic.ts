@@ -95,8 +95,7 @@ export class SubtitleQueue {
   push(speaker: string, text: string, seconds: number, now: number) {
     const same = this.lines.find((l) => l.speaker === speaker && l.text === text);
     if (same) { same.until = Math.max(same.until, now + seconds); return; }
-    this.lines.push({ key: this.next++, speaker, text, until: now + seconds });
-    while (this.lines.length > this.max) this.lines.shift();
+    this.lines = [...this.lines, { key: this.next++, speaker, text, until: now + seconds }].slice(-this.max);
   }
   /** The lines to show now, oldest first. Returns the same array until something changes. */
   at(now: number): readonly SubLine[] {

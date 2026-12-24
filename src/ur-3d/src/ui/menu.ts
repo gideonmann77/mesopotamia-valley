@@ -6,7 +6,7 @@ import { h, rule } from './dom';
 const CONTROLS: [string, string, string][] = [
   ['W A S D', 'left stick', 'Move'], ['Mouse', 'right stick', 'Look'], ['Shift', 'L3', 'Sprint'],
   ['Space', 'A', 'Jump; at a wall or ledge, climb and vault'], ['C', 'B', 'Crouch; while sprinting, slide'],
-  ['E', 'X', 'Use: take, talk, accept, mount, board, open, sleep'], ['Left mouse', 'RT', 'Strike'],
+  ['E', 'X', 'Use: take, talk, accept, mount, board, open, sleep'], ['T', '', 'Talk, when E would do something else'], ['B', '', 'Writings: what you have read and thought'], ['Left mouse', 'RT', 'Strike'],
   ['Right mouse', 'LT', 'Throw what you hold; empty-handed, shove'], ['G', 'RB', 'Put down'],
   ['Q', 'LB', 'Whistle: your donkey comes, people look'], ['V', 'Y', 'First or third person'],
   ['M', 'Back', 'Map'], ['Tab', '', 'Journal: jobs, people, codex, purse'], ['Esc', 'Start', 'Pause'],

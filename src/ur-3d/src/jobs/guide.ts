@@ -33,6 +33,8 @@ export class Guide {
     if (g.heat.level > 0 || g.ui.modal || !['foot', 'riding'].includes(g.player.mode)) return;
     if ((this.left -= dt) > 0) return;
     this.left = RETRY;
+    // Nobody breaks into a conversation (src/talk, when it is there): `with` is an id, which may be 0.
+    if ((g.system?.('talk') as { state?: { with?: number | null } } | null | undefined)?.state?.with != null) return;
     const open = this.open().map((o) => ({ ...o, d: flat(o.at(), me) })).sort((a, b) => a.d - b.d), pick = open.find((o) => o.def.id !== this.last) ?? open[0];
     if (!pick) return;
     // Beside the man himself: he will speak for himself.

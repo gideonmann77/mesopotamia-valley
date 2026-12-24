@@ -36,6 +36,7 @@ npm run preview      # serves dist/ on port 5181
 | Space | jump, climb, vault | G | put down |
 | C | crouch; at a sprint, slide | Q | whistle |
 | E | take, talk, ride, board, open | V | first or third person |
+| T | talk, when E would do something else | B | writings |
 | M | map | Tab, J | journal, with things to do |
 | Esc, P | pause | F3 | frame rate, tier, resolution, costs |
 

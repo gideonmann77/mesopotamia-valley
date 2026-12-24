@@ -98,6 +98,12 @@ describe('subtitles', () => {
     for (const t of ['one', 'two', 'three', 'four']) q.push('A', t, 5, 0);
     expect(q.at(0).map((l) => l.text)).toEqual(['two', 'three', 'four']);
   });
+  it('hands out a new array for a new line, so that a fourth is drawn at once', () => {
+    const q = new SubtitleQueue();
+    for (const t of ['one', 'two', 'three']) q.push('A', t, 5, 0);
+    const seen = q.at(0); expect(q.at(1)).toBe(seen);
+    q.push('A', 'four', 5, 1); expect(q.at(1)).not.toBe(seen); expect(seen.map((l) => l.text)).toEqual(['one', 'two', 'three']);
+  });
   it('expires lines on their own time; repeating a line refreshes it', () => {
     const q = new SubtitleQueue();
     q.push('A', 'short', 2, 0); q.push('B', 'long', 6, 0);
