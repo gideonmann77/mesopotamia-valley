@@ -74,7 +74,7 @@ describe('blame', () => {
   }, 60000);
   it('is not kept against one who strikes a burglar', async () => {
     const w = await start('burglar'); let hit = false;
-    play(w, 40, () => { const n = w.npcs.all.find((q) => (q as any).name === 'a burglar'); if (n && !hit && w.street.scene!.t > 2) { hit = true; w.npcs.strike(n.id, 10, { x: 1, y: 0, z: 0 }); expect(w.g.heat.points).toBeGreaterThan(0); } });
+    play(w, 40, () => { const n = w.npcs.all.find((q) => (q as any).name === 'a burglar'); if (n && !hit && w.street.scene!.t > 2) { hit = true; w.npcs.strike(n.id, 10, { x: 1, y: 0, z: 0 }); expect(w.g.heat.points).toBe(0); } });
     expect(hit).toBe(true); expect(w.g.heat.points).toBe(0);
   }, 60000);
 });

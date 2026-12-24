@@ -35,6 +35,14 @@ describe('points and levels (play.md §5)', () => {
   });
 });
 
+describe('one incident', () => {
+  it('only climbs while they still search for him; the clock alone brings it down', () => {
+    const m = new HeatMeter(); m.add(15); expect(m.level).toBe(1);
+    m.add(-15); expect(m.level).toBe(1); m.add(12); expect(m.level).toBe(1); m.add(5); m.add(-20); expect(m.level).toBe(1);
+    run(m, 35 + 31); expect(m.level).toBe(0);
+  });
+});
+
 describe('holding and cooling', () => {
   it('holds for as long as he is seen', () => {
     const m = new HeatMeter(); m.add(30);

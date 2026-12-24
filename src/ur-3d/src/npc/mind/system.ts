@@ -40,7 +40,9 @@ export interface NpcOptions {
   placeholder?: number;
 }
 
-interface PlayerView extends Vec3 { vx: number; vz: number; speed: number; high: boolean; away: boolean }
+interface PlayerView extends Vec3 { vx: number; vz: number; speed: number; high: boolean; away: boolean;
+  /** Whom he is in talk with, and where that one stands: nobody walks through between them. */
+  with: NpcId | null; wx: number; wz: number }
 interface Chat { a: Agent; b: Agent; at: number; step: number; until: number }
 
 export class NpcSystem implements System, NpcApi {
@@ -55,7 +57,7 @@ export class NpcSystem implements System, NpcApi {
   bodies: Bodies | null = null;
   rand: () => number = () => 0.5;
   /** The player as the people see him, refreshed each step. */
-  readonly pl: PlayerView = { x: 0, y: 0, z: 0, vx: 0, vz: 0, speed: 0, high: false, away: false };
+  readonly pl: PlayerView = { x: 0, y: 0, z: 0, vx: 0, vz: 0, speed: 0, high: false, away: false, with: null, wx: 0, wz: 0 };
   /** Where a chaser stood when one last had the player in sight. */
   readonly sighting = { t: -1e9, by: 0, x: 0, z: 0, at: { x: 0, y: 0, z: 0 } };
   readonly goal: Vec3 = { x: 0, y: 0, z: 0 };
@@ -661,6 +663,9 @@ export class NpcSystem implements System, NpcApi {
     const p = this.game.player.position, v = this.game.player.velocity, q = this.pl, c = this.game.city;
     q.x = p.x; q.y = p.y; q.z = p.z; q.vx = v.x; q.vz = v.z; q.speed = Math.hypot(v.x, v.z);
     q.away = this.playerHeld();
+    q.with = (this.game.system?.('talk') as { state?: { with?: NpcId | null } } | null | undefined)?.state?.with ?? null;
+    const w = q.with === null ? null : this.ids.get(q.with);
+    if (w) { q.wx = w.position.x; q.wz = w.position.z; } else q.with = null;
     // On a roof or a wall, not merely on a quay or a stair.
     q.high = p.y - c.heightAt(p.x, p.z) > 1.5 && !c.walkable(p.x, p.z);
   }

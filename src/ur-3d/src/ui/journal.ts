@@ -15,14 +15,14 @@ export class Journal {
   private tab: Tab = 'jobs';
   private entry: string | null = null;
 
-  constructor(private game: Game, private met: Map<string, Met>, private close: () => void, private todo: () => HTMLElement) {
+  constructor(private game: Game, private met: Map<string, Met>, private unread: Set<string>, private close: () => void, private todo: () => HTMLElement) {
     this.el.append(h('div', 'tablet', h('header', '', this.nav, h('div', 'hintkey', h('kbd', '', 'Tab'), ' put it away')), this.body));
   }
 
   show(tab: Tab = this.tab) {
     this.tab = tab;
     this.nav.replaceChildren(...TABS.map(([id, name]) => {
-      const b = h('button', id === tab ? 'on' : '', name);
+      const b = h('button', id === tab ? 'on' : '', name, id === 'codex' && this.unread.size ? h('i', 'unread') : null);
       b.addEventListener('click', () => this.show(id));
       return b;
     }));
@@ -69,17 +69,19 @@ export class Journal {
   }
 
   private codex(): HTMLElement[] {
-    const found = this.game.codex.found, total = this.game.codex.total;
-    if (!found.length) return this.empty('Nothing learned yet', 'What you see done, overhear and find out the hard way is kept here.');
-    const cur = found.find((e) => e.id === this.entry) ?? found[found.length - 1]!;
-    this.entry = cur.id;
+    const found = this.game.codex.found, total = this.game.codex.total, about = this.game.codex.about ?? [];
+    if (!found.length && !about.length) return this.empty('Nothing learned yet', 'What you see done, overhear and find out the hard way is kept here.');
+    // Opened afresh, it opens at what is new.
+    const cur = [...found, ...about].find((e) => e.id === this.entry) ?? found[found.length - 1] ?? about[0]!;
+    this.entry = cur.id; this.unread.delete(cur.id);
     const topics = new Map<string, CodexEntry[]>();
     for (const e of found) { const l = topics.get(e.topic); if (l) l.push(e); else topics.set(e.topic, [e]); }
     const list = h('div', 'list', h('p', 'count', `${found.length} of ${total}`));
+    if (about.length) topics.set('about', [...about]);
     for (const [topic, es] of topics) {
-      list.append(h('h4', '', prettyId(topic)));
+      list.append(h('h4', '', topic === 'about' ? 'About the game' : prettyId(topic)));
       for (const e of es) {
-        const b = h('button', e === cur ? 'on' : '', markSvg(e.mark), h('span', '', e.title));
+        const b = h('button', e === cur ? 'on' : '', markSvg(e.mark), h('span', '', e.title), this.unread.has(e.id) ? h('i', 'unread') : null);
         b.addEventListener('click', () => {
           this.entry = e.id; const at = list.scrollTop;
           this.show(); this.body.querySelector('.list')!.scrollTop = at;

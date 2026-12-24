@@ -882,6 +882,8 @@ export interface HeatApi {
   /** Raise directly (jobs, cheats). */
   add(points: number, why: string): void;
   clear(): void;
+  /** A blow or a shove at this man is no crime (a thief in the act, one of a gang) until this is taken back. */
+  fair?(npc: NpcId, on: boolean): void;
   /** Pay off the watchman in reach: true if accepted. */
   bribe(): boolean;
   /** At level 3 and above the gate-keepers will not let the player through. */
@@ -966,6 +968,8 @@ export interface CodexApi {
   readonly found: readonly CodexEntry[];
   readonly total: number;
   entry(id: string): CodexEntry | null;
+  /** Notes on the game itself (evidence marks, calendar, prices): in the journal from the start, never found, not in `total`. */
+  readonly about?: readonly CodexEntry[];
   /** v1 person ids the player has met (they have spoken near him). */
   readonly met?: ReadonlySet<string>;
   /** Put in an entry that is not version 1's (the lost things he finds), already found. Idempotent; no notice; not counted in `total`. */

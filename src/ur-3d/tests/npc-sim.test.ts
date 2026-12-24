@@ -281,12 +281,32 @@ describe('noise', () => {
 });
 
 describe('being hit', () => {
+  it('does not walk between the player and the one he talks with', async () => {
+    for (const x of [-7, 7]) {
+      const w = await world(), t = w.sys.spawn({ role: 'porter', position: { x: 0, y: 0, z: -2.2 }, scripted: true, pinned: true });
+      const n = w.sys.spawn({ role: 'porter', position: { x, y: 0, z: -1.1 }, scripted: true, pinned: true });
+      put(w.game, 0, 0); (w.game as any).system = (k: string) => (k === 'talk' ? { state: { with: t.id } } : null);
+      w.sys.order(t.id, { kind: 'stay', face: Math.PI }); w.sys.order(n.id, { kind: 'goto', to: { x: -x, y: 0, z: -1.1 } });
+      let through = 0, near = 9; w.step(60 * 20, () => { const p = n.position; if (Math.abs(p.x) < 0.4 && p.z < -0.3 && p.z > t.position.z + 0.3) through++; near = Math.min(near, Math.hypot(p.x, p.z)); });
+      expect(through).toBe(0); expect(near).toBeGreaterThan(0.75); expect(Math.sign(n.position.x)).toBe(-Math.sign(x));
+    }
+  });
+  it('gets up angry when the player has put him in the dust, and his house remembers it', async () => {
+    const w = await world(), of = (h: number) => w.sys.list.filter((q) => q.homeKnown && q.homeId === h), a = w.sys.list.find((q) => q.homeKnown && q.homeId >= 0 && !q.guard && of(q.homeId).length > 1)!;
+    expect(a, 'somebody with a family').toBeTruthy();
+    const kin = of(a.homeId).filter((q) => q !== a), before = kin.map((q) => q.regard);
+    a.indoors = false; a.onRoof = false; a.position.x = 0; a.position.z = -2; put(w.game, 0, 0); w.step(30);
+    for (let i = 0; i < 4 && a.react?.kind !== 'down'; i++) { w.npcs.strike(a.id, 34, { x: 0, y: 0, z: -1 }); w.step(1); }
+    expect(a.react?.kind).toBe('down');
+    kin.forEach((q, i) => expect(q.regard).toBeLessThanOrEqual(before[i]! - 20)); expect(a.regard).toBeLessThan(-30);
+    let angry = false; w.step(60 * 18, () => { if (a.react?.kind === 'angry') angry = true; }); expect(angry).toBe(true);
+  });
   it('walks round a player who stands in his road, and says so when he cannot', async () => {
     for (const off of [0, 0.2, -0.35]) {
       const w = await world(), n = w.sys.spawn({ role: 'porter', position: { x: off, y: 0, z: -9 }, scripted: true, pinned: true });
       put(w.game, 0, 0); w.sys.order(n.id, { kind: 'goto', to: { x: off, y: 0, z: 9 } });
       let near = 9; w.step(60 * 22, () => { near = Math.min(near, Math.hypot(n.position.x, n.position.z)); });
-      expect(near, `${off}`).toBeGreaterThanOrEqual(0.6); expect(n.position.z, `${off}`).toBeGreaterThan(6);
+      expect(near, `${off}`).toBeGreaterThanOrEqual(0.7); expect(n.position.z, `${off}`).toBeGreaterThan(6);
     }
     // A gap no wider than one man, and the player in it.
     const w = await world(), was = w.game.city.walkable; w.game.city.walkable = (x, z) => was(x, z) && (Math.abs(z) > 1.5 || Math.abs(x) < 0.5);

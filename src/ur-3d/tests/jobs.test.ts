@@ -85,8 +85,9 @@ describe('steps', () => {
   it('a blow at a man the job sets on him is not a crime; at another it is', () => {
     at0 = at(3); const cast = { x: { ...man.x, foe: true }, y: man.x };
     only(beat({ foes: ['x', 'y'], next: OK, lost: NO }), cast); run(0.2);
-    const hit = (i: number) => { w.raw.heat.add(15); w.npcs.shove(w.people[i].id); run(0.1); return w.raw.heat.points; };
-    expect(hit(0)).toBe(0); expect(hit(1)).toBe(15);
+    const id = (i: number) => w.people[i].id;
+    expect([...w.raw.heat.foes]).toEqual([id(0)]);
+    sys.abandon(); expect(w.raw.heat.foes.size).toBe(0);
   });
   it('escort: they come out, and take him if nobody stops them', () => {
     const c = theCity(), a = c.place('place.great_gate')!.anchor, b = c.place('place.masons_yard')!.anchor; let taken: any;

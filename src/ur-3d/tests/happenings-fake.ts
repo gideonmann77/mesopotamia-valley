@@ -22,8 +22,8 @@ export async function world(city: CityApi, at: { x: number; z: number }, hour = 
   };
   g.interact = { add: (i: Interactable) => uses.set(i.id, i), remove: (id: string) => uses.delete(id), current: null };
   g.wallet = { grains: 500, items: new Map(), add(n: number) { this.grains += n; }, pay(n: number) { if (this.grains < n) return false; this.grains -= n; return true; }, format: (n: number) => `${n} grains`, give(k: string, q: number) { this.items.set(k, (this.items.get(k) ?? 0) + q); }, take: () => true, has: () => true };
-  g.heat = { level: 0, points: 0, add(n: number) { this.points = Math.max(0, this.points + n); }, clear() { this.points = 0; } };
-  g.events.on('crime', (e: any) => { g.heat.points += e.kind === 'assault' ? 15 : 4; });
+  g.heat = { level: 0, points: 0, add(n: number) { this.points = Math.max(0, this.points + n); }, clear() { this.points = 0; }, foes: new Set<number>(), fair(n: number, on: boolean) { if (on) this.foes.add(n); else this.foes.delete(n); } };
+  g.events.on('crime', (e: any) => { if (g.heat.foes.has(e.victim)) return; g.heat.points += e.kind === 'assault' ? 15 : 4; });
   g.jobs = { active: null, all: [] };
   g.content = { ...g.content, calendar: calendar as unknown as CalendarData, codex, people };
   g.codex = { discover: (id: string) => { if (!found.includes(id)) found.push(id); }, entry: (id: string) => (codex as unknown as CodexEntry[]).find((e) => e.id === id) ?? null };

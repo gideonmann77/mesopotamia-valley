@@ -78,12 +78,9 @@ export class Run {
   private marks = new Map<string, string>();
   private off: (() => void)[] = [];
   private tick = 0;
-  /** Heat before the last blow at a foe, to be put back. */
-  private calm: number; private fair = false;
 
   constructor(readonly game: Game, readonly def: JobDef, private leavers: Leavers) {
     this.speech = new Speech((w, t) => this.say(w, t));
-    this.calm = game.heat.points ?? 0;
     const name = (id: number) => { for (const [k, a] of this.actors) if (a.id === id) return k; return null; };
     this.off.push(
       game.events.on('npc-down', (e) => { const n = name(e.npc); if (n) this.down.add(n); }),
@@ -92,7 +89,9 @@ export class Run {
     );
   }
 
-  private blow(name: string) { this.hit.add(name); if (this.def.cast[name]?.foe) this.fair = true; }
+  private blow(name: string) { this.hit.add(name); }
+  /** May he be laid hands on without the watch minding? A `foe` is, from his entrance on, until this says otherwise. */
+  fair(name: string, on: boolean) { const a = this.actors.get(name); if (a) this.game.heat.fair?.(a.id, on); }
 
   // ── places ──
   get me(): Vec3 { return this.game.player.position; }
@@ -134,6 +133,7 @@ export class Run {
     }
     if (!n) return null;
     this.actors.set(name, { id: n.id, borrowed, order: { kind: 'default' }, fixed: null, fixedAt: null, goal: null, seenAt: { ...n.position }, still: 0 });
+    if (m.foe) this.fair(name, true);
     if (m.speed) this.pace(name, m.speed);
     this.order(name, { kind: 'stay', at: m.fixed ? undefined : at, anim: m.anim });
     if (m.fixed) this.fix(name, () => m.at(this));
@@ -158,7 +158,7 @@ export class Run {
   dismiss(name: string, to?: Vec3) {
     const a = this.actors.get(name);
     if (!a) return;
-    this.actors.delete(name);
+    this.fair(name, false); this.actors.delete(name);
     const n = this.game.npcs.get(a.id) as (Npc & { speed?: number }) | null;
     if (!n) return;
     if (a.borrowed) { n.speed = undefined; this.game.npcs.order(a.id, { kind: 'default' }); return; }
@@ -218,9 +218,7 @@ export class Run {
   fixedUpdate(dt: number) {
     this.tick++; this.t += dt; this.total += dt;
     this.speech.step(dt);
-    const g = this.game, heat = g.heat.points ?? 0;
-    if (this.fair && heat > this.calm) { if (this.calm < 1) g.heat.clear(); else g.heat.add(this.calm - heat, 'a fair fight'); }
-    this.fair = false; this.calm = g.heat.points ?? 0;
+    const g = this.game;
     for (const [, a] of this.actors) {
       const n = g.npcs.get(a.id);
       if (!n) continue;

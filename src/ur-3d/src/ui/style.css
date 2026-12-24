@@ -267,6 +267,7 @@
 .codex .count { padding-left: .6em; color: #5e4024; } #ui .codex .list h4 { margin: 1.1em 0 .2em; padding-left: .6em; }
 #ui .codex .list button { display: flex; gap: .6em; align-items: center; width: 100%; padding: .22em .6em .28em; border-radius: .3em; line-height: 1.22; }
 #ui .codex .list button:hover { background: rgb(74 44 22 / .1); } #ui .codex .list button.on { background: rgb(74 44 22 / .2); }
+#ui .unread { display: inline-block; flex: none; width: .5em; height: .5em; margin-left: .35em; border-radius: 50%; background: #b3421f; vertical-align: .35em; }
 .codex article { overflow: auto; padding: 1.7em 2.8em 2em 2.4em; scrollbar-width: thin; scrollbar-color: rgb(74 44 22 / .5) transparent; }
 #ui .codex article > p { font: 1.14em/1.52 "Gentium Plus", Georgia, serif; margin-bottom: .7em; max-width: 36em; }
 .codex .rule { color: #7a4a22; margin: .7em 0 1em; width: 12em; justify-content: start; } .codex .rule::before { display: none; }

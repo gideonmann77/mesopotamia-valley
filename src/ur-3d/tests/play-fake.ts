@@ -6,7 +6,9 @@ export function fakeGame() {
   const events = createEventBus();
   const saved = new Map<string, { save: () => unknown; load: (d: any) => void }>();
   const player = {
-    position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, mode: 'foot', grounded: true, boat: null, mount: null,
+    position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, mode: 'foot', grounded: true, boat: null, mount: null, yaw: 0,
+    get eye() { return { x: this.position.x, y: this.position.y + 1.6, z: this.position.z }; },
+    forward() { return { x: -Math.sin(this.yaw), y: 0, z: -Math.cos(this.yaw) }; },
   };
   const city = {
     plan: { buildings: [] as any[], landmarks: [] as any[], anchors: [] as any[], districts: [] as any[], home: 0 },

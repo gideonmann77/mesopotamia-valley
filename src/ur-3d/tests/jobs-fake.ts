@@ -68,7 +68,7 @@ export function jobsGame(opts: { blind?: boolean; people?: boolean; beasts?: boo
     interact: { add: (i: any) => uses.set(i.id, i), remove: (id: string) => uses.delete(id) },
     ui: { subtitle: (_: string, t: string) => subs.push(t), toast() {}, banner: (...a: string[]) => banners.push(a), objective: (t: string | null) => { line = t; }, addMarker: (m: any) => markers.set(m.id, m), removeMarker: (id: string) => markers.delete(id), fade: async (_: number, f?: () => void) => { f?.(); } },
     clock: { hour: 8, day: 1, skipTo(h: number) { if (h < this.hour) this.day++; this.hour = h; } },
-    heat: { level: 0, points: 0, record: [], add(p: number) { this.points += p; this.level = this.points >= 10 ? 1 : 0; }, clear() { this.points = 0; this.level = 0; } },
+    heat: { level: 0, points: 0, record: [], add(p: number) { this.points += p; this.level = this.points >= 10 ? 1 : 0; }, clear() { this.points = 0; this.level = 0; }, foes: new Set<number>(), fair(n: number, on: boolean) { if (on) this.foes.add(n); else this.foes.delete(n); } },
     wallet: { grains: 5760, add(n: number) { this.grains += n; }, pay(n: number) { if (n > this.grains) return false; this.grains -= n; return true; }, format: (n: number) => `${n} gr`, give(id: string, n: number) { items[id] = (items[id] ?? 0) + n; }, take(id: string, n: number) { if (!items[id]) return false; items[id]! -= n; return true; }, has: (id: string) => !!items[id] },
     codex: { discover: (id: string) => codex.push(id), entry: () => null }, audio: { play() {} },
     save: { register: (k: string, save: any, load: any) => saved.set(k, { save, load }) },

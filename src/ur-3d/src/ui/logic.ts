@@ -251,3 +251,14 @@ export function quantity(n: number, unit?: string): string {
   return `${q} ${unit}${n !== 1 && (unit === 'mina' || unit === 'shekel') ? 's' : ''}`;
 }
 export function metres(d: number): string { return d >= 1000 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d)} m`; }
+
+/** Something that may be told only so often. */
+export class Spaced {
+  private last = -Infinity;
+  constructor(private gap: number) {}
+  /** True, and the wait begins again, if the last was long enough ago (or the clock was set back). */
+  due(now: number): boolean {
+    if (now >= this.last && now - this.last < this.gap) return false;
+    this.last = now; return true;
+  }
+}

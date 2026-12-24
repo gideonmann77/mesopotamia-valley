@@ -56,6 +56,8 @@ export const VICTIM: Partial<Record<CrimeKind, string[]>> = {
 };
 export const NOTICED = ['Where is my... Who took it? Šarrāqum!', 'It was here. It was right here!'];
 export const SHOVED = ['Watch it!', 'Oaf!', 'Are you blind?', 'By Nanna, my elbow!'];
+/** Up again after he was put in the dust. */
+export const GOT_UP = ['I know your face! I know your father\'s DOOR!', 'My whole house will hear of this! Tonight!', 'You are home one day, and you hit people?', 'Go on, run! I know where you sleep!'];
 export const FIGHT_BACK = ['You want a fight? Here!', 'Come here, then!', 'I will crack your seal for you!'];
 export const RUN_AWAY = ['Help! Help me!', 'Leave me be!', 'Neighbours! Neighbours!'];
 export const DODGE = ['Hey! Slow down!', 'Mind the jars!', 'Imērka kīl! Hold your donkey, man!', 'The river is the other way!', 'Where is the fire?'];

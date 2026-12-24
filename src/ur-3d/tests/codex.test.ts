@@ -34,49 +34,58 @@ describe('codex', () => {
     run(c, 1);
     expect(found()).toEqual([]);
     game.events.emit('place-entered', { place: 'place.h' });
-    run(c, 1);
     expect(found()).toEqual(['codex.house']);
-    run(c, 8);
+    run(c, 50);
+    expect(found()).toEqual(['codex.house']);
+    run(c, 15);
     expect(found()).toEqual(['codex.house', 'codex.vault']);
     game.events.emit('district-entered', { district: 'rampart', previous: null });
     run(c, 8);
     expect(c.has('codex.wall')).toBe(true);
   });
-  it('meets a person when he speaks within 6 m', () => {
-    const { c, game, people, found } = boot([entry('codex.m', { kind: 'meet', ref: 'person.x' })]);
-    people.push({ id: 5, person: 'person.x', role: 'priest', state: 'idle', position: { x: 9, y: 0, z: 0 } });
+  it('meets a person when he is told something to his face, not by passing his door', () => {
+    const { c, game, player, people, found } = boot([entry('codex.m', { kind: 'meet', ref: 'person.x' })]);
+    people.push({ id: 5, person: 'person.x', role: 'priest', state: 'idle', position: { x: 0, y: 0, z: -9 } });
     game.events.emit('npc-spoke', { npc: 5, text: 'far' });
-    run(c, 1);
-    expect(found()).toEqual([]);
-    people[0].position.x = 4;
-    game.events.emit('npc-spoke', { npc: 5, text: 'near' });
-    run(c, 1);
-    expect(found()).toEqual(['codex.m']);
+    expect([...c.met]).toEqual([]);
+    people[0].position.z = -4; player.yaw = Math.PI;
+    game.events.emit('npc-spoke', { npc: 5, text: 'behind him' });
     expect([...c.met]).toEqual(['person.x']);
+    player.yaw = 0; player.velocity.z = -5;
+    game.events.emit('npc-spoke', { npc: 5, text: 'running by' });
+    expect(found()).toEqual([]);
+    player.velocity.z = 0;
+    game.events.emit('npc-spoke', { npc: 5, text: 'near' });
+    expect(found()).toEqual(['codex.m']);
   });
-  it('sees a thing only after four seconds near it', () => {
-    const { c, city, player, found } = boot([entry('codex.well', { kind: 'see', ref: 'anchor:well' })]);
-    city.plan.anchors.push({ kind: 'well', x: 20, y: 0, z: 0 });
+  it('sees a thing only by looking at it for two seconds, near and in the clear', () => {
+    const { c, city, player, raw, found } = boot([entry('codex.well', { kind: 'see', ref: 'anchor:well' })]);
+    city.plan.anchors.push({ kind: 'well', x: 0, y: 0, z: -20 });
     run(c, 6);
+    player.position.z = -12; player.yaw = Math.PI / 2;
+    run(c, 30); // beside it, looking down the lane
+    player.yaw = 0; run(c, 1.4); player.yaw = 1; run(c, 1); player.yaw = 0; run(c, 1.4);
     expect(found()).toEqual([]);
-    player.position.x = 10;
-    run(c, 3);
-    player.position.x = 0;
-    run(c, 1);
-    player.position.x = 10;
-    run(c, 3);
+    player.yaw = 1; run(c, 1);
+    raw.physics = { raycast: () => ({ distance: 2 }) };
+    player.yaw = 0; run(c, 6); // through a wall
     expect(found()).toEqual([]);
-    run(c, 1.6);
+    raw.physics = { raycast: () => null };
+    run(c, 2.6);
     expect(found()).toEqual(['codex.well']);
   });
-  it('sees people by name and by trade, and overhears at a place', () => {
-    const { c, city, people, found } = boot([
+  it('sees people by name and by trade, and overhears at a place where he stops to listen', () => {
+    const { c, city, game, player, people, found } = boot([
       entry('codex.p', { kind: 'see', ref: 'person.x' }), entry('codex.r', { kind: 'see', ref: 'role:porter' }), entry('codex.o', { kind: 'overhear', ref: 'place.t' }),
     ]);
-    people.push({ id: 1, person: 'person.x', role: 'porter', state: 'talking', position: { x: 3, y: 0, z: 0 } });
-    city.place = (id: string) => (id === 'place.t' ? { building: { x: 5, z: 0, hx: 3, hz: 3, rot: 0 }, door: null, anchor: { x: 5, y: 0, z: 0 } } : null);
+    people.push({ id: 1, person: 'person.x', role: 'porter', state: 'talking', position: { x: 0, y: 0, z: -3 } });
+    city.place = (id: string) => (id === 'place.t' ? { building: { x: 5, z: 0, hx: 3, hz: 3, rot: 0, baseY: 0 }, door: null, anchor: { x: 5, y: 0, z: 0 } } : null);
     run(c, 30);
-    expect(found().sort()).toEqual(['codex.o', 'codex.p', 'codex.r']);
+    expect(found().sort()).toEqual(['codex.p', 'codex.r']);
+    player.velocity.z = -4; game.events.emit('npc-spoke', { npc: 1, text: 'passing' });
+    expect(c.has('codex.o')).toBe(false);
+    player.velocity.z = 0; game.events.emit('npc-spoke', { npc: 1, text: 'news' });
+    expect(c.has('codex.o')).toBe(true);
   });
   it('finds by doing: buying is silver out and goods in, selling the reverse', () => {
     const { c, game, found } = boot([
@@ -95,19 +104,25 @@ describe('codex', () => {
     run(c, 10);
     expect(c.has('codex.sell')).toBe(true);
   });
-  it('lets what he already knows come one at a time', () => {
-    const { c, game, found } = boot([1, 2, 3].map((n) => entry(`codex.k${n}`, { kind: 'start', ref: 'passing' })));
-    run(c, 20);
+  it('lets what everybody knows come up in talk, once a noon and once an evening', () => {
+    const { c, game, raw, people, found } = boot([1, 2, 3].map((n) => entry(`codex.k${n}`, { kind: 'start', ref: 'passing' })));
+    people.push({ id: 1, role: 'porter', state: 'talking', position: { x: 0, y: 0, z: -2 } });
+    let to: number | null = null; raw.system = (n: string) => (n === 'talk' ? { state: { with: to } } : null);
+    const word = () => { game.events.emit('npc-spoke', { npc: 1, text: 'so they say' }); run(c, 70); };
+    word(); game.events.emit('hour', { hour: 12, day: 1 }); word();
     expect(found()).toEqual([]);
-    game.events.emit('hour', { hour: 12, day: 1 });
-    run(c, 20);
+    to = 1; word(); word();
     expect(found()).toEqual(['codex.k1']);
-    game.events.emit('hour', { hour: 13, day: 1 });
-    run(c, 20);
-    expect(found().length).toBe(1);
-    game.events.emit('hour', { hour: 18, day: 1 });
-    run(c, 20);
+    game.events.emit('hour', { hour: 18, day: 1 }); word(); word();
     expect(found()).toEqual(['codex.k1', 'codex.k2']);
+  });
+  it('keeps notes on the game itself in the journal from the start, and never finds them', () => {
+    const { c, game, found } = boot([{ ...entry('codex.evidence_marks', { kind: 'start', ref: 'dawn' }), topic: 'record' }, entry('codex.prices_averages', { kind: 'start', ref: 'purchase' }), entry('codex.a')]);
+    expect(c.about.map((e) => e.id)).toEqual(['codex.evidence_marks', 'codex.prices_averages']);
+    game.events.emit('hour', { hour: 6, day: 1 });
+    game.events.emit('silver-changed', { grains: 5, delta: -5, why: 'dates' }); game.events.emit('item-changed', { item: 'good.dates', qty: 1, delta: 1 });
+    c.discover('codex.evidence_marks'); run(c, 130);
+    expect(found()).toEqual([]); expect(c.total).toBe(1); expect(c.entry('codex.evidence_marks')).not.toBeNull();
   });
   it('knows a roof that is not his own', () => {
     const { c, city, player } = boot([entry('codex.any', { kind: 'start', ref: 'roof' }), entry('codex.other', { kind: 'do', ref: 'roof_other' })]);
@@ -121,14 +136,19 @@ describe('codex', () => {
     run(c, 10);
     expect(c.has('codex.other')).toBe(true);
   });
-  it('falls back to the district when the city has no such place', () => {
-    const { c, city, game, found } = boot([entry('codex.lost', { kind: 'enter_place', ref: 'place.gone' }), entry('codex.lost2', { kind: 'see', ref: 'place.gone' })],
+  it('lets the people of the district tell of a place the city lacks', () => {
+    const { c, city, raw, people, game, found } = boot([entry('codex.lost', { kind: 'enter_place', ref: 'place.gone' }), entry('codex.lost2', { kind: 'see', ref: 'place.gone' })],
       { place: () => ({ id: 'place.gone', district: 'karum' }) });
-    city.plan.districts.push({ id: 'karum' });
+    city.plan.districts.push({ id: 'karum' }); city.districtAt = () => 'karum';
+    people.push({ id: 1, role: 'porter', state: 'talking', position: { x: 0, y: 0, z: -2 } });
+    raw.system = (n: string) => (n === 'talk' ? { state: { with: 1 } } : null);
     run(c, 1);
-    game.events.emit('district-entered', { district: 'karum', previous: null });
-    run(c, 20);
-    expect(found().sort()).toEqual(['codex.lost', 'codex.lost2']);
+    game.events.emit('district-entered', { district: 'karum', previous: null }); run(c, 200);
+    expect(found()).toEqual([]);
+    game.events.emit('npc-spoke', { npc: 1, text: 'a' }); game.events.emit('npc-spoke', { npc: 1, text: 'b' });
+    expect(found()).toEqual(['codex.lost']);
+    run(c, 61); game.events.emit('npc-spoke', { npc: 1, text: 'c' });
+    expect(found()).toEqual(['codex.lost', 'codex.lost2']);
   });
   it('saves found, met and waiting entries', () => {
     const list = [entry('codex.a', { kind: 'enter_place', ref: 'place.h' }), entry('codex.b', { kind: 'enter_place', ref: 'place.h' })];
@@ -140,7 +160,7 @@ describe('codex', () => {
     b.saved.get('codex')!.load(data);
     expect(b.c.has('codex.a')).toBe(true);
     expect(b.found()).toEqual([]);
-    run(b.c, 10);
+    run(b.c, 65);
     expect(b.found()).toEqual(['codex.b']);
   });
 });

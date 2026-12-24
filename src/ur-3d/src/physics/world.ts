@@ -36,6 +36,10 @@ export class Physics implements PhysicsApi, System {
   constructor() {
     this.world = new RAPIER.World({ x: 0, y: -9.81 * 1.6, z: 0 });
     this.world.timestep = 1 / 60;
+    // After every step Rapier's JavaScript side looks through all colliders, one call into the wasm and one lookup each,
+    // for the pieces of torn soft bodies. There are no soft bodies here and 14 000 colliders: nine tenths of the step.
+    // What is made and removed through `World` is entered and struck off at once, without this.
+    (this.world as unknown as { mapNewSoftBodies(): void }).mapNewSoftBodies = () => {};
     this.controller = this.world.createCharacterController(0.02);
     this.controller.setUp({ x: 0, y: 1, z: 0 });
     this.controller.setMaxSlopeClimbAngle((50 * Math.PI) / 180);

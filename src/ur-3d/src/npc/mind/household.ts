@@ -41,6 +41,12 @@ export class Households {
 
   residents(building: number): Agent[] { return this.s.list.filter((a) => a.homeId === building); }
 
+  /** One of them was beaten to the ground: everybody under that roof is told by supper, and remembers it. */
+  wronged(a: Agent) {
+    if (a.homeId < 0 || !a.homeKnown) return;
+    for (const b of this.residents(a.homeId)) if (b !== a) b.regard = Math.max(-100, b.regard - 25);
+  }
+
   /** Four times a second. */
   tick() {
     const s = this.s, pl = s.pl, c = s.game.city, i = c.buildingAt(pl.x, pl.z), b = c.plan.buildings[i];

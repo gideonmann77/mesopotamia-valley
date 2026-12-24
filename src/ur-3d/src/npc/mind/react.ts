@@ -52,6 +52,11 @@ export function tickReact(s: NpcSystem, a: Agent, dt: number): boolean {
     endReact(s, a);
     const then = a.after;
     a.after = null;
+    if (then === 'grudge') {
+      if (a.scripted || a.chase || a.order.kind === 'fight' || a.d2 > 400) return false;
+      s.bark(a, L.GOT_UP, 3, true); setReact(s, a, 'angry', 3.5, s.pl.x, s.pl.z);
+      return true;
+    }
     if (then && !a.scripted && a.order.kind === 'default') {
       if (then === 'fight') { s.bark(a, L.FIGHT_BACK, 3, true); beginOrder(s, a, { kind: 'fight', target: 'player' }); }
       else if (then === 'panic') { s.bark(a, L.RUN_AWAY, 3, true); setReact(s, a, 'panic', 9, s.pl.x, s.pl.z); }
@@ -163,10 +168,11 @@ export function struck(s: NpcSystem, a: Agent, damage: number, dir: Vec3, by: 'p
   if (by === 'player') a.regard = Math.max(-100, a.regard - 15);
   s.game.events.emit('npc-struck', { npc: a.id, by, damage });
   if (a.health <= 0) {
-    a.after = null; a.falls = false;
+    a.after = by === 'player' && !a.guard ? 'grudge' : null; a.falls = false;
+    if (by === 'player') s.house.wronged(a);
     a.hurtDay = s.game.clock.day;
     if (a.chase || a.order.kind === 'fight') beginOrder(s, a, a.scripted ? { kind: 'stay' } : { kind: 'default' });
-    setReact(s, a, 'down', 20, a.position.x + dir.x, a.position.z + dir.z);
+    setReact(s, a, 'down', a.after ? 9 + a.rand() * 4 : 20, a.position.x + dir.x, a.position.z + dir.z);
     s.game.events.emit('npc-down', { npc: a.id });
     return;
   }

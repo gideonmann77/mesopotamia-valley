@@ -110,7 +110,7 @@ export class Agent implements Npc {
 
   // reactions
   react: React | null = null;
-  after: 'fight' | 'panic' | 'angry' | 'seeoff' | null = null;
+  after: 'fight' | 'panic' | 'angry' | 'seeoff' | 'grudge' | null = null;
   falls = false;
   reactedAt = -1e9;
   hurtDay = -1;

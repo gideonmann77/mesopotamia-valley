@@ -135,13 +135,13 @@ export function steer(s: NpcSystem, a: Agent, tx: number, tz: number, speed: num
   // The player: step aside when he walks at you, and never let him stand inside you.
   const pl = s.pl, ox = p.x - pl.x, oz = p.z - pl.z, q = Math.hypot(ox, oz);
   if (q < 2.4 && Math.abs(pl.y - p.y) < 1.4 && !pl.away) {
-    const after = !!a.chase || a.order.kind === 'fight', room = 0.85;
+    const after = !!a.chase || a.order.kind === 'fight', still = pl.speed <= 1.5, room = after || pl.with === a.id || !still ? 0.85 : pl.with !== null ? 1.5 : 1.05;
     if (q < room && q > 0.01) { const k = ((room - q) / room) * 5; wx += (ox / q) * k; wz += (oz / q) * k; }
-    if (pl.speed <= 1.5 && !after && speed > 0.2 && !(brake && d < q + 0.4)) { // he stands in the road: round him
+    if (still && !after && speed > 0.2 && !(brake && d < q + 0.4)) { // he stands in the road: round him
       const ahead = -(ox * dx + oz * dz);
       if (ahead > 0) {
         const cross = ox * -dz + oz * dx, w = Math.abs(cross) < 0.12 ? a.slide : Math.sign(cross); // which side of him the line passes
-        if (Math.abs(cross) < 0.95) { const g = (0.95 - Math.abs(cross)) * speed * 1.7; wx += -dz * w * g; wz += dx * w * g; }
+        if (Math.abs(cross) < room + 0.1) { const g = (room + 0.1 - Math.abs(cross)) * speed * 1.7; wx += -dz * w * g; wz += dx * w * g; }
         if (q < 1.5 && ahead > 0.5 * q && Math.hypot(a.vx, a.vz) < 0.5) {
           a.blockT += dt;
           if (a.blockT > 0.7) { s.bark(a, L.IN_THE_WAY, 2, false, 6); if (a.blockT > 1.6) { a.blockT = 0.7; a.slide = -a.slide; } }
@@ -161,19 +161,35 @@ export function steer(s: NpcSystem, a: Agent, tx: number, tz: number, speed: num
     }
   }
 
+  // Two in talk: behind one or the other, never through between them.
+  const talk = pl.with !== null && pl.with !== a.id && !a.chase && a.order.kind !== 'fight' && q < 6 && Math.abs(pl.y - p.y) < 1.4;
+  const gap = talk ? between(pl, p.x, p.z) : 9, was = { x: p.x, z: p.z };
+  if (gap < 1.1) {
+    const lx = pl.wx - pl.x, lz = pl.wz - pl.z, l = Math.hypot(lx, lz) || 1, side = (ox * -lz + oz * lx) / l;
+    const g = ((1.1 - gap) / 1.1) * 4 * (Math.abs(side) < 0.02 ? a.slide : Math.sign(side));
+    wx += (-lz / l) * g; wz += (lx / l) * g;
+  }
+
   const k = Math.min(1, 9 * dt);
   a.vx += (wx - a.vx) * k; a.vz += (wz - a.vz) * k;
   const v = Math.hypot(a.vx, a.vz);
   if (v > 0.03) tryMove(s, a, a.vx * dt, a.vz * dt);
+  if (talk) { const now = between(pl, p.x, p.z); if (now < 0.6 && now < gap) { p.x = was.x; p.z = was.z; a.vx = a.vz = 0; } }
   // Whatever pushed him, he does not walk into the player's face.
   if (q < 1.2 && !pl.away && Math.abs(pl.y - p.y) < 1.4) {
     const nx = p.x - pl.x, nz = p.z - pl.z, l = Math.hypot(nx, nz);
-    const arm = a.chase || a.order.kind === 'fight' ? 0.72 : 0.62, r = Math.min(q, arm); // at arm's length, when it is him he is after
+    const arm = a.chase || a.order.kind === 'fight' ? 0.72 : 0.78, r = Math.min(q, arm); // at arm's length, when it is him he is after
     if (l < arm && l < q && l > 0.01) { const x = pl.x + (nx / l) * r, z = pl.z + (nz / l) * r; if (open(s, a, x, z)) { p.x = x; p.z = z; } else { p.x = pl.x + ox; p.z = pl.z + oz; } }
   }
   if (face !== undefined) turn(a, face, dt);
   else if (speed > 0.1 && v > 0.25) turn(a, yawTo(a.vx, a.vz), dt);
   settle(s, a, dt);
+}
+
+/** How far a point is from the line between the player and the one he talks with. */
+function between(pl: { x: number; z: number; wx: number; wz: number }, x: number, z: number): number {
+  const lx = pl.wx - pl.x, lz = pl.wz - pl.z, t = Math.max(0, Math.min(1, ((x - pl.x) * lx + (z - pl.z) * lz) / (lx * lx + lz * lz || 1)));
+  return Math.hypot(pl.x + lx * t - x, pl.z + lz * t - z);
 }
 
 export function stand(s: NpcSystem, a: Agent, dt: number, face?: number) {

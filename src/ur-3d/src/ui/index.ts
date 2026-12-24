@@ -1,7 +1,7 @@
 import './style.css';
 import type { Action, Game, Lead, Marker, System, UiApi } from '../core/api';
 import { todoList } from './todo';
-import { FogGrid, leadAt, dateLine, groupCrimes, moonName, phaseOf, prettyId, quantity, silverToast, type DayPhase } from './logic';
+import { Spaced, FogGrid, leadAt, dateLine, groupCrimes, moonName, phaseOf, prettyId, quantity, silverToast, type DayPhase } from './logic';
 import { clayTile, h, moonSvg } from './dom';
 import { Hud, type BannerSpec } from './hud';
 import { MapPanel } from './map';
@@ -16,6 +16,8 @@ const SEE = 60;                       // metres around the player that go onto t
 /** How near a happening must begin to be told of; how near the things to do are marked by themselves. */
 const NEWS = 120;
 const AUTO: Partial<Record<Lead['kind'], number>> = { happening: NEWS, tavern: 140, game: 90, race: 160 };
+/** At most one "Learned" in this many seconds. */
+const LESSON_GAP = 45;
 const PANEL_KEYS: Action[] = ['pause', 'map', 'journal'];
 const PHASE_WORD: Record<DayPhase, string> = { dawn: 'Dawn', noon: 'Noon', dusk: 'Dusk', night: 'Night' };
 
@@ -31,6 +33,8 @@ class UiSystem implements System, UiApi {
   private started = false;
   private fog!: FogGrid;
   private met = new Map<string, Met>();
+  /** Codex entries he has not opened yet, and when the last one was told. */
+  private unread = new Set<string>(); private lessons = new Spaced(LESSON_GAP);
   private visited = new Set<string>();
   /** Simulated seconds, and seconds that also run while paused. */
   private simT = 0; private t = 0;
@@ -56,12 +60,13 @@ class UiSystem implements System, UiApi {
     this.root.prepend(this.hud.el);
     this.root.append(this.hud.over);
     this.map = new MapPanel(game, () => this.fog, () => this.all, this.visited, () => this.todo(() => this.map.list()));
-    this.journal = new Journal(game, this.met, () => this.close(), () => this.todo(() => this.journal.show()));
+    this.journal = new Journal(game, this.met, this.unread, () => this.close(), () => this.todo(() => this.journal.show()));
     this.menu = new Menu(game, { resume: () => this.close(), begin: (c) => this.begin(c) });
     game.ui = this;
     this.phase = phaseOf(game.clock.hour);
 
-    game.save.register('ui', () => ({ fog: this.fog.save(), met: [...this.met], visited: [...this.visited], hinted: this.hinted }), (d) => {
+    game.save.register('ui', () => ({ fog: this.fog.save(), met: [...this.met], visited: [...this.visited], hinted: this.hinted, unread: [...this.unread] }), (d) => {
+      this.unread.clear(); for (const v of d?.unread ?? []) this.unread.add(v);
       this.hinted = !!d?.hinted; this.going = null; this.freeFor = 0;
       this.fog.load(d?.fog);
       this.met.clear(); for (const [k, v] of d?.met ?? []) this.met.set(k, v);
@@ -85,7 +90,10 @@ class UiSystem implements System, UiApi {
     events.on('discovered', (e) => {
       if (e.id.startsWith('person.')) this.meet(e.id, prettyId(e.id), '');
       const c = g.codex.entry(e.id);
-      if (c) this.hud.toast(c.title, 'codex', this.t, c.mark);
+      if (!c) return;
+      this.unread.add(e.id);
+      // One lesson at a time on the screen; the others wait in the journal under their dot.
+      if (this.lessons.due(this.simT)) this.hud.toast(c.title, 'codex', this.t, c.mark);
     });
     events.on('npc-spoke', (e) => {
       const n = g.npcs.get(e.npc);

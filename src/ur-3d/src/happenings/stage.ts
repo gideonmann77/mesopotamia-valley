@@ -122,10 +122,10 @@ export class Scene {
   private seen = 0; private gone = 0; private told = false;
   /** Who last knocked each of them about, the player or another. */
   private hands = new Map<NpcId, 'player' | NpcId>();
-  private hits = new Map<NpcId, 'shoved' | 'struck'>(); private foes = new Set<NpcId>(); private calm: number; private fair = false;
+  private hits = new Map<NpcId, 'shoved' | 'struck'>(); private foes = new Set<NpcId>();
 
   constructor(readonly g: Game, readonly def: Happening, readonly site: Site, private cast: Cast, private things: Things, seed: number) {
-    this.r = rng(seed); this.focus = site.at; this.calm = g.heat.points ?? 0;
+    this.r = rng(seed); this.focus = site.at;
     this.offs.push(
       g.events.on('npc-shoved', (e) => {
         if (this.folk.has(e.npc)) this.hands.set(e.npc, e.by);
@@ -138,11 +138,7 @@ export class Scene {
     this.script = def.play(this);
   }
   get me() { return this.g.player.position; }
-  private hit(id: NpcId, how: 'shoved' | 'struck') {
-    this.hits.set(id, how);
-    // A blow at a thief in the act is no crime: the heat it raised is put back at the next step, when the crime has been counted.
-    if (this.foes.has(id)) this.fair = true;
-  }
+  private hit(id: NpcId, how: 'shoved' | 'struck') { this.hits.set(id, how); }
 
   // ── the players ──
 
@@ -152,7 +148,7 @@ export class Scene {
     return n;
   }
   /** He may be knocked about without the watch minding. */
-  foe(n: Npc | null) { if (n) this.foes.add(n.id); }
+  foe(n: Npc | null) { if (n) { this.foes.add(n.id); this.g.heat.fair?.(n.id, true); } }
   /** Off his feet by his own fault (or that of `by`), not the player's. */
   topple(n: Npc | null, dir: Vec3, force: number, by: Npc | null = n) { if (n) this.g.npcs.shoveFrom?.(n.id, dir, force, (by ?? n).id); }
   /** Has the player laid hands on him since last asked? */
@@ -255,7 +251,6 @@ export class Scene {
   step(dt: number): boolean {
     if (this.outcome) return false;
     this.t += dt;
-    if (this.fair) { this.fair = false; const h = this.g.heat.points ?? 0; if (h > this.calm) { if (this.calm < 1) this.g.heat.clear(); else this.g.heat.add(this.calm - h, 'a fair fight'); } }
     const d = flat(this.focus, this.me), mind = d > LEFT;
     this.gone = mind ? this.gone + dt : 0;
     if (this.gone > 3) return this.finish('left');
@@ -272,7 +267,6 @@ export class Scene {
   }
   /** Three seconds of looking at it, and he knows something more. */
   private watch(dt: number, d: number): boolean {
-    this.calm = this.g.heat.points ?? 0;
     if (!this.told && this.g.tick % 12 === 0) {
       this.seen = d < 26 && inView(this.g, this.focus, 26, 0.72) ? this.seen + dt * 12 : this.seen;
       if (this.seen >= 3) { this.told = true; for (const id of this.def.codex) this.learn(id); }
@@ -287,6 +281,7 @@ export class Scene {
     try { this.script.return(); } catch { /* its own tidying failed; ours goes on */ }
     for (const u of this.uses) this.g.interact.remove(u);
     this.uses.clear();
+    for (const id of this.foes) this.g.heat.fair?.(id, false);
     for (const o of this.offs) o();
     for (const t of this.stuff) t.remove();
     for (const id of this.folk) this.cast.dismiss(id);

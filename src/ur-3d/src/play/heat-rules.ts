@@ -74,7 +74,9 @@ export class HeatMeter {
 
   /** Direct points; anything added means the cry has just been raised, so the search starts over. */
   add(points: number) {
-    this.points = Math.min(MAX_POINTS, Math.max(0, this.points + points));
+    // While they still search for him a matter may lose weight, but the level only climbs: it goes down by the clock (`update`), or is closed (`clear`).
+    const least = points < 0 && this.searching ? LEVEL_FLOOR[this.level]! : 0;
+    this.points = Math.min(MAX_POINTS, Math.max(least, this.points + points));
     this.restart();
   }
   witness(e: HeatRecord, points: number) { this.record.push(e); this.add(points); }

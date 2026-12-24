@@ -32,6 +32,7 @@ export class HeatSystem implements System, HeatApi {
   /** The chase now on: over when the level is back to 0. */
   private chase = { evaded: false, caller: null as NpcId | null, calledAt: 0, running: 0, nextCall: 0, cloak: 'none' as 'none' | 'ready' | 'worn' | 'spent' };
   private lastTrespass = -Infinity;
+  private foes = new Set<NpcId>();
   private quiet = 0;
   /** Who has a hand on him (set by the grapple); and while he stands before the judges. */
   seizing: NpcId | null = null;
@@ -43,7 +44,7 @@ export class HeatSystem implements System, HeatApi {
     this.game = game;
     this.dispatch = new Dispatch(game);
     game.heat = this;
-    game.save.register('heat', () => this.meter.toJSON(), (d) => { this.dispatch.standDown(); this.meter.fromJSON(d); this.changed(); });
+    game.save.register('heat', () => this.meter.toJSON(), (d) => { this.dispatch.standDown(); this.foes.clear(); this.meter.fromJSON(d); this.changed(); });
     game.events.on('crime-witnessed', (e) => this.onWitnessed(e));
     game.events.on('damage-paid', (e) => {
       if (this.meter.withdraw((r) => r.kind === 'damage' && r.victim === e.owner, (r) => pointsFor(r.offence ?? 'damage', r.value))) { this.changed(); game.ui.toast('Paid for: they let it go', 'good'); }
@@ -80,6 +81,8 @@ export class HeatSystem implements System, HeatApi {
   add(points: number, _why: string) { this.meter.add(points); this.sinceSeen = 0; this.lastSeen = { ...this.game.player.position }; this.changed(); }
   clear() { this.meter.clear(); this.changed(); this.dispatch.standDown(); }
 
+  fair(npc: NpcId, on: boolean) { if (on) this.foes.add(npc); else this.foes.delete(npc); }
+
   bribe(): boolean {
     const n = this.bribable(), g = this.game;
     if (!n || !g.wallet.pay(bribePrice(this.level), 'a gift to the watchman')) return false;
@@ -98,6 +101,8 @@ export class HeatSystem implements System, HeatApi {
   // ── events ──
   private onWitnessed(e: GameEvents['crime-witnessed']) {
     if (this.frozen || !byPlayer(e)) return;
+    // Never counted at all: counted and then forgiven, the marks on the screen would flash on and off.
+    if ((e.kind === 'assault' || e.kind === 'shove') && e.victim !== undefined && this.foes.has(e.victim)) return;
     const g = this.game, now = g.tick / 60;
     if (e.kind === 'evading') { if (this.chase.evaded) return; this.chase.evaded = true; }
     const b = g.city.plan.buildings[g.city.buildingAt(e.at.x, e.at.z)];
