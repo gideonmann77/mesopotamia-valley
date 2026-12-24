@@ -196,6 +196,15 @@ describe('in the city', () => {
     run(w.p, 10); expect(w.p.state.showing).toBeNull();
     w.g.system = () => ({ state: { with: null } }); run(w.p, 1); expect(w.p.state.showing).toBeTruthy();
   });
+  it('rues the squares when he leaves the board without his stake, and not when he has won', () => {
+    for (const won of [false, true]) {
+      const w = world(), at = w.g.player.position, heard: string[] = [];
+      w.events.emit('silver-changed', { grains: 90, delta: -10, why: 'staked on the squares' });
+      run(w.p, 3); if (won) w.events.emit('silver-changed', { grains: 110, delta: 20, why: 'won on the squares' });
+      w.put(at.x + 8, at.z); for (let i = 0; i < 200; i++) { run(w.p, 1); if (w.p.state.showing) heard.push(w.p.state.showing.trigger); }
+      expect(heard.includes('do:squares_lost')).toBe(!won);
+    }
+  });
   it('is silent when it is turned off', () => {
     const w = world(); w.g.settings.prose = 'off'; w.events.emit('district-entered', { district: 'karum', previous: null }); run(w.p, 60);
     expect(w.p.state.showing).toBeNull(); expect(w.p.book.found.size).toBe(0);

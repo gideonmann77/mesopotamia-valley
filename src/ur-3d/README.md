@@ -21,7 +21,7 @@ A build, for playing rather than changing:
 
 ```bash
 npm run build        # into dist/
-npm run preview      # serves dist/
+npm run preview      # serves dist/ on port 5181
 ```
 
 `npm run play:build` and `npm run play:serve` do the same on port 5190 and also keep a log of each session;

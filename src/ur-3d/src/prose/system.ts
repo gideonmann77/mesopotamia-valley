@@ -111,7 +111,7 @@ export class Prose implements System {
     ev.on('silver-changed', q((e) => {
       const d = WHY[e.why] ?? (e.why.startsWith('sold ') ? 'sell' : null);
       if (d) this.did(d);
-      if (e.why === 'staked on the squares') this.book.deeds.add('staked'); else if (e.why === 'won on the squares') this.book.deeds.delete('staked');
+      if (e.why === 'staked on the squares') { const p = this.g.player.position; this.staked = { x: p.x, z: p.z }; } else if (e.why === 'won on the squares') this.staked = null;
       if (e.grains >= RICH) { this.did('rich'); if (this.book.first('silver-told')) this.page('event:rich', 200); }
       if (e.grains < POOR && e.delta < 0) this.did('poor');
       if (e.why === 'robbed') quiet(4);
@@ -204,6 +204,8 @@ export class Prose implements System {
     };
   }
   private lastHealth = 100;
+  /** Where he put silver on the squares and has not yet won it back. Leaving the board without it is losing. */
+  private staked: { x: number; z: number } | null = null;
   /** In conversation (src/talk, if it is there): the glass belongs to the two of them. */
   private talking() { return (this.g.system?.<System & { state?: { with: unknown } }>('talk')?.state?.with ?? null) !== null; }
   private atHome() { return this.g.city.buildingAt(this.g.player.position.x, this.g.player.position.z) === this.g.city.plan.home; }
@@ -278,6 +280,7 @@ export class Prose implements System {
       this.did(b === c.plan.home ? 'roof' : 'roof_other');
       if (b !== c.plan.home) { this.roofs.add(b); if (this.roofs.size === 6) this.page('event:roofs', 90); }
     }
+    if (this.staked && flat(at, this.staked) > 4) { this.staked = null; this.did('squares_lost'); }
     if (this.book.pick('thought', 'do:donkey_own') && g.animals?.all?.some((a) => a.mine)) this.did('donkey_own');
     if (this.stage.waiting('thought') || !this.stage.ready('thought', this.t)) return;
     const seen = this.sees();

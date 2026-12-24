@@ -4,7 +4,7 @@
 .prose > * { transition: opacity .45s ease, transform .45s cubic-bezier(.2, .8, .3, 1); }
 
 /* what he thinks: low, quiet, slanting; clear of the captions below it */
-.p-thought { position: absolute; left: 50%; bottom: calc(6.5% + 6.2em); width: max-content; max-width: min(35em, 76vw); transform: translate(-50%, .4em); padding: .3em 2.6em .4em; text-align: center; text-wrap: balance; opacity: 0;
+.p-thought { position: absolute; left: 50%; bottom: calc(6.5% + 2.2em); width: max-content; max-width: min(35em, 76vw); transform: translate(-50%, .4em); padding: .3em 2.6em .4em; text-align: center; text-wrap: balance; opacity: 0;
   font: italic 1.24em/1.36 "Gentium Plus", Georgia, serif; text-shadow: var(--edge);
   background: linear-gradient(90deg, transparent, rgb(21 16 12 / .7) 12%, rgb(21 16 12 / .7) 88%, transparent); }
 .p-thought.on { opacity: 1; transform: translate(-50%, 0); }
