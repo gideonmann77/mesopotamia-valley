@@ -1,5 +1,5 @@
 // Jobs playtest (docs/v2/play.md §7): drives the real game in headless Chromium.
-//   node tools/playtest-jobs.mjs [--url http://localhost:5180/] [--shots] [--only opening,offer,carry,start,play,ride,scenes] [--skip a,b]
+//   node tools/playtest-jobs.mjs [--url http://localhost:5180/] [--shots] [--only opening,offer,carry,start,play,ride,leads,reload,scenes] [--skip a,b]
 // The opening and the oil jar are played by real input (look, walk, sprint, jump, E); the other jobs
 // by the jobs module's own autopilot, which teleports between goals and acts there.
 // Exit code 0 only if every check passes.
@@ -28,6 +28,11 @@ async function boot(params) {
   await page.waitForFunction(() => (window.__ur && window.__ur.ready) || window.__bootError, null, { timeout: 300000 });
   const bad = await page.evaluate(() => window.__bootError ? String(window.__bootError) : null);
   if (bad) throw new Error('boot: ' + bad);
+  await tools(page);
+  return page;
+}
+/** The scripted player's hands and feet, put into the page. */
+async function tools(page) {
   await page.evaluate(() => {
     const u = window.__ur, g = u.game, J = window.__urJobs, KEYS = ['forward', 'back', 'left', 'right', 'sprint', 'jump', 'crouch', 'use'];
     const T = (window.T = {
@@ -99,7 +104,6 @@ async function boot(params) {
     for (const t of ['job-started', 'job-step', 'job-completed', 'job-failed']) g.events.on(t, (e) => T.log.push(`${t} ${e.job} ${e.step ?? e.reason ?? ''}`.trim()));
     const say = g.ui.subtitle.bind(g.ui); g.ui.subtitle = (w, t, s) => { T.subs.push(`${w}: ${t}`); return say(w, t, s); };
   });
-  return page;
 }
 const shot = async (page, name) => {
   if (!shots) return;
@@ -108,7 +112,7 @@ const shot = async (page, name) => {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `shots/jobs/${name}.png` });
 };
-const ownErrors = (page) => page.errors.filter((e) => /jobs/i.test(e));
+const ownErrors = (page) => page.errors.filter((e) => /jobs|\/ui\//i.test(e));
 
 if (want('opening')) {
   const page = await boot({ opening: '1' }), ev = (f, a) => page.evaluate(f, a);
@@ -278,6 +282,54 @@ if (want('ride')) {
   r = await lap(18000);
   check('the race is ridden to the finish and won', r.step === 'won' && r.mount !== null, r); await shot(page, 'race-won');
   await ev(() => { __ur.game.jobs.abandon(); __ur.step(60); });
+}
+if (want('leads')) {
+  // "Where was the action happening? How do I find it?": a fresh game, the opening skipped, and nothing done but wait.
+  const page = await boot({ opening: '1' }), ev = (f, a) => page.evaluate(f, a);
+  await ev(() => { __ur.step(60); __ur.game.jobs.abandon(); });
+  let r = await ev(() => { let n = 0; const u = __ur.game.ui; while (!u.heading && n < 1800) { __ur.step(10); n += 10; } __ur.step(30); return { secs: n / 60, heading: u.heading?.title, note: u.heading?.note, subs: T.subs.slice(-2), tip: u.hud.snapshot().tip }; });
+  check('the keys are told once', !!r.tip, r.tip);
+  check('skipping the opening leaves one clear lead', !!r.heading && r.secs < 20, r);
+  await ev(() => { const l = __ur.game.ui.heading, p = typeof l.at === 'function' ? l.at() : l.at; T.face(p, 1); __ur.step(20); });
+  await shot(page, 'leads-compass');
+  for (const [key, name] of [['map', 'map'], ['journal', 'journal']]) {
+    await ev((k) => { __ur.press(k); __ur.step(2); }, key); await page.waitForTimeout(400);
+    r = await page.evaluate(() => [...document.querySelectorAll('.todo button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\n+/g, ' | ')));
+    check(`things to do on the ${name}: at least three`, r.length >= 3, r);
+    await shot(page, `leads-${name}`);
+    if (name === 'map') {
+      const was = await ev(() => __ur.game.ui.heading?.id);
+      await page.locator('.todo button:not(:disabled):not(.on)').first().click();
+      const now = await ev(() => __ur.game.ui.heading?.id); check('picking one sets the compass to it', !!now && now !== was, { was, now });
+    }
+    await ev((k) => { __ur.press(k); __ur.step(2); }, key); await page.waitForTimeout(200);
+  }
+  check('no errors from the leads', ownErrors(page).length === 0, ownErrors(page).slice(0, 4));
+  await page.close();
+}
+if (want('reload')) {
+  // Saved in the middle of a job, the page loaded again, and the job goes on.
+  const page = await boot({}), ev = (f, a) => page.evaluate(f, a);
+  for (const [id, exits] of [['job.oil_jar', ['next']], ['job.seized_runaway', ['next']]]) {
+    const before = await ev(([j, outs]) => {
+      __ur.time(9, 3); __ur.step(60); if (!__urJobs.start(j)) return { started: false };
+      for (const o of outs) { const s = __urJobs.step(); for (let i = 0; i < 9000 && __urJobs.step() === s; i++) { __urJobs.autopilot(o); __ur.step(1); } }
+      __ur.step(60); const n = T.now(); __ur.game.save.saveNow(); return { ...n, held: __ur.game.props.held?.name, at: T.p() };
+    }, [id, exits]);
+    check(`${id}: under way when saved`, before.job === id, before);
+    await page.reload(); await page.waitForFunction(() => window.__ur?.ready, null, { timeout: 300000 });
+    const after = await ev(() => {
+      const g = __ur.game, ok = g.save.loadNow(); __ur.step(240);
+      const p = g.player.position; return { ok, job: g.jobs.active?.id, step: __urJobs.step(), objective: g.jobs.active?.objective, at: { ...p } };
+    });
+    check(`${id}: goes on after loading`, after.ok && after.job === id && !!after.step && Math.hypot(after.at.x - before.at.x, after.at.z - before.at.z) < 60, after);
+    // And can still be finished.
+    const end = await ev(() => { let o = null; __ur.game.events.on('job-completed', () => (o = 'completed')); __ur.game.events.on('job-failed', (e) => (o = 'failed: ' + e.reason)); for (let i = 0; i < 60 * 400 && !o; i++) { __urJobs.autopilot(); __ur.step(1); } return o ?? 'stuck at ' + __urJobs.step(); });
+    check(`${id}: and can be finished`, end === 'completed', end);
+    await page.reload(); await page.waitForFunction(() => window.__ur?.ready, null, { timeout: 300000 }); await tools(page);
+  }
+  check('no errors after reloading', ownErrors(page).length === 0, ownErrors(page).slice(0, 4));
+  await page.close();
 }
 if (want('scenes') && shots) {
   // Pictures of moments in the middle of jobs.

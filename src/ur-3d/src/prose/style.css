@@ -1,0 +1,47 @@
+/* The writing over Ur: the same two materials as src/ui/style.css, whose variables it uses. */
+.prose { position: absolute; inset: 0; pointer-events: none; }
+.modal .prose > :not(.writings) { opacity: 0 !important; }
+.prose > * { transition: opacity .45s ease, transform .45s cubic-bezier(.2, .8, .3, 1); }
+
+/* what he thinks: low, quiet, slanting; clear of the captions below it */
+.p-thought { position: absolute; left: 50%; bottom: calc(6.5% + 6.2em); width: max-content; max-width: min(35em, 76vw); transform: translate(-50%, .4em); padding: .3em 2.6em .4em; text-align: center; text-wrap: balance; opacity: 0;
+  font: italic 1.24em/1.36 "Gentium Plus", Georgia, serif; text-shadow: var(--edge);
+  background: linear-gradient(90deg, transparent, rgb(21 16 12 / .7) 12%, rgb(21 16 12 / .7) 88%, transparent); }
+.p-thought.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* a place, at the left edge, and a page of his own account */
+.p-card { position: absolute; left: 0; top: 25%; width: min(23em, 42vw); padding: .85em 2.6em 1em 1.7em; opacity: 0; transform: translateX(-1em); text-shadow: 0 1px 2px rgb(18 11 5 / .9);
+  background: linear-gradient(90deg, rgb(21 16 12 / .84) 70%, rgb(21 16 12 / .5) 90%, transparent); }
+.p-card.on { opacity: 1; transform: none; }
+.p-card h3 { font-size: 1.3em; line-height: 1.2; color: var(--lamp); margin-bottom: .3em; }
+.p-card p { line-height: 1.42; }
+.p-card.page { width: min(29em, 48vw); padding-top: 1.1em; padding-bottom: 1.2em; }
+.p-card.page h3 { font: italic 1.55em/1.2 "Gentium Plus", Georgia, serif; }
+.p-foot { display: flex; align-items: center; gap: .5em; margin-top: .75em; font-size: .84em; opacity: .85; }
+
+/* something written: ink on clay, in the hand */
+.p-read { position: absolute; right: 5%; bottom: 17%; width: min(24em, 42vw); padding: 1.05em 1.4em 1em; opacity: 0; transform: translateY(1em) rotate(-.6deg); color: var(--ink); border-radius: .7em 1em .8em .9em;
+  background: linear-gradient(160deg, var(--clay-light), var(--clay-mid)); box-shadow: 0 .5em 1.6em rgb(18 11 5 / .55), inset 0 0 1.6em rgb(120 80 40 / .22); }
+.p-read.on { opacity: 1; transform: rotate(-.6deg); }
+.p-read .what { font-size: .84em; opacity: .8; }
+.p-read .line { font: italic 1.08em/1.3 "Gentium Plus", Georgia, serif; margin: .35em 0 .1em; color: #6b3416; }
+.p-read .words { font-size: 1.12em; line-height: 1.4; margin-top: .3em; }
+.p-read .p-foot { border-top: 1px solid rgb(47 29 16 / .3); padding-top: .5em; }
+
+/* the collection */
+.writings { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(10 7 5 / .62); z-index: 5; }
+.writings[hidden] { display: none; }
+.w-page { width: min(58em, 92vw); height: min(40em, 86vh); display: grid; grid-template-rows: auto auto 1fr auto; color: var(--ink); border-radius: .9em; padding: 1.5em 2em 1em; background: linear-gradient(160deg, var(--clay-light), var(--clay-mid)); box-shadow: 0 1em 4em rgb(0 0 0 / .6); }
+.w-page h2 { font-size: 1.7em; line-height: 1.2; }
+.w-tabs { display: flex; flex-wrap: wrap; gap: .4em 1.6em; margin: .7em 0 .6em; border-bottom: 1px solid rgb(47 29 16 / .4); }
+.w-tabs span { padding: .2em 0 .35em; opacity: .75; border-bottom: .2em solid transparent; }
+.w-tabs span.on { opacity: 1; font-weight: 700; border-color: #8a3a1c; }
+.w-list { overflow: hidden; position: relative; }
+.w-in { display: grid; gap: 1em; align-content: start; padding: .2em 1em 2em 0; max-width: 46em; }
+.w-in h4 { font-weight: 700; margin-top: .5em; }
+.w-in h4 small { font-weight: 400; opacity: .8; margin-left: .6em; }
+.w-in .line { font: italic 1em/1.3 "Gentium Plus", Georgia, serif; color: #6b3416; }
+.w-in .mark { font-size: .82em; opacity: .75; }
+.w-foot { display: flex; flex-wrap: wrap; gap: .4em 1.6em; padding-top: .7em; border-top: 1px solid rgb(47 29 16 / .4); font-size: .92em; }
+.w-foot span { display: inline-flex; align-items: center; gap: .4em; }
+@media (prefers-reduced-motion: reduce) { .prose > * { transition: opacity .2s; transform: none; } .p-thought, .p-thought.on { transform: translateX(-50%); } }

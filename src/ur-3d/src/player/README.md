@@ -24,11 +24,11 @@ New interactables: leave `priority` out, give `size`, and put `position` on the 
 | Something happening in the street | `happening:…` | 2.4 | | 5 |
 | Game board, tavern, race, range, finds, sling, net | `squares:` `tavern:` `race:` `range:` `pursuits:` `sling:` `net:buy` | 1.9–2.6 | | 0.2–1.5 |
 | Chest at home | `home:chest` | 2 | size 0.35 | 1 |
-| Untie an animal | `…untie` | 1.6 | | 1 |
+| Untie an animal (looking at the post) | `untie:…` | 1.8 | 9° | 0 |
 | **Take a thing** | `prop:<id>` | 2.2 | size of the thing | 0 |
 | **Sell to a man** | `trade:sell` | 3.2 | aim 12, size 0.25, on his body | 0 |
 | Sleep | `home:sleep:<n>` | 2.2 | aim 16, size 0.9; not in the opening's first minute | 0 |
-| Ride, board a boat | `…ride`, `boat:…` | 2.3–2.8 | | 0 |
+| Ride (any part of him), board a boat | `ride:…`, `boat:…` | 2.3–2.8 | | 0 |
 | Gather mud, cast the net | `sling:mud`, `net:cast` | 3 | | −0.6, −0.7 |
 | Eat or give what is in the hand or bag, change cloak | `needs:hand`, `heat:cloak`, `needs:bag` | 2 | before his eyes | −0.8, −0.9, −0.95 |
 | Put a small thing back | `back:<id>` | 2 | where it stood | −1 |

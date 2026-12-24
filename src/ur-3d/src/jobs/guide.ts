@@ -43,7 +43,8 @@ export class Guide {
     if (who) {
       g.npcs.order(who.id, { kind: 'stay', face: yawTo(who.position, me) }); this.speaker = { id: who.id, until: this.t + 6 };
       g.npcs.say(who.id, `${name} is looking for ${WANT[pick.def.kind]}${where}.`, { seconds: 6 });
-    } else g.ui.subtitle('You', `${name} wants ${WANT[pick.def.kind]}${where}, they say. I could go and ask.`, 6);
+    } else if (pick.d < 12) g.ui.subtitle('You', `${name} has something to ask of me. I had better hear it.`, 5);
+    else g.ui.subtitle('You', `${name} wants ${WANT[pick.def.kind]}${where}, they say. I could go and ask.`, 6);
     g.ui.waypoint?.({ id: `job:${pick.def.id}`, kind: 'giver', title: name, note: pick.def.title, at: pick.at });
     this.last = pick.def.id; this.left = AGAIN; this.waited = 0;
   }

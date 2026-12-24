@@ -712,6 +712,8 @@ export interface Npc {
   readonly indoors?: boolean;
   /** Data of the person (class for fines, home, work), also for invented people. */
   readonly data?: PersonData;
+  /** He plays a part (a job's or a street scene's) and has no ordinary day just now. */
+  readonly scripted?: boolean;
 }
 
 export type NpcOrder =
@@ -1276,6 +1278,8 @@ export interface Settings {
   headBob: boolean;
   /** The tier is the machine's to choose (measured by the render system); false once the player has chosen one. */
   auto?: boolean;
+  /** How much writing meets him in the city (src/prose): default 'full'. `?prose=` in the address goes before it. */
+  prose?: 'off' | 'light' | 'full';
 }
 
 export interface SaveApi {

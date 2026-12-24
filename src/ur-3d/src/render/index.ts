@@ -5,8 +5,10 @@ import { dayAngle, skyState } from './ephemeris';
 import { gradeAt, HAZE, makeGrade, STORM } from './grades';
 import { Casters } from './casters';
 import { Governor } from './governor';
-import { QUALITY } from '../core/settings';
-import { createLibrary, type Library } from './materials';
+import { pixelRatio, QUALITY } from '../core/settings';
+import { gpuName, judge, recall, remember, startTier, type Kind, type Tier } from './tier';
+import { Warmer, type Stage } from './warm';
+import { createLibrary, fineUniform, type Library } from './materials';
 import { Sky } from './sky';
 import { Lights } from './lights';
 import { Particles } from './particles';
@@ -20,8 +22,20 @@ patchChunks();
 export const order = 15;
 export function createSystems(): System[] { return [new RenderSystem()]; }
 
-const DEG = 180 / Math.PI;
+const DEG = 180 / Math.PI, EMBER = new THREE.Color(0xff5a1e);
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** What of the settings is the picture's: which lights, which passes. `id` tells programs made for one from those for another. */
+interface Config { quality: Tier; shadows: boolean; post: boolean; id: number }
+const configOf = (s: { quality: Tier; shadows: boolean; post: boolean }): Config => {
+  const shadows = s.shadows && s.quality !== 'low', post = s.post && s.quality !== 'low';
+  return { quality: s.quality, shadows, post, id: ['low', 'medium', 'high'].indexOf(s.quality) * 4 + (shadows ? 2 : 0) + (post ? 1 : 0) };
+};
+const shadowMode = (c: Config) => (!c.shadows ? 'none' : c.quality === 'high' ? 'cascades' : 'near');
+const POOL = { low: 3, medium: 5, high: 8 } as const;
+/** The loading screen waits this long for shaders and no longer; the rest are made while he plays. */
+const WARM_CAP = 3000;
+/** One painted frame, or a moment if the tab is hidden and paints none. */
+const painted = () => new Promise<void>((ok) => { const t = setTimeout(ok, 120); requestAnimationFrame(() => { clearTimeout(t); setTimeout(ok, 0); }); });
 const GROUND = new Set<string>(['dust', 'field', 'field_green', 'grass', 'mud', 'salt', 'water']);
 
 /** Owner of the picture as a whole: sky, light, air, film, shared materials, particles, lamps. */
@@ -39,7 +53,12 @@ export class RenderSystem implements System, LookApi {
   private fwd = new THREE.Vector3(); private c = new THREE.Color(); private v2 = new THREE.Vector2(); private size = new THREE.Vector2(-1, -1);
   private pmrem!: THREE.PMREMGenerator; private envScene = new THREE.Scene(); private env: THREE.WebGLRenderTarget | null = null; private envAlt = 1e9; private envAge = 0;
   private tool = false; private warmed = false; private warming: Promise<void> | null = null; private frames = 0;
-  private pacer = new Governor(); private lastDraw = 0; private configured = '';
+  private pacer = new Governor(); private lastDraw = 0;
+  private warmer!: Warmer; private now!: Config; private stage!: Stage;
+  /** A tier on its way in: its programs are being made while the old one is still drawn. */
+  private coming: { config: Config; stage: Stage; pending: { state: number }[]; since: number; why: 'drop' | 'raise' | null } | null = null;
+  private gpu = ''; private kind: Kind = 'unknown'; private measured = false; private droppedFrom: Tier | null = null; private keptAt = 0;
+  private times = new Float32Array(240); private timed = 0;
   /** How long `prewarm` took, ms. */
   warmMs = 0;
   private casters = new Casters(); private scanIn = 0;
@@ -51,7 +70,9 @@ export class RenderSystem implements System, LookApi {
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     r.info.autoReset = false;
     r.setClearColor(0x101420, 1);
-    this.lib = createLibrary(Math.min(game.settings.quality === 'high' ? 8 : 4, r.capabilities.getMaxAnisotropy()), game.settings.quality === 'low');
+    if (!import.meta.env.DEV) r.debug.checkShaderErrors = false; // asking after errors waits for the driver
+    this.chooseTier();
+    this.lib = createLibrary(Math.min(game.settings.quality === 'high' ? 8 : 4, r.capabilities.getMaxAnisotropy()), game.settings.quality === 'high');
     this.adoptScene();
     game.look = this;
 
@@ -65,9 +86,11 @@ export class RenderSystem implements System, LookApi {
     const twin = new THREE.Mesh(this.sky.dome.geometry, this.sky.dome.material); twin.frustumCulled = false; this.envScene.add(twin);
 
     if (params.has('render_demo')) (await import('./demo')).buildDemo(game);
-    this.configure();
+    this.warmer = new Warmer(r, game.camera);
+    this.apply(configOf(game.settings));
     game.events.on('settings-changed', () => this.configure());
-    await this.lib.ready;
+    // The textures come in while the city is built; `prewarm` waits for them.
+    if (this.tool) await this.lib.ready;
     this.time = 100;
     this.solve(0); this.environment(true);
     game.renderOverride = () => this.draw();
@@ -83,33 +106,72 @@ export class RenderSystem implements System, LookApi {
   addSmoke(at: Vec3, opts?: { color?: number; size?: number; rise?: number; density?: number }) { return this.particles.addSmoke(at, opts); }
   setStorm(a: number) { this.stormWant = Math.max(0, Math.min(1, a)); }
 
+  /** On a machine nobody has measured, begin cautiously (tier.ts). His own choice, and tools', stand. */
+  private chooseTier() {
+    const s = this.game.settings, r = this.game.renderer;
+    this.gpu = gpuName(r.getContext());
+    const saved = this.tool ? null : recall(), at = startTier({ gpu: this.gpu, dpr: window.devicePixelRatio }, saved);
+    this.kind = at.kind;
+    if (s.auto && !this.tool) { Object.assign(s, QUALITY[at.tier], { quality: at.tier, auto: true }); this.measured = at.known || at.kind === 'software'; }
+    else this.measured = true;
+    // His own tier starts at a fitting resolution all the same.
+    if (!this.tool) this.pacer = new Governor(at.known || at.tier === s.quality ? at.scale : window.devicePixelRatio > 1.25 ? 0.75 : 1);
+    console.info(`[render] ${this.gpu || 'graphics card unnamed'} (${at.kind}): ${s.quality}, resolution ×${this.pacer.scale}${this.measured ? '' : ', to be measured'}`);
+  }
+
   /**
-   * Best called while the loading screen is still up; otherwise it runs at the first update. Compiles
-   * what is in the scene, then draws real frames, small, looking four ways from where play begins and
-   * once down from above: that is what builds the shadow and post programs and sends textures and
-   * geometry to the GPU.
+   * Called while the loading screen is up; otherwise it runs at the first update. Has the programs of the first
+   * view made (warm.ts), sends the textures to the card, draws, and on an unknown machine takes the measure of it.
+   * Bounded: after WARM_CAP play begins, and what is still in the making is left out of the picture until it is ready.
    */
-  prewarm(): Promise<void> {
+  prewarm(onProgress?: (done: number, phase: string) => void): Promise<void> {
     this.warmed = true;
     return (this.warming ??= (async () => {
-      const g = this.game, r = g.renderer, cam = g.camera, t0 = performance.now(), at = cam.position.clone(), turn = cam.rotation.clone(), ratio = r.getPixelRatio();
-      cam.updateMatrixWorld();
+      const g = this.game, r = g.renderer, cam = g.camera, t0 = performance.now(), W = this.warmer, ball = new THREE.Sphere();
+      cam.updateMatrixWorld(); g.scene.updateMatrixWorld();
       this.solve(0); this.beforeDraw(1 / 60);
-      // A program is made for the kind of target it draws to, so compile as for the one it will.
-      if (this.post) r.setRenderTarget(this.post.composer.inputBuffer);
-      const compiled = r.compileAsync(g.scene, cam); r.setRenderTarget(null);
-      await compiled;
-      const small = Math.min(ratio, 0.3), pause = () => new Promise((ok) => setTimeout(ok, 0));
-      try {
-        r.setPixelRatio(small);
-        for (const [lift, pitch, yaw] of [[0, 0, 0], [0, 0, 1.57], [0, 0, 3.14], [0, 0, 4.71], [25, -0.6, 0.8]] as const) {
-          cam.position.set(at.x, at.y + lift, at.z); cam.rotation.set(pitch, turn.y + yaw, 0); this.jump = true;
-          this.render(1 / 60); await pause();
-        }
-      } finally { cam.position.copy(at); cam.rotation.copy(turn); r.setPixelRatio(ratio); this.jump = true; }
-      this.warmMs = performance.now() - t0;
-      console.info(`[render] warm in ${this.warmMs.toFixed(0)} ms, ${r.info.programs?.length ?? 0} programs`);
+      const near = (o: THREE.Mesh) => {
+        if (this.tool || !o.frustumCulled || (o as unknown as THREE.BatchedMesh).isBatchedMesh || !o.geometry) return true;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        return ball.copy(o.geometry.boundingSphere!).applyMatrix4(o.matrixWorld).distanceToPoint(cam.position) < 150;
+      };
+      const first = W.add(g.scene, this.stage, near as never), done = () => first.filter((e) => e.state === 2).length;
+      const cap = this.tool ? Infinity : WARM_CAP, spent = () => performance.now() - t0;
+      while (done() < first.length && spent() < cap) {
+        const slice = performance.now(); do W.pump(1); while (performance.now() - slice < 24 && W.waiting > 0 && done() < first.length);
+        onProgress?.(done() / first.length, 'shaders'); await painted();
+      }
+      const shaders = spent(), made = done();
+      // Only a dead connection takes longer; then the walls come in colour later.
+      await Promise.race([this.lib.ready, new Promise((ok) => setTimeout(ok, 15000))]);
+      for (const [i, t] of this.lib.textures().entries()) { if (t.image) r.initTexture(t); if (i % 6 === 5) await painted(); }
+      onProgress?.(1, 'light'); await painted();
+      W.gate = !this.tool; this.jump = true;
+      r.info.reset(); this.render(1 / 60); await painted();
+      if (!this.measured) { onProgress?.(1, 'measure'); await this.measure(); }
+      W.add(g.scene); // the rest, one or two a frame
+      this.lastDraw = 0;
+      this.warmMs = spent();
+      console.info(`[render] warm in ${this.warmMs.toFixed(0)} ms (shaders ${shaders.toFixed(0)} ms, ${made} of ${first.length} kinds ready, ${W.waiting} to follow), ${r.info.programs?.length ?? 0} programs`);
     })());
+  }
+
+  /** Real frames, one after another and each waited for, for at most a second: what does one cost here? */
+  private async measure() {
+    const g = this.game, r = g.renderer, gl = r.getContext(), px = new Uint8Array(4), ms: number[] = [], t0 = performance.now(), s = g.settings;
+    r.setPixelRatio(pixelRatio(s, window.devicePixelRatio, this.pacer.scale));
+    // The first draws carry the geometry over to the card and do not count: so never fewer than four, or three seconds.
+    while (ms.length < 40 && performance.now() - t0 < (ms.length < 4 ? 3000 : 1000)) {
+      const t = performance.now(); this.render(1 / 60); r.setRenderTarget(null);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // returns when the frame is finished
+      ms.push(performance.now() - t); if (ms.length % 4 === 0) await painted();
+    }
+    this.measured = true;
+    const rest = ms.slice(Math.min(3, ms.length - 1)), one = rest.sort((a, b) => a - b)[rest.length >> 1]!, found = judge(one, s.quality, this.pacer.scale, this.kind);
+    console.info(`[render] a frame takes ${one.toFixed(1)} ms on ${s.quality} ×${this.pacer.scale} (${ms.length} drawn): ${found.tier} ×${found.scale}`);
+    this.pacer = new Governor(found.scale);
+    if (found.tier !== s.quality) this.changeTier(found.tier, null);
+    remember({ gpu: this.gpu, tier: found.tier, scale: found.scale });
   }
 
   /**
@@ -145,20 +207,49 @@ export class RenderSystem implements System, LookApi {
     for (const o of drop) { console.warn('render: removed a light that belongs to another module: ' + (o.name || o.type)); o.removeFromParent(); }
   }
 
-  /** Fit lights, lamps and post to the settings; nothing is touched unless one of ours has changed. */
+  /**
+   * The settings have changed. If it concerns the picture, have the programs of the new tier made while the old one
+   * is still drawn, then change over; a change that made them on the spot would stop the game for seconds.
+   */
   private configure() {
-    const { quality, shadows, post, resolution } = this.game.settings, g = this.game, want = `${quality} ${shadows} ${post}`;
-    if (this.resolution !== resolution || want !== this.configured) { this.resolution = resolution; this.pacer.reset(this.ourDrop); }
-    if (want === this.configured) return;
-    this.configured = want;
-    this.lights.configure(!shadows || quality === 'low' ? 'none' : quality === 'high' ? 'cascades' : 'near');
-    this.lamps.setPool(quality === 'high' ? 8 : quality === 'medium' ? 6 : 3);
+    const s = this.game.settings, want = configOf(s);
+    if (!this.ours && (this.resolution !== s.resolution || want.id !== (this.coming?.config ?? this.now).id)) { this.pacer.reset(); this.droppedFrom = null; }
+    this.resolution = s.resolution;
+    if (want.id === (this.coming?.config ?? this.now).id) return;
+    if (want.id === this.now.id) { this.coming = null; return; }
+    if (!this.warmer.gate) { this.apply(want); return; }
+    const scene = new THREE.Scene(), lights = new Lights(); lights.configure(shadowMode(want));
+    scene.fog = this.game.scene.fog; scene.environment = want.quality === 'high' ? this.env?.texture ?? null : null;
+    scene.add(lights.group); for (let i = 0; i < POOL[want.quality]; i++) scene.add(new THREE.PointLight());
+    const stage: Stage = { id: want.id, scene, toneMapping: want.post ? THREE.NoToneMapping : THREE.CustomToneMapping, target: want.post ? new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }) : null };
+    this.coming = { config: want, stage, pending: this.warmer.add(this.game.scene, stage), since: performance.now(), why: this.ours };
+  }
+  private resolution = -1; private ours: 'drop' | 'raise' | null = null;
+
+  /** Fit lights, lamps and passes to it, now. */
+  private apply(c: Config) {
+    const g = this.game, r = g.renderer, was = this.coming;
+    this.now = c; this.coming = null; this.resolution = g.settings.resolution;
+    fineUniform.value = c.quality === 'low' ? 0 : 1;
+    this.lights.configure(shadowMode(c)); this.lamps.setPool(POOL[c.quality]);
     this.post?.dispose(); this.post = null; this.size.set(-1, -1);
-    if (post && quality !== 'low') { this.post = new Post(g.renderer, g.scene, g.camera, quality === 'high', this.lights); g.renderer.toneMapping = THREE.NoToneMapping; }
-    else g.renderer.toneMapping = THREE.CustomToneMapping;
+    if (c.post) this.post = new Post(r, g.scene, g.camera, c.quality === 'high', this.lights);
+    r.toneMapping = c.post ? THREE.NoToneMapping : THREE.CustomToneMapping;
+    if (g.scene.environment || c.quality === 'high') g.scene.environment = c.quality === 'high' ? this.env?.texture ?? null : null;
+    this.stage = { id: c.id, scene: g.scene, toneMapping: r.toneMapping, target: this.post?.composer.inputBuffer ?? null };
+    this.warmer.use(this.stage);
+    was?.stage.target?.dispose(); if (was?.why) this.pacer.settled(was.why);
     this.jump = true; this.envAlt = 1e9;
   }
-  private resolution = -1; private ourDrop = false;
+
+  /** Our own doing, not his: his choice (`auto`) stays as it was, and so does what is stored. */
+  private changeTier(tier: Tier, why: 'drop' | 'raise' | null) {
+    const s = this.game.settings;
+    Object.assign(s, QUALITY[tier], { quality: tier, auto: true });
+    this.ours = why ?? 'drop';
+    try { this.game.events.emit('settings-changed', {}); } finally { this.ours = null; }
+    if (this.coming) this.coming.why = why; else if (why) this.pacer.settled(why);
+  }
 
   // ── per frame ──
   update(dt: number) {
@@ -219,14 +310,16 @@ export class RenderSystem implements System, LookApi {
     this.lights.hemi.color.copy(G.ambSky); this.lights.hemi.groundColor.copy(G.ambGround); this.lights.hemi.intensity = ambI * envShare;
     const cloud = 0.42 + 0.22 * Math.sin(k.day * 2.4 + h * 0.11) + 0.08 * Math.sin(k.day * 7.1);
     const low = smooth(12, 0, alt);
-    this.c.copy(G.sun).lerp(this.keyCol.clone().set(0xff5a1e), low * 0.55);
+    this.c.copy(G.sun).lerp(EMBER, low * 0.55);
     this.sky.set({ sun: s.sun.dir, moon: s.moon.dir, lst: s.lst, stars: G.stars * G.stars * (1 - 0.45 * moonK), sunCol: this.c, sunK: (42 - 26 * low) * (1 - st), moonK: 0.75 + 0.95 * dark, cloud, px: Math.max(1, this.game.renderer.getDrawingBufferSize(this.v2).y / 900) });
   }
 
   /** Reflections of the sky, redrawn when the light has moved on. */
   private environment(force = false) {
     const g = this.game;
-    if (!force && (this.envAge < 8 || Math.abs(this.envAlt - this.sunAltitude) < 1.6) && !(this.jump && this.envAge > 0)) return;
+    // Some ten passes at once: a hitch on a slow card. Only copper shows it, except on high.
+    const high = this.now.quality === 'high';
+    if (!force && (this.envAge < (high ? 16 : 60) || Math.abs(this.envAlt - this.sunAltitude) < (high ? 3 : 9)) && !(this.jump && this.envAge > 0)) return;
     if (!force && Math.abs(this.envAlt - this.sunAltitude) < 0.01) return;
     this.envAlt = this.sunAltitude; this.envAge = 0;
     this.sky.probe(true);
@@ -234,7 +327,6 @@ export class RenderSystem implements System, LookApi {
     this.sky.probe(false);
     const old = this.env; this.env = rt;
     const copper = this.lib.get('copper') as THREE.MeshStandardMaterial; copper.envMap = rt.texture; copper.envMapIntensity = 1;
-    const high = g.settings.quality === 'high';
     g.scene.environment = high ? rt.texture : null; g.scene.environmentIntensity = 0.22;
     old?.dispose();
   }
@@ -254,11 +346,15 @@ export class RenderSystem implements System, LookApi {
   }
 
   private draw() {
-    const g = this.game, r = g.renderer, now = performance.now(), ms = now - this.lastDraw;
+    const g = this.game, r = g.renderer, now = performance.now(), ms = this.lastDraw ? now - this.lastDraw : 16;
     this.lastDraw = now;
     if (!this.tool) {
-      this.pace(ms);
-      const want = Math.min(window.devicePixelRatio, 2) * g.settings.resolution * this.pacer.scale;
+      this.times[this.timed++ % this.times.length] = ms;
+      const C = this.coming;
+      this.warmer.pump(C ? 5 : ms < 20 ? 2 : 1, C ? [this.stage, C.stage] : undefined);
+      if (C && (C.pending.every((e) => e.state === 2) || now - C.since > 30000)) this.apply(C.config);
+      if (!g.paused) this.pace(ms);
+      const want = pixelRatio(g.settings, window.devicePixelRatio, this.pacer.scale);
       if (Math.abs(r.getPixelRatio() - want) > 0.001) r.setPixelRatio(want);
     }
     r.info.reset();
@@ -276,18 +372,31 @@ export class RenderSystem implements System, LookApi {
   }
 
   /**
-   * One frame took `ms`. If the machine cannot keep up, give up resolution in steps, then one quality
-   * tier, and say so (governor.ts). Public so that a tool can pretend to be slow (tools/render-pace.mjs).
+   * One frame took `ms`. If the machine cannot keep up, give up resolution a little at a time, then one tier, and say
+   * so; take it back when there is room (governor.ts). A tier he chose himself is his: then only resolution moves.
+   * Public so that a tool can pretend to be slow (tools/render-pace.mjs).
    */
   pace(ms: number) {
-    const s = this.game.settings, act = this.pacer.feed(ms, s.quality === 'low');
-    if (act !== 'tier') return;
-    const next = s.quality === 'high' ? 'medium' : 'low';
-    // Not stored: another day, another machine or fewer windows open, and his own choice stands.
-    Object.assign(s, QUALITY[next], { quality: next });
-    this.ourDrop = true;
-    try { this.game.events.emit('settings-changed', {}); } finally { this.ourDrop = false; }
-    this.game.ui?.toast?.(`Graphics set to ${next} for speed`, 'info');
+    if (this.coming) return;
+    const s = this.game.settings, act = this.pacer.feed(ms, { lowest: s.quality === 'low' || !s.auto, mayRaise: !!s.auto && !!this.droppedFrom });
+    const now = performance.now();
+    if (act === 'scale' && s.auto && !this.tool && now - this.keptAt > 20000) { this.keptAt = now; remember({ gpu: this.gpu, tier: s.quality, scale: this.pacer.scale }); }
+    if (act !== 'drop' && act !== 'raise') return;
+    const next = act === 'raise' ? this.droppedFrom! : s.quality === 'high' ? 'medium' : 'low';
+    this.droppedFrom = act === 'raise' ? null : s.quality;
+    this.changeTier(next, act);
+    // Kept for this machine, but not as his choice.
+    if (!this.tool) remember({ gpu: this.gpu, tier: next, scale: 1 });
+    this.game.ui?.toast?.(act === 'drop' ? `Graphics set to ${next} for speed` : `Graphics back to ${next}`, 'info');
   }
   get paceScale() { return this.pacer.scale; }
+
+  perf() {
+    const n = Math.min(this.timed, this.times.length), t = Array.from(this.times.subarray(0, n)).sort((a, b) => a - b), r = this.game.renderer, i = r.info;
+    const mean = n ? t.reduce((a, b) => a + b, 0) / n : 0, size = r.getDrawingBufferSize(this.v2);
+    return {
+      fps: mean ? 1000 / mean : 0, p95: t[Math.floor(n * 0.95)] ?? 0, worst: t[n - 1] ?? 0, tier: this.now.quality + (this.coming ? ` → ${this.coming.config.quality}` : ''), scale: this.pacer.scale,
+      pixels: [size.x, size.y] as [number, number], calls: i.render.calls, triangles: i.render.triangles, programs: i.programs?.length ?? 0, waiting: this.warmer.waiting, gpu: this.gpu,
+    };
+  }
 }

@@ -283,6 +283,14 @@ describe('hands and the E key', () => {
 });
 
 describe('riding and boating', () => {
+  it('a second tap of E, or Space, leaves him in the saddle; E a moment later gets him down', () => {
+    w.at(-50, 0, 40); const pos = { ...w.player.position }, toast = vi.spyOn(w.game.ui, 'toast'), dismount = vi.fn(), was = w.game.animals;
+    w.game.animals = { near: () => [{ id: 3, kind: 'donkey', position: pos }], mount: () => true, dismount, drive: () => ({ position: { ...pos, y: pos.y + 1.1 }, yaw: 0, speed: 0 }) } as any;
+    w.press('use'); expect(w.player.mode).toBe('riding'); expect(toast.mock.calls.flat().join()).toMatch(/Shift to gallop/);
+    w.step(4); w.press('use'); w.step(4); expect(w.player.mode).toBe('riding');
+    for (let i = 0; i < 12; i++) { w.press('jump'); w.step(6); } expect(w.player.mode).toBe('riding');
+    w.press('use'); expect(w.player.mode).toBe('foot'); expect(dismount).toHaveBeenCalledTimes(1); w.game.animals = was;
+  });
   it('drives a donkey and gets off beside it', () => {
     w.at(-50, 0, 40);
     const pos = { ...w.player.position, y: O.y + 1.1 }; let up = false, yaw = 0;
@@ -314,9 +322,9 @@ describe('on the donkey', () => {
     w.step(5);
     expect(w.player.stamina).toBeCloseTo(0.7);
     expect(w.player.mountWind).toBeCloseTo(0.7);
-    w.press('use'); w.step(2);
+    w.step(50); w.press('use'); w.step(2);
     expect(w.player.mode).toBe('foot');
     expect(w.player.mountWind).toBeUndefined();
-    expect(w.player.stamina).toBeGreaterThan(0.38); expect(w.player.stamina).toBeLessThan(0.5);
+    expect(w.player.stamina).toBeGreaterThan(0.38); expect(w.player.stamina).toBeLessThan(0.6);
   });
 });

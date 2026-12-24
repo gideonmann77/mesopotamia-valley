@@ -89,10 +89,11 @@ export class DebugSystem implements System {
     this.acc += dt;
     if (this.acc < 0.25) return;
     this.acc = 0;
-    const g = this.game as GameImpl, p = g.player.position, i = g.renderer.info.render;
+    const g = this.game as GameImpl, p = g.player.position, i = g.renderer.info.render, f = g.look.perf?.();
     const cost = [...g.cost].filter(([, v]) => v > 0.05).map(([k, v]) => `${k} ${v.toFixed(2)}`).join('  ');
     this.overlay.textContent =
-      `${(1000 / g.frameMs).toFixed(0)} fps  ${g.frameMs.toFixed(1)} ms  calls ${i.calls}  tris ${(i.triangles / 1000).toFixed(0)}k\n` +
+      (f ? `${f.fps.toFixed(0)} fps  p95 ${f.p95.toFixed(1)} ms  worst ${f.worst.toFixed(0)} ms  ${f.tier}  ×${f.scale.toFixed(2)} ${f.pixels.join('×')}  calls ${f.calls}  tris ${(f.triangles / 1000).toFixed(0)}k  programs ${f.programs}${f.waiting ? ` (+${f.waiting})` : ''}\n${f.gpu}\n` :
+      `${(1000 / g.frameMs).toFixed(0)} fps  ${g.frameMs.toFixed(1)} ms  calls ${i.calls}  tris ${(i.triangles / 1000).toFixed(0)}k\n`) +
       `pos ${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}  yaw ${((g.player.yaw * 180) / Math.PI).toFixed(0)}  ${g.player.mode}  ${g.city.districtAt(p.x, p.z) ?? '-'}\n` +
       `day ${g.clock.day} ${g.clock.hour.toFixed(2)}h  heat ${g.heat.level}  npcs ${g.npcs.all.filter((n) => n.active).length}/${g.npcs.all.length}\n${cost}`;
   }

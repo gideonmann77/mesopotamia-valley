@@ -553,7 +553,7 @@ export const THOUGHTS = pool('thought', {
     'All of it, from up here. I could cover the house I was born in with one thumb. So I do.',
   ],
   'do:rich': [
-    'Three minas. I have never carried so much of my own. Everyone\'s eyes have become very round and very low.',
+    'Ten shekels. I have never carried so much of my own. Everyone\'s eyes have become very round and very low.',
   ],
   'do:poor': [
     'I can hear my purse, and what I hear is the string.',

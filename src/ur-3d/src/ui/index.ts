@@ -321,8 +321,12 @@ class UiSystem implements System, UiApi {
   private refreshMarkers() {
     this.all.length = 0;
     for (const m of this.hud.markers.values()) this.all.push(m);
-    for (const m of this.autos) if ((m.kind !== 'home' && m.kind !== 'donkey') || !this.all.some((x) => x.kind === m.kind)) this.all.push(m);
+    const me = this.game.player.position, here = (m: Marker) => { const q = typeof m.position === 'function' ? m.position() : m.position; return Math.hypot(q.x - me.x, q.z - me.z) < 15; };
+    // At the scene itself its mark would only hang in front of what is said there.
+    for (const m of this.autos) if (!(m.kind === 'happening' && !this.panel && here(m))) if ((m.kind !== 'home' && m.kind !== 'donkey') || !this.all.some((x) => x.kind === m.kind)) this.all.push(m);
     const l = this.going;
+    // The one he makes for is marked once, not twice.
+    if (l) this.all = this.all.filter((m) => m.id !== l.id.replace('job:', 'giver:') && m.id !== `lead.${l.id}`);
     if (l) this.all.push({ id: 'ui.waypoint', kind: 'waypoint', label: l.title, position: () => { const p = leadAt(l) ?? this.game.player.position; return { x: p.x, y: p.y + 2.7, z: p.z }; } });
   }
   /** Home and the player's donkey are always on the compass, whoever does or does not mark them. */

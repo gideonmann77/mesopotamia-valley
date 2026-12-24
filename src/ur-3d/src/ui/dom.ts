@@ -61,7 +61,9 @@ export function glyphPath(k: GlyphKind): Path2D {
   if (!p) paths.set(k, (p = new Path2D(GLYPH[k].d)));
   return p;
 }
-export function glyphSvg(k: GlyphKind, cls = ''): SVGSVGElement {
+/** `onClay`: in the darker colour, to be read on the map's or the journal's ground. */
+export function glyphSvg(k: GlyphKind, cls = '', onClay = false): SVGSVGElement {
+  if (onClay) return svg('-1 -1 18 18', `<path fill-rule="evenodd" fill="${GLYPH[k].ink}" d="${GLYPH[k].d}"/>`, cls);
   return svg('-1 -1 18 18', `<path fill-rule="evenodd" fill="${GLYPH[k].color}" stroke="#140d07" stroke-opacity=".55" stroke-width="1.4" paint-order="stroke" d="${GLYPH[k].d}"/>`, cls);
 }
 

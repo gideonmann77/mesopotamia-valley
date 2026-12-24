@@ -63,7 +63,7 @@ tone mapping or their own sky.
 `ephemeris.ts` (sun, moon, sidereal time) → `grades.ts` (colours by sun altitude) → `index.ts`
 writes one shared uniform array `urAtm` (`chunks.ts`), which every built-in material reads for
 haze. `chunks.ts` also swaps three's directional-light chunk for a single key light with up to
-three cascades (`lights.ts`), and defines the film curve used both inline (low quality) and by
+three cascades (`lights.ts`), and defines the film curve used both inline (low, medium) and by
 `post.ts` (AO → light shafts → bloom, film → AA).
 
 Boots before the city (order 15). Anything built earlier wears stand-in materials, which
@@ -75,16 +75,26 @@ the country beyond it is not. **Shade** gets two untraced fills in `chunks.ts`: 
 the afterglow from its side of the sky.
 
 **Shadow maps.** High: 30 m across every frame; 116 m at most every 3rd; 380 m at most every 8th, big things
-only; the wide two never in one frame. Medium: one, 68 m across. Beyond the last map: lit.
+only; the wide two never in one frame. Medium: one, 68 m across, every other frame. Beyond the last map: lit.
 
-**Low** has no post and no shadows, and its materials (`#ifdef TONE_MAPPING`, set only when drawing straight
-to the screen) skip normal maps and use a one-colour haze.
+**Passes.** Only high has the whole chain (some 38 texture reads a pixel). Medium and low draw straight to the
+screen with the canvas's own multisampling and a one-colour haze; low also has no shadows and reads no normal
+maps (`fineUniform`, a number, so no shader changes). Medium with "light and air" turned on: bloom and film only.
 
-**Slow machines** (`governor.ts`): over 28 ms a frame for 3 s gives up resolution in three steps, then one
-tier, once, with a toast. Comes back one step at most, once. Not stored in the settings.
+**Shaders** (`warm.ts`). Nothing in the view is drawn with a program that is not ready: it is left out for those
+frames, and the driver makes the program beside the game. `prewarm()` waits 3 s at most for the first view's. A
+new tier is prepared while the old one is still drawn. With `?tool=1` all is made on the spot, as three does.
+To keep programs few: vary by uniform, not by define or `onBeforeCompile` text; share materials.
+
+**Which tier** (`tier.ts`): by the card's name, never high, resolution ×0.75 on a dense screen; then by real
+frames for a second; kept in `streets-of-ur:machine`. A tier chosen in the menu (`settings.auto` false) stands.
+
+**Slow machines** (`governor.ts`): over 21 ms in the 70th percentile gives up resolution in steps down to ×0.6,
+looking every 0.8 s in the first 20 s and every 2 s later; when that is spent or does not help, one tier, with a
+toast. Back up 0.05 at a time after 6 s of ease; a scale found too dear is left alone ever longer. F3 shows it all.
 
 Tools: `render-audit.mjs` (views × hours of the real city), `render-sheet.mjs` (contact sheets),
 `render-cost.mjs` (triangles and calls by pass over a run), `render-pace.mjs` (forces the fallback).
 
-Textures: `tools/bake-textures.mjs`. Looking: `node tools/render-shots.mjs` (demo scene
+Textures: `tools/bake-textures.mjs`, then `tools/shrink-textures.mjs` (`textures/small`, for low and medium). Start-up: `tools/boot-time.mjs`; programs: `tools/perf-programs.mjs`. Looking: `node tools/render-shots.mjs` (demo scene
 `?render_demo=1&only=render`).

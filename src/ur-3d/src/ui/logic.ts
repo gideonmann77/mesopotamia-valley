@@ -64,11 +64,12 @@ const FIRST: Record<Lead['kind'], number> = { happening: 0, giver: 1, today: 2, 
 /** Only the nearest of these is worth a line. */
 const ONE = new Set<Lead['kind']>(['race', 'game', 'tavern', 'view']);
 /** The list as he would tell it: what is going on, who has work, what day it is, then the places. */
-export function orderLeads(all: readonly Lead[], me: { x: number; z: number }): { lead: Lead; dist: number | null }[] {
-  const had = new Set<string>();
+export function orderLeads(all: readonly Lead[], me: { x: number; z: number }, going?: string): { lead: Lead; dist: number | null }[] {
+  const had = new Set<string>(); let jobs = 0;
   return all.flatMap((lead) => { const p = leadAt(lead); return lead.at && !p ? [] : [{ lead, dist: p ? Math.hypot(p.x - me.x, p.z - me.z) : null }]; })
     .sort((a, b) => FIRST[a.lead.kind] - FIRST[b.lead.kind] || (a.dist ?? 0) - (b.dist ?? 0))
-    .filter(({ lead: l }) => !ONE.has(l.kind) || (!had.has(l.kind) && !!had.add(l.kind)));
+    .filter(({ lead: l }) => !ONE.has(l.kind) || (!had.has(l.kind) && !!had.add(l.kind)))
+    .filter(({ lead: l }) => l.kind !== 'giver' || ++jobs <= 5 || l.id === going);
 }
 
 // ───────────── talk of the street ─────────────

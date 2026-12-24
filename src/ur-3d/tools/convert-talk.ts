@@ -155,7 +155,8 @@ export function buildTalk(): Record<string, OwnTalk> {
 }
 
 export const talkJson = () => `{\n${Object.entries(buildTalk()).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}\n`;
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()!)) {
+const argv: string[] = (globalThis as any).process?.argv ?? [];
+if (argv[1]?.endsWith('convert-talk.ts')) {
   const s = talkJson();
   writeFileSync(TALK_OUT, s);
   const d = Object.values(buildTalk());

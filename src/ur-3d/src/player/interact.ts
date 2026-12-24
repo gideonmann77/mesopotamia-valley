@@ -41,7 +41,8 @@ export class Interact implements InteractApi {
     const dx = p.x - eye.x, dy = p.y - eye.y, dz = p.z - eye.z, d = Math.hypot(dx, dy, dz);
     if (d < 0.6) return true;
     const hit = this.game.physics.raycast(eye, { x: dx, y: dy, z: dz }, d, Layer.World);
-    return !hit || hit.distance > d - 0.5;
+    // A donkey's own body does not hide him, nor the rope he is tied by.
+    return !hit || hit.distance > d - 0.5 || hit.tag?.part === 'beast';
   }
 
   /** One fixed step. Returns true if E was taken by something. */

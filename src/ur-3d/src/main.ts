@@ -3,6 +3,7 @@ import { installStubs } from './core/stubs';
 import { Physics, initRapier } from './physics/world';
 import { BlockoutCity, BlockoutPlayer } from './core/blockout';
 import { DebugSystem } from './debug/debug';
+import { Boot } from './boot';
 import type { System } from './core/api';
 
 /**
@@ -15,18 +16,19 @@ import type { System } from './core/api';
  * stub. Tools can leave modules out: `?skip=npc,audio` or `?only=city,render`.
  *
  * ORDER: content 10, render 15 (forced), city 20, houses 22, monuments 24, scenery 26, audio 40, ui 50, player 60, props 70, npc 80,
- *        animals 90, boats 100, play 110, pursuits 115, happenings 118, jobs 120.
+ *        animals 90, boats 100, play 110, pursuits 115, happenings 118, jobs 120, talk 122, prose 125, telemetry 130.
  */
 interface ModuleIndex { order: number; createSystems(): System[] }
 
-async function boot() {
+async function main() {
   const canvas = document.getElementById('view') as HTMLCanvasElement;
   const loading = document.getElementById('loading')!;
-  const stepEl = document.getElementById('loading-step')!;
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(location.search), tool = params.has('tool');
+  const boot = new Boot();
   const skip = new Set((params.get('skip') ?? '').split(',').filter(Boolean));
   const only = params.get('only') ? new Set(params.get('only')!.split(',')) : null;
 
+  await boot.begin('engine', !tool);
   await initRapier();
   const game = new GameImpl(canvas, Number(params.get('seed') ?? 1740));
   installStubs(game);
@@ -48,19 +50,27 @@ async function boot() {
   systems.push(new DebugSystem());
   game.add(...systems);
 
-  await game.init((name) => { stepEl.textContent = name; });
-  // Compile every shader behind the loading screen, or the first seconds of play hitch.
-  if (!params.has('tool')) { stepEl.textContent = 'light'; try { await game.look.prewarm?.(); } catch (e) { console.warn('[prewarm]', e); } }
+  // The page paints between one system and the next: the bar moves, and the browser does not call it dead.
+  const warm = tool ? [] : ['shaders', 'light', 'measure'];
+  boot.expect(['engine', ...systems.map((x) => x.name), ...warm]);
+  await game.init((name) => (name === 'ready' ? boot.end() : boot.begin(name, !tool)));
+  // Have the first view's shaders made behind the loading screen, or the first seconds of play hitch.
+  if (!tool) {
+    let phase = 'shaders'; await boot.begin(phase);
+    try { await game.look.prewarm?.((done, now) => { if (now !== phase) void boot.begin((phase = now), false); else boot.part(done); }); } catch (e) { console.warn('[prewarm]', e); }
+  }
   canvas.addEventListener('click', () => { if (!game.ui.modal) game.input.requestLock(); });
-  if (params.has('tool')) loading.remove();
+  boot.finish();
+  if (tool) loading.remove();
   else { loading.style.opacity = '0'; setTimeout(() => loading.remove(), 900); }
-  if (!params.has('tool')) game.start();
-  (window as any).__ur.ready = true;
+  if (!tool) game.start();
+  Object.assign((window as any).__ur, { bootTimes: boot.times, ready: true });
 }
 
-boot().catch((e) => {
+main().catch((e) => {
   console.error(e);
   const el = document.getElementById('loading-step');
   if (el) el.textContent = 'Could not start: ' + (e?.message ?? e);
+  document.getElementById('loading-slow')?.classList.add('on');
   (window as any).__bootError = String(e?.stack ?? e);
 });

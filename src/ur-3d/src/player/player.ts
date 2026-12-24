@@ -766,6 +766,7 @@ export class Player implements System, PlayerApi {
   private beginRide(id: number) {
     if (this._mode === 'riding') return;
     this.enterVehicle('riding'); this.mount = id;
+    if (!this.toldReins) { this.toldReins = true; this.game.ui.toast('W A S D to ride, Shift to gallop, E to get down', 'info'); }
   }
   private beginBoat(id: number) {
     if (this._mode === 'boating') return;
@@ -774,14 +775,19 @@ export class Player implements System, PlayerApi {
   private enterVehicle(mode: 'riding' | 'boating') {
     this.script = null; this.stand(T.height);
     this._mode = mode; this.crouching = false; this.sprinting = false; this.slideT = 0; this.rollT = 0; this.buffer = 0;
-    this.vehicle.speed = 0; this.vehicleFresh = true;
+    this.vehicle.speed = 0; this.vehicleFresh = true; this.upT = 0;
   }
   private vehicleFresh = false;
+  /** Seconds since he got on. */
+  private upT = 0; private toldReins = false;
 
   private stepVehicle(dt: number) {
     const { input, animals, boats } = this.game;
     const riding = this._mode === 'riding';
-    if (!this.vehicleFresh && (input.pressed('use') || (riding && input.pressed('jump')))) { this.leaveVehicle(); return; }
+    this.upT += dt;
+    // E gets down, but not in the first moment: he taps twice to be sure. Space does not: it is the key that breaks a grip,
+    // and the man whose donkey this is will have hold of him.
+    if (!this.vehicleFresh && (!riding || this.upT > T.settleInSaddle) && input.pressed('use')) { this.leaveVehicle(); return; }
     const m = input.move;
     const r = riding ? animals.drive(m.y, m.x, input.down('sprint'), dt) : boats.drive(m.y, m.x, dt);
     if (!r || !r.position) { this.leaveVehicle(); return; }

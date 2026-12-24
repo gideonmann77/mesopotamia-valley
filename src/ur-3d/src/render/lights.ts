@@ -12,7 +12,7 @@ interface Spec { half: number; size: number; /** least frames between drawings, 
 interface Cascade { light: THREE.DirectionalLight; spec: Spec; age: number; x: number; y: number; step: number; turned: boolean }
 
 export const LAYOUT: Record<'near' | 'cascades', Spec[]> = {
-  near: [{ half: 34, size: 2048, every: [1, 1], ahead: 0.66, grid: 1, layer: NEAR_LAYER }],
+  near: [{ half: 34, size: 2048, every: [2, 2], ahead: 0.66, grid: 1, layer: NEAR_LAYER }],
   cascades: [
     { half: 15, size: 2048, every: [1, 1], ahead: 0.66, grid: 1, layer: NEAR_LAYER },
     { half: 58, size: 2048, every: [3, 6], ahead: 0.6, grid: 16, layer: MID_LAYER },
@@ -81,10 +81,10 @@ export class Lights {
       if (intensity <= 0.0005) continue;
       this.c.copy(p).addScaledVector(this.fwd, half * ahead).sub(this.anchor);
       const x = Math.round(this.c.dot(this.right) / k.step) * k.step, y = Math.round(this.c.dot(this.up) / k.step) * k.step;
-      if (i > 0 && !jump) {
+      if (every[1] > 1 && !jump) {
         // Turned on his heel or carried off: the box is well out of place, and is put right at once.
         const off = Math.max(Math.abs(x - k.x), Math.abs(y - k.y)), due = k.age >= every[1] || (k.age >= every[0] && (off > half * (i === 2 ? 0.12 : 0) || k.turned));
-        if (wide || !(due || off > half * 0.4)) continue;
+        if ((i > 0 && wide) || !(due || off > half * 0.4)) continue;
       }
       if (i > 0) wide = true;
       k.age = 0; k.x = x; k.y = y; k.turned = false;

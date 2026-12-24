@@ -1,6 +1,6 @@
 import type { Mark, NpcRole, Watch } from '../core/api';
 
-/** The five ways a piece of writing reaches him (README.md). `aside` is said to or about him. */
+/** The five ways a piece of writing reaches him. `aside` is said to or about him. */
 export type ProseKind = 'thought' | 'place' | 'reading' | 'overheard' | 'aside' | 'chapter';
 
 export interface Piece {

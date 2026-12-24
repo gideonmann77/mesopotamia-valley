@@ -401,7 +401,7 @@ export interface Library { get(name: MaterialName): THREE.Material; all: Map<str
 /** `fine`: the full-size textures (high tier). Otherwise those of 512 pixels, a quarter of the bytes and of the memory. */
 export function createLibrary(anisotropy: number, fine: boolean): Library {
   const loader = new THREE.TextureLoader(), cache = new Map<Tex, [THREE.Texture, THREE.Texture]>(), waits: Promise<unknown>[] = [];
-  const base = `${import.meta.env.BASE_URL}textures/${fine ? '' : 'small/'}`;
+  const base = `${import.meta.env.BASE_URL}textures/${fine ? '' : 'small/'}`, ext = fine ? '.jpg' : '.webp';
   const load = (file: string, srgb: boolean) => {
     let done!: () => void; waits.push(new Promise<void>((r) => (done = r)));
     const t = loader.load(base + file, () => done(), undefined, () => { console.error('render: texture missing: ' + file); done(); });
@@ -411,7 +411,7 @@ export function createLibrary(anisotropy: number, fine: boolean): Library {
   };
   const map = (t: Tex) => {
     let e = cache.get(t);
-    if (!e) cache.set(t, (e = [load(t + '_c.webp', true), load(t + '_n.webp', false)]));
+    if (!e) cache.set(t, (e = [load(t + '_c' + ext, true), load(t + '_n' + ext, false)]));
     return e;
   };
   const all = new Map<string, THREE.Material>();

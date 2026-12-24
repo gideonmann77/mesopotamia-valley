@@ -113,5 +113,5 @@ const MARK = 'invented' as const;
 export const PRINCIPALS: Record<string, Topic[]> = Object.fromEntries(Object.entries(P).map(([id, p]) => [`person.${id}`, [
   { id: 'who', ask: 'Who are you?', say: p.who, mark: MARK },
   { id: 'trade', ask: 'What do you do?', say: p.trade, mark: MARK },
-  ...p.more.map(([t, ask, ...say]) => ({ id: `own.${t}`, ask, say, mark: MARK })),
+  ...p.more.map(([t, ask, ...say]) => ({ id: `own.${t}`, ask, say, mark: MARK, ...(t === 'mother' && id === 'amat_ninsun' ? { after: 'opening' } : {}) })),
 ]]));

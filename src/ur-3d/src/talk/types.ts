@@ -6,9 +6,11 @@ export interface Topic {
   id: string;
   /** What the player says. */
   ask: string;
-  /** What is answered: the first time, the second time, and so on; then round again. */
+  /** What is answered: the first time, the second time, and so on; then round again. ` // ` parts two captions of one answer. */
   say: string[];
   mark?: Mark;
+  /** Only once this job is over (`opening`: until then he does not know that his mother is dead). */
+  after?: string;
 }
 
 /** One voice. The writer's file (`src/prose/data/talk.ts`) and the sets here have the same shape. */
@@ -50,6 +52,8 @@ export interface Speaker {
   district: DistrictId | null;
   title?: string;
   line?: string;
+  /** What he sells, if he keeps a stall. */
+  goods?: string;
 }
 
 /** Everything one person has to say on a day, from all the layers. */
@@ -57,7 +61,10 @@ export interface Voice {
   /** Best source first; each list is one layer's. */
   greet: Record<Mood, string[]>;
   topics: Topic[];
+  /** The writer's word on who is hiring: true only while that person is. */
   work: string[];
+  /** Fits before any answer about work. */
+  ofWork: string[];
   thief: string[];
   bye: string[];
   /** Whose words his own topics are. */

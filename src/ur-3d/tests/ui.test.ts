@@ -51,6 +51,11 @@ describe('things to do', () => {
     expect(got.map((q) => q.lead.id)).toEqual(['fight', 'near job', 'far job', 'market', 'board', 'inn a', 'left']);
     expect(got[1]!.dist).toBe(20); expect(got[3]!.dist).toBeNull();
   });
+  it('names the five nearest jobs, so that the rest can be seen; and always the one he is going to', () => {
+    const all = [...Array.from({ length: 9 }, (_, i) => L(`j${i}`, 'giver', 10 + i)), L('market', 'today')];
+    expect(orderLeads(all, me).map((q) => q.lead.id)).toEqual(['j0', 'j1', 'j2', 'j3', 'j4', 'market']);
+    expect(orderLeads(all, me, 'j8').map((q) => q.lead.id)).toContain('j8');
+  });
   it('leaves out what has gone', () => { expect(orderLeads([{ id: 'x', kind: 'happening', title: 'x', at: () => null }], me)).toEqual([]); });
 });
 

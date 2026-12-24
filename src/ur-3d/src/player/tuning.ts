@@ -11,6 +11,8 @@ export const T = {
   slideTime: 0.8, slideSpeed: 8.5, slideEnd: 5.0,
   sprintStamina: 10, climbStamina: 4, refill: 4, exhaustedUntil: 0.2,
   rollWindow: 0.3, rollTime: 0.45, stumbleTime: 0.65,
+  /** Seconds after getting on in which E does not get him down again. */
+  settleInSaddle: 0.8,
   swimDepth: 1.2, floatDepth: 1.3,
   strikeReach: 1.6, strikeDamage: 34, stickDamage: 50, strikeWindup: 0.1, strikeEvery: 0.36,
   shoveForce: 5, shoveEvery: 0.5, throwMin: 7, throwMax: 14, throwCharge: 0.6,

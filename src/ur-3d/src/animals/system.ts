@@ -19,6 +19,8 @@ import { ploughGeometry, postGeometry, ropeGeometry } from './tackle';
 const ACTIVE = 40, WAKE = 75, SIGHT = 230, SEAT = 1.04, LOADS = 2;
 /** What part of the distances at which beasts are drawn, and drawn finely, each quality keeps. */
 const REACH = { low: 0.6, medium: 0.8, high: 1 } as const;
+/** Along the back (m before the middle) and up: what of a donkey can be looked at to ride him. */
+const SPINE = [[-0.6, 0.9], [-0.3, 1], [0, 1], [0, 0.6], [0.3, 1], [0.55, 1.12], [0.75, 1.15]] as const, EYE = 1.6;
 const FLOCKING = new Set<AnimalKind>(['sheep', 'goat', 'goose']);
 
 interface Flock { id: string; members: Beast[]; goal: { x: number; z: number } | null; home: { x: number; z: number }; range: number; next: number; herder: NpcId | null; herd: number; wantsHerder: boolean; /** Driven by the caller of flock(). */ driven?: boolean; pace?: number }
@@ -276,7 +278,7 @@ export class AnimalsSystem implements System, AnimalsApi {
   dismount() {
     const b = this.rideOf;
     if (!b) return;
-    b.ridden = false; b.doing = 'wait'; b.left = b.mine ? 60 : 9; b.alone = 0; b.speed = 0; b.pitch = b.roll = 0;
+    b.ridden = false; b.doing = 'wait'; b.left = b.mine ? 60 : 15; b.alone = 0; b.speed = 0; b.pitch = b.roll = 0;
     if (this.ride && this.ride.airborne) b.position.y = this.world.ground(b.position.x, b.position.z, b.position.y) ?? b.position.y;
     this.rideOf = null; this.ride = null;
     this.game.events.emit('animal-dismounted', { animal: b.id });
@@ -628,6 +630,8 @@ export class AnimalsSystem implements System, AnimalsApi {
       if (d < bd + HABITS[b.kind].size * 0.5 && Math.abs(b.position.y - me.y) < 1.5 && (dx * f.x + dz * f.z) / (d || 1) > 0.6) { bd = d; best = b; }
     }
     if (!best) return;
+    // In a fight the blow is meant for the man, and the donkey beside him is wanted in a moment.
+    if (this.game.npcs.near(me, 2.4).some((n) => (n.position.x - me.x) * f.x + (n.position.z - me.z) * f.z > 0.3)) return;
     this.game.audio.play('punch', { at: best.position, volume: 0.5 });
     const behind = (best.position.x - me.x) * -Math.sin(best.yaw) + (best.position.z - me.z) * -Math.cos(best.yaw) > 0.55 * bd;
     if (best.kind === 'donkey' && behind) { best.anim.play('call', true); best.left = 1.2; this.kickAt = { b: best, t: 0.22 }; this.game.audio.play('donkey_bray', { at: best.position }); }
@@ -674,16 +678,27 @@ export class AnimalsSystem implements System, AnimalsApi {
       if (!this.offered.has(ride)) {
         this.findOwner(b);
         const whose = () => { const n = b.owner !== null ? npcs.get(b.owner) : null; return n ? `${n.name}'s donkey` : "another man's donkey"; };
-        interact.add({ id: ride, position: () => ({ x: b.position.x, y: b.position.y + 1, z: b.position.z }), radius: 2.3, prompt: () => (b.ridden ? null : b.mine ? 'Ride your donkey' : `Ride ${whose()}`), onUse: () => { this.mount(b.id); } });
+        interact.add({ id: ride, position: () => this.lookedAt(b), radius: 2.3, size: 0.38, prompt: () => (b.ridden ? null : b.mine ? 'Ride your donkey' : `Ride ${whose()}`), onUse: () => { this.mount(b.id); } });
       }
       if (b.tethered) {
         want.add(untie);
-        if (!this.offered.has(untie)) interact.add({ id: untie, position: () => (b.tether ? { x: b.tether.x, y: b.tether.y + 0.8, z: b.tether.z } : b.position), radius: 1.6, hold: 0.8, priority: 1, prompt: () => (b.tethered ? 'Untie donkey' : null), onUse: () => { this.loose(b.id); this.game.audio.play('cloth', { at: b.position }); } });
+        if (!this.offered.has(untie)) interact.add({ id: untie, position: () => (b.tether ? { x: b.tether.x, y: b.tether.y + 0.8, z: b.tether.z } : b.position), radius: 1.8, hold: 0.8, aim: 9, prompt: () => (b.tethered ? 'Untie donkey' : null), onUse: () => { this.loose(b.id); this.game.audio.play('cloth', { at: b.position }); } });
       }
     }
     for (const id of this.offered) if (!want.has(id)) interact.remove(id);
     this.offered = want;
   }
+  /** Of his back, from rump to brow, the point that the player's eye rests on: a donkey is ridden by looking at any of him. */
+  private lookedAt(b: Beast): Vec3 {
+    const { position: p, forward } = this.game.player, f = forward.call(this.game.player), out = this.spot; let best = -2;
+    for (const [along, up] of SPINE) {
+      const x = b.position.x - Math.sin(b.yaw) * along * b.scale, y = b.position.y + up * b.scale, z = b.position.z - Math.cos(b.yaw) * along * b.scale;
+      const dx = x - p.x, dy = y - p.y - EYE, dz = z - p.z, c = (dx * f.x + dy * f.y + dz * f.z) / (Math.hypot(dx, dy, dz) || 1);
+      if (c > best) { best = c; out.x = x; out.y = y; out.z = z; }
+    }
+    return out;
+  }
+  private spot: Vec3 = { x: 0, y: 0, z: 0 };
   private unoffer() { for (const id of this.offered) this.game.interact.remove(id); this.offered.clear(); }
 
   // ───────────── drawing ─────────────

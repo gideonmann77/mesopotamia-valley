@@ -1,0 +1,15 @@
+/* The conversation: what the player may say, beside the reticle and clear of the other's face. Colours, type
+   and em are those of #ui (src/ui/style.css), inside which it lives. */
+.talk { position: absolute; left: calc(50% + 10.5em); top: 50%; transform: translate(.6em, -50%); max-width: min(20em, calc(50vw - 11.5em)); opacity: 0; transition: opacity .14s, transform .18s cubic-bezier(.2, .8, .3, 1); z-index: 3; }
+.talk.on { opacity: 1; transform: translate(0, -50%); }
+.modal .talk, .modal .talkhint { opacity: 0; }
+#ui .talk ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .28em; justify-items: start; }
+#ui .talk li { display: flex; align-items: center; gap: .6em; padding: .26em .85em .3em .4em; font-size: 1.12em; line-height: 1.22; border-radius: .35em; background: rgb(21 16 12 / .62); text-shadow: 0 1px 2px rgb(18 11 5 / .9); }
+#ui .talk li b { flex: none; width: 1.5em; height: 1.5em; display: grid; place-items: center; font-size: .92em; line-height: 1; font-weight: 700; color: var(--bitumen); text-shadow: none; background: var(--cream); border-radius: .3em; }
+#ui .talk li.at { color: var(--lamp); background: rgb(21 16 12 / .78); }
+#ui .talk li.at b { background: var(--lamp); }
+#ui .talk .leave { margin: .5em 0 0 .5em; font-size: .92em; opacity: .85; text-shadow: var(--edge); }
+/* E is wanted for something else (a sale, a jar): T still speaks to him. */
+.talkhint { position: absolute; left: 50%; top: 61%; transform: translate(-50%, 3.1em); display: flex; align-items: center; gap: .6em; padding: .26em .85em .28em .4em; white-space: nowrap; border-radius: .35em; background: rgb(21 16 12 / .5); text-shadow: 0 1px 2px rgb(18 11 5 / .9); opacity: 0; transition: opacity .12s; }
+.talkhint.on { opacity: .95; }
+.talkhint b { width: 1.55em; height: 1.55em; display: grid; place-items: center; font-weight: 700; line-height: 1; color: var(--bitumen); text-shadow: none; background: var(--cream); border-radius: .3em; }

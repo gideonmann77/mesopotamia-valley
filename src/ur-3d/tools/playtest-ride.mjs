@@ -3,6 +3,7 @@
 // By default the module's own ground (?ride_demo=1, stand-in city) is used; --city plays in
 // the real city: at a real hitching post and a real mooring. Exit 0 only if all pass.
 import { openGame } from './ride-lib.mjs';
+import { steal } from './ride-steal.mjs';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args[i + 1]; };
 const real = args.includes('--city'), shots = args.includes('--shots');
@@ -159,5 +160,7 @@ ok('the step costs little', cost.animals + cost.boats < 2, `animals ${f2(cost.an
 const errs = [...await run(() => __ur.errors), ...g.logs.filter((l) => /error/i.test(l))];
 ok('no errors on the page', errs.length === 0, errs.slice(0, 5).join(' | '));
 await g.browser.close();
+// ── another man's donkey, in the real city ──
+if (!args.includes('--no-steal')) await steal(opt('url', 'http://localhost:5180/'), ok, shots ? 'shots/fix3' : undefined);
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);
